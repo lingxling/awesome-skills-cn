@@ -4,6 +4,9 @@ description: Azure Queue Storage SDK for Python. Use for reliable message queuin
 risk: critical
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE"
+license_attribution: "Adapted for AAS from microsoft/skills (.github/skills/azure-storage-queue-py/SKILL.md)."
 ---
 
 # Azure Queue Storage SDK for Python
@@ -37,6 +40,8 @@ service_client = QueueServiceClient(account_url=account_url, credential=credenti
 # Queue client
 queue_client = QueueClient(account_url=account_url, queue_name="myqueue", credential=credential)
 ```
+
+Examples are independent fragments, not a run-all script. Confirm account/queue and whether reads may change visibility; use peek for observational checks. Receiving/deleting/clearing impacts other consumers and needs explicit scope. Bound message count/time/bytes, handle poison messages, and make processing idempotent because delivery can repeat. Do not delete a message until durable processing succeeds; replace placeholder processing before execution. Preserve the latest pop receipt after updates and reconcile ambiguous outcomes before retrying. Close both async clients and credentials in failure paths.
 
 ## Queue Operations
 
@@ -85,7 +90,7 @@ messages = queue_client.receive_messages(
 
 for message in messages:
     print(f"ID: {message.id}")
-    print(f"Content: {message.content}")
+    # Do not log message payloads.
     print(f"Dequeue count: {message.dequeue_count}")
     
     # Process message...
@@ -101,7 +106,8 @@ for message in messages:
 messages = queue_client.peek_messages(max_messages=5)
 
 for message in messages:
-    print(message.content)
+    # Inspect only authorized synthetic content; do not log payloads.
+    print(f"ID: {message.id}")
 ```
 
 ## Update Message
@@ -177,7 +183,7 @@ async def queue_operations():
         
         # Receive
         async for message in client.receive_messages():
-            print(message.content)
+            # Inspect only authorized synthetic content; do not log payloads.
             await client.delete_message(message)
 
 import asyncio
@@ -213,7 +219,7 @@ queue_client.send_message(b"Binary content")
 7. **Consider Service Bus** for advanced features (sessions, topics)
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Python guide to enqueue, inspect or process messages with Queue Storage.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

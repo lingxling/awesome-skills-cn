@@ -4,6 +4,9 @@ description: "你是工作流自动化专家，专精于创建高效的 CI/CD �
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/cicd-automation-workflow-automate/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 # 工作流自动化

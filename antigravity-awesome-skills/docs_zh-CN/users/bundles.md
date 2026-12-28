@@ -1,5 +1,9 @@
 # Antigravity 技能捆绑包
 
+> npm 发布已永久停用。请使用 [GitHub 安装指南](https://aaskills.tech/docs/getting-started/#install-and-update-without-npm)。以下安装器示例需先[准备源代码检出](https://aaskills.tech/docs/getting-started/#use-the-installer-from-a-github-checkout)。
+>
+> `--dry-run` 只预览。请选齐要保留的技能，核对目标路径、替换项和移除项，再按[安装指南](getting-started.md)校验发布提交并安装。
+
 > **按角色和专业知识级别组织的精选技能集合。** 不知道从哪里开始？从下面的捆绑包中选择一个，为你的角色获取一套精选技能。
 
 > 这些包是为人类提供的精选入门建议。`data/bundles.json` 中生成的捆绑包 ID 是更广泛的目录/工作流分组，不需要与下面的编辑包一一对应。
@@ -8,12 +12,10 @@
 
 ## 快速开始
 
-1. **安装仓库：**
+1. **预览所需技能**，将示例 ID 替换为你选择的技能，再按[安装指南](getting-started.md)安装。
 
    ```bash
-   npx agentic-awesome-skills
-   # 或手动克隆
-   git clone https://github.com/sickn33/agentic-awesome-skills.git .agent/skills
+   node "$AAS_SOURCE/tools/bin/install.js" --tag v23.6.0 --skills brainstorming --dry-run
    ```
 
 2. **根据你的角色或兴趣**从下面的列表中选择你的捆绑包。
@@ -460,10 +462,6 @@ _用于技术 SEO、内容结构和搜索增长。_
 _用于重度文档工作流、电子表格、PDF 和演示。_
 
 - [`office-productivity`](../../skills/office-productivity/)：协调文档、电子表格和演示工作流。
-- [`docx-official`](../../skills/docx-official/)：创建和编辑 Word 兼容文档。
-- [`pptx-official`](../../skills/pptx-official/)：创建和编辑 PowerPoint 兼容演示。
-- [`xlsx-official`](../../skills/xlsx-official/)：使用公式和格式创建和分析电子表格文件。
-- [`pdf-official`](../../skills/pdf-official/)：以编程方式提取、生成和操作 PDF。
 - [`google-slides-automation`](../../skills/google-slides-automation/)：自动化 Google Slides 中的演示更新。
 - [`google-sheets-automation`](../../skills/google-sheets-automation/)：自动化 Google Sheets 中的读写操作。
 

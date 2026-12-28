@@ -1,7 +1,7 @@
 ---
 name: akf-trust-metadata
 description: "AI 原生文件格式。AI 的 EXIF——用信任分数、源出处和合规元数据为每个文件打标记。嵌入 20+ 种格式（DOCX、PDF、图像、代码）。欧盟 AI 法、SOX、HIPAA 审计。"
-risk: safe
+risk: critical
 source: community
 date_added: "2026-03-27"
 author: HMAKT99
@@ -12,6 +12,9 @@ tags:
 - compliance
 - file-format
 - ai-native
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/7751f14d53a29209376c01905b6b2d1d1ea00340/LICENSE-CONTENT"
+license_attribution: "Guide submitted by HMAKT99 in PR #406. This scope excludes the separate project or service. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # AKF — AI 原生文件格式

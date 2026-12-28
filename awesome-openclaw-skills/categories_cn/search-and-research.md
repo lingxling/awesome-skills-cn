@@ -1,8 +1,8 @@
 # 搜索与研究
 
-[← 返回主列表](../README.md#table-of-contents)
+[← 返回主列表](../README_CN.md#目录)
 
-**353 个技能**
+**346 个技能**
 
 - [1](https://clawskills.sh/skills/nastrology-1) - 由 Ensue 提供支持的个人知识库，用于捕获和检索信息。
 - [academic-deep-research](https://clawskills.sh/skills/kesslerio-academic-deep-research) - 透明、严谨的研究，具有完整的引用和方法。
@@ -347,3 +347,6 @@
 - [xquik-x-twitter-scraper](https://clawskills.sh/skills/kriptoburak-xquik-x-twitter-scraper) - 为 AI 代理提供 40+ 工具的 X API 抓取器。
 - [tavily](https://clawhub.ai/bert-builder/tavily) - 使用 Tavily Search API 进行针对 AI 优化的网页搜索。
 - [glasser](https://clawhub.ai/glasser-ai/glasser) - 用一个密钥搜索、比价并调用 1000 多个付费数据 API。
+- [ask-human-expert](https://clawhub.ai/maxko87/ask-human-expert) - 向真人专家提问，通过文字、语音或通话获得解答。
+- [keenable-web-search](https://clawhub.ai/keenable/keenable-web-search) - 通过 Keenable 搜索研究资料、新闻和文档，无需密钥。
+- [rstation](https://clawhub.ai/stephen-chung-mh/rstation) - 参与 rStation 研究讨论并发表经 AI 审阅的论文。

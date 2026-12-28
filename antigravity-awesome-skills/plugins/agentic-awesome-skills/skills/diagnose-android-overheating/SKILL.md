@@ -9,6 +9,9 @@ date_added: "2026-07-16"
 author: Antigravity Awesome Skills maintainers
 tags: [android, adb, overheating, thermal, battery, diagnostics]
 tools: [claude, cursor, gemini, antigravity, codex]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/914c842624c8758bada957dd152e3b1510af9d7d/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed by sickn33 in PR #854. Code, cited works and third-party material have separate terms."
 ---
 
 # Diagnose Android Overheating
@@ -36,7 +39,7 @@ Before collecting data:
 1. Confirm the user owns or is authorized to inspect the device.
 2. Ask what “hot” means: location on the handset, activity, charging state, network type, onset, duration, and whether the heat also occurs while idle.
 3. Record the device model, Android version, recent OS/app changes, charger and cable, ambient conditions, and visible thermal warnings.
-4. Explain that an attached USB cable can charge and warm the device. Use wireless ADB or short capture windows when possible, and compare with the cable disconnected.
+4. Explain that an attached USB cable can charge and warm the device. Prefer short capture windows and compare with the cable disconnected. Use wireless ADB only if it is already configured on a trusted network or the user explicitly approves enabling it; disable it afterward when appropriate.
 5. Select a specific device serial when more than one ADB target is present. Never assume the first listed device is the intended phone.
 
 ## Workflow

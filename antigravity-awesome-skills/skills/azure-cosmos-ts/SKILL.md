@@ -4,6 +4,9 @@ description: Azure Cosmos DB JavaScript/TypeScript SDK (@azure/cosmos) for data 
 risk: critical
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE"
+license_attribution: "Adapted for AAS from microsoft/skills (.github/skills/azure-cosmos-ts/SKILL.md)."
 ---
 
 # @azure/cosmos (TypeScript/JavaScript)
@@ -74,6 +77,8 @@ CosmosClient
 ```
 
 ## Core Operations
+
+Confirm account/database/container, tenant-bound authorization and write/delete scope first. Partition keys are routing, not authorization. Bound query pages, RU cost, retries and runtime; fetchAll may be unbounded. Bulk operations are not an all-or-nothing transaction: inspect each response/error and retry only eligible failed items with idempotency/concurrency checks. Pin SDK versions and verify examples against [Microsoft SDK docs](https://learn.microsoft.com/en-us/javascript/api/overview/azure/cosmos-readme).
 
 ### Database & Container Setup
 
@@ -268,10 +273,11 @@ const operations: OperationInput[] = [
 const response = await container.items.executeBulkOperations(operations);
 
 response.forEach((result, index) => {
-  if (result.statusCode >= 200 && result.statusCode < 300) {
+  const statusCode = result.response?.statusCode;
+  if (!result.error && statusCode !== undefined && statusCode >= 200 && statusCode < 300) {
     console.log(`Operation ${index} succeeded`);
   } else {
-    console.error(`Operation ${index} failed: ${result.statusCode}`);
+    console.error(`Operation ${index} failed: ${statusCode ?? result.error?.code ?? "unknown"}`);
   }
 });
 ```
@@ -472,7 +478,7 @@ export class ProductService {
 | `@azure/identity` | Authentication | `npm install @azure/identity` |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the TypeScript guide to work directly with Cosmos DB containers, items and partition-aware queries.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

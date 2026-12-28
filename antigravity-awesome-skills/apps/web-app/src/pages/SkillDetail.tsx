@@ -1,18 +1,27 @@
-import { useState, useEffect, useMemo, lazy, Suspense } from 'react';
-import { useParams, Link } from 'react-router';
+import { SkillAnswer, SkillComparison } from '../utils/skillAnswers.js';
+import { skillLinks } from '../utils/topicLinks.js';
+import bundleManifest from '../../../../data/editorial-bundles.json';
+import { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
+import { useParams, useLocation, Link } from 'react-router';
 import { SkillStarButton } from '../components/SkillStarButton';
 import { Icon } from '../components/ui/Icon';
 import { useSkills } from '../context/SkillContext';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { useSkillShortlist } from '../hooks/useSkillShortlist';
-import { buildSkillFallbackMeta, buildSkillMeta, selectTopSkills, toIndexableRoutePath } from '../utils/seo';
+import { categoryLabel, technologyLabel } from '../utils/catalogCategories';
+import { buildSkillFallbackMeta, buildSkillNotFoundMeta, buildSkillMeta, toIndexableRoutePath } from '../utils/seo';
+import { remarkSkillReferences, reviewedTargets } from '../utils/skillReferences.js';
 import { getSkillMarkdownCandidateUrls } from '../utils/publicAssetUrls';
 import { getRelatedSeoLandingPagesForSkill } from '../data/seoLandingPages';
-import { getSkillHeadings, remarkSkillHeadings, skillMarkdownUrl } from '../utils/skillMarkdown';
-import { catalogVersion, skillBundleUrl } from '../utils/catalogRelease';
+import { getSkillNavigation, remarkSkillHeadings, skillMarkdownUrl } from '../utils/skillMarkdown';
+import { catalogVersion, skillBundleUrl, webSkillCommit } from '../utils/catalogRelease';
+import { catalogNavigationState, catalogReturnTo } from '../utils/catalogNavigation';
+import { buildSimilarSkills, relatedTask } from '../utils/similarSkills.js';
+import { exampleForSkill } from '../utils/skillDescription.js';
 import { SkillRequirements } from '../components/SkillRequirements';
+import { RepositoryInstall } from '../components/RepositoryInstall';
 import remarkGfm from 'remark-gfm';
-import rehypeHighlight from 'rehype-highlight';
+import { rehypeBoundedHighlight } from '../utils/rehypeBoundedHighlight';
 
 // Lazy load heavy markdown component
 const Markdown = lazy(() => import('react-markdown'));
@@ -86,67 +95,86 @@ interface RouteParams {
 
 export function SkillDetail(): React.ReactElement {
   const { id } = useParams<RouteParams>();
-  const { skills, stars, loading: contextLoading } = useSkills();
+  return <SkillContent key={id} id={id} />;
+}
+
+// A direct link can load before the lazy Markdown renderer is ready.
+// Mount alongside the resolved text so the section exists before scrolling.
+function SkillSectionJump() {
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (!hash) return;
+    try {
+      document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView?.();
+    } catch { /* An invalid URL fragment has no in-page target. */ }
+  }, [hash]);
+  return null;
+}
+
+function SkillContent({ id }: { id?: string }): React.ReactElement {
+  const location = useLocation();
+  const backToCatalog = catalogReturnTo(location.state);
+  const { skills, stars, loading: contextLoading, error: catalogError, refreshSkills } = useSkills();
   const [content, setContent] = useState('');
   const [contentLoading, setContentLoading] = useState(true);
   const [copied, setCopied] = useState(false);
   const [copiedFull, setCopiedFull] = useState(false);
-  const [copyError, setCopyError] = useState('');
+  const copyTimers = useRef<Partial<Record<'prompt' | 'full', ReturnType<typeof setTimeout>>>>({});
+  const mounted = useRef(false);
+  const [copyFallback, setCopyFallback] = useState('');
+  const manualCopy = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    if (copyFallback) {
+      manualCopy.current?.focus();
+      manualCopy.current?.select();
+    }
+  }, [copyFallback]);
   const [error, setError] = useState<string | null>(null);
   const [customContext, setCustomContext] = useState('');
   const [retryToken, setRetryToken] = useState(0);
   const skill = useMemo(() => skills.find(s => s.id === id), [skills, id]);
-  const { ids: shortlistIds, toggle: toggleShortlist } = useSkillShortlist();
-
-  const topPrioritySkills = useMemo(() => selectTopSkills(skills), [skills]);
-  const topPrioritySkillSet = useMemo(() => new Set(topPrioritySkills.map(topSkill => topSkill.id)), [topPrioritySkills]);
+  const { ids: shortlistIds, toggle: toggleShortlist, saveError } = useSkillShortlist();
 
   const canonicalPath = useMemo(() => {
     const safeId = id ? id : 'skill';
     return `/skill/${encodeURIComponent(safeId)}`;
   }, [id]);
 
-  const isPriority = useMemo(() => {
-    if (!skill) {
-      return false;
-    }
-
-    return topPrioritySkillSet.has(skill.id);
-  }, [skill, topPrioritySkillSet]);
-
   usePageMeta(
     useMemo(() => {
       if (!skill) {
-        return buildSkillFallbackMeta(id || 'skill');
+        return !contextLoading && !catalogError
+          ? buildSkillNotFoundMeta(id || 'skill')
+          : buildSkillFallbackMeta(id || 'skill');
       }
 
-      return buildSkillMeta(skill, isPriority, canonicalPath);
-    }, [id, skill, isPriority, canonicalPath])
+      return buildSkillMeta(skill, canonicalPath);
+    }, [id, skill, canonicalPath, contextLoading, catalogError])
   );
 
   const communityCount = useMemo(() => (id ? stars[id] || 0 : 0), [stars, id]);
   const { frontmatter, body: markdownBody } = useMemo(() => splitFrontmatter(content), [content]);
   const frontmatterRows = useMemo(() => parseFrontmatterRows(frontmatter), [frontmatter]);
-  const headingLinks = useMemo(() => getSkillHeadings(markdownBody), [markdownBody]);
+  const catalogIds = useMemo(() => new Set(skills.map(entry => entry.id)), [skills]);
+  const references = useMemo(() => ({
+    source: skill?.id || '',
+    catalog: reviewedTargets(skill?.id || '', catalogIds),
+    base: new URL('skill/', document.querySelector('base')?.href || new URL(import.meta.env.BASE_URL, window.location.origin)).href,
+  }), [skill, catalogIds]);
+  const { headings: headingLinks } = useMemo(
+    () => getSkillNavigation(markdownBody, references), [markdownBody, references],
+  );
+  const companionLinks = skill ? skillLinks(bundleManifest.bundles, skill) : [];
   const relatedTopicPages = useMemo(
     () => skill ? getRelatedSeoLandingPagesForSkill(skill) : [],
     [skill],
   );
-  const recommendedSkills = useMemo(() => {
-    if (!skill) return [];
-    const tags = new Set(skill.tags || []);
-    return skills
-      .filter((candidate) => candidate.id !== skill.id)
-      .map((candidate) => ({
-        skill: candidate,
-        score: (candidate.category === skill.category ? 2 : 0)
-          + (candidate.tags || []).filter((tag) => tags.has(tag)).length,
-      }))
-      .filter((candidate) => candidate.score > 0)
-      .sort((a, b) => b.score - a.score || a.skill.name.localeCompare(b.skill.name))
-      .slice(0, 3)
-      .map((candidate) => candidate.skill);
-  }, [skill, skills]);
+  const findSimilar = useMemo(() => buildSimilarSkills(skills), [skills]);
+  const recommendedSkills = useMemo(
+    () => skill ? findSimilar(skill.id, references.catalog) : [], [skill, references, findSimilar],
+  );
+  const alternative = skill && relatedTask(skill.id, catalogIds);
+  const example = skill && exampleForSkill(skill.id);
 
   useEffect(() => {
     if (contextLoading || !skill) return;
@@ -199,16 +227,37 @@ export function SkillDetail(): React.ReactElement {
     return () => { active = false; };
   }, [skill, contextLoading, retryToken]);
 
-  const copyText = async (text: string, markCopied: (value: boolean) => void) => {
-    setCopyError('');
+  useEffect(() => {
+    const timers = copyTimers.current;
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      clearTimeout(timers.prompt);
+      clearTimeout(timers.full);
+    };
+  }, []);
+
+  const copyText = async (text: string, markCopied: (value: boolean) => void, kind: 'prompt' | 'full') => {
+    setCopyFallback('');
     markCopied(false);
     try {
       await navigator.clipboard.writeText(text);
-      markCopied(true);
-      setTimeout(() => markCopied(false), 2000);
     } catch {
-      setCopyError('Clipboard unavailable. Select and copy the text directly from this page.');
+      if (mounted.current) {
+        setCopyFallback(text);
+      }
+      return;
     }
+
+    if (!mounted.current) return;
+
+    const timers = copyTimers.current;
+    clearTimeout(timers[kind]);
+    markCopied(true);
+    timers[kind] = setTimeout(() => {
+      delete timers[kind];
+      if (mounted.current) markCopied(false);
+    }, 2000);
   };
 
   const copyToClipboard = () => {
@@ -219,26 +268,45 @@ export function SkillDetail(): React.ReactElement {
       ? `${basePrompt}\n\nContext:\n${customContext}`
       : basePrompt;
 
-    void copyText(finalPrompt, setCopied);
+    void copyText(finalPrompt, setCopied, 'prompt');
   };
 
   const copyFullToClipboard = () => {
-    const finalPrompt = customContext.trim()
-      ? `${content}\n\nContext:\n${customContext}`
-      : content;
-
-    void copyText(finalPrompt, setCopiedFull);
+    void copyText(content, setCopiedFull, 'full');
   };
 
   if (!contextLoading && !skill) {
+    // Removed Office bundles have no equivalent replacement. Offer a
+    // search for the format, while keeping the original URL a real 404.
+    const format = !catalogError && (id === 'pptx-official' || id === 'docx-official')
+      ? id.slice(0, 4)
+      : '';
     return (
       <div className="relative flex min-h-[55vh] flex-col items-center justify-center overflow-hidden rounded-2xl border border-slate-200/80 bg-white px-4 text-center shadow-sm dark:border-slate-800 dark:bg-slate-950">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(99,102,241,0.12),transparent_52%)] dark:bg-[radial-gradient(circle_at_top,rgba(99,102,241,0.22),transparent_55%)]" />
         <div className="relative">
-          <h2 className="mb-2 text-xl font-bold text-slate-900 dark:text-slate-100">Error Loading Skill</h2>
-          <p className="text-slate-600 dark:text-slate-400">Skill not found in registry.</p>
+          <h1 className="mb-2 text-xl font-bold text-slate-900 dark:text-slate-100">
+            {catalogError ? 'Error Loading Skill' : 'Skill not found'}
+          </h1>
+          {format ? (
+            <p className="text-slate-600 dark:text-slate-400">
+              This skill was removed from the catalog.{' '}
+              <Link className="underline underline-offset-4" to={`/core/?q=${format}`}>
+                Find other {format.toUpperCase()} skills
+              </Link>
+            </p>
+          ) : (
+            <p className="text-slate-600 dark:text-slate-400">
+              {catalogError ? 'The catalog could not be loaded. Please try again.' : 'Check the skill ID or search the catalog for a similar task.'}
+            </p>
+          )}
+          {catalogError && (
+            <button type="button" onClick={() => void refreshSkills()} className="mt-5 inline-flex rounded-full bg-teal-600 px-4 py-2 text-sm font-semibold text-white">
+              Retry loading catalog
+            </button>
+          )}
           <Link
-            to="/core"
+            to={backToCatalog}
             className="mt-5 inline-flex items-center rounded-full border border-slate-300/80 px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:border-teal-300 hover:text-teal-600 dark:border-slate-700 dark:text-slate-300 dark:hover:border-teal-500 dark:hover:text-teal-300"
           >
             Back to Catalog
@@ -265,13 +333,14 @@ export function SkillDetail(): React.ReactElement {
         <Icon name="alertTriangle" size={48} className="mx-auto mb-4 h-12 w-12 text-red-500" />
         <h2 className="mb-2 text-2xl font-bold text-slate-900 dark:text-white">Failed to Load Content</h2>
         <p className="text-slate-500 mt-2">{error || 'Skill details could not be loaded.'}</p>
+        {skill && <RepositoryInstall skill={skill} />}
         <button
           onClick={() => setRetryToken((value) => value + 1)}
           className="mt-6 inline-flex items-center justify-center rounded-full bg-teal-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-teal-700"
         >
           Retry loading content
         </button>
-        <Link to="/core" className="mt-8 inline-flex items-center font-medium text-teal-600 hover:underline">
+        <Link to={backToCatalog} className="mt-8 inline-flex items-center font-medium text-teal-600 hover:underline">
           <Icon name="arrowLeft" size={16} className="mr-2 h-4 w-4" /> Back to Catalog
         </Link>
       </div>
@@ -281,11 +350,9 @@ export function SkillDetail(): React.ReactElement {
   return (
     <div className="skill-detail">
       <div className="skill-detail__hero">
-        <div className="pointer-events-none absolute -right-16 -top-16 h-44 w-44 rounded-full bg-teal-300/20 blur-3xl dark:bg-teal-500/20" />
-        <div className="pointer-events-none absolute -bottom-24 -left-20 h-56 w-56 rounded-full bg-slate-300/20 blur-3xl dark:bg-slate-600/20" />
 
         <Link
-          to="/core"
+          to={backToCatalog}
           className="group relative mb-5 inline-flex items-center text-sm font-medium text-slate-600 transition-colors hover:text-teal-600 dark:text-slate-300 dark:hover:text-teal-300"
         >
           <Icon name="arrowLeft" size={16} className="mr-1 h-4 w-4 transform transition-transform group-hover:-translate-x-1" />
@@ -294,10 +361,16 @@ export function SkillDetail(): React.ReactElement {
 
         <div className="skill-detail__summary">
           <div className="flex-1">
-            <div className="mb-2 flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-teal-100 px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide text-teal-700 dark:bg-teal-900/50 dark:text-teal-300">
-                {skill.category}
-              </span>
+            <div className="skill-detail__meta">
+              <Link to={`/core/?category=${encodeURIComponent(skill.category)}`}
+                className="rounded-full bg-teal-100 px-2.5 py-0.5 text-xs font-medium text-teal-700 hover:underline dark:bg-teal-900/50 dark:text-teal-300">
+                {categoryLabel(skill.category)}
+              </Link>
+              {skill.technologies?.map((technology) => (
+                <Link key={technology} className="text-xs underline underline-offset-4" to={`/core/?technology=${encodeURIComponent(technology)}`}>
+                  {technologyLabel(technology)}
+                </Link>
+              ))}
               {skill.source && (
                 <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
                   {skill.source}
@@ -309,18 +382,20 @@ export function SkillDetail(): React.ReactElement {
                 </span>
               )}
             </div>
-            <div className="flex items-center gap-3">
+            <div className="skill-detail__title">
               <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
                 @{skill.name}
               </h1>
               <SkillStarButton skillId={skill.id} communityCount={communityCount} variant="compact" />
             </div>
-            <p className="mt-3 max-w-3xl text-base leading-relaxed text-slate-600 dark:text-slate-300 sm:text-lg">
-              {skill.description}
-            </p>
+            <SkillAnswer skill={skill} />
+            {alternative && <p><Link className="mt-3 inline-block underline underline-offset-4" to={`/skill/${alternative.id}/`} state={catalogNavigationState(location)}>{alternative.label}</Link></p>}
+            {example && (
+              <Link className="mt-3 inline-block underline underline-offset-4" to={example.path}>{example.label}</Link>
+            )}
           </div>
 
-          <div className="flex flex-col gap-2 sm:flex-row">
+          <div className="skill-detail__actions">
             <button
               type="button"
               onClick={() => skill && toggleShortlist(skill.id)}
@@ -328,7 +403,7 @@ export function SkillDetail(): React.ReactElement {
               className="flex min-w-[148px] items-center justify-center space-x-2 rounded-full border border-teal-700 px-4 py-2.5 font-medium text-teal-800 transition-colors hover:bg-teal-50 dark:border-teal-400 dark:text-teal-200 dark:hover:bg-teal-950/40"
             >
               <Icon name="check" size={16} />
-              <span>{skill && shortlistIds.includes(skill.id) ? 'In Shortlist' : 'Add to Shortlist'}</span>
+              <span>{skill && shortlistIds.includes(skill.id) ? 'Remove from shortlist' : 'Add to Shortlist'}</span>
             </button>
             <button
               onClick={copyToClipboard}
@@ -337,7 +412,7 @@ export function SkillDetail(): React.ReactElement {
               {copied
                 ? <Icon name="check" size={16} className="h-4 w-4 text-green-600 dark:text-green-400" />
                 : <Icon name="copy" size={16} className="h-4 w-4" />}
-              <span>{copied ? 'Copied!' : 'Copy @Skill'}</span>
+              <span aria-live="polite">{copied ? 'Copied!' : 'Copy prompt'}</span>
             </button>
             <button
               onClick={copyFullToClipboard}
@@ -346,18 +421,19 @@ export function SkillDetail(): React.ReactElement {
               {copiedFull
                 ? <Icon name="check" size={16} className="h-4 w-4 text-green-400" />
                 : <Icon name="fileCode" size={16} className="h-4 w-4" />}
-              <span>{copiedFull ? 'Copied Content!' : 'Copy Full Content'}</span>
+              <span aria-live="polite">{copiedFull ? 'Copied SKILL.md!' : 'Copy SKILL.md'}</span>
             </button>
           </div>
         </div>
 
+        {saveError && <p role="alert">{saveError}</p>}
         <div className="skill-detail__install-and-context">
           <div className="mb-4 border border-slate-300 bg-slate-50/70 p-4 dark:border-slate-700 dark:bg-slate-900">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
               Canonical skill ID
             </p>
             <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-              Give this exact ID to your agent when it selects an AAS Core stack, or use it when reviewing a proposed stack. Workbench reviews completed stack and plan artifacts; it does not compose or install them.
+              Give this ID to your agent for an <Link className="underline underline-offset-4" to="/aas-core/#connect">AAS Core selection</Link>. If the official plugin only lists the skill, review its GitHub files separately. Workbench reviews completed stack and plan artifacts.
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-3">
               <code className="inline-block border border-slate-800 bg-slate-900 px-3 py-2 font-mono text-sm text-slate-50">
@@ -367,17 +443,24 @@ export function SkillDetail(): React.ReactElement {
                 to={toIndexableRoutePath('/workbench')}
                 className="inline-flex items-center border border-teal-700 px-3 py-2 text-sm font-semibold text-teal-800 transition-colors hover:bg-teal-50 dark:border-teal-400 dark:text-teal-200 dark:hover:bg-teal-950/40"
               >
-                Review Core artifacts
+                Review a stack in Workbench
               </Link>
             </div>
           </div>
 
-          {copyError ? <p role="alert">{copyError}</p> : null}
+          <RepositoryInstall skill={skill} />
+          {shortlistIds.includes(skill.id) && <Link className="mb-4 inline-block underline underline-offset-4" to="/core/?scope=shortlist#shortlist-review">
+            Review my shortlist ({shortlistIds.length})
+          </Link>}
+          {copyFallback && <div>
+            <p role="alert">Clipboard unavailable. Select and copy the text below.</p>
+            <textarea className="w-full" aria-label="Text to copy" rows={4} readOnly ref={manualCopy} value={copyFallback} />
+          </div>}
           <label htmlFor="context" className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
             Interactive Prompt Builder (Optional)
           </label>
           <p className="mb-3 text-xs text-slate-500 dark:text-slate-400">
-            Add specific details below (e.g. &quot;Use React 19 and Tailwind&quot;). Both copy buttons above will attach your context.
+            Add specific details below (e.g. &quot;Use React 19 and Tailwind&quot;). Copy prompt includes your task and the skill name. Copy SKILL.md copies the original file only.
           </p>
           <textarea
             id="context"
@@ -385,82 +468,22 @@ export function SkillDetail(): React.ReactElement {
             className="w-full resize-y rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition-all placeholder:text-slate-400 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
             placeholder="Type your specific task requirements here..."
             value={customContext}
-            onChange={(e) => setCustomContext(e.target.value)}
+            onChange={(e) => { setCustomContext(e.target.value); setCopied(false); setCopyFallback(''); }}
           />
           <section className="skill-requirements-panel" aria-label="Setup and provenance">
             <h2>Before you use this skill</h2>
             <SkillRequirements skill={skill} />
-            <a href={skillBundleUrl(skill.path)}>Browse all skill files · v{catalogVersion}</a>
-            <p>Copy Full Content includes SKILL.md only. Linked scripts, templates, and references open in the same repository release.</p>
+            <a href={skillBundleUrl(skill.path)}>Browse all skill files · {webSkillCommit(skill.path)?.slice(0, 7) ?? 'v' + catalogVersion}</a>
+            <p>Copy SKILL.md includes the original file only, without your optional prompt context. Bundled files open at the source revision shown above.</p>
           </section>
         </div>
       </div>
-
-      {relatedTopicPages.length > 0 && (
-        <section className="skill-detail__related">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
-            Related topic guides
-          </p>
-          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-            <div>
-              <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-                Place @{skill.name} in the larger AAS catalog
-              </h2>
-              <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                These entry points connect this skill to installable agentic skills, the GitHub repository, and focused plugin packs.
-              </p>
-            </div>
-            <Link
-              to={toIndexableRoutePath('/topics/github-ai-skills-repository')}
-              className="inline-flex items-center justify-center rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
-            >
-              GitHub skills guide
-            </Link>
-          </div>
-          <div className="mt-5 grid gap-3 md:grid-cols-3">
-            {relatedTopicPages.map((page) => (
-              <Link
-                key={page.slug}
-                to={toIndexableRoutePath(`/topics/${page.slug}`)}
-                className="rounded-xl border border-slate-200 bg-gradient-to-br from-white to-slate-50 p-4 transition-colors hover:border-slate-400 dark:border-slate-800 dark:from-slate-950 dark:to-slate-900 dark:hover:border-slate-600"
-              >
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
-                  {page.eyebrow}
-                </p>
-                <h3 className="mt-2 text-base font-semibold text-slate-900 dark:text-slate-100">
-                  {page.h1}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                  {page.primaryIntent}
-                </p>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {recommendedSkills.length > 0 && (
-        <section className="skill-detail__related" aria-labelledby="related-skills-title">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">Suggested next</p>
-          <h2 id="related-skills-title" className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">Similar skills to consider</h2>
-          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">Suggestions are based on shared catalog category and tags, not a claim that one skill replaces another.</p>
-          <div className="mt-5 grid gap-3 md:grid-cols-3">
-            {recommendedSkills.map((recommended) => (
-              <Link key={recommended.id} to={toIndexableRoutePath(`/skill/${recommended.id}`)} className="rounded-xl border border-slate-200 bg-gradient-to-br from-white to-slate-50 p-4 transition-colors hover:border-slate-400 dark:border-slate-800 dark:from-slate-950 dark:to-slate-900 dark:hover:border-slate-600">
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-teal-700 dark:text-teal-300">{recommended.category}</p>
-                <h3 className="mt-2 text-base font-semibold text-slate-900 dark:text-slate-100">@{recommended.name}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{recommended.description}</p>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
 
       <div className="skill-detail__reading">
         <article className="skill-detail__article">
           {frontmatterRows.length > 0 && (
             <div className="mb-6">
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+              <p className="mb-2 text-xs font-medium text-slate-500 dark:text-slate-400">
                 Skill Metadata
               </p>
               <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
@@ -497,12 +520,13 @@ export function SkillDetail(): React.ReactElement {
           <div className="markdown-body" style={{ backgroundColor: 'transparent' }}>
             <Suspense fallback={<div className="h-24 animate-pulse rounded-lg bg-slate-100 dark:bg-slate-800"></div>}>
               <Markdown
-                remarkPlugins={[remarkGfm, remarkSkillHeadings]}
-                rehypePlugins={[rehypeHighlight]}
+                remarkPlugins={[remarkGfm, remarkSkillHeadings, [remarkSkillReferences, references]]}
+                rehypePlugins={[rehypeBoundedHighlight]}
                 urlTransform={(url, key) => skillMarkdownUrl(url, key, skill.path, window.location.href)}
               >
                 {markdownBody}
               </Markdown>
+              <SkillSectionJump />
             </Suspense>
           </div>
         </article>
@@ -515,13 +539,70 @@ export function SkillDetail(): React.ReactElement {
           ) : <p>Skill documentation</p>}
           <dl>
             <div><dt>Canonical ID</dt><dd>{skill.id}</dd></div>
-            <div><dt>Category</dt><dd>{skill.category}</dd></div>
+            <div><dt>Category</dt><dd>{categoryLabel(skill.category)}</dd></div>
             <div><dt>Risk</dt><dd>{skill.risk || 'unknown'}</dd></div>
             {skill.source && <div><dt>Source</dt><dd>{skill.source}</dd></div>}
             {skill.date_added && <div><dt>Added</dt><dd>{skill.date_added}</dd></div>}
           </dl>
         </aside>
       </div>
+      {companionLinks.length > 0 && (
+        <nav className="skill-detail__related" aria-label="Packs and guides for this skill">
+          <h2 className="text-xl font-semibold">Packs and guides for this skill</h2>
+          <ul className="mt-3 flex flex-wrap gap-4">
+            {companionLinks.map(link => <li key={link.to}><Link className="underline underline-offset-4" to={link.to}>{link.label}</Link></li>)}
+          </ul>
+        </nav>
+      )}
+      {relatedTopicPages.length > 0 && (
+        <section className="skill-detail__related">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
+            Related topic guides
+          </p>
+          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            <div>
+              <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+                Place @{skill.name} in the larger AAS catalog
+              </h2>
+              <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                Check the project source, compare packs or find another skill for the same task.
+              </p>
+            </div>
+            <Link
+              to="/plugins/"
+              className="inline-flex items-center justify-center rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+            >
+              Browse packs
+            </Link>
+          </div>
+          <div className="mt-5 grid gap-3 md:grid-cols-3">
+            {relatedTopicPages.map((page) => (
+              <Link
+                key={page.slug}
+                to={toIndexableRoutePath(`/topics/${page.slug}`)}
+                className="rounded-xl border border-slate-200 bg-gradient-to-br from-white to-slate-50 p-4 transition-colors hover:border-slate-400 dark:border-slate-800 dark:from-slate-950 dark:to-slate-900 dark:hover:border-slate-600"
+              >
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
+                  {page.eyebrow}
+                </p>
+                <h3 className="mt-2 text-base font-semibold text-slate-900 dark:text-slate-100">
+                  {page.h1}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                  {page.summary}
+                </p>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <SkillComparison skill={skill} alternatives={recommendedSkills} renderLink={entry => (
+        <Link to={toIndexableRoutePath(`/skill/${encodeURIComponent(entry.id)}`)} state={catalogNavigationState(location)}>
+          @{entry.name}
+        </Link>
+      )} />
+
     </div>
   );
 }

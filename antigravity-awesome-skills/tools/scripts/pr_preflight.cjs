@@ -1,11 +1,20 @@
 #!/usr/bin/env node
 
 const fs = require("fs");
+const { evaluateAdmission, admissionMessage } = require("../lib/contribution-admission");
+const { buildContributorReport, formatContributorReport } = require("../lib/contributor-report");
+const { classifyImpact } = require("../lib/maintenance-impact");
+const { resolveLicenseContents } = require("../lib/skill-license");
 const path = require("path");
+const { isolatedCheckoutArgs } = require("./isolated_checkout.cjs");
+const os = require("os");
 const { spawnSync } = require("child_process");
 const sanitizeFilename = require("sanitize-filename");
+const { resolveCommandInvocation } = require("./release_workflow.js");
 
 const { resolveBlobSizes } = require("../lib/git-blob-sizes");
+const { resolveCodexMarketplaceHotfix } = require("../lib/codex-marketplace-hotfix");
+const { resolveMirrorLockfileRepairs } = require("../lib/mirror-lockfile-repair");
 const { findProjectRoot } = require("../lib/project-root");
 const { parseRawDiff } = require("../lib/git-raw-diff");
 const {
@@ -15,6 +24,7 @@ const {
   getDirectDerivedChanges,
   hasIssueLink,
   hasQualityChecklist,
+  isCoreBundleLedger,
   loadWorkflowContract,
   normalizeRepoPath,
   requiresReferencesValidation,
@@ -26,6 +36,9 @@ function parseArgs(argv) {
     base: null,
     head: "HEAD",
     eventPath: null,
+    contributor: false,
+    bodyFile: null,
+    checkSubmission: false,
     checkPolicy: false,
     checkForkSafety: false,
     noRun: false,
@@ -36,6 +49,7 @@ function parseArgs(argv) {
 
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
+    if (["--repo", "--base", "--head", "--event-path", "--body-file"].includes(arg) && (!argv[index+1] || argv[index+1].startsWith("--"))) throw new Error(`Missing value for ${arg}`);
     if (arg === "--repo") {
       args.repo = argv[index + 1] || null;
       index += 1;
@@ -48,6 +62,13 @@ function parseArgs(argv) {
     } else if (arg === "--event-path") {
       args.eventPath = argv[index + 1];
       index += 1;
+    } else if (arg === "--body-file") {
+      args.bodyFile = argv[++index];
+      if (!args.bodyFile || args.bodyFile.startsWith("--")) throw new Error("--body-file requires a path");
+    } else if (arg === "--check-submission") {
+      args.checkSubmission = true;
+    } else if (arg === "--contributor") {
+      args.contributor = true;
     } else if (arg === "--check-policy") {
       args.checkPolicy = true;
     } else if (arg === "--check-fork-safety") {
@@ -60,9 +81,13 @@ function parseArgs(argv) {
       args.writeStepSummary = true;
     } else if (arg === "--json") {
       args.json = true;
-    }
+    } else { throw new Error(`Unknown preflight option: ${arg}`); }
   }
 
+  if (args.bodyFile && args.eventPath) throw new Error("Use either --body-file or --event-path, not both.");
+  if (args.contributor && !args.base) {
+    throw new Error("--contributor requires --base upstream/main (fetch the official upstream main first).");
+  }
   return args;
 }
 
@@ -72,13 +97,16 @@ function safeUserPath(pathValue, baseDir = process.cwd()) {
   }
 
   const root = path.resolve(baseDir);
-  const segments = String(pathValue || "").split(/[\\/]+/).filter(Boolean).map((segment) => {
-    const sanitized = sanitizeFilename(segment);
-    if (sanitized !== segment || !sanitized) {
-      throw new Error(`Unsafe path segment: ${segment}`);
-    }
-    return sanitized;
-  });
+  const segments = String(pathValue || "")
+    .split(/[\\/]+/)
+    .filter(Boolean)
+    .map((segment) => {
+      const sanitized = sanitizeFilename(segment);
+      if (sanitized !== segment || !sanitized) {
+        throw new Error(`Unsafe path segment: ${segment}`);
+      }
+      return sanitized;
+    });
   const target = path.resolve(root, ...segments);
   const rel = path.relative(root, target);
   if (rel.startsWith("..") || path.isAbsolute(rel)) {
@@ -100,27 +128,12 @@ function runGit(args, options = {}) {
 
   if (typeof result.status !== "number" || result.status !== 0) {
     const stderr = options.capture ? result.stderr.trim() : "";
-    throw new Error(stderr || `git ${args.join(" ")} failed with status ${result.status}`);
+    throw new Error(
+      stderr || `git ${args.join(" ")} failed with status ${result.status}`,
+    );
   }
 
   return options.capture ? result.stdout.trim() : "";
-}
-
-function runCommand(command, args, cwd) {
-  console.log(`[pr:preflight] ${command} ${args.join(" ")}`);
-  const result = spawnSync(command, args, {
-    cwd,
-    stdio: "inherit",
-    shell: process.platform === "win32",
-  });
-
-  if (result.error) {
-    throw result.error;
-  }
-
-  if (typeof result.status !== "number" || result.status !== 0) {
-    process.exit(result.status || 1);
-  }
 }
 
 function resolveBaseRef(projectRoot) {
@@ -144,7 +157,16 @@ function getChangeRecords(projectRoot, baseRef, headRef) {
 
   const result = spawnSync(
     "git",
-    ["diff", "--raw", "--no-abbrev", "-z", "-M", "--find-copies-harder", `${baseRef}...${headRef}`, "--"],
+    [
+      "diff",
+      "--raw",
+      "--no-abbrev",
+      "-z",
+      "-M",
+      "--find-copies-harder",
+      `${baseRef}...${headRef}`,
+      "--",
+    ],
     {
       cwd: projectRoot,
       encoding: null,
@@ -154,23 +176,35 @@ function getChangeRecords(projectRoot, baseRef, headRef) {
   );
   if (result.error) throw result.error;
   if (typeof result.status !== "number" || result.status !== 0) {
-    const stderr = Buffer.isBuffer(result.stderr) ? result.stderr.toString("utf8").trim() : "";
+    const stderr = Buffer.isBuffer(result.stderr)
+      ? result.stderr.toString("utf8").trim()
+      : "";
     throw new Error(stderr || `git diff failed with status ${result.status}`);
   }
   return parseRawDiff(result.stdout, { allowEmpty: true });
 }
 
 function getChangedFiles(projectRoot, baseRef, headRef) {
-  return changedFilesFromRecords(getChangeRecords(projectRoot, baseRef, headRef));
+  return changedFilesFromRecords(
+    getChangeRecords(projectRoot, baseRef, headRef),
+  );
 }
 
 function changedFilesFromRecords(records) {
   // A copy reads its origin without changing it. Renames still modify both
   // paths, and the independent fork-safety classifier retains the raw records.
-  return [...new Set(records.flatMap((record) => record.status === "C"
-    ? [record.new_path] : [record.old_path, record.new_path])
-    .filter(Boolean)
-    .map(normalizeRepoPath))];
+  return [
+    ...new Set(
+      records
+        .flatMap((record) =>
+          record.status === "C"
+            ? [record.new_path]
+            : [record.old_path, record.new_path],
+        )
+        .filter(Boolean)
+        .map(normalizeRepoPath),
+    ),
+  ];
 }
 
 function loadPullRequestEvent(eventPath) {
@@ -182,14 +216,26 @@ function loadPullRequestEvent(eventPath) {
   return JSON.parse(rawEvent).pull_request || null;
 }
 
-const { resolveReviewedSkillRoots, resolveReviewedSupportPaths } = require("../lib/reviewed-fork-skills");
+const {
+  resolveReviewedSkillRoots,
+  resolveReviewedSupportPaths,
+} = require("../lib/reviewed-fork-skills");
 
 function evaluateForkSafety(projectRoot, changeRecords, pullRequest) {
   if (!pullRequest) {
-    return { applicable: false, approvalSafe: true, reasons: [], requiresHumanReview: false };
+    return {
+      applicable: false,
+      approvalSafe: true,
+      reasons: [],
+      requiresHumanReview: false,
+    };
   }
-  const headRepository = String(pullRequest?.head?.repo?.full_name || "").toLowerCase();
-  const baseRepository = String(pullRequest?.base?.repo?.full_name || "").toLowerCase();
+  const headRepository = String(
+    pullRequest?.head?.repo?.full_name || "",
+  ).toLowerCase();
+  const baseRepository = String(
+    pullRequest?.base?.repo?.full_name || "",
+  ).toLowerCase();
   if (!headRepository || !baseRepository) {
     return {
       applicable: true,
@@ -199,7 +245,19 @@ function evaluateForkSafety(projectRoot, changeRecords, pullRequest) {
     };
   }
   if (headRepository === baseRepository) {
-    return { applicable: false, approvalSafe: true, reasons: [], requiresHumanReview: false };
+    // Match merge:batch's owner identity check even for same-repository collaborators.
+    const author = String(pullRequest.user?.login || "").toLowerCase();
+    if (author !== baseRepository.split("/")[0] && changeRecords.some(record =>
+      isCoreBundleLedger(record.new_path) || (record.status !== "C" && isCoreBundleLedger(record.old_path))
+    )) {
+      return evaluateContributorSafety(projectRoot, changeRecords);
+    }
+    return {
+      applicable: false,
+      approvalSafe: true,
+      reasons: [],
+      requiresHumanReview: false,
+    };
   }
   if (Array.isArray(changeRecords) && changeRecords.length === 0) {
     return {
@@ -216,18 +274,39 @@ function evaluateForkSafety(projectRoot, changeRecords, pullRequest) {
   }
 
   const reviewedIdentity = {
-    pr: pullRequest.number, baseRepository: pullRequest.base.repo.full_name,
-    headRepository: pullRequest.head.repo.full_name, head: pullRequest.head.sha,
+    pr: pullRequest.number,
+    baseRepository: pullRequest.base.repo.full_name,
+    headRepository: pullRequest.head.repo.full_name,
+    head: pullRequest.head.sha,
   };
-  const reviewedSkillRoots = resolveReviewedSkillRoots(projectRoot, reviewedIdentity);
-  const reviewedSupportPaths = resolveReviewedSupportPaths(projectRoot, reviewedIdentity);
-  const policyOptions = { reviewedSkillRoots, reviewedSupportPaths };
-  const preliminary = classifyChangeRecords(changeRecords, { requireBlobSizes: false, ...policyOptions });
+  const reviewedSkillRoots = resolveReviewedSkillRoots(
+    projectRoot,
+    reviewedIdentity,
+  );
+  const reviewedSupportPaths = resolveReviewedSupportPaths(
+    projectRoot,
+    reviewedIdentity,
+  );
+  return evaluateContributorSafety(projectRoot, changeRecords, { reviewedSkillRoots, reviewedSupportPaths });
+}
+
+function evaluateContributorSafety(projectRoot, changeRecords, policyOptions = {}) {
+  const preliminary = classifyChangeRecords(changeRecords, {
+    requireBlobSizes: false,
+    ...policyOptions,
+  });
   if (!preliminary.approvalSafe) {
     return { applicable: true, ...preliminary };
   }
   const blobSizes = resolveBlobSizes(projectRoot, changeRecords);
-  return { applicable: true, ...classifyChangeRecords(changeRecords, { blobSizes, ...policyOptions }) };
+  return {
+    applicable: true,
+    ...classifyChangeRecords(changeRecords, {
+      blobSizes,
+      licenseContents: resolveLicenseContents(projectRoot, changeRecords),
+      ...policyOptions,
+    }),
+  };
 }
 
 function appendGithubOutput(result) {
@@ -249,6 +328,7 @@ function appendGithubOutput(result) {
     `fork_approval_safe=${String(result.forkSafety.approvalSafe)}`,
     `fork_safety_reasons=${JSON.stringify(result.forkSafety.reasons)}`,
     `impact_profile=${result.shadowImpact.profile}`,
+    `validation_profile=${result.validationImpact?.profile || "full"}`,
     `impact_reasons=${JSON.stringify(result.shadowImpact.reasons)}`,
   ];
 
@@ -264,7 +344,9 @@ function appendStepSummary(result) {
   const derivedSummary =
     result.directDerivedChanges.length === 0
       ? "none"
-      : result.directDerivedChanges.map((filePath) => `\`${filePath}\``).join(", ");
+      : result.directDerivedChanges
+          .map((filePath) => `\`${filePath}\``)
+          .join(", ");
 
   const lines = [
     "## PR Workflow Intake",
@@ -273,6 +355,8 @@ function appendStepSummary(result) {
     `- Categories: ${result.categories.length > 0 ? result.categories.map((category) => `\`${category}\``).join(", ") : "\`none\`"}`,
     `- Changed files: ${result.changedFiles.length}`,
     `- Direct derived-file edits: ${derivedSummary}`,
+    `- Codex marketplace hotfix files verified: ${result.marketplaceHotfixPaths?.length || 0}`,
+    `- Owner lockfile replicas verified: ${(result.mirrorLockfileRepairs || []).map(item => `\`${item.path}\``).join(", ") || "none"}`,
     `- \`validate:references\` required: ${result.requiresReferencesValidation ? "yes" : "no"}`,
     `- PR template checklist: ${result.prBody.hasQualityChecklist ? "present" : "missing"}`,
     `- Issue auto-close link: ${result.prBody.hasIssueLink ? "detected" : "not detected"}`,
@@ -282,40 +366,274 @@ function appendStepSummary(result) {
     "> Generated drift is reported separately in the artifact preview job and remains informational on pull requests.",
   ];
 
+  lines.push(formatContributorReport(buildContributorReport(result)));
   fs.appendFileSync(summaryPath, `${lines.join("\n")}\n`, "utf8");
 }
 
+function localCheckCommands(result, base, head) {
+  if (result.validationImpact) return [["maintenance:validate", ["--base", base, "--head", head]]];
+  return [
+    ["validate", []],
+    ...(result.requiresReferencesValidation
+      ? [["validate:references", []]]
+      : []),
+    ["security:docs", []],
+    ["check:readme-credits", ["--base", base, "--head", head]],
+    ["test", []],
+  ];
+}
+function prepareTestPreview(root, head, execute = spawnSync, generate = true) {
+  if (!/^[0-9a-f]{40}$/.test(head))
+    throw new Error("Preview requires an immutable head SHA");
+  const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "aas-preflight-"));
+  // The normal finally block does not run on process.exit or termination.
+  const signals = ["SIGHUP", "SIGINT", "SIGTERM"];
+  function cleanup() {
+    process.off("exit", cleanup);
+    for (const signal of signals) process.off(signal, terminate);
+    fs.rmSync(temporary, { recursive: true, force: true, maxRetries: 3 });
+  }
+  function terminate(signal) {
+    try {
+      cleanup();
+    } finally {
+      process.kill(process.pid, signal);
+    }
+  }
+  process.once("exit", cleanup);
+  for (const signal of signals) process.once(signal, terminate);
+  const output = [];
+  const started = Date.now();
+  try {
+    for (const [command, args, cwd] of [
+      ["git", ["clone", "--shared", "--no-checkout", root, temporary], root],
+      ["git", isolatedCheckoutArgs(head), temporary],
+      [
+        "npm",
+        [
+          "ci",
+          "--ignore-scripts",
+          "--audit=false",
+          "--cache",
+          path.join(temporary, ".tmp", "npm-cache"),
+        ],
+        temporary,
+      ],
+      ...(generate ? [["npm", ["run", "chain"], temporary],
+      ["npm", ["run", "sync:web-assets"], temporary]] : []),
+    ]) {
+      const invocation = resolveCommandInvocation(command, args);
+      const result = execute(invocation.command, invocation.args, {
+        cwd,
+        encoding: "utf8",
+        maxBuffer: 32 * 1024 * 1024,
+        timeout: 300000,
+        shell: false,
+      });
+      output.push(`${result.stdout || ""}${result.stderr || ""}`);
+      if (result.error || result.status !== 0)
+        throw new Error(
+          result.error?.message || `${command} preparation failed`,
+        );
+    }
+    return {
+      root: temporary,
+      cleanup,
+      preparation: {
+        script: "prepare-test-preview",
+        exitCode: 0,
+        elapsedMs: Date.now() - started,
+        output: output.join("\n"),
+      },
+    };
+  } catch (error) {
+    return {
+      root: null,
+      cleanup,
+      preparation: {
+        script: "prepare-test-preview",
+        exitCode: 1,
+        elapsedMs: Date.now() - started,
+        output: output.join("\n") + "\n" + error.message,
+      },
+    };
+  }
+}
+function runLocalChecks(
+  root,
+  result,
+  base,
+  head,
+  execute = spawnSync,
+  prepare = prepareTestPreview,
+) {
+  const checks = [];
+  for (const [script, extra] of localCheckCommands(result, base, head)) {
+    let preview = null;
+    try {
+      if (script === "test" || script === "maintenance:validate") {
+        preview = prepare(root, head, execute, script === "test");
+        checks.push(preview.preparation);
+        if (preview.preparation.exitCode !== 0) {
+          checks.push({
+            script: "test",
+            exitCode: 1,
+            skipped: true,
+            output: "Test preview preparation failed; tests were not run.",
+          });
+          continue;
+        }
+      }
+      const started = Date.now();
+      const invocation = resolveCommandInvocation("npm", [
+        "run",
+        script,
+        ...(extra.length ? ["--", ...extra] : []),
+      ]);
+      const run = execute(invocation.command, invocation.args, {
+        cwd: preview?.root || root,
+        encoding: "utf8",
+        maxBuffer: 32 * 1024 * 1024,
+        shell: false,
+      });
+      const check = {
+        script,
+        exitCode: run.error ? 1 : (run.status ?? 1),
+        elapsedMs: Date.now() - started,
+        output: `${run.stdout || ""}${run.stderr || ""}${run.error?.message || ""}`,
+      };
+      checks.push(check);
+      process.stderr.write(
+        `[pr:preflight] ${script}: ${check.exitCode === 0 ? "passed" : "failed"}\n`,
+      );
+    } finally {
+      preview?.cleanup();
+    }
+  }
+  return checks;
+}
+function runContributorEvidence(root, base, head, execute = spawnSync) {
+  // Content evidence compares the PR merge base; policy still comes from
+  // the selected protected base, which may have advanced independently.
+  const comparisonBase = runGit(["merge-base", base, head], { cwd: root, capture: true });
+  if (!/^[0-9a-f]{40}$/.test(comparisonBase)) throw new Error("Invalid immutable evidence merge base");
+  const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "aas-contributor-evidence-"));
+  const output = path.join(temporary, "changed-skills.json");
+  const started = Date.now();
+  try {
+    const run = execute(process.execPath, [
+      path.join(__dirname, "run-python.js"),
+      path.join(__dirname, "changed_skill_evidence.py"),
+      "--repo", root, "--base", base, "--head", head, "--output", output,
+    ], { cwd: root, encoding: "utf8", timeout: 300000, maxBuffer: 32 * 1024 * 1024, shell: false });
+    const evidence = fs.existsSync(output) ? JSON.parse(fs.readFileSync(output, "utf8")) : null;
+    if (evidence && (evidence.base_oid !== comparisonBase || evidence.head_oid !== head || evidence.policy_oid !== base || typeof evidence.blocking !== "boolean")) {
+      throw new Error("Changed-skill evidence does not match the selected immutable commits.");
+    }
+    return {
+      script: "pr:evidence", elapsedMs: Date.now() - started,
+      exitCode: run.error || !evidence || evidence.blocking ? 1 : (run.status ?? 1), evidence,
+      output: `${run.stdout || ""}${run.stderr || ""}${run.error?.message || ""}`,
+    };
+  } finally {
+    fs.rmSync(temporary, { recursive: true, force: true });
+  }
+}
+function assertCleanSnapshot(root, headOid, execute = spawnSync) {
+  const head = execute("git", ["rev-parse", "HEAD"], {
+    cwd: root,
+    encoding: "utf8",
+  });
+  const status = execute("git", ["status", "--porcelain"], {
+    cwd: root,
+    encoding: "utf8",
+  });
+  if (
+    head.status !== 0 ||
+    status.status !== 0 ||
+    head.stdout.trim() !== headOid ||
+    status.stdout.trim()
+  )
+    throw new Error(
+      "Full preflight requires a clean committed checkout of the selected head. Commit or stash source changes, or use --repo with a clean checkout; --no-run performs classification only.",
+    );
+}
 function main() {
   const args = parseArgs(process.argv.slice(2));
-  const projectRoot = args.repo ? path.resolve(args.repo) : findProjectRoot(__dirname);
+  const projectRoot = args.repo
+    ? path.resolve(args.repo)
+    : findProjectRoot(__dirname);
   const contract = loadWorkflowContract(__dirname);
   const baseRef = args.base || resolveBaseRef(projectRoot);
-  const changeRecords = getChangeRecords(projectRoot, baseRef, args.head);
+  const baseOid = runGit(
+    ["rev-parse", "--verify", "--end-of-options", `${baseRef}^{commit}`],
+    { cwd: projectRoot, capture: true },
+  );
+  const headOid = runGit(
+    ["rev-parse", "--verify", "--end-of-options", `${args.head}^{commit}`],
+    { cwd: projectRoot, capture: true },
+  );
+  if (!/^[0-9a-f]{40}$/.test(baseOid) || !/^[0-9a-f]{40}$/.test(headOid))
+    throw new Error("Invalid immutable preflight snapshot");
+  if (!args.noRun) {
+    try {
+      assertCleanSnapshot(projectRoot, headOid);
+    } catch (error) {
+      if (args.json)
+        process.stdout.write(
+          `${JSON.stringify({ error: "snapshot_not_clean", headOid, detail: error.message })}\n`,
+        );
+      else console.error(error.message);
+      process.exitCode = 1;
+      return;
+    }
+  }
+  const changeRecords = getChangeRecords(projectRoot, baseOid, headOid);
   const changedFiles = changedFilesFromRecords(changeRecords);
   const classification = classifyChangedFiles(changedFiles, contract);
-  const directDerivedChanges = getDirectDerivedChanges(changedFiles, contract);
   const pullRequest = loadPullRequestEvent(args.eventPath);
-  const pullRequestBody = pullRequest?.body ?? null;
-  const forkSafety = evaluateForkSafety(projectRoot, changeRecords, pullRequest);
+  const mirrorLockfileRepairs = resolveMirrorLockfileRepairs(
+    projectRoot, baseOid, headOid, changeRecords, pullRequest,
+  );
+  const marketplaceHotfixPaths = resolveCodexMarketplaceHotfix(projectRoot, baseOid, headOid, pullRequest);
+  const repairedPaths = new Set([...mirrorLockfileRepairs.map(item => item.path), ...marketplaceHotfixPaths]);
+  const directDerivedChanges = getDirectDerivedChanges(changedFiles, contract)
+    .filter(file => !repairedPaths.has(file));
+  const pullRequestBody = args.bodyFile ? fs.readFileSync(safeUserPath(args.bodyFile), "utf8") : (pullRequest?.body ?? null);
+  const forkSafety = args.contributor && !pullRequest
+    ? evaluateContributorSafety(projectRoot, changeRecords)
+    : evaluateForkSafety(projectRoot, changeRecords, pullRequest);
   const shadowImpact = classifyShadowImpact(changeRecords, contract);
 
   const result = {
+    contributor: args.contributor,
     baseRef,
+    baseOid,
+    headOid,
     headRef: args.head,
     changeRecords,
     changedFiles,
     categories: classification.categories,
     primaryCategory: classification.primaryCategory,
     directDerivedChanges,
-    requiresReferencesValidation: requiresReferencesValidation(changedFiles, contract),
+    mirrorLockfileRepairs,
+    marketplaceHotfixPaths,
+    requiresReferencesValidation: requiresReferencesValidation(
+      changedFiles,
+      contract,
+    ),
     forkSafety,
     shadowImpact,
+    validationImpact: classifyImpact(changeRecords),
     prBody: {
       available: pullRequestBody !== null,
+      body: pullRequestBody,
       hasQualityChecklist: hasQualityChecklist(pullRequestBody),
       hasIssueLink: hasIssueLink(pullRequestBody),
     },
   };
+
+  result.contributorReport = buildContributorReport(result);
 
   if (args.writeGithubOutput) {
     appendGithubOutput(result);
@@ -325,9 +643,9 @@ function main() {
     appendStepSummary(result);
   }
 
-  if (args.json) {
+  if (args.json && args.noRun) {
     process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
-  } else {
+  } else if (!args.json) {
     console.log(`[pr:preflight] Base ref: ${baseRef}`);
     console.log(`[pr:preflight] Changed files: ${changedFiles.length}`);
     console.log(
@@ -335,37 +653,53 @@ function main() {
     );
   }
 
-  if (args.checkPolicy) {
-    if (directDerivedChanges.length > 0) {
-      console.error(
-        [
-          "Pull requests are source-only.",
-          "Remove derived files from the PR and let main regenerate them after merge.",
-          `Derived files detected: ${directDerivedChanges.join(", ")}`,
-        ].join(" "),
-      );
-      process.exit(1);
-    }
-
-    if (pullRequestBody !== null && !result.prBody.hasQualityChecklist) {
-      console.error("PR body must include the Quality Bar Checklist section from the template.");
-      process.exit(1);
-    }
+  if (args.checkPolicy && pullRequestBody !== null && !result.prBody.hasQualityChecklist) {
+    if (args.json && !args.noRun) process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
+    if (!args.json) console.error(formatContributorReport(result.contributorReport));
+    console.error("PR body must include the Quality Bar Checklist section from the template.");
+    process.exitCode = 1;
+    return;
   }
-
-  if (args.checkForkSafety && forkSafety.applicable && !forkSafety.approvalSafe) {
-    console.error(`Fork PR is not approval-safe: ${forkSafety.reasons.slice(0, 12).join(", ") || "unclassified diff"}.`);
-    process.exit(1);
+  const admission = evaluateAdmission(changeRecords, pullRequestBody, pullRequestBody !== null);
+  if ((args.checkSubmission || args.bodyFile) && admission.blocking) {
+    if (args.json && !args.noRun) process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
+    if (!args.json) console.error(formatContributorReport(result.contributorReport));
+    console.error(admissionMessage(admission));
+    process.exitCode = 1;
+    return;
+  }
+  const policyBlocked = (args.checkPolicy || args.contributor) && directDerivedChanges.length > 0;
+  const forkBlocked = (args.checkForkSafety || args.contributor) && forkSafety.applicable && !forkSafety.approvalSafe;
+  if (policyBlocked || forkBlocked) {
+    if (policyBlocked) console.error("Pull requests are source-only. Remove derived changes; tracked snapshots refresh in protected release PRs.");
+    if (forkBlocked) console.error(`Fork PR is not approval-safe: ${forkSafety.reasons.slice(0, 12).join(", ") || "unclassified diff"}.`);
+    if (args.json && !args.noRun) process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
+    if (!args.json) console.error(formatContributorReport(result.contributorReport));
+    process.exitCode = 1;
+    return;
   }
 
   if (!args.noRun) {
-    runCommand("npm", ["run", "validate"], projectRoot);
-
-    if (result.requiresReferencesValidation) {
-      runCommand("npm", ["run", "validate:references"], projectRoot);
+    // Evaluate immutable skill trees before running candidate checks. The same
+    // evaluator produces CI pr-evidence; it never executes bundled skill files.
+    const evidenceCheck = args.contributor
+      ? runContributorEvidence(projectRoot, baseOid, headOid)
+      : null;
+    const checks = evidenceCheck ? [evidenceCheck] : [];
+    if (!evidenceCheck || evidenceCheck.exitCode === 0) {
+      checks.push(...runLocalChecks(projectRoot, result, baseOid, headOid));
     }
-
-    runCommand("npm", ["run", "test"], projectRoot);
+    result.contributorReport = buildContributorReport(result, evidenceCheck?.evidence, checks);
+    if (args.json) process.stdout.write(`${JSON.stringify({ ...result, localChecks: checks }, null, 2)}\n`);
+    else {
+      console.log(formatContributorReport(result.contributorReport));
+      for (const check of checks.filter(check => check.exitCode !== 0)) {
+        console.error(`[pr:preflight] ${check.script} output:\n${check.output}`);
+      }
+    }
+    if (checks.some(check => check.exitCode !== 0)) process.exitCode = 1;
+  } else if (!args.json) {
+    console.log(formatContributorReport(result.contributorReport));
   }
 }
 
@@ -374,8 +708,14 @@ if (require.main === module) {
 }
 
 module.exports = {
+  assertCleanSnapshot,
+  prepareTestPreview,
+  localCheckCommands,
+  runLocalChecks,
   changedFilesFromRecords,
   evaluateForkSafety,
+  evaluateContributorSafety,
+  runContributorEvidence,
   getChangeRecords,
   getChangedFiles,
   loadPullRequestEvent,

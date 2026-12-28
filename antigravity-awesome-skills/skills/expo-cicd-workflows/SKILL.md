@@ -13,10 +13,14 @@ license_source: https://github.com/expo/skills/blob/main/LICENSE
 # EAS Workflows Skill
 ## When to Use
 
-Use this skill when you need helps understand and write EAS workflow YAML files for Expo projects. Use this skill when the user asks about CI/CD or workflows in an Expo or EAS context, mentions .eas/workflows/, or wants help with EAS build pipelines or deployment automation.
+Use when writing or troubleshooting an Expo EAS workflow in YAML.
 
 
 Help developers write and edit EAS CI/CD workflow YAML files.
+
+## Local helper behavior and deployment scope
+
+This tree bundles fetch.js, validate.js, package.json and package-lock.json, not installed dependencies. Inspect them before execution: fetch accepts arbitrary URLs, follows platform redirects, caches text in a runtime-generated .cache directory beside the fetch helper and has no built-in timeout/response-size limit. Use only the fixed official resources below over HTTPS within a bounded network environment; never pass untrusted/private URLs or credentials. Validation fetches live schema and parses local YAML; record retrieval time/schema identity because results can change. Node must support import.meta.dirname/main, and installation needs reviewed compatible dependencies. Structural validation does not run the workflow, prove secret isolation, or authorize billable builds, submission, deployment or recurring triggers.
 
 ## Reference Documentation
 
@@ -86,11 +90,10 @@ When generating or editing workflows:
 
 After generating or editing a workflow file, validate it against the schema:
 
-```sh
-# Install dependencies if missing
-[ -d "<skill-dir>/scripts/node_modules" ] || npm install --prefix <skill-dir>/scripts
+If dependencies are missing, stop. For a separately approved setup, review the lockfile and run `npm ci --ignore-scripts --prefix "<skill-dir>/scripts"` in an isolated copy. Once the network access and workflow inputs are approved, validate with the local script.
 
-node <skill-dir>/scripts/validate.js <workflow.yml> [workflow2.yml ...]
+```sh
+node "<skill-dir>/scripts/validate.js" <workflow.yml> [workflow2.yml ...]
 ```
 
 The validator fetches the latest schema and checks the YAML structure. Fix any reported errors before considering the workflow complete.

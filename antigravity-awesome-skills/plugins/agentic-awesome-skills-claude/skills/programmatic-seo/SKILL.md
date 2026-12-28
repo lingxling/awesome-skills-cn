@@ -4,6 +4,9 @@ description: Design and evaluate programmatic SEO strategies for creating SEO-dr
 risk: none
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/coreyhaines31/marketingskills/blob/df4c6bc132fe77294b24f254d627206edf7966ec/README.md"
+license_attribution: "Adapted for AAS from coreyhaines31/marketingskills. The bundled notice is from the upstream LICENSE at 90606af73c0848bc7d86e011a2e305c83961e0b3."
 ---
 
 ---
@@ -41,7 +44,7 @@ The Feasibility Index answers one question:
 ### Total Score: **0–100**
 
 This is a **diagnostic score**, not a vanity metric.
-A high score indicates _structural suitability_, not guaranteed rankings.
+A high score indicates _structural suitability_, not guaranteed rankings. The weights and thresholds are this workflow’s qualitative rubric, not a validated search-engine metric; mark missing demand/competition data as unknown rather than inventing scores.
 
 ---
 
@@ -359,7 +362,7 @@ If triggered, **halt indexing or roll back**:
 - **analytics-tracking** – Measure performance and validate value
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use to design a family of search pages from structured data with distinct value for each query.
 
 ## Example
 

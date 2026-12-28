@@ -4,6 +4,9 @@ description: "Investigate sudden drops in organic traffic or rankings and run a 
 risk: safe
 source: original
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/df0d54e6955d9de8d350f5dd3843cf4e55fae0a5/LICENSE"
+license_attribution: "Original guide submitted by talesperito in PR #154. Retain the MIT notice in LICENSE. Later AAS additions and referenced material have separate terms."
 ---
 
 # SEO Forensic Incident Response
@@ -22,6 +25,8 @@ Do **not** use this skill when:
 - You are focused on long-term local visibility for legal/professional services (use `local-legal-seo-audit`).
 
 ## Initial Incident Triage
+
+First rule out measurement failure: tag/consent changes, filters, timezone/date-window mismatch, reporting latency, incomplete exports and tracking outages. Compare GSC clicks with analytics organic sessions; a discrepancy is not automatically a ranking loss. Verify update dates in Google’s official status history; coincidence, AI authorship and branded-query drops alone do not prove an algorithmic or manual penalty. Report evidence and competing hypotheses; the phase dates below are planning estimates, not recovery promises. Investigation does not authorize rollbacks, pruning, disavowals or production changes.
 
 Before deep analysis, clarify the incident context:
 
@@ -76,7 +81,7 @@ Classify the incident into one or more buckets to guide the investigation:
 
 4. **Content / Quality Reassessment**
    - Specific sections or topics hit harder
-   - Content thin, outdated, or heavily AI-generated
+   - Content unhelpful, inaccurate, thin or outdated (generation method alone does not establish low quality)
    - Competitors significantly improved content around the same topics
 
 5. **Demand / Seasonality / External Factors**

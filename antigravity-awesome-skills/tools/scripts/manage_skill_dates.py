@@ -30,6 +30,7 @@ def safe_user_path(path_value, base_dir="."):
     return resolved_path
 import yaml
 from _project_paths import find_repo_root
+from _yaml_loader import safe_load
 
 # Ensure UTF-8 output for Windows compatibility
 if sys.platform == 'win32':
@@ -37,9 +38,6 @@ if sys.platform == 'win32':
     sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
     sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding='utf-8')
 
-def get_project_root():
-    """Get the project root directory."""
-    return str(find_repo_root(__file__))
 
 def parse_frontmatter(content):
     """Parse frontmatter from SKILL.md content using PyYAML."""
@@ -49,7 +47,7 @@ def parse_frontmatter(content):
     
     fm_text = fm_match.group(1)
     try:
-        metadata = yaml.safe_load(fm_text) or {}
+        metadata = safe_load(fm_text) or {}
         return metadata, content
     except yaml.YAMLError as e:
         print(f"⚠️ YAML parsing error: {e}")
@@ -111,7 +109,7 @@ def update_skill_frontmatter(skill_path, metadata):
 
 def list_skills():
     """List all skills with their date_added values."""
-    skills_dir = os.path.join(get_project_root(), 'skills')
+    skills_dir = os.path.join(find_repo_root(__file__), 'skills')
     skills_with_dates = []
     skills_without_dates = []
     
@@ -175,7 +173,7 @@ def add_missing_dates(date_str=None):
         print(f"❌ Invalid date format: {date_str}. Use YYYY-MM-DD.")
         return False
     
-    skills_dir = os.path.join(get_project_root(), 'skills')
+    skills_dir = os.path.join(find_repo_root(__file__), 'skills')
     updated_count = 0
     skipped_count = 0
     
@@ -219,7 +217,7 @@ def add_all_dates(date_str=None):
         print(f"❌ Invalid date format: {date_str}. Use YYYY-MM-DD.")
         return False
     
-    skills_dir = os.path.join(get_project_root(), 'skills')
+    skills_dir = os.path.join(find_repo_root(__file__), 'skills')
     updated_count = 0
     
     for root, dirs, files in os.walk(skills_dir):
@@ -248,7 +246,7 @@ def update_skill_date(skill_name, date_str):
         print(f"❌ Invalid date format: {date_str}. Use YYYY-MM-DD.")
         return False
     
-    skills_dir = os.path.join(get_project_root(), 'skills')
+    skills_dir = os.path.join(find_repo_root(__file__), 'skills')
     skill_path = os.path.join(skills_dir, skill_name, 'SKILL.md')
     
     if not os.path.exists(skill_path):

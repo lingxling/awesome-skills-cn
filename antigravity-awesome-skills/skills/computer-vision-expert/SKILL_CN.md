@@ -4,6 +4,9 @@ description: "最先进的计算机视觉专家（2026）。专长于 YOLO26、S
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/eca46228ed88d600bbca3ef43626e6d860db0b7a/LICENSE"
+license_attribution: "Original guide by PabloSMD in PR #58 under the MIT terms in effect on acceptance. Retain LICENSE. Later AAS prose and third-party material have separate terms."
 ---
 
 # 计算机视觉专家（最先进 2026）

@@ -70,7 +70,7 @@
 
 每个技能都是自包含的，在自己的文件夹中包含 `SKILL.md` 文件，其中包含 Claude 使用的指令和元数据。浏览这些技能以获取自己技能的灵感或了解不同的模式和方法。
 
-本仓库中的许多技能都是开源的（Apache 2.0）。我们还在 [`skills/docx`](./skills/docx)、[`skills/pdf`](./skills/pdf)、[`skills/pptx`](./skills/pptx) 和 [`skills/xlsx`](./skills/xlsx) 子文件夹中包含了为 [Claude 的文档功能](https://www.anthropic.com/news/create-files)提供支持的文档创建和编辑技能。这些是源代码可用，而非开源，但我们希望与开发者分享这些技能，作为在生产 AI 应用中积极使用的更复杂技能的参考。
+本仓库中的许多技能都是开源的（Apache 2.0）。我们还在 [`skills/docx`](./skills/docx)、[`skills/pdf`](./skills/pdf)、[`skills/pptx`](./skills/pptx) 和 [`skills/xlsx`](./skills/xlsx) 子文件夹中包含了为 [Claude 的文档功能](https://www.anthropic.com/news/create-files)提供支持的文档创建和编辑技能。这些技能同样以 Apache 2.0 许可开源，我们希望与开发者分享这些技能，作为在生产 AI 应用中积极使用的更复杂技能的参考。
 
 ## 免责声明
 

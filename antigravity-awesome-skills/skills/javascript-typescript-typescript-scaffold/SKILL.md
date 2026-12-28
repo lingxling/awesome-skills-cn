@@ -1,9 +1,12 @@
 ---
 name: javascript-typescript-typescript-scaffold
-description: "You are a TypeScript project architecture expert specializing in scaffolding production-ready Node.js and frontend applications. Generate complete project structures with modern tooling (pnpm, Vite, N"
+description: "Scaffold TypeScript projects with build tooling, type checking, testing, and configuration."
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/javascript-typescript-typescript-scaffold/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 # TypeScript Project Scaffolding
@@ -40,6 +43,8 @@ Determine the project type from user requirements:
 - **CLI**: Command-line tools, automation scripts
 
 ### 2. Initialize Project with pnpm
+
+Choose one scaffold path. For Next/Vite, run the chosen generator in a new empty directory rather than pre-running `pnpm init` and then overwriting it. Inspect the actual generated package/lockfile and supported Node version; the package versions below are historical examples, not current security-approved pins. Do not globally install tooling or overwrite an existing project without authorization. Ignore `.env*` secrets while explicitly allowing a sanitized `.env.example`.
 
 ```bash
 # Install pnpm if needed
@@ -108,7 +113,7 @@ nextjs-project/
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint .",
     "test": "vitest",
     "type-check": "tsc --noEmit"
   },
@@ -165,7 +170,7 @@ pnpm create vite . --template react-ts
 
 **vite.config.ts**:
 ```typescript
-import { defineConfig } from 'vite'
+import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import path from 'path'
 
@@ -294,8 +299,8 @@ library-name/
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "import": "./dist/index.js",
-      "types": "./dist/index.d.ts"
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
     }
   },
   "files": ["dist"],

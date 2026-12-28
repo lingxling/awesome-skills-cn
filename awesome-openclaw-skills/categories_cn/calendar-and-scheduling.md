@@ -1,8 +1,8 @@
 # 日历与日程安排
 
-[← 返回主列表](../README.md#table-of-contents)
+[← 返回主列表](../README_CN.md#目录)
 
-**65 个技能**
+**66 个技能**
 
 - [accli](https://clawskills.sh/skills/joargp-accli) - 此技能应在与 macOS 上的 Apple 日历交互时使用。
 - [accli-plus](https://clawhub.ai/gopaljigaur/accli-plus) - 适用于macOS的增强版苹果日历命令行工具——在accli基础上新增搜索、导出、试运行、重复日程、提醒功能以及完整错误代码显示能力。

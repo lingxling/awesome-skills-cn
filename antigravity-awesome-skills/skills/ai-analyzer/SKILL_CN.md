@@ -4,7 +4,10 @@ description: AI驱动的综合健康分析系统，整合多维度健康数据�
 allowed-tools: Read, Grep, Glob, Write
 risk: critical
 source: community
-date_added: "2026-09-04"
+date_added: "2026-03-06"
+license: MIT
+license_source: "https://github.com/huifer/wellally-health/blob/27c2603b4973980ee46a435ff3f242966d9f205e/LICENSE"
+license_attribution: "Adapted for AAS from huifer/wellally-health (.claude/skills/ai-analyzer/SKILL.md)."
 ---
 
 # AI健康分析器

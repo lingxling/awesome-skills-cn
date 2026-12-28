@@ -123,8 +123,15 @@ class AdvisoryTest(unittest.TestCase):
         self.assertNotIn('workflow_dispatch', workflow)
         self.assertNotIn('pull_request_target', workflow)
         self.assertIn('.app.id == 15368', workflow)
-        self.assertIn('commits/$PR_HEAD/check-runs', workflow)
-        self.assertIn('env.PR_NUMBER | tonumber', workflow)
+        self.assertIn('--paginate --slurp', workflow)
+        self.assertIn('actions/runs?head_sha=$PR_HEAD', workflow)
+        self.assertIn('attempts/$run_attempt/jobs', workflow)
+        self.assertIn('gh_read "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER"', workflow)
+        self.assertIn('gh api "$@"', workflow)
+        self.assertIn('.path == ".github/workflows/ci.yml"', workflow)
+        self.assertIn('.head_repository.full_name == $repo', workflow)
+        self.assertIn('.head.ref == $branch', workflow)
+        self.assertNotIn('select(any(.pull_requests[]', workflow)
         self.assertNotIn('requires_references', job)
         self.assertIn("steps.plan.outputs.count != '0'", job)
 
@@ -139,7 +146,7 @@ class AdvisoryTest(unittest.TestCase):
         workflow = (root / '.github/workflows/skillspector-advisory.yml').read_text()
         self.assertNotIn('secrets.', workflow)
         self.assertNotIn('pull_request_target', workflow)
-        self.assertNotIn('workflow_run', workflow)
+        self.assertNotIn('\n  workflow_run:', workflow)
 
 
 if __name__ == '__main__':

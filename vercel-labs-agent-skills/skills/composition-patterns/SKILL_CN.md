@@ -73,4 +73,4 @@ rules/state-context-interface.md
 
 ## 完整编译文档
 
-获取所有规则展开的完整指南：`AGENTS.md`
+获取所有规则展开的完整指南：`REFERENCE.md`

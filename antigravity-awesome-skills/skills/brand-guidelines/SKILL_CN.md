@@ -3,7 +3,10 @@ name: brand-guidelines
 description: 按照 Sentry 品牌指南编写文案。在编写 UI 文本、错误消息、空状态、入职流程、404 页面、文档、营销文案或任何面向用户的内容时使用。涵盖简洁语言（默认）和 Sentry 语气两种风格。
 risk: none
 source: community
-date_added: "2026-09-04"
+date_added: "2026-01-14"
+license: Apache-2.0
+license_source: "https://github.com/getsentry/skills/blob/d79895a764e63f88815589c9cccc32773f45ee3e/LICENSE"
+license_attribution: "Adapted for AAS from getsentry/skills. Original: https://github.com/getsentry/skills/blob/d79895a764e63f88815589c9cccc32773f45ee3e/plugins/sentry-skills/skills/brand-guidelines/SKILL.md."
 ---
 
 # 品牌指南

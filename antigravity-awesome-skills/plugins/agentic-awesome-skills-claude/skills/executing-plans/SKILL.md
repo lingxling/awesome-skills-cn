@@ -4,6 +4,9 @@ description: "Use when you have a written implementation plan to execute in a se
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/obra/superpowers/blob/a08f088968d0789a44a4f5f5f7d8d6bbe46a0b44/LICENSE"
+license_attribution: "Adapted for AAS from obra/superpowers (skills/executing-plans/SKILL.md)."
 ---
 
 # Executing Plans
@@ -22,10 +25,10 @@ Load plan, review critically, execute tasks in batches, report for review betwee
 1. Read plan file
 2. Review critically - identify any questions or concerns about the plan
 3. If concerns: Raise them with your human partner before starting
-4. If no concerns: Create TodoWrite and proceed
+4. If no concerns: use the project’s existing task/todo mechanism and proceed; TodoWrite is a host-specific tool, not a universally installed command
 
 ### Step 2: Execute Batch
-**Default: First 3 tasks**
+**Batch size follows the user’s explicit instruction or project contract; otherwise choose a practical reviewable group**
 
 For each task:
 1. Mark as in_progress
@@ -37,7 +40,7 @@ For each task:
 When batch complete:
 - Show what was implemented
 - Show verification output
-- Say: "Ready for feedback."
+- Continue to the next authorized batch unless the user explicitly requested a checkpoint; provide concise progress without ending the task unnecessarily.
 
 ### Step 4: Continue
 Based on feedback:
@@ -49,13 +52,13 @@ Based on feedback:
 
 After all tasks complete and verified:
 - Announce: "I'm using the finishing-a-development-branch skill to complete this work."
-- **REQUIRED SUB-SKILL:** Use superpowers:finishing-a-development-branch
+- Use the actually available finishing-a-development-branch skill only when appropriate; repository-specific maintainer/merge workflows take precedence. Do not invent a superpowers plugin dependency.
 - Follow that skill to verify tests, present options, execute choice
 
 ## When to Stop and Ask for Help
 
-**STOP executing immediately when:**
-- Hit a blocker mid-batch (missing dependency, test fails, instruction unclear)
+Pause only the dependent step when an indispensable input/authorization or unresolved external blocker prevents it; preserve independent work. Repair ordinary failures autonomously. Examples of issues to investigate include:
+- A missing dependency or failing test: inspect the actual cause and attempt relevant repair; it is not automatically a reason to stop
 - Plan has critical gaps preventing starting
 - You don't understand an instruction
 - Verification fails repeatedly
@@ -75,11 +78,11 @@ After all tasks complete and verified:
 - Follow plan steps exactly
 - Don't skip verifications
 - Reference skills when plan says to
-- Between batches: just report and wait
+- Between batches: follow the user’s authorized cadence and continue when no required checkpoint remains
 - Stop when blocked, don't guess
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when implementing an existing written plan with verifiable tasks and checkpoints. Preserve the plan file when requested, use existing todos and the user’s latest batching/continuation instruction.
 
 ## Example
 

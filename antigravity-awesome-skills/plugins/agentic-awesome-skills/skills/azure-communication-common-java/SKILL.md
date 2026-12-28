@@ -4,6 +4,9 @@ description: "Azure Communication Services common utilities for Java. Use when w
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE"
+license_attribution: "Adapted for AAS from microsoft/skills (.github/skills/azure-communication-common-java/SKILL.md)."
 ---
 
 # Azure Communication Common (Java)
@@ -69,7 +72,7 @@ CommunicationTokenRefreshOptions refreshOptions = new CommunicationTokenRefreshO
 CommunicationTokenCredential credential = new CommunicationTokenCredential(refreshOptions);
 ```
 
-### Async Token Refresh
+### Blocking bridge to an async token source
 
 ```java
 import java.util.concurrent.CompletableFuture;
@@ -162,6 +165,8 @@ import com.azure.communication.common.UnknownIdentifier;
 UnknownIdentifier unknown = new UnknownIdentifier("some-raw-id");
 ```
 
+Raw-ID prefix parsing below is illustrative and incomplete for cloud/anonymous variants; prefer the pinned SDK's documented conversion APIs and validate identifier type before casts. Token refresh must use an authenticated, authorized backend with bounded request timeouts; `future.get()` blocks and must not run on an event-loop/UI thread. Never embed ACS resource connection strings or privileged token-issuing credentials in client code. Keep identifier and token diagnostics out of shared logs.
+
 ## Identifier Parsing
 
 ```java
@@ -225,7 +230,7 @@ System.out.println("Token expires: " + accessToken.getExpiresAt());
 // Async access
 credential.getTokenAsync()
     .subscribe(token -> {
-        System.out.println("Token: " + token.getToken().substring(0, 20) + "...");
+        // Never log even a token prefix; report expiry or a non-secret diagnostic ID only.
         System.out.println("Expires: " + token.getExpiresAt());
     });
 ```
@@ -306,7 +311,7 @@ private String refreshToken() {
 - "Azure Communication Services authentication"
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Java guide to share Communication Services identity types and token credentials across clients.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

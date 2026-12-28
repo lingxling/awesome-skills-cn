@@ -4,6 +4,9 @@ description: "Automate HubSpot CRM operations (contacts, companies, deals, ticke
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: Apache-2.0
+license_source: "https://github.com/composiohq/awesome-claude-skills/blob/594368e801abaae38ced27706fb6d8387b08f98f/README.md"
+license_attribution: "Adapted for AAS from the Composio guide submitted by sohamganatra in PR #64. Matching publication: https://github.com/composiohq/awesome-claude-skills/blob/594368e801abaae38ced27706fb6d8387b08f98f/hubspot-automation/SKILL.md. See LICENSE."
 ---
 
 # HubSpot CRM Automation via Rube MCP
@@ -18,12 +21,16 @@ Automate HubSpot CRM workflows including contact/company management, deal pipeli
 
 ## Setup
 
-**Get Rube MCP**: Add `https://rube.app/mcp` as an MCP server in your client configuration. No API keys needed — just add the endpoint and it works.
+**Get Rube MCP**: Add `https://rube.app/mcp` as an MCP server in your client configuration. The target HubSpot account must still complete the returned authentication flow and grant the required scopes.
 
 1. Verify Rube MCP is available by confirming `RUBE_SEARCH_TOOLS` responds
 2. Call `RUBE_MANAGE_CONNECTIONS` with toolkit `hubspot`
 3. If connection is not ACTIVE, follow the returned auth link to complete HubSpot OAuth
 4. Confirm connection status shows ACTIVE before running any workflows
+
+## Account, schema and write scope
+
+Resolve the exact account and discover current schemas before using these historical slug/parameter examples. Search-before-create reduces duplicates but is not a concurrency-safe uniqueness guarantee: use supported unique IDs/upsert semantics and reconcile uncertain writes before retrying. Restrict returned contact fields, redact personal data from logs, preview batch size/targets and preserve partial-failure results. CRM creation, assignment, property-schema changes and outreach require the corresponding user authority; a read request does not grant those writes.
 
 ## Core Workflows
 
@@ -178,7 +185,7 @@ Automate HubSpot CRM workflows including contact/company management, deal pipeli
 | Verify connection | `HUBSPOT_GET_ACCOUNT_INFO` | None |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the HubSpot CRM connection in Rube MCP to match a contact to a company or update CRM records. Confirm the account and scope before making changes.
 
 ## Example
 

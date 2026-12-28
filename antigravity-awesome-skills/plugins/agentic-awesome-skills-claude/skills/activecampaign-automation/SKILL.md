@@ -4,6 +4,9 @@ description: "Automate ActiveCampaign tasks via Rube MCP (Composio): manage cont
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: Apache-2.0
+license_source: "https://github.com/composiohq/awesome-claude-skills/blob/594368e801abaae38ced27706fb6d8387b08f98f/README.md"
+license_attribution: "Adapted for AAS from the Composio guide submitted by sohamganatra in PR #64. Matching publication: https://github.com/composiohq/awesome-claude-skills/blob/594368e801abaae38ced27706fb6d8387b08f98f/activecampaign-automation/SKILL.md. See LICENSE."
 ---
 
 # ActiveCampaign Automation via Rube MCP
@@ -18,13 +21,17 @@ Automate ActiveCampaign CRM and marketing automation operations through Composio
 
 ## Setup
 
-**Get Rube MCP**: Add `https://rube.app/mcp` as an MCP server in your client configuration. No API keys needed — just add the endpoint and it works.
+**Get Rube MCP**: Add `https://rube.app/mcp` as an MCP server in your client configuration. Authentication and permissions depend on the host and current Rube integration; adding an endpoint alone does not prove access. Apply host configuration only when authorized.
 
 
 1. Verify Rube MCP is available by confirming `RUBE_SEARCH_TOOLS` responds
 2. Call `RUBE_MANAGE_CONNECTIONS` with toolkit `active_campaign`
 3. If connection is not ACTIVE, follow the returned auth link to complete ActiveCampaign authentication
 4. Confirm connection status shows ACTIVE before running any workflows
+
+## Authorization and verification
+
+Tool slugs and parameter notes are examples; discovered current schemas take precedence. Identify the exact account, contacts and requested mutations, read existing state, and check whether tags or automation enrollment trigger outbound messages. Contact creation does not imply subscription consent. Obtain explicit authorization for sending/enrollment with those effects, and preserve unsubscribe/suppression status. Read results back; reconcile timeouts before retrying non-idempotent operations.
 
 ## Core Workflows
 
@@ -33,8 +40,8 @@ Automate ActiveCampaign CRM and marketing automation operations through Composio
 **When to use**: User wants to create new contacts or look up existing ones
 
 **Tool sequence**:
-1. `ACTIVE_CAMPAIGN_FIND_CONTACT` - Search for an existing contact [Optional]
-2. `ACTIVE_CAMPAIGN_CREATE_CONTACT` - Create a new contact [Required]
+1. `ACTIVE_CAMPAIGN_FIND_CONTACT` - Search for an exact existing contact before a requested create/update
+2. `ACTIVE_CAMPAIGN_CREATE_CONTACT` - Create only when requested and not already present; lookup-only requests perform no create
 
 **Key parameters for find**:
 - `email`: Search by email address
@@ -150,7 +157,7 @@ Automate ActiveCampaign CRM and marketing automation operations through Composio
 ```
 1. Call ACTIVE_CAMPAIGN_FIND_CONTACT with email
 2. If found, extract contact ID for subsequent operations
-3. If not found, create contact with ACTIVE_CAMPAIGN_CREATE_CONTACT
+3. If not found, report no match; create with ACTIVE_CAMPAIGN_CREATE_CONTACT only when the user requested creation
 4. Use contact ID for tags, subscriptions, or automations
 ```
 
@@ -210,7 +217,7 @@ Automate ActiveCampaign CRM and marketing automation operations through Composio
 | Create task | ACTIVE_CAMPAIGN_CREATE_CONTACT_TASK | relid, duedate, dealTasktype, title |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when looking up or editing authorized ActiveCampaign contacts, tags, list subscriptions, existing automation enrollments or follow-up tasks.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

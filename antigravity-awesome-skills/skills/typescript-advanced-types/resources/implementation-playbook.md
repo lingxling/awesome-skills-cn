@@ -17,6 +17,23 @@ Comprehensive guidance for mastering TypeScript's advanced type system including
 - Implementing type-safe state management
 - Migrating JavaScript codebases to TypeScript
 
+## Example boundaries
+
+Run each fragment in its own module; repeated `User`, `Config` and variable names
+illustrate alternatives and must not be concatenated into one scope. Utility-type
+examples need an explicit User shape with `email`/`password` where selected.
+Type assertions and branded types are erased at runtime: validate unknown JSON,
+authorization and server responses separately. `Omit<User,"password">` does not
+remove a property from a runtime object; construct an allowlisted output object.
+The merge helper requires disjoint keys on plain enumerable data records
+(`MergeKeys` incl. JS numeric→string `RuntimeKey`; overlap incl. `undefined`,
+optional, union-member, numeric/string, symbol rejected; runtime
+`Reflect.ownKeys`+`propertyIsEnumerable` duplicate-own-enumerable guard); not
+universal type soundness. Recursive Path/Deep types target finite plain-object shapes;
+cycles, arrays, functions, Maps/Dates and compiler instantiation limits need
+special handling. The sample form rules demonstrate typing, not secure identity
+or password policy. Test signatures with the project's strict compiler version.
+
 ## Core Concepts
 
 ### 1. Generics
@@ -51,18 +68,78 @@ logLength({ length: 10 });    // OK: object has length
 // logLength(42);             // Error: number has no length
 ```
 
-**Multiple Type Parameters:**
+**Multiple Type Parameters:** `{ ...obj1, ...obj2 }` lets `obj2` **overwrite**
+`obj1`, so `T & U` needs disjoint keys. For **plain enumerable data records**,
+`merge` uses `MergeKeys` to reject every **statically detectable** overlapping own key under `strict`
+**with and without `exactOptionalPropertyTypes`**: `keyof` + `RuntimeKey`
+(JS numeric keys normalize to strings) + `KeysOfUnion`. Overlaps rejected incl.
+**numeric/string collisions, `undefined`, optional, same-type, conflicting,
+union-member, and symbol keys**; **not** hidden structural extras — a runtime
+guard using `Reflect.ownKeys` + `propertyIsEnumerable` throws on duplicate own
+**enumerable** keys. Optional `T` preserved; optional non-overlapping `U` added.
+**Not universal type soundness** (structural + runtime limits below).
+
 ```typescript
-function merge<T, U>(obj1: T, obj2: U): T & U {
+type KeysOfUnion<T> = T extends unknown ? keyof T : never;
+type RuntimeKey<K> = K extends number ? `${K}` : K;
+type MergeKeys<T> = RuntimeKey<KeysOfUnion<T>>;
+
+function merge<T extends Record<string, unknown>, U extends Record<string, unknown>>(
+  obj1: T,
+  obj2: U & (MergeKeys<T> & MergeKeys<U> extends never ? unknown : never)
+): T & U {
+  for (const key of Reflect.ownKeys(obj2)) {
+    if (!Object.prototype.propertyIsEnumerable.call(obj2, key)) continue;
+    if (Object.prototype.propertyIsEnumerable.call(obj1, key))
+      throw new TypeError(`merge: duplicate own enumerable key ${String(key)}`);
+  }
   return { ...obj1, ...obj2 };
 }
 
-const merged = merge(
-  { name: "John" },
-  { age: 30 }
-);
-// Type: { name: string } & { age: number }
+const merged = merge({ name: "John" }, { age: 30 }); // { name: string } & { age: number }
+
+// Compile-only checks (`tsc --noEmit`; no runtime output). Works +/- exactOptionalPropertyTypes.
+// Negative `@ts-expect-error` examples below are compile-only checks, NOT intended to execute at runtime.
+type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2) ? true : false;
+type Expect<T extends true> = T;
+type _n = Expect<Equal<typeof merged.name, string>>; type _a = Expect<Equal<typeof merged.age, number>>;
+// positive: disjoint required / disjoint optional / optional T / optional non-overlapping U / disjoint numeric
+const _d = merge({ a: 1 } as { a?: number }, { b: "x" } as { b?: string });
+type _dA = Expect<Equal<typeof _d.a, number | undefined>>; type _dB = Expect<Equal<typeof _d.b, string | undefined>>;
+const _num = merge({ 1: 42 }, { 2: "x" }); // disjoint numeric keys
+// @ts-expect-error numeric/string collision, `{1}` vs `{"1"}`
+merge({ 1: 42 }, { "1": "oops" });
+// @ts-expect-error numeric/string collision reversed, `{"1"}` vs `{1}`
+merge({ "1": "oops" }, { 1: 42 });
+// @ts-expect-error explicit `undefined` overlap
+merge({ count: 42 }, { count: undefined });
+// @ts-expect-error optional `undefined` overlap (`count?: undefined`)
+merge({ count: 1 }, {} as { count?: undefined });
+// @ts-expect-error same-type overlap
+merge({ a: 1 }, { a: 2 });
+// @ts-expect-error conflicting-type overlap
+merge({ count: 1 }, { count: "oops" });
+// @ts-expect-error union-typed `obj1`, key in any member
+merge({ a: 1, b: 2 } as { a: number } | { b: number }, { a: 3 });
+declare const sym: unique symbol;
+// @ts-expect-error symbol key overlap
+merge({ [sym]: 1 }, { [sym]: 2 });
+function _consume(x: { count: number }) { return x.count.toFixed(2); }
+// @ts-expect-error numeric/string collision + undefined-setter hole
+_consume(merge({ count: 42 }, { count: undefined }));
+function _consume1(x: { 1: number }) { return x[1].toFixed(2); }
+// @ts-expect-error numeric/string collision `1` vs `"1"` (on the rejected merge call)
+_consume1(merge({ 1: 42 }, { "1": "oops" }));
 ```
+
+**Structural & runtime limits.** Known `MergeKeys` are type-level, not runtime;
+extra own runtime props + hidden structural overlap are caught by the runtime
+guard **for own enumerable** keys; inherited + non-enumerable not spread/not
+guarded; `__proto__`; `as`/`as any`/`any`/`unknown`; no deep merge; no
+`undefined`-vs-absent; `exactOptionalPropertyTypes`; optional reads; no
+`arrays`/`functions`/`Map`/`Date`/`class`; runtime validation still needed for
+`unknown` data. `Record<string,unknown>`. `Reflect.ownKeys` + `propertyIsEnumerable`.
+Verified TS **6.0.3** `--strict` ± `exactOptionalPropertyTypes`; re-test target.
 
 ### 2. Conditional Types
 
@@ -78,13 +155,13 @@ type B = IsString<number>;    // false
 
 **Extracting Return Types:**
 ```typescript
-type ReturnType<T> = T extends (...args: any[]) => infer R ? R : never;
+type InferredReturn<T> = T extends (...args: any[]) => infer R ? R : never;
 
 function getUser() {
   return { id: 1, name: "John" };
 }
 
-type User = ReturnType<typeof getUser>;
+type InferredUser = InferredReturn<typeof getUser>;
 // Type: { id: number; name: string; }
 ```
 
@@ -116,7 +193,7 @@ type T2 = TypeName<() => void>; // "function"
 
 **Basic Mapped Type:**
 ```typescript
-type Readonly<T> = {
+type ShallowReadonly<T> = {
   readonly [P in keyof T]: T[P];
 };
 
@@ -125,17 +202,17 @@ interface User {
   name: string;
 }
 
-type ReadonlyUser = Readonly<User>;
+type ReadonlyUser = ShallowReadonly<User>;
 // Type: { readonly id: number; readonly name: string; }
 ```
 
 **Optional Properties:**
 ```typescript
-type Partial<T> = {
+type ShallowPartial<T> = {
   [P in keyof T]?: T[P];
 };
 
-type PartialUser = Partial<User>;
+type PartialUser = ShallowPartial<User>;
 // Type: { id?: number; name?: string; }
 ```
 
@@ -308,7 +385,7 @@ type ExtractParams<T> = T extends { params: infer P } ? P : never;
 type ExtractBody<T> = T extends { body: infer B } ? B : never;
 type ExtractResponse<T> = T extends { response: infer R } ? R : never;
 
-class APIClient<Config extends Record<string, Record<HTTPMethod, any>>> {
+class APIClient<Config extends Record<string, Partial<Record<HTTPMethod, unknown>>>> {
   async request<
     Path extends keyof Config,
     Method extends keyof Config[Path]
@@ -319,13 +396,15 @@ class APIClient<Config extends Record<string, Record<HTTPMethod, any>>> {
       ? ExtractBody<Config[Path][Method]> extends never
         ? []
         : [{ body: ExtractBody<Config[Path][Method]> }]
-      : [{
-          params: ExtractParams<Config[Path][Method]>;
-          body?: ExtractBody<Config[Path][Method]>;
-        }]
+      : [
+          { params: ExtractParams<Config[Path][Method]> } &
+          (ExtractBody<Config[Path][Method]> extends never
+            ? { body?: never }
+            : { body: ExtractBody<Config[Path][Method]> })
+        ]
   ): Promise<ExtractResponse<Config[Path][Method]>> {
-    // Implementation here
-    return {} as any;
+    // Type signature only: no networking/validation implementation is supplied.
+    throw new Error("Implement transport, status checks and runtime response validation");
   }
 }
 
@@ -349,40 +428,22 @@ const user = await api.request("/users/:id", "GET", {
 ### Pattern 3: Builder Pattern with Type Safety
 
 ```typescript
-type BuilderState<T> = {
-  [K in keyof T]: T[K] | undefined;
-};
-
 type RequiredKeys<T> = {
   [K in keyof T]-?: {} extends Pick<T, K> ? never : K;
 }[keyof T];
 
-type OptionalKeys<T> = {
-  [K in keyof T]-?: {} extends Pick<T, K> ? K : never;
-}[keyof T];
+class Builder<T, K extends keyof T = never> {
+  // Retains K structurally, preventing an incomplete builder matching a complete one.
+  private readonly setKeys!: K;
+  constructor(private readonly state: Partial<T> = {}) {}
 
-type IsComplete<T, S> =
-  RequiredKeys<T> extends keyof S
-    ? S[RequiredKeys<T>] extends undefined
-      ? false
-      : true
-    : false;
-
-class Builder<T, S extends BuilderState<T> = {}> {
-  private state: S = {} as S;
-
-  set<K extends keyof T>(
-    key: K,
-    value: T[K]
-  ): Builder<T, S & Record<K, T[K]>> {
-    this.state[key] = value;
-    return this as any;
+  set<P extends keyof T>(key: P, value: T[P]): Builder<T, K | P> {
+    return new Builder<T, K | P>({ ...this.state, [key]: value });
   }
 
-  build(
-    this: IsComplete<T, S> extends true ? this : never
-  ): T {
-    return this.state as T;
+  build(this: RequiredKeys<T> extends K ? Builder<T, K> : never): T {
+    // Encapsulated assertion: only key presence is proven, not runtime validation.
+    return { ...this.state } as T;
   }
 }
 
@@ -536,7 +597,7 @@ type Success<T> = {
   data: T;
 };
 
-type Error = {
+type Failure = {
   status: "error";
   error: string;
 };
@@ -545,7 +606,7 @@ type Loading = {
   status: "loading";
 };
 
-type AsyncState<T> = Success<T> | Error | Loading;
+type AsyncState<T> = Success<T> | Failure | Loading;
 
 function handleState<T>(state: AsyncState<T>): void {
   switch (state.status) {
@@ -568,13 +629,13 @@ type State =
   | { type: "success"; data: any }
   | { type: "error"; error: Error };
 
-type Event =
+type MachineEvent =
   | { type: "FETCH"; requestId: string }
   | { type: "SUCCESS"; data: any }
   | { type: "ERROR"; error: Error }
   | { type: "RESET" };
 
-function reducer(state: State, event: Event): State {
+function reducer(state: State, event: MachineEvent): State {
   switch (state.type) {
     case "idle":
       return event.type === "FETCH"
@@ -612,10 +673,10 @@ type PromiseType<T> = T extends Promise<infer U> ? U : never;
 type AsyncNum = PromiseType<Promise<number>>;  // number
 
 // Extract function parameters
-type Parameters<T> = T extends (...args: infer P) => any ? P : never;
+type InferredParameters<T> = T extends (...args: infer P) => any ? P : never;
 
 function foo(a: string, b: number) {}
-type FooParams = Parameters<typeof foo>;  // [string, number]
+type FooParams = InferredParameters<typeof foo>;  // [string, number]
 ```
 
 ### 2. Type Guards
@@ -684,10 +745,12 @@ type Test2 = AssertEqual<string, number>;        // false
 type Test3 = AssertEqual<string | number, string>; // false
 
 // Expect error helper
-type ExpectError<T extends never> = T;
+type Expect<T extends true> = T;
 
 // Example usage
-type ShouldError = ExpectError<AssertEqual<string, number>>;
+// @ts-expect-error: false does not satisfy true
+type ShouldError = Expect<AssertEqual<string, number>>;
+type ShouldPass = Expect<AssertEqual<string, string>>;
 ```
 
 ## Common Pitfalls
@@ -706,7 +769,7 @@ type ShouldError = ExpectError<AssertEqual<string, number>>;
 - Use simple types when possible
 - Cache complex type computations
 - Limit recursion depth in recursive types
-- Use build tools to skip type checking in production
+- Separate transpilation from a required CI `tsc --noEmit` check; do not omit type checking before release
 
 ## Resources
 

@@ -1,7 +1,7 @@
 ---
 name: pptx
 description: "只要以任何方式涉及 .pptx 或 .potx 文件——作为输入、输出或两者兼有——就使用此技能。这包括：创建幻灯片、路演文稿或演示文稿；从任何 .pptx 或 .potx 文件中读取、解析或提取文本（即使提取的内容将用于其他地方，例如电子邮件或摘要）；编辑、修改或更新现有演示文稿；合并或拆分幻灯片文件；处理模板（.potx）、版式、演讲者备注或批注。只要用户提到\"deck\"、\"slides\"、\"presentation\"，或提及 .pptx 或 .potx 文件名，无论之后打算如何使用这些内容，都应触发此技能。如果需要打开、创建或改动 .pptx 或 .potx 文件，请使用此技能。"
-license: 专有许可。完整条款见 LICENSE.txt
+license: 完整条款见 LICENSE.txt
 ---
 
 # PPTX 创建、编辑和分析
@@ -10,9 +10,9 @@ license: 专有许可。完整条款见 LICENSE.txt
 
 | 任务 | 方法 |
 |---|---|
-| **创建**新的演示文稿 | 编写一个 `pptxgenjs` 脚本——参见下面的注意事项 |
-| **编辑**现有演示文稿，或基于模板构建 | 解压 → 编辑 `ppt/slides/slideN.xml` → 压缩 |
-| **读取**内容 | `markitdown deck.pptx`（每张幻灯片一个块，位于 `<!-- Slide number: N -->` 标记之下）；可视化网格：`python scripts/thumbnail.py deck.pptx` |
+| **创建**新的演示文稿 | 编写一个 `pptxgenjs` 脚本——参见下面的注意事项——并按[结构化演示文稿](#结构化演示文稿)构建，除非用户要求快速制作一次性文件 |
+| **编辑**现有演示文稿，或基于模板构建 | 解包 → 编辑 `ppt/slides/slideN.xml` → 压缩 |
+| **读取**内容 | `python scripts/slide_text.py deck.pptx`（每张幻灯片一个块，位于 `<!-- Slide number: N -->` 标记之下）；可视化网格：`python scripts/thumbnail.py deck.pptx` |
 
 ## 脚本
 
@@ -20,9 +20,11 @@ license: 专有许可。完整条款见 LICENSE.txt
 
 | 脚本 | 作用 |
 |---|---|
+| `scripts/slide_text.py deck.pptx` | 以 Markdown 输出每张幻灯片的标题、文本、表格、图表数据（散点图和气泡图仅输出系列名称）、图片替代文本和演讲者备注；也支持读取 `.potx` |
 | `scripts/thumbnail.py deck.pptx [prefix]` | 生成带标签的所有幻灯片网格图，用于挑选模板版式。仅支持 `.pptx`。请传入 `prefix`——它默认为 `thumbnails`，会覆盖同一目录中其他演示文稿生成的网格图 |
 | `scripts/add_slide.py unpacked/ slide2.xml [--after slideN.xml]` | 复制一张幻灯片（或一个 `slideLayoutN.xml`），并完成所有包内登记工作。也可以配合 `-o out.pptx` 直接处理 `.pptx` |
 | `scripts/clean.py unpacked/` | 删除不再被引用的幻灯片、媒体和关系文件。在 `<p:sldIdLst>` 最终确定**之后**运行 |
+| `scripts/apply_theme.js` | Node 模块：`const { applyTheme } = require("<此技能目录>/scripts/apply_theme.js")`。在 `pres.writeFile()` 之后调用 `await applyTheme("deck.pptx", THEME)`，将 `THEME` 中的颜色和名称（会转义 XML）写入演示文稿主题，供[结构化演示文稿](#结构化演示文稿)使用。也可作为 CLI：`node scripts/apply_theme.js deck.pptx theme.json` |
 | `scripts/office/validate.py deck.pptx [--original src.pptx]` | 检查 schema、关系、内容类型、图表和幻灯片；每个失败项都会给出修复方法。对于任何基于模板生成的演示文稿，都要传入 `--original`——它会以模板为基线进行 schema 检查，这样模板自身的 XSD 错误就不会被当成你的错误 |
 | `scripts/office/soffice.py --headless --convert-to pdf deck.pptx` | LibreOffice 包装器——直接运行 `soffice` 在此沙箱中会挂起 |
 
@@ -39,19 +41,34 @@ license: 专有许可。完整条款见 LICENSE.txt
 - **每个输出文件一个 `new pptxgen()`**——绝不要重复使用同一个实例。
 - **`rectRadius` 只对 `ROUNDED_RECTANGLE` 有效**，对 `RECTANGLE` 无效。
 - **不支持渐变填充**——改用一张渐变图片作为背景。
+- **每个没有 `placeholder` 的 `addText` 调用都需要 `isTextBox: true`**——否则形状缺少 `txBox="1"`，屏幕阅读器会把文本读成“图形”而不是文本框；视觉效果不变。
 - **文本框自带内边距**——当文字必须与同一 x 坐标上的形状、线条或图标对齐时，设置 `margin: 0`。
 - **演讲者备注放在 `slide.addNotes("...")` 中**（纯文本，每张幻灯片一次），绝不要放在幻灯片上的文本框里。
 - **保持图表为原生图表。** 对于 PowerPoint 能绘制的一切图表都使用 `addChart()`（组合图表传入一个 `{type, data, options}` 数组）。对于该库没有暴露的 PowerPoint 原生功能（趋势线、误差线），自己计算额外的数据系列，或对生成的 OOXML 进行后处理——不要退而使用渲染好的图片。只有 PowerPoint 没有原生形式的图表类型（桑基图、网络图、弦图）才以图片形式插入。
 - **默认图表渲染得很简陋**——没有标题、没有数据标签、配色过时。设置 `showTitle` + `title`、`showValue: true` + `dataLabelPosition`、来自你调色板的 `chartColors: [...]`，并让图框保持低调（`catAxisLabelColor`/`valAxisLabelColor`、`valGridLine: { color, size }`、`catGridLine: { style: "none" }`，单一数据系列时设置 `showLegend: false`）。
 - **在堆积条形图或堆积柱形图上，`dataLabelPosition` 必须是 `ctr`、`inEnd` 或 `inBase`。** `outEnd` 会**损坏文件**。
 - **使用 `secondaryValAxis`/`secondaryCatAxis` 的组合图表系列，需要在图表选项中同时提供 `valAxes` 和 `catAxes`，且各有两个条目。** 如果没有，pptxgenjs 会写入从未声明过的坐标轴 *id*，PowerPoint 会**丢弃该图表**并报告文件已损坏。只提供 `valAxes` 是不够的。
-- **在 `writeFile()` 之后，运行 `python scripts/office/validate.py deck.pptx`。** 它会报告上面两个图表问题以及 PowerPoint 拒绝接受的幻灯片 XML 缺陷，并为每个问题给出修复方法。在生成器中修复它们，而不是手动编辑打包后的 XML。
+- **在 `writeFile()` 之后，运行 `python scripts/office/validate.py deck.pptx`。** 它会报告许多 PowerPoint 会拒绝或修复的图表和幻灯片 XML 问题（包括上面两个图表问题），并为每个问题给出修复方法。在生成器中修复它们，而不是手动编辑打包后的 XML。
 - **绝不要调整 `<p:presentation>` 子元素的顺序。** pptxgenjs 会把 `<p:notesMasterIdLst>` 写在 `<p:sldIdLst>` 之后，并让两个母版指向同一个主题部件。PowerPoint 能正常读取——但移动这个元素，同一个演示文稿就会无法打开。
 - **图标：** 将 `react-icons` 渲染为 SVG（`ReactDOMServer.renderToStaticMarkup`），用 `sharp` 以 ≥256px 栅格化，然后通过 `addImage({ data: "image/png;base64," + buf.toString("base64") })` 插入——`image/png;base64,` 前缀是必需的（`react-icons`、`react`、`react-dom` 和 `sharp` 都已预装——只有当 require 失败时才执行 `npm install react-icons react react-dom sharp`）。
+- **`defineSlideMaster()` 创建的是幻灯片版式，不是母版**——每次调用会在一个不可更改的母版下创建一个 `slideLayoutN.xml`。与用户交流时称其为版式。
+- **`pres.company` 和 `defineSlideMaster()` 的 `title` 会未经转义写入 XML**——任一值中的 `&`（如公司名中的 & 符号）都会使 `docProps/app.xml` 或版式无法解析，并导致 `validate.py` 失败。在这些值和对应的 `masterName` 中写入 `&amp;`。`title`、`subject`、`author`、章节标题、`objectName`、备注和幻灯片文本会自动转义。
+
+### 结构化演示文稿
+
+基于主题、版式、占位符和章节构建演示文稿，可以集中调整样式，也能在 PowerPoint 中顺畅编辑。除非用户要求快速制作一次性文件，所有新演示文稿都按此方式构建。
+
+1. **先定义主题：** `const THEME = { name, headFontFace, bodyFontFace, colors: { dk1, lt1, dk2, lt2, accent1 … accent6, hlink, folHlink } }`，颜色使用十六进制。 `pres.theme` 只接收两种字体。之后不要再为文本命名字体：标题使用标题字体，其他文本使用正文字体；图表文本例外，它硬编码为 Arial，给其 `*FontFace` 选项传 `"+mn-lt"`（主题正文字体；`"+mj-lt"` 是标题字体）。
+2. **所有颜色都使用 `const C = pres.SchemeColor`**：`C.text1`/`C.text2` 对应 `dk1`/`dk2`，`C.background1`/`C.background2` 对应 `lt1`/`lt2`。以下选项只接受从 `THEME` 读取的十六进制值：`valGridLine.color`、`catGridLine.color`、`shadow.color`，以及单系列柱形图的 `invertedColors` 或多于一个值的 `chartColors`。在这些位置使用方案色不会报错，却会写成 `<a:srgbClr val="bg2"/>`；使用十六进制值也意味着它们不会随之后的主题更改。
+3. **章节：** 在每个章节的第一张幻灯片之前调用 `pres.addSection({ title })`，然后在每次 `addSlide` 中设置 `sectionTitle`。没有设置章节的幻灯片，或在预先声明所有章节时由表格自动分页生成的续页，会落入多余的“Default-N”章节。
+4. **每种幻灯片框架定义一个版式**（`defineSlideMaster()`）：标题页、章节分隔页、仅标题页、图表加说明页、表格页；设计交替时可设深色和浅色变体。文本区域使用命名占位符并携带位置、尺寸、字重和 `color`；图表、图片和表格占位符也必须设置 `color`，否则提示文本和文本 run 数组会被硬编码成 `000000`。页脚文本、徽标和 `slideNumber` 放在版式中，不放在幻灯片上。
+5. **按名称填充：** 调用 `addSlide({ masterName, sectionTitle })`，再用 `addText("…", { placeholder: "title" })` 填入标题，不要设置位置、字号或颜色；占位符自己的选项优先，未设置的属性（斜体、`align`、`fontFace`）仍会生效。单个 run 可用 `[{ text, options }]` 设置样式。拼错 `placeholder` 或 `masterName` 不会报错（会在 0,0 处生成游离文本框或使用空白版式）。只有 `title`、`body` 和 `chart` 占位符能仅凭名称填充：`addImage({ placeholder })` 只取占位符的 x、y，不取尺寸（图片会是 1" × 1"），还要传入 `w`/`h`。`addTable({ placeholder })` 也只取 x、y，必须传 `w`；表格自动分页时会忽略占位符并溢出幻灯片，因此还要传 `x`、`y` 和 `autoPageSlideStartY`（与 `y` 相同，否则续页会从上边距开始排版），版式的 `margin` 底部需避开页脚，并通过 `slide.newAutoPagedSlides` 填入续页标题。
+6. **版式是框架，不等于 Design Ideas 所说的“布局”。** 卡片、图标、统计标注和图片仍要逐张幻灯片叠加在框架之上，使用方案色并设置各自的 `objectName`。所有设计理念仍适用，大多数内容页使用仅标题版式。
+7. **先写入，再应用主题：** `await pres.writeFile({ fileName: "deck.pptx" })`，然后调用 `await applyTheme("deck.pptx", THEME)`。pptxgenjs 无法写入主题颜色；在此之前，方案色会解析为 Office 默认配色。如果十六进制专用选项中出现方案色，工具会报错且不作更改；按报错修复后重新构建。
 
 ## 编辑现有演示文稿和模板
 
-先挑选版式：`python scripts/thumbnail.py template.pptx template-thumbs` 会生成带标签的所有幻灯片网格图，并打印出它创建的文件——`template-thumbs.jpg`，超过 12 张幻灯片时会拆分为 `template-thumbs-N.jpg`。**始终传入第二个参数，并以演示文稿的名字命名。** 它默认为 `thumbnails`，所以在同一目录中为两个演示文稿生成缩略图时，会静默覆盖彼此的网格图——第一个演示文稿的网格图就直接没了（仅用于模板分析——视觉质检需要[转换为图片](#转换为图片)中的全分辨率渲染图；它只接受 `.pptx`，所以要先把 `.potx` 复制为 `.pptx` 文件名）。把它和 `markitdown` 一起使用，将每个内容部分映射到一张模板幻灯片上，并让版式多样化——不要把每个部分都放在同一种"标题加项目符号"的幻灯片上。
+先挑选版式：`python scripts/thumbnail.py template.pptx template-thumbs` 会生成带标签的所有幻灯片网格图，并打印出它创建的文件——`template-thumbs.jpg`，超过 12 张幻灯片时会拆分为 `template-thumbs-N.jpg`。**始终传入第二个参数，并以演示文稿的名字命名。** 它默认为 `thumbnails`，所以在同一目录中为两个演示文稿生成缩略图时，会静默覆盖彼此的网格图——第一个演示文稿的网格图就直接没了（仅用于模板分析——视觉质检需要[转换为图片](#转换为图片)中的全分辨率渲染图；它只接受 `.pptx`，所以要先把 `.potx` 复制为 `.pptx` 文件名）。把它和 `slide_text.py` 一起使用，将每个内容部分映射到一张模板幻灯片上，并让版式多样化——不要把每个部分都放在同一种"标题加项目符号"的幻灯片上。
 
 ```bash
 python3 -c "import sys,zipfile; zipfile.ZipFile(sys.argv[1]).extractall('unpacked')" deck.pptx
@@ -59,7 +76,7 @@ python scripts/add_slide.py unpacked/ slide2.xml --after slide2.xml   # 复制�
 # 调整顺序 / 删除幻灯片 = 编辑 ppt/presentation.xml 中的 <p:sldIdLst>
 python scripts/clean.py unpacked/                                     # 删除之后：移除孤立的幻灯片、媒体、关系文件
 # 在 ppt/slides/slideN.xml 中编辑幻灯片内容
-(cd unpacked && rm -f ../out.pptx && zip -Xr ../out.pptx .)           # 在目录内部进行压缩；先 rm，否则已删除的部件会残留
+(cd unpacked && rm -f ../out.pptx && zip -XrDy ../out.pptx .)         # 在目录内部进行压缩；先 rm，否则已删除的部件会残留
 python scripts/office/validate.py out.pptx --original deck.pptx
 ```
 
@@ -76,6 +93,15 @@ python scripts/office/validate.py out.pptx --original deck.pptx
 - 每个列表条目一个 `<a:p>`——绝不要把多个条目拼接到一个段落中。复制相邻的 `<a:pPr>` 以保留间距，并在标题、章节标题和行内标签（`Status:`、`Owner:`）的 `<a:rPr>` 上设置 `b="1"`。
 - 让项目符号从版式继承；只有在需要覆盖时才添加 `<a:buChar>`、`<a:buAutoNum>`（编号）或 `<a:buNone>`——绝不要在文本中使用字面的 `•`。
 - 带有前导或尾随空格的文本，需要在其 `<a:t>` 上设置 `xml:space="preserve"`。
+
+## 演示文稿内容与叙事
+
+- 每张幻灯片传达一个信息。整套演示文稿按主题、再按信息逐步展开。
+- 常见结构是金字塔：开头先给出核心信息，接着用执行摘要预览各部分，再展开各部分，最后总结，通常附上针对发现采取行动的后续步骤。
+- 根据篇幅安排结构。短演示文稿可能不需要引言和结论；较长的演示文稿可能需要在主题之间加入分隔页。
+- 围绕演示文稿的目的展开：促成决策、达成共识、庆祝成果、解决分歧或开启讨论。
+- 根据使用方式来组织内容。现场演示需要讲解，也可能需要讨论；会前阅读材料则必须独立承载完整叙事。现场会议面向高管时，应少用文字、多用视觉内容。面向专家或供离线阅读的演示文稿有时适合详细、文字较多的幻灯片。分析报告侧重图表和表格。
+- 现场演示的篇幅应匹配演讲时长：平均每张幻灯片约 1.5 到 2 分钟；如需问答，还应预留时间。
 
 ## 设计思路
 
@@ -150,6 +176,9 @@ python scripts/office/validate.py out.pptx --original deck.pptx
 ### 避免（常见错误）
 
 - **不要重复使用同一种版式**——在不同幻灯片之间变换分栏、卡片和标注
+- **幻灯片标题末尾不要加句号**
+- **同类型幻灯片的标题样式要统一**——内容页标题置顶时，每页的位置、字体、字号和对齐方式都应相同；其他类型的幻灯片（例如标题置于页面中部的章节分隔页）可以采用不同位置
+- **不同图表的标签样式要统一**——整套演示文稿中，坐标轴和数据标签使用相同的颜色、字体和字号；仅在图表需要时调整某一项（例如第二坐标轴、强调系列或深色柱上的标签）
 - **不要居中正文**——段落和列表左对齐；只有标题居中
 - **不要在字号对比上吝啬**——标题需要 36pt 以上，才能从 14-16pt 的正文中脱颖而出
 - **不要默认使用蓝色**——选择能体现具体主题的颜色
@@ -161,16 +190,16 @@ python scripts/office/validate.py out.pptx --original deck.pptx
 - **绝不要在标题下使用强调线**——这是 AI 生成幻灯片的标志性特征；改用留白或背景色
 - **绝不要添加装饰性的色条或强调条纹**——这包括：横跨幻灯片宽度的页眉/页脚色条、沿幻灯片一侧边缘的竖直侧边条纹、沿卡片或内容块一侧边缘的细强调条纹，以及矩形上的"单侧边框"。这些看起来就像 AI 生成的填充物。如果想让某张卡片与众不同，使用淡淡的背景色调、投影或图标——而不是边缘条纹。
 - **不要默认使用奶油色/米色背景**——在没有指定背景时，使用白色（`FFFFFF`）或用户的品牌配色；避免 `F5F5DC`、`FAF0E6`、`FAEBD7`、`FFF8E1` 这类暖中性色的默认值
-- **不要交付文字溢出其形状的文件**——如果文字放不下，就缩小字号、拆分到多张幻灯片，或放大容器；绝不要让内容被截断或溢出边界
+- **不要交付文字溢出其形状的文件**——如果文字放不下，就缩小字号、拆分到多张幻灯片，或放大容器；绝不要让内容被截断或溢出边界。自己新建的演示文稿中，字号不要低于“字体”表中的尺寸（正文 14pt、说明文字 10pt）；达到下限后应删减文字、放大容器或拆分幻灯片。编辑现有演示文稿或模板时，匹配其字号
 
 ## 质检（必需）
 
 你的首次渲染通常会有几个真实存在的问题——重叠、溢出、未对齐。找到并修复它们，只重新渲染你修改过的幻灯片，然后就停止。
 
-### 内容质检
+### 内容质检（必需）
 
 ```bash
-markitdown output.pptx
+python scripts/slide_text.py output.pptx
 ```
 
 检查是否有内容缺失、拼写错误、顺序错误。
@@ -178,7 +207,7 @@ markitdown output.pptx
 **使用模板时，检查是否有残留的占位文字：**
 
 ```bash
-markitdown output.pptx | grep -iE "\bx{3,}\b|lorem|ipsum|\bTODO|\[insert|this.*(page|slide).*layout"
+python scripts/slide_text.py output.pptx | grep -iE "\bx{3,}\b|lorem|ipsum|\bTODO|\[insert|this.*(page|slide).*layout"
 ```
 
 如果 grep 返回了结果，在宣布完成之前先修复它们。
@@ -200,7 +229,9 @@ pptxgenjs 会生成 PowerPoint 拒绝打开、但其他所有工具都能接受�
 python-pptx 能打开这些演示文稿，LibreOffice 能渲染它们，XSD 也能通过。
 每个失败项都会给出修复方法。在生成器中修复，然后重新构建。
 
-### 视觉质检
+**通过检查不代表文件完全有效：** `validate.py` 不会捕获 PowerPoint 修复的所有问题（例如重复次数超限的图表元素仍可能通过）；从模板幻灯片中删除动画形状时，也要删除该幻灯片的 `<p:timing>` 元素（动画随之移除），否则 PowerPoint 会提示修复演示文稿。
+
+### 视觉质检（必需）
 
 将幻灯片转换为图片（参见[转换为图片](#转换为图片)），并逐张检查。盯着生成代码看了一段时间之后，你往往会看到自己预期的东西，而不是实际渲染出来的东西，所以要以全新的眼光看这些图片（如果你有子代理，用子代理来做这件事效果很好）。需要查找的用户可见缺陷：
 
@@ -215,6 +246,8 @@ python-pptx 能打开这些演示文稿，LibreOffice 能渲染它们，XSD 也�
 - 替换文字后模板装饰位置错乱——例如标题下划线是按一行标题定位的，但替换后的标题换成了两行
 - 低对比度的图标（例如深色背景上的深色图标，且没有对比色圆圈衬托）
 - 文本框太窄导致过度换行
+- 同类型幻灯片之间标题高度不同，或图表标签样式不一致——应将幻灯片相互对照，而不只是逐张检查
+- 单词或数字被拆成两行——例如单词从中间断开，或数字与单位分离（上一行“26”，下一行“M”）
 - 残留的占位内容
 
 ## 转换为图片
@@ -234,4 +267,4 @@ ls -1 "$PWD"/slide-*.jpg
 
 ## 依赖项
 
-`pptxgenjs`（npm，已预装——仅当 `require('pptxgenjs')` 失败时才安装）· `markitdown[pptx]`、`Pillow`、`defusedxml`、`lxml`（pip——文本导出、缩略图、清理、验证）· LibreOffice（`soffice`，通过 `scripts/office/soffice.py` 为沙箱环境自动配置）· `pdftoppm`（Poppler）
+`pptxgenjs`（npm，已预装——仅当 `require('pptxgenjs')` 失败时才安装）· `python-pptx`、`Pillow`、`defusedxml`、`lxml`（pip——slide_text、缩略图、清理、验证）· LibreOffice（`soffice`，通过 `scripts/office/soffice.py` 为沙箱环境自动配置）· `pdftoppm`（Poppler）

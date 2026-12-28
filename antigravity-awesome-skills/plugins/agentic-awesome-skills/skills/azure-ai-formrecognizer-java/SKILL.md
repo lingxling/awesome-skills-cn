@@ -4,11 +4,18 @@ description: "Build document analysis applications using the Azure AI Document I
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE"
+license_attribution: "Adapted for AAS from microsoft/skills (.github/skills/azure-ai-formrecognizer-java/SKILL.md)."
 ---
 
 # Azure Document Intelligence (Form Recognizer) SDK for Java
 
 Build document analysis applications using the Azure AI Document Intelligence SDK for Java.
+
+## Version and document boundaries
+
+These examples target the legacy azure-ai-formrecognizer API and a prerelease dependency; verify the selected artifact/service API and supported model IDs before use, rather than assuming parity with newer Document Intelligence SDKs. Obtain permission before uploading documents, especially identity and financial records; use short-lived narrowly scoped SAS URLs and never log their query strings or extracted content. Build/delete model operations change billable resources. OCR fields and confidence are uncertain: check null/type for each nested Items field before calling its typed getter, validate results against source documents, and handle terminal polling failures/timeouts as well as initiation errors. Client declarations are alternative independent snippets, not one compilable file.
 
 ## Installation
 
@@ -343,7 +350,7 @@ FORM_RECOGNIZER_KEY=<your-api-key>
 - "document classification"
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Java guide to analyze forms through an existing Form Recognizer integration.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

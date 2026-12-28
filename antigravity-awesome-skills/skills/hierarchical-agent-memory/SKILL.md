@@ -4,6 +4,9 @@ description: "Scoped CLAUDE.md memory system that reduces context token spend. C
 risk: safe
 source: "https://github.com/kromahlusenii-ops/ham"
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/cf154a555031e4a3e851afb731ff30899b45a334/LICENSE"
+license_attribution: "Guide submitted by kromahlusenii-ops in PR #160. This scope excludes the separate project or service. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # Hierarchical Agent Memory (HAM)
@@ -17,6 +20,10 @@ Scoped memory system that gives AI coding agents a cheat sheet for each director
 - Use when you want directory-scoped context instead of one monolithic CLAUDE.md
 - Use when you want a dashboard to visualize token savings, session history, and context health
 - Use when setting up a new project and want structured agent memory from day one
+
+## Availability and evidence
+
+This tree contains the guide only; it does not bundle a HAM CLI, dashboard or tokenizer. `go ham` and `ham ...` are upstream workflow conventions; discover an actually installed reviewed implementation before invoking them or claiming files/dashboard/savings exist. Preserve existing project instructions when adding context, keep inferred items unconfirmed, and obtain scope before reading private session history. Report measured token usage separately from modeled savings/cost/carbon examples; do not compare unlike tasks as a proven improvement.
 
 ## How It Works
 

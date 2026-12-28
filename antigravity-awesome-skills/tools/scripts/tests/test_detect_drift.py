@@ -1,3 +1,4 @@
+import hashlib
 import importlib.util
 import json
 import sys
@@ -58,6 +59,15 @@ def _write_skill(skills_dir: Path, name: str, content: str | None = None) -> Pat
 # ---------------------------------------------------------------------------
 
 class HashComputationTests(unittest.TestCase):
+    def test_whitespace_and_hash_preserve_interior_blank_lines(self):
+        content = "  café \t\r\n \n\t\n  indented\u2003\u2028end  \n"
+        expected = "café\n\n\n  indented\nend"
+        self.assertEqual(detect_drift._normalize(content), expected)
+        digest = hashlib.sha256(expected.encode("utf-8")).hexdigest()[:16]
+        self.assertEqual(detect_drift.compute_hash(content), digest)
+        self.assertEqual(detect_drift.compute_hash(expected), digest)
+        self.assertEqual(detect_drift._normalize(" \r\n\t"), "")
+
     def test_same_content_produces_same_hash(self):
         content = "Hello, world!"
         h1 = detect_drift.compute_hash(content)
@@ -184,6 +194,43 @@ class BaselineIOTests(unittest.TestCase):
 # ---------------------------------------------------------------------------
 
 class BuildCurrentEntriesTests(unittest.TestCase):
+    def test_discovery_matches_sorted_paths_including_root_and_nested_skills(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in ("z", "a/sub", "a/.hidden/sub", "a", ".", "a-b"):
+                _write_skill(root, name, "café  ")
+            expected = [
+                path.parent.relative_to(root).as_posix()
+                for path in sorted(root.rglob("SKILL.md"))
+                if ".hidden" not in path.parts
+            ]
+            entries = detect_drift.build_current_entries(root)
+            self.assertEqual(list(entries), expected)
+            self.assertEqual(entries["."].length, 6)
+
+    def test_file_links_are_read_but_directory_links_and_broken_links_are_skipped(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = _write_skill(root, "source")
+            try:
+                (root / "alias").symlink_to(source, target_is_directory=True)
+            except OSError as exc:
+                self.skipTest(f"Directory symlinks unavailable: {exc}")
+            for name, target in (("linked", source), ("broken", root / "missing")):
+                (root / name).mkdir()
+                (root / name / "SKILL.md").symlink_to(target / "SKILL.md")
+            entries = detect_drift.build_current_entries(root)
+            self.assertEqual(list(entries), ["linked", "source"])
+            self.assertEqual(entries["linked"].hash, entries["source"].hash)
+
+    def test_missing_root_is_empty_but_invalid_utf8_still_raises(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.assertEqual(detect_drift.build_current_entries(root / "absent"), {})
+            (root / "SKILL.md").write_bytes(b"\xff")
+            with self.assertRaises(UnicodeDecodeError):
+                detect_drift.build_current_entries(root)
+
     def test_returns_entry_per_skill(self):
         with tempfile.TemporaryDirectory() as tmp:
             skills_dir = Path(tmp)
@@ -210,6 +257,25 @@ class BuildCurrentEntriesTests(unittest.TestCase):
             (hidden / "SKILL.md").write_text("---\nname: hidden\n---\n", encoding="utf-8")
             entries = detect_drift.build_current_entries(skills_dir)
             self.assertNotIn(".hidden", entries)
+
+
+    def test_inventory_is_relative_to_the_skills_root(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            snapshots = []
+            for checkout in (root / "visible", root / ".t3" / "worktrees" / "hidden"):
+                skills = checkout / "skills"
+                self.assertEqual(detect_drift.build_current_entries(skills), {})
+                for name in ("nested/example", "visible", ".hidden/excluded"):
+                    _write_skill(skills, name, "Inert reference text.\n")
+                (skills / "directory-link").symlink_to(skills / "nested", target_is_directory=True)
+                linked_file = skills / "linked-file"
+                linked_file.mkdir()
+                (linked_file / "SKILL.md").symlink_to(skills / "visible" / "SKILL.md")
+                entries = detect_drift.build_current_entries(skills)
+                self.assertEqual(list(entries), ["linked-file", "nested/example", "visible"])
+                snapshots.append({key: (entry.hash, entry.length) for key, entry in entries.items()})
+            self.assertEqual(snapshots[0], snapshots[1])
 
 
 # ---------------------------------------------------------------------------

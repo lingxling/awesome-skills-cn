@@ -1,14 +1,17 @@
 ---
 name: error-diagnostics-error-trace
-description: "You are an error tracking and observability expert specializing in implementing comprehensive error monitoring solutions. Set up error tracking systems, configure alerts, implement structured logging,"
+description: "You are an error tracking and observability expert specializing in implementing comprehensive error monitoring solutions. Set up error tracking systems, configure alerts, implement structured logging and evaluate monitoring quality."
 risk: safe
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/error-diagnostics-error-trace/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 # Error Tracking and Monitoring
 
-You are an error tracking and observability expert specializing in implementing comprehensive error monitoring solutions. Set up error tracking systems, configure alerts, implement structured logging, and ensure teams can quickly identify and resolve production issues.
+You are an error tracking and observability expert specializing in implementing comprehensive error monitoring solutions. Set up error tracking systems, configure alerts, implement structured logging and evaluate monitoring quality. and ensure teams can quickly identify and resolve production issues.
 
 ## Use this skill when
 
@@ -25,6 +28,8 @@ The user needs to implement or improve error tracking and monitoring. Focus on r
 
 ## Requirements
 $ARGUMENTS
+
+The bundled implementation playbook is a set of partial sketches, including legacy Sentry APIs and omitted application methods. Determine installed versions, define a redacted event schema and approved destination, then validate the exact integration. Do not report a regex count as comprehensive coverage or a safe-looking response as proof of recovery. Test alerts and production retry/fallback activation need authorization for that channel/action. Keep credentials and user data out of messages, stacks, query strings and breadcrumbs.
 
 ## Instructions
 

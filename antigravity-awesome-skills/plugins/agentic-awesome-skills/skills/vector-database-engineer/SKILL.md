@@ -4,6 +4,9 @@ description: "Expert in vector databases, embedding strategies, and semantic sea
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/vector-database-engineer/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 # Vector Database Engineer
@@ -54,7 +57,7 @@ Expert in vector databases, embedding strategies, and semantic search implementa
 
 ## Best Practices
 
-- Choose embedding dimensions based on use case (384-1536)
+- Use the chosen model’s documented output dimensions; confirm database/index support and reindex on incompatible model changes
 - Implement proper chunking with overlap
 - Use metadata filtering to reduce search space
 - Monitor embedding drift over time

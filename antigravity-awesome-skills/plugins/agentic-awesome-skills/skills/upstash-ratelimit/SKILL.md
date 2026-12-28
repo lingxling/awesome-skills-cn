@@ -9,6 +9,9 @@ date_added: "2026-08-31"
 author: CahidArda
 tags: [upstash, rate-limiting, redis, serverless, edge, middleware, 429]
 tools: [claude, codex, cursor, gemini]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/c9407d780a1861d6a8dbbdccca449bc016e12a94/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed by CahidArda in PR #1307. Code, cited works and third-party material have separate terms."
 ---
 
 # Upstash Ratelimit
@@ -87,8 +90,11 @@ const ratelimit = new Ratelimit({
 });
 
 export async function middleware(request: NextRequest) {
-  const ip = request.headers.get("x-forwarded-for") ?? "anonymous";
-  const { success, limit, remaining, reset } = await ratelimit.limit(ip);
+  // Conservative shared bucket until an authenticated principal or a platform-verified
+  // client address adapter is integrated. Never trust a caller-supplied forwarding header.
+  const identifier = "anonymous-global";
+  const { success, limit, remaining, reset, pending } = await ratelimit.limit(identifier);
+  await pending; // Or pass to the deployment platform’s verified waitUntil API.
 
   if (!success) {
     return new NextResponse("Too Many Requests", {
@@ -97,7 +103,7 @@ export async function middleware(request: NextRequest) {
         "X-RateLimit-Limit": String(limit),
         "X-RateLimit-Remaining": String(remaining),
         "X-RateLimit-Reset": String(reset),
-        "Retry-After": String(Math.ceil((reset - Date.now()) / 1000)),
+        "Retry-After": String(Math.max(0, Math.ceil((reset - Date.now()) / 1000))),
       },
     });
   }
@@ -106,6 +112,8 @@ export async function middleware(request: NextRequest) {
 
 export const config = { matcher: "/api/:path*" };
 ```
+
+The shared anonymous bucket protects against spoofed identifiers but shares quota among callers. For per-user limits, use a server-verified session identity; for per-IP limits, use the deployment platform's trusted address API after verifying proxy overwrite and direct-origin restrictions.
 
 ### Example 2: Token bucket with per-plan limits
 
@@ -155,6 +163,8 @@ const { success } = await limiters[plan].limit(apiKey);
   expert review.
 
 ## Security & Safety Notes
+
+Use a server-verified plan and identifier; do not send raw API keys as Redis identifiers. Hash a stable key identifier where appropriate, review analytics disclosure/retention and choose an explicit timeout/error policy for security-sensitive endpoints rather than assuming fail-open is acceptable.
 
 - Rate limiting is one layer of abuse protection, not authentication. Pair it
   with auth and input validation.

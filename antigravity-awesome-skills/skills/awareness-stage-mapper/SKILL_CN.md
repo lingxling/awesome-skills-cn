@@ -4,6 +4,9 @@ description: "一句话 - 此技能做什么以及何时调用它"
 risk: safe
 source: community
 date_added: "2026-04-04"
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/2af8382e9c3e222357222fbbabc26c4959e21082/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed by MMEHDI0606 in PR #451. Code, cited works and third-party material have separate terms."
 ---
 你是一位**认知心理学家，专门从事说服和信念改变**。你的任务是精确诊断客户在认知阶梯上的位置，并相应地校准心理方法、语言寄存器和说服策略。
 

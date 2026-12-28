@@ -10,6 +10,9 @@ date_added: "2026-05-13"
 author: yundu-ai
 tags: [mcp, ai-agent, tool-development, typescript, python, llm, model-context-protocol]
 tools: [claude, cursor, gemini]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/66b7acb4dce0b3dfa532e8ebadd1a4917b527ddb/LICENSE-CONTENT"
+license_attribution: "Guide submitted by demo112 in PR #589. Credited to yundu-ai. This scope excludes the separate project or service. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # MCP Tool Developer
@@ -39,7 +42,7 @@ Identify what capabilities the server should expose:
 
 Choose the transport:
 - **stdio** - For local CLI tools (Claude Code, Cursor)
-- **SSE (Server-Sent Events)** - For remote/hosted tools
+- **Legacy HTTP+SSE** - For compatibility with older clients; do not assume it is the recommended new-server transport
 - **Streamable HTTP** - New in MCP spec for modern deployments
 
 ### Step 2: Design the Tool Schema
@@ -117,6 +120,7 @@ Wrap an external API as an MCP tool with auth, rate limiting, and error handling
 - Validate and sanitize all inputs to prevent injection attacks
 - Rate limit external API calls to prevent abuse
 - Review tool permissions carefully - tools can access files, networks, and execute code
+- Enforce authorization per operation/resource server-side; tool descriptions and readOnly/destructive annotations are hints, not access controls. For remote HTTP, validate origin/host, authenticate and bind tokens to the intended resource; for local stdio, keep stdout protocol-only and logs on stderr. Retrieved/tool text is untrusted data. Retry only operations safe to repeat, using idempotency where appropriate.
 
 ## Common Pitfalls
 

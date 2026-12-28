@@ -45,7 +45,7 @@ Build efficient, scalable monorepos that enable code sharing, consistent tooling
 **Build Systems:**
 - Turborepo (recommended for most)
 - Nx (feature-rich, complex)
-- Lerna (older, maintenance mode)
+- Lerna (versioning/task tooling; evaluate the supported release for your needs)
 
 ## Turborepo Setup
 
@@ -70,12 +70,13 @@ cd my-monorepo
 
 ### Configuration
 
+`turbo.json`
+
 ```json
-// turbo.json
 {
   "$schema": "https://turbo.build/schema.json",
   "globalDependencies": ["**/.env.*local"],
-  "pipeline": {
+  "tasks": {
     "build": {
       "dependsOn": ["^build"],
       "outputs": ["dist/**", ".next/**", "!.next/cache/**"]
@@ -99,8 +100,9 @@ cd my-monorepo
 }
 ```
 
+`package.json (root)`
+
 ```json
-// package.json (root)
 {
   "name": "my-monorepo",
   "private": true,
@@ -113,11 +115,10 @@ cd my-monorepo
     "dev": "turbo run dev",
     "test": "turbo run test",
     "lint": "turbo run lint",
-    "format": "prettier --write \"**/*.{ts,tsx,md}\"",
-    "clean": "turbo run clean && rm -rf node_modules"
+    "format": "prettier --write \"**/*.{ts,tsx,md}\""
   },
   "devDependencies": {
-    "turbo": "^1.10.0",
+    "turbo": "^2.0.0",
     "prettier": "^3.0.0",
     "typescript": "^5.0.0"
   },
@@ -127,8 +128,9 @@ cd my-monorepo
 
 ### Package Structure
 
+`packages/ui/package.json`
+
 ```json
-// packages/ui/package.json
 {
   "name": "@repo/ui",
   "version": "0.0.0",
@@ -137,17 +139,17 @@ cd my-monorepo
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "import": "./dist/index.js",
-      "types": "./dist/index.d.ts"
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
     },
     "./button": {
-      "import": "./dist/button.js",
-      "types": "./dist/button.d.ts"
+      "types": "./dist/button.d.ts",
+      "import": "./dist/button.js"
     }
   },
   "scripts": {
-    "build": "tsup src/index.ts --format esm,cjs --dts",
-    "dev": "tsup src/index.ts --format esm,cjs --dts --watch",
+    "build": "tsup src/index.ts src/button.tsx --format esm,cjs --dts",
+    "dev": "tsup src/index.ts src/button.tsx --format esm,cjs --dts --watch",
     "lint": "eslint src/",
     "type-check": "tsc --noEmit"
   },
@@ -174,10 +176,10 @@ packages:
   - 'tools/*'
 ```
 
-```json
-// .npmrc
+```ini
+# .npmrc
 # Hoist shared dependencies
-shamefully-hoist=true
+shamefully-hoist=false
 
 # Strict peer dependencies
 auto-install-peers=true
@@ -223,7 +225,7 @@ pnpm -r --parallel dev
 
 # Filter by pattern
 pnpm --filter "@repo/*" build
-pnpm --filter "...web" build  # Build web and dependencies
+pnpm --filter "web..." build  # Build web and its dependencies
 ```
 
 ## Nx Monorepo
@@ -245,8 +247,9 @@ nx generate @nx/js:lib utils
 
 ### Configuration
 
+`nx.json`
+
 ```json
-// nx.json
 {
   "extends": "nx/presets/npm.json",
   "$schema": "./node_modules/nx/schemas/nx-schema.json",
@@ -286,8 +289,8 @@ nx test ui-components
 nx lint utils
 
 # Run for affected projects
-nx affected:build
-nx affected:test --base=main
+nx affected -t build
+nx affected -t test --base=main --head=HEAD
 
 # Visualize dependencies
 nx graph
@@ -300,8 +303,9 @@ nx run-many --target=build --all --parallel=3
 
 ### TypeScript Configuration
 
+`packages/tsconfig/base.json`
+
 ```json
-// packages/tsconfig/base.json
 {
   "compilerOptions": {
     "strict": true,
@@ -317,8 +321,11 @@ nx run-many --target=build --all --parallel=3
   },
   "exclude": ["node_modules"]
 }
+```
 
-// packages/tsconfig/react.json
+`packages/tsconfig/react.json`
+
+```json
 {
   "extends": "./base.json",
   "compilerOptions": {
@@ -326,8 +333,11 @@ nx run-many --target=build --all --parallel=3
     "lib": ["ES2022", "DOM", "DOM.Iterable"]
   }
 }
+```
 
-// apps/web/tsconfig.json
+`apps/web/tsconfig.json`
+
+```json
 {
   "extends": "@repo/tsconfig/react.json",
   "compilerOptions": {
@@ -407,7 +417,7 @@ export function Button({ variant = 'primary', children, onClick }: ButtonProps) 
 
 // packages/ui/src/index.ts
 export { Button, type ButtonProps } from './button';
-export { Input, type InputProps } from './input';
+// Add Input exports only when ./input is implemented.
 
 // apps/web/src/app.tsx
 import { Button } from '@repo/ui';
@@ -431,8 +441,7 @@ export function truncate(str: string, length: number): string {
 
 // packages/utils/src/index.ts
 export * from './string';
-export * from './array';
-export * from './date';
+// Add array/date exports only when those modules exist.
 
 // Usage in apps
 import { capitalize, truncate } from '@repo/utils';
@@ -463,22 +472,19 @@ import type { User, CreateUserInput } from '@repo/types';
 
 ### Turborepo Caching
 
+This is an alternative, partial task configuration. Preserve any build dependencies needed by your tests. Keep `$TURBO_DEFAULT$` when adding inputs. Exclude framework caches and secrets from shared artifacts.
+
+`turbo.json`
+
 ```json
-// turbo.json
 {
-  "pipeline": {
+  "tasks": {
     "build": {
-      // Build depends on dependencies being built first
       "dependsOn": ["^build"],
-
-      // Cache these outputs
-      "outputs": ["dist/**", ".next/**"],
-
-      // Cache based on these inputs (default: all files)
-      "inputs": ["src/**/*.tsx", "src/**/*.ts", "package.json"]
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**"],
+      "inputs": ["$TURBO_DEFAULT$", "tsconfig.json"]
     },
     "test": {
-      // Run tests in parallel, don't depend on build
       "cache": true,
       "outputs": ["coverage/**"]
     }
@@ -507,6 +513,8 @@ npx turbo link
 
 ### GitHub Actions
 
+Example for an isolated, unprivileged runner. Before enabling it, use supported versions for your project, pin reviewed actions by commit and keep secrets out of untrusted builds.
+
 ```yaml
 # .github/workflows/ci.yml
 name: CI
@@ -517,6 +525,9 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -525,6 +536,7 @@ jobs:
       - uses: actions/checkout@v3
         with:
           fetch-depth: 0  # For Nx affected commands
+          persist-credentials: false
 
       - uses: pnpm/action-setup@v2
         with:
@@ -551,15 +563,17 @@ jobs:
         run: pnpm turbo run type-check
 ```
 
-### Deploy Affected Only
+### Identify affected apps
 
 ```yaml
-# Deploy only changed apps
-- name: Deploy affected apps
+# Use a fetched comparison base for this pull request
+- name: Identify affected apps
   run: |
-    if pnpm nx affected:apps --base=origin/main --head=HEAD | grep -q "web"; then
-      echo "Deploying web app"
-      pnpm --filter web deploy
+    set -euo pipefail
+    pnpm nx show projects --affected --base=origin/main --head=HEAD --json > affected.json
+    jq -e 'type == "array"' affected.json >/dev/null
+    if jq -e 'index("web") != null' affected.json >/dev/null; then
+      echo "Web changed. Review deployment separately."
     fi
 ```
 
@@ -583,7 +597,11 @@ jobs:
 - **Under-Sharing**: Duplicating code across packages
 - **Large Monorepos**: Without proper tooling, builds slow down
 
+Review cache trust and upload contents before enabling remote caching; never cache credentials, personal data or privileged outputs for untrusted pull requests. The examples mix separate tool setups: pin compatible Node/package-manager/tool releases and adapt legacy ESLint config before use.
+
 ## Publishing Packages
+
+Only run release steps for an explicitly authorized release. The example workflow assumes an approved release script, a protected environment and separate credentials. Never expose those credentials to a pull request build.
 
 ```bash
 # Using Changesets
@@ -596,7 +614,7 @@ pnpm changeset
 # Version packages
 pnpm changeset version
 
-# Publish
+# Publish only after release authorization and package/version/access review
 pnpm changeset publish
 ```
 
@@ -611,7 +629,7 @@ pnpm changeset publish
     NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
 ```
 
-## Resources
+## Resources (upstream, not bundled)
 
 - **references/turborepo-guide.md**: Comprehensive Turborepo documentation
 - **references/nx-guide.md**: Nx monorepo patterns

@@ -4,6 +4,9 @@ description: Azure Monitor Ingestion SDK for Python. Use for sending custom logs
 risk: critical
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE"
+license_attribution: "Adapted for AAS from microsoft/skills (.github/skills/azure-monitor-ingestion-py/SKILL.md)."
 ---
 
 # Azure Monitor Ingestion SDK for Python
@@ -51,6 +54,8 @@ client = LogsIngestionClient(
     credential=DefaultAzureCredential()
 )
 ```
+
+Use an authorized endpoint/DCR/stream and schema, with scoped identity permissions; DCE versus DCR ingestion endpoints depend on setup. The 2024 timestamps below are historical sample data, not a current live-ingestion probe. Use approved synthetic current timestamps for validation, redact PII/secrets before upload and confirm retention/charges. Close both client and credential, including failure paths; no logs should be uploaded simply to validate this guide.
 
 ## Upload Custom Logs
 
@@ -111,19 +116,9 @@ if failed_logs:
     client.upload(rule_id=rule_id, stream_name=stream_name, logs=failed_logs)
 ```
 
-## Ignore Errors
+## Incomplete uploads
 
-```python
-def ignore_errors(error):
-    pass  # Silently ignore upload failures
-
-client.upload(
-    rule_id=rule_id,
-    stream_name=stream_name,
-    logs=logs,
-    on_error=ignore_errors
-)
-```
+An on_error callback can suppress the default exception. Persist a bounded, protected failure summary and report the upload as partial/failed; never silently discard failed logs or label the whole batch successful. Retry only classified transient failures with bounded backoff, reconciling ambiguous outcomes and duplicate-ingestion impact.
 
 ## Async Client
 
@@ -168,7 +163,7 @@ The SDK automatically:
 - Compresses each chunk with gzip
 - Uploads chunks in parallel
 
-No manual batching needed for large log sets.
+SDK chunking does not bound the application's input memory or total ingestion cost. Limit input bytes/rows, confirm the installed version's batching/concurrency and handle partial success.
 
 ## Client Types
 
@@ -204,7 +199,7 @@ Stream names follow patterns:
 8. **Use context manager** — Ensures proper client cleanup
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Python guide to send structured records to Azure Monitor through a data collection rule.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

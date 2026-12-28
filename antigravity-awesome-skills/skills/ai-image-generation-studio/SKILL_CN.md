@@ -11,7 +11,7 @@ author: beatra-ai
 tags: [image-generation, text-to-image, mcp, paid-api, beatra]
 tools: [claude, codex, cursor, gemini]
 license: "MIT-0"
-license_source: "https://github.com/beatra-ai/ai-image-generator-skill/blob/13c7b9b2a2197fb91deb6a3a1466124db620c3d1/LICENSE"
+license_source: "https://github.com/beatra-ai/ai-image-generator-skill/blob/8e1b53d105701194f03a8d4566a37b33fc7560b9/LICENSE"
 ---
 
 # AI Image Generator Skill

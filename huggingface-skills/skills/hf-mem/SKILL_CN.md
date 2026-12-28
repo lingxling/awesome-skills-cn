@@ -1,79 +1,33 @@
 ---
 name: hf-mem
-description: Hugging Face CLI，用于估算从 Hugging Face Hub 加载 Safetensors 或 GGUF 模型权重进行推理所需的内存
+description: 无需下载 Hugging Face 模型即可估算运行所需显存，包括权重、KV 缓存和推理开销。适合判断指定 GPU 能否容纳模型、可用的最长上下文，以及如何选择 GGUF 量化版本。
+license: mit
 ---
 
-`hf_mem` 使用 HTTP Range 请求，无需下载或在本地加载任何权重，即可估算 Hugging Face Hub 上 Safetensors 和 GGUF 模型进行推理所需的内存，包括模型权重和可选的 KV 缓存。
-
-## 何时使用？
-
-- 用户询问某个模型运行需要多少显存或内存
-- 用户想知道某个模型是否能放进他们的 GPU 或某种特定实例
-- 用户提到某个 Hugging Face 模型 ID 或 URL，并询问推理所需资源
-
-## 有哪些前置要求？
-
-- 已安装 `uv`（用于 `uvx`）
-- 设置了 `HF_TOKEN` 环境变量或 `--hf-token` 参数（仅对受限或私有模型需要）
-
-## 如何运行？
-
-使用 `--model-id` 指向 Hugging Face Hub 仓库运行，该命令会检查仓库中是否包含 Safetensors（通过 `model.safetensors`、分片时的 `model.safetensors.index.json`，或 Diffusers 的 `model_index.json`）或 GGUF 模型权重。
+# hf-mem
 
 ```bash
-uvx hf-mem --model-id <model-id> --json-output
+uvx hf-mem <model> -o json [options]
 ```
 
-如果仓库中包含多种精度/量化版本的 GGUF 模型权重，估算结果将按文件逐一给出，而推理时你并不会加载所有这些文件，只会加载其中一种精度。因此，对于 GGUF，你可能还需要提供 `--gguf-file` 来指定要运行的具体文件（如果是分片的，则指定路径）。
+`<model>` 可以是 Hub ID（`org/name` 或 `org/name@revision`）、Hub 网址或本地路径。可用 `org/name-GGUF:Q4_K_M` 指定 GGUF 量化版本。
 
-```bash
-uvx hf-mem --model-id <model-id> --gguf-file <file-or-path> --json-output
-```
+## 选项
 
-此外，`hf-mem` 还提供了一个 `--experimental` 参数，可以同时计算 KV 缓存的内存需求，这对大语言模型很有用，意味着它适用于 LLM（`...ForCausalLM`）、VLM（`...ForConditionalGeneration`）和 GGUF 模型。
+- `--gpu-memory 24` 表示每张 GPU 有 24 GiB 显存，`8x80` 表示 8 张各有 80 GiB 显存的 GPU。指定后结果将包含 `fit`。
+- `--max-model-len N` 指定上下文长度。默认使用模型支持的最大值，这部分可能占据大部分显存。
+- `--batch-size N` 指定并发序列数，默认为 1。
+- `--kv-cache-dtype fp8` 指定 KV 缓存类型。Safetensors 使用 vLLM 的类型名称，GGUF 使用 llama.cpp 的缓存类型，如 `q8_0`。
+- `--file <file or variant>` 和 `--format safetensors|gguf|onnx` 用于选择权重。
+- 在 A100 上使用 `--max-num-batched-tokens 2048`。
+- 访问受限或私有模型需要 `HF_TOKEN` 或 `--hf-token`。
 
-至于上下文窗口，它会读取默认值，或者用 `--max-model-len` 覆盖（类似 vLLM 的做法）。KV 缓存精度同理，默认与模型精度一致，除非通过 `--kv-cache-dtype` 手动设置（同样类似 vLLM 的做法）。
+## JSON 输出
 
-对于 Safetensors，用法如下：
+大小以字节表示，除以 2³⁰ 即为 GiB。
 
-```bash
-uvx hf-mem --model-id <model-id> --experimental [--max-model-len N] [--batch-size N] [--kv-cache-dtype auto|bfloat16|fp8|fp8_ds_mla|fp8_e4m3|fp8_e5m2|fp8_inc] --json-output
-```
-
-对于 GGUF，用法如下：
-
-```bash
-uvx hf-mem --model-id <model-id> --gguf-file <file-or-path> --experimental [--max-model-len N] [--batch-size N] [--kv-cache-dtype auto|F32|F16|Q4_0|Q4_1|Q5_0|Q5_1|Q8_0|Q8_1|Q2_K|Q3_K|Q4_K|Q5_K|Q6_K|Q8_K|IQ2_XXS|IQ2_XS|IQ3_XXS|IQ1_S|IQ4_NL|IQ3_S|IQ2_S|IQ4_XS|I8|I16|I32|I64|F64|IQ1_M|BF16|TQ1_0|TQ2_0|MXFP4] --json-output
-```
-
-## 示例
-
-对于使用 Safetensors 权重的 Transformers：
-
-```bash
-uvx hf-mem --model-id MiniMaxAI/MiniMax-M2 --json-output
-```
-
-对于使用 Safetensors 权重的 Diffusers：
-
-```bash
-uvx hf-mem --model-id Qwen/Qwen-Image --json-output
-```
-
-对于使用 Safetensors 权重的 Sentence Transformers：
-
-```bash
-uvx hf-mem --model-id google/embeddinggemma-300m --json-output
-```
-
-使用 `--experimental` 为 LLM 和 VLM 计算 KV 缓存估算：
-
-```bash
-uvx hf-mem --model-id mistralai/Mistral-7B-v0.1 --experimental --json-output
-```
-
-以及，对于使用 GGUF 权重的 LLM 或 VLM：
-
-```bash
-uvx hf-mem --model-id unsloth/Qwen3.5-397B-A17B-GGUF --gguf-file Q4_K_M --experimental --json-output
-```
+- `total` 是一个模型副本所需的显存，等于 `weights` + `kv_cache` + `overhead`。Safetensors 按 vLLM 计算额外开销，GGUF 按 llama.cpp 计算，ONNX 无此开销。
+- `offloaded` 表示引擎留在 CPU 内存中的权重。这部分不计入 `weights` 和 `total`，但需要预留相应的系统内存。
+- 指定 `--gpu-memory` 时，`fit` 给出能否装下（`fits`）、所需 GPU 数（`needed`）、可容纳的最长上下文（`max_model_len`），以及这些 GPU 的所需显存（`required`）和可用显存（`usable`）。每张 GPU 都有独立开销和 KV 缓存副本，计算单卡需求时应将 `required` 除以卡数，不能用 `total` 除以卡数。
+- 如果 GGUF 或 ONNX 仓库包含多个文件，返回的 `files` 列表可用于比较量化版本。用 `:TAG` 或 `--file` 选定版本后即可得到 `fit`。
+- 向用户说明 `warnings` 中的警告。错误消息会给出修复办法。

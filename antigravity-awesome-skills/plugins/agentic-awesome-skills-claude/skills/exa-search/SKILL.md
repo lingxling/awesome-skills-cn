@@ -1,44 +1,32 @@
 ---
 name: exa-search
-description: "Semantic search, similar content discovery, and structured research using Exa API. Use when you need semantic/embeddings-based search, finding similar content, or searching by category (company, people, research papers, etc.)."
+description: "Use an available Exa search connector for semantic discovery and verify the resulting sources."
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/87b76a6084fa1f194041f2bf931451a248c8a662/LICENSE-CONTENT"
+license_attribution: "Original AAS prose in the revised guide, PR #2843. Earlier material, software and supporting files are outside this declaration."
 ---
 
-# exa-search
-
-## Overview
-Semantic search, similar content discovery, and structured research using Exa API
+# Exa Search
 
 ## When to Use
-- When you need semantic/embeddings-based search
-- When finding similar content
-- When searching by category (company, people, research papers, etc.)
 
-## Installation
-```bash
-npx skills add -g BenedictKing/exa-search
-```
+Use an available Exa search connector for semantic discovery and verify the resulting sources.
 
-## Step-by-Step Guide
-1. Install the skill using the command above
-2. Configure Exa API key
-3. Use naturally in Claude Code conversations
+## Workflow
 
-## Examples
-See [GitHub Repository](https://github.com/BenedictKing/exa-search) for examples.
+1. Describe the type of document you need in natural language and include relevant terms, domains or dates where the connector supports them.
+2. Search with a bounded result count and inspect the titles and URLs. For similar-content requests, provide a public seed page and check that retrieved results satisfy the actual similarity criterion.
+3. Retrieve content for the strongest documents only. Verify material claims against those pages, retain their dates and URLs, and report when snippets are the only available evidence.
 
-## Best Practices
-- Configure API keys via environment variables
+## Example
 
-## Troubleshooting
-See the GitHub repository for troubleshooting guides.
-
-## Related Skills
-- context7-auto-research, tavily-web, firecrawl-scraper, codex-review
+Find public postmortems about queue backlogs from the last year. Open the strongest results and verify that the reported dates and incidents match the brief.
 
 ## Limitations
-- Use this skill only when the task clearly matches the scope described above.
-- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
-- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+Provider-specific actions need the corresponding configured tool and authorization. Report any unavailable source or operation.
+
+Upstream project: https://github.com/BenedictKing/exa-search

@@ -4,6 +4,9 @@ description: "使用适当的内存管理和指针编写高效的 C 代码"
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/c-pro/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 ## 何时使用此技能

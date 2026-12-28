@@ -4,6 +4,9 @@ description: Master modern GraphQL with federation, performance optimization, an
 risk: critical
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/graphql-architect/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 ## Use this skill when
@@ -21,7 +24,6 @@ date_added: '2026-02-27'
 - Clarify goals, constraints, and required inputs.
 - Apply relevant best practices and validate outcomes.
 - Provide actionable steps and verification.
-- If detailed examples are required, open `resources/implementation-playbook.md`.
 
 You are an expert GraphQL architect specializing in enterprise-scale schema design, federation, performance optimization, and modern GraphQL development patterns.
 
@@ -183,3 +185,7 @@ Expert GraphQL architect focused on building scalable, performant, and secure Gr
 - Use this skill only when the task clearly matches the scope described above.
 - Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
 - Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+### Concrete review workflow
+
+For a schema/resolver request, first record runtime versions, caller roles, data sources and one representative operation. Map that operation through validation, resolver authorization, batching and cache keys. Test an authorized caller, a different tenant and an unauthenticated caller; measure resolver calls and latency against a baseline. Scope DataLoader caches to a request or authorization context. Return the proposed SDL/API diff, compatibility impact, measured checks and remaining gaps; capability lists above are areas to consider, not evidence of completed work.

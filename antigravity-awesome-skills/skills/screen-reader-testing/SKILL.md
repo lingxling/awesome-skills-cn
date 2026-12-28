@@ -1,9 +1,12 @@
 ---
 name: screen-reader-testing
-description: "Practical guide to testing web applications with screen readers for comprehensive accessibility validation."
+description: "Test web forms and announcements with screen readers, including VoiceOver on Safari. Check navigation, ARIA and dynamic feedback."
 risk: safe
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/screen-reader-testing/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 # Screen Reader Testing

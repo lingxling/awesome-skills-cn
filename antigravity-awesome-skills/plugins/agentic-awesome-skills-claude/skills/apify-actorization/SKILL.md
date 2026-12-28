@@ -3,19 +3,24 @@ name: apify-actorization
 description: "Actorization converts existing software into reusable serverless applications compatible with the Apify platform. Actors are programs packaged as Docker images that accept well-defined JSON input, perform an action, and optionally produce structured JSON output."
 risk: critical
 source: community
-date_added: "2026-09-04"
+date_added: "2026-03-01"
+license: Apache-2.0
+license_source: "https://github.com/apify/agent-skills/blob/64aa987a6c6d1609a09aa6ed717c5ba8687e1392/README.md"
+license_attribution: "Adapted from apify/agent-skills (skills/apify-actorization/SKILL.md). See LICENSE for terms."
 ---
 
 # Apify Actorization
 
 Actorization converts existing software into reusable serverless applications compatible with the Apify platform. Actors are programs packaged as Docker images that accept well-defined JSON input, perform an action, and optionally produce structured JSON output.
 
+Before initialization/install/deploy, inspect existing files and preserve their state. Confirm target account/Actor, source license, uploaded files/secrets, network targets and spending/charging limits. Authorizing local conversion does not authorize cloud upload, Store publication or monetization. Pin reviewed SDK/CLI/base images and verify schemas against that version.
+
 ## Quick Start
 
 1. Run `apify init` in project root
 2. Wrap code with SDK lifecycle (see language-specific section below)
 3. Configure `.actor/input_schema.json`
-4. Test with `apify run --input '{"key": "value"}'`
+4. Test with `apify run --input-file ./test-input.json`
 5. Deploy with `apify push`
 
 ## When to Use This Skill
@@ -118,19 +123,16 @@ Validate schemas against `@apify/json_schemas` npm package.
 
 ## Step 7: Test Locally
 
-Run the actor with inline input (for JS/TS and Python actors):
-
-```bash
-apify run --input '{"startUrl": "https://example.com", "maxItems": 10}'
-```
-
-Or use an input file:
+Run the actor with an input file (for JS/TS and Python actors):
 
 ```bash
 apify run --input-file ./test-input.json
 ```
 
-**Important:** Always use `apify run`, not `npm start` or `python main.py`. The CLI sets up the proper environment and storage.
+Write the test input as JSON in `test-input.json`. Do not paste JSON into the
+shell with `--input`: values containing quotes can change the command.
+
+Use the documented local CLI flow for the selected language; inspect storage purge defaults and preserve unrelated local data. Direct SDK/test execution may also be appropriate. Local execution can still make network requests or use cloud storage when configured; use synthetic fixtures and a test account.
 
 ## Step 8: Deploy
 
@@ -150,7 +152,7 @@ After deploying, you can monetize your actor in the Apify Store. The recommended
 
 Configure PPE in the Apify Console under Actor > Monetization. Charge for events in your code with `await Actor.charge('result')`.
 
-Other options: **Rental** (monthly subscription) or **Free** (open source).
+Other options: other currently supported Store models or free execution. A free Actor is not automatically open-source; license and source availability are separate.
 
 ## Pre-Deployment Checklist
 

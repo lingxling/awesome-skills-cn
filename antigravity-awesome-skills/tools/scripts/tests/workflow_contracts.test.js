@@ -1,6 +1,8 @@
 const assert = require("assert");
 const fs = require("fs");
 const path = require("path");
+const { test } = require("node:test");
+const yaml = require("yaml");
 
 const {
   classifyChangeRecords,
@@ -116,122 +118,56 @@ const maintainerSkillUi = fs.readFileSync(
 for (const contractText of [maintainerSkill, maintenanceGuide, mergeBatchGuide, mergingGuide, autonomyGuide]) {
   assert.match(contractText, /skills\/\*\*|skills\/<skill-id>\/\*\*/);
 }
-assert.match(maintainerSkill, /entire tracked `skills\/<skill-id>\/\*\*` subtree/);
-assert.match(maintainerSkill, /authored by the repository owner/);
-assert.match(maintainerSkill, /exactly one merged release PR/);
-assert.match(maintenanceGuide, /canonical-repo-state` PR owns that state/);
-assert.match(autonomyGuide, /complete nearest skill-directory fingerprint/);
-for (const contractText of [maintainerSkill, maintenanceGuide, mergeBatchGuide, autonomyGuide]) {
-  assert.doesNotMatch(contractText, /may normalize the PR body|close\/reopen the PR|retries `Base branch was modified`/);
-  assert.match(contractText, /does not (?:rewrite|mutate).*PR (?:body|metadata)|PR-body rewriting or normalization/);
-  assert.match(contractText, /does not retry base drift|does not .*retry base drift|no automatic retry/);
+const detailedContract = fs.readFileSync(path.join(repositoryRoot, "docs/maintainers/maintenance-contract.md"), "utf8");
+for (const text of [maintainerSkill, maintenanceGuide, mergeBatchGuide, autonomyGuide]) {
+  assert.match(text, /maintenance-contract\.md/);
+  assert.match(text, /review/i);
 }
-assert.doesNotMatch(maintenanceGuide, /runs the mandatory post-merge `sync:contributors`/);
-assert.match(maintenanceGuide, /hands contributor\/generated drift to the protected canonical-sync lane/);
-assert.match(maintenanceGuide, /`npm run chain` already includes catalog generation/);
-assert.doesNotMatch(maintenanceGuide, /npm run chain\n\s+npm run catalog/);
-assert.match(autonomyGuide, /explicitly dispatches main CI and CodeQL/);
-assert.match(autonomyGuide, /Pages is dispatched manually from protected `main` only after source and canonical-sync work is complete/);
-for (const contractText of [maintainerSkill, maintenanceGuide, mergeBatchGuide, autonomyGuide]) {
-  assert.match(contractText, /protected[- ]base|protected base/);
-  assert.match(contractText, /impact_profile.*shadow|shadow-only.*impact_profile/s);
-  assert.match(contractText, /source-validation.*lightweight/s);
-  assert.match(contractText, /required CI.*(?:complete|full).*unsharded/is);
-}
-assert.match(maintenanceGuide, /merge:batch.*only fork-run approval and merge authority/);
-assert.match(mergeBatchGuide, /merge:batch.*only command allowed to approve fork runs or merge/s);
-assert.match(autonomyGuide, /merge:batch.*sole authority for fork-run approval and merge/s);
-assert.match(maintainerSkill, /merge:batch.*recompute the current trusted decision/s);
-for (const contractText of [maintenanceGuide, mergeBatchGuide, autonomyGuide]) {
-  assert.match(contractText, /source-validation.*(?:refresh|generate|generated-state).*once|(?:refresh|generate|generated-state).*once.*source-validation/s);
-  assert.match(contractText, /artifact-preview.*(?:verif(?:y|ies).*manifest|manifest.*verif(?:y|ies))/s);
-  assert.match(contractText, /final (?:CI and CodeQL|`main` CI and CodeQL)/i);
-}
-assert.match(autonomyGuide, /timing telemetry/);
-assert.match(autonomyGuide, /npm run test:local -- --shard-index N --shard-count M/);
-assert.match(mergingGuide, /No local-integration exception/);
-for (const contractText of [maintainerSkill, maintenanceGuide, mergeBatchGuide]) {
-  assert.match(contractText, /apps\/web-app\/src\/\*\*/);
-  assert.match(contractText, /exact-head maintainer attestation/);
-}
-assert.doesNotMatch(mergingGuide, /Rare exception: local squash|`gh pr merge <PR_NUMBER>/);
+assert.match(detailedContract, /entire tracked `skills\/<skill-id>\/\*\*` subtree/);
+assert.match(detailedContract, /exactly one merged release PR|Exactly one merged release PR/);
+assert.match(detailedContract, /authored by the repository owner/);
+assert.match(detailedContract, /does not rewrite PR metadata/);
+assert.match(detailedContract, /does not retry base drift/);
+assert.match(detailedContract, /No direct main pushes, admin bypass/);
+assert.match(detailedContract, /minimum runtime/);
+assert.match(detailedContract, /public artifact mismatch/);
+assert.equal(detailedContract, fs.readFileSync(path.join(repositoryRoot, "skills/antigravity-maintainer-batch-release/references/maintenance-contract.md"), "utf8"));
+assert.equal(fs.readFileSync(path.join(repositoryRoot,"docs/maintainers/component-validation.md"),"utf8"), fs.readFileSync(path.join(repositoryRoot,"skills/antigravity-maintainer-batch-release/references/component-validation.md"),"utf8"));
 assert.match(maintainerSkillUi, /\$antigravity-maintainer-batch-release/);
-assert.doesNotMatch(maintainerSkillUi, /frozen matrix|product, verifier, and gold|recommend|rank/i);
-assert.match(maintainerSkill, /discover every already-configured local AAS MCP host from its real configuration and update each one to the exact same package version/);
-assert.match(maintainerSkill, /Pin `agentic-awesome-skills@X\.Y\.Z` and `--version X\.Y\.Z`; never use `latest`/);
-assert.match(maintainerSkill, /real MCP `initialize` plus `tools\/list` handshake reports catalog package version `X\.Y\.Z`/);
-assert.match(maintainerSkill, /Every stable or prerelease version requires full release alignment/);
-assert.match(maintainerSkill, /npm run sync:release-state`, `npm run plugin-compat:check`, and `npm run bundles:check`/);
-assert.match(maintainerSkill, /every published Codex\/Claude plugin mirror, and every eligible Agent Plugins editorial-bundle manifest/);
-assert.match(maintainerSkill, /release-tag Pages build from the exact immutable `vX\.Y\.Z` tag using `deployment_target=release`/);
-assert.match(maintainerSkill, /final generator pass must be idempotent/);
 assert.match(agentInstructions, /Every stable or prerelease version must finish with the full-release-alignment gate/);
-assert.match(maintenanceGuide, /Run the mandatory full-release-alignment gate/);
-const releaseProcess = fs.readFileSync(
-  path.join(repositoryRoot, "docs", "maintainers", "release-process.md"),
-  "utf8",
-);
-assert.match(releaseProcess, /Complete the mandatory full-release-alignment gate/);
-assert.match(releaseProcess, /Any mismatch, inaccessible configured host, or stale public surface keeps the release incomplete/);
 
-const publishWorkflow = fs.readFileSync(
-  path.resolve(__dirname, "..", "..", "..", ".github", "workflows", "publish-npm.yml"),
-  "utf8",
-);
-assert.match(publishWorkflow, /name: Verify protected release provenance/);
-assert.match(publishWorkflow, /git merge-base --is-ancestor "\$tag_commit" "\$main_commit"/);
-assert.match(publishWorkflow, /ref: main/);
-assert.doesNotMatch(publishWorkflow, /workflow_dispatch/);
-assert.match(publishWorkflow, /expected_tag="v\$\(node -p/);
+assert.equal(fs.existsSync(path.join(repositoryRoot, ".github/workflows/publish-npm.yml")), false);
+assert.equal(require("../../../package.json").private, true);
+const releaseWorkflow = fs.readFileSync(path.join(repositoryRoot, "tools/scripts/release_workflow.js"), "utf8");
+assert.match(releaseWorkflow, /runPreparedReleaseTestSuite\(projectRoot\)/);
+assert.match(releaseWorkflow, /requireReleaseSourceChecks\(projectRoot, headCommit, execute\)/);
+assert.match(releaseWorkflow, /requireSuccessfulDistributionCandidate\(projectRoot, version, headCommit, dependencies\);/);
+assert.match(releaseWorkflow, /writeReleaseNotes\(projectRoot, version, section\)/);
+assert.match(detailedContract, /Preparation also creates the local release commit, packs its final sealed tree and runs the complete local test suite/);
+assert.match(detailedContract, /GitHub Release and Pages are the public release target/);
+assert.match(detailedContract, /npm publication is permanently disabled/);
 
 const pagesWorkflow = fs.readFileSync(
   path.resolve(__dirname, "..", "..", "..", ".github", "workflows", "pages.yml"),
   "utf8",
 );
-assert.match(pagesWorkflow, /^on:\s*\n\s+workflow_dispatch:\s*\n\s+inputs:[\s\S]*?deployment_target:[\s\S]*?options:[\s\S]*?- release[\s\S]*?- main/m);
-assert.doesNotMatch(pagesWorkflow, /^\s+push:/m);
-assert.match(pagesWorkflow, /permissions:\s*\n\s+contents: read\s*\n\s+pages: write\s*\n\s+id-token: write/);
-const pagesCheckoutIndex = pagesWorkflow.indexOf("- name: Checkout");
-const pagesProvenanceIndex = pagesWorkflow.indexOf("- name: Verify deployment provenance");
-const pagesSetupIndex = pagesWorkflow.indexOf("- name: Setup Node");
-assert.ok(
-  pagesCheckoutIndex >= 0 && pagesCheckoutIndex < pagesProvenanceIndex && pagesProvenanceIndex < pagesSetupIndex,
-  "Pages must fail closed on deployment provenance immediately after checkout and before setup/install work",
-);
-for (const provenanceContract of [
-  /GH_TOKEN: \$\{\{ github\.token \}\}/,
-  /DEPLOYMENT_TARGET.*inputs\.deployment_target/,
-  /GITHUB_EVENT_NAME.*workflow_dispatch/,
-  /refs\/heads\/main/,
-  /commits\/main/,
-  /GITHUB_SHA/,
-  /GITHUB_REF_TYPE[^\n]+tag/,
-  /GITHUB_REF_NAME[^\n]+\^v\[0-9\]\+\\\.\[0-9\]\+\\\.\[0-9\]\+\$/,
-  /expected_tag="v\$\{package_version\}"/,
-  /refs\/tags\/\$\{GITHUB_REF_NAME\}\^\{commit\}/,
-  /tag_commit[^\n]+GITHUB_SHA[^\n]+head_commit[^\n]+GITHUB_SHA/,
-  /gh api --method GET "repos\/\$\{GITHUB_REPOSITORY\}\/releases\/tags\/\$\{GITHUB_REF_NAME\}"/,
-  /\.draft == false/,
-  /\.published_at/,
-  /deployment_target:[\s\S]*?release/,
-  /Verify current main before deployment/,
-]) {
-  assert.match(pagesWorkflow, provenanceContract);
-}
-for (const command of [
-  "npm run validate:strict",
-  "npm run validate:glossary",
-  "npm run validate:references",
-  "npm run audit:consistency",
-  "npm run security:scan:strict",
-  "npm run plugin-compat:check",
-  "npm run bundles:check",
-  "npm run test",
-  "npm run app:test:coverage",
-]) {
-  assert.match(pagesWorkflow, new RegExp(command.replace(/[.*+?^${}()|[\\]\\]/g, "\\$&")));
-}
-assert.match(pagesWorkflow, /verify:seo -- --require-hosted-url/);
+assert.match(pagesWorkflow, /deployment_target/);
+assert.match(pagesWorkflow, /distribution_fetch\.cjs/);
+assert.match(pagesWorkflow, /\.draft == false/);
+assert.doesNotMatch(pagesWorkflow, /npm run app:build|npm run test/);
+
+const siteWorkflow = fs.readFileSync(path.join(repositoryRoot, ".github/workflows/pages-site.yml"), "utf8");
+assert.match(siteWorkflow, /workflow_dispatch:\s+inputs:\s+expected_sha:/);
+assert.match(siteWorkflow, /group: pages\b/);
+assert.match(siteWorkflow, /test "\$GITHUB_REF" = refs\/heads\/main/);
+assert.match(siteWorkflow, /test "\$GITHUB_REF_PROTECTED" = true/);
+assert.match(siteWorkflow, /test "\$EXPECTED_SHA" = "\$GITHUB_SHA"/);
+assert.match(siteWorkflow, /proofForRuns\(runs, process\.env\.GITHUB_SHA\)/);
+assert.match(siteWorkflow, /Validate protected source diff with ephemeral snapshots/);
+assert.match(siteWorkflow, /npm --prefix apps\/web-app run verify:seo/);
+assert.match(siteWorkflow, /deploy:\s+needs: build/);
+assert.doesNotMatch(siteWorkflow, /git (tag|push)|gh release create|npm publish/);
+
 
 const ciWorkflow = fs.readFileSync(
   path.resolve(__dirname, "..", "..", "..", ".github", "workflows", "ci.yml"),
@@ -262,21 +198,36 @@ assert.doesNotMatch(
   "PR and push CI must not depend on mutable upstream network clones",
 );
 assert.match(ciWorkflow, /^permissions:\n  contents: read$/m);
+{
+  const YAML = require("yaml");
+  const workflowsDirectory = path.join(repositoryRoot, ".github", "workflows");
+  const candidate = YAML.parse(fs.readFileSync(path.join(workflowsDirectory, "distribution-candidate.yml"), "utf8"));
+  const ci = YAML.parse(ciWorkflow);
+  const cacheJobs = workflow => Object.values(workflow.jobs).filter(job =>
+    job.steps?.some(step => step.uses?.startsWith("actions/cache/restore@") &&
+      step.with?.path?.endsWith("/aas-web-turbo")));
+  const releaseJobs = cacheJobs(candidate);
+  const ciJobs = cacheJobs(ci);
+  assert.ok(releaseJobs.length > 0 && ciJobs.length > 0, "source CI and the release candidate both restore the web cache");
+  const nodeVersions = new Set();
+  for (const job of [...ciJobs, ...releaseJobs]) {
+    assert.equal(job["runs-on"], "ubuntu-24.04", "web cache producers and consumers must share the same Linux userland");
+    const setup = job.steps.find(step => step.uses?.startsWith("actions/setup-node@"));
+    const nodeVersion = setup?.with?.["node-version"];
+    assert.match(nodeVersion, /^\d+\.\d+\.\d+$/);
+    nodeVersions.add(nodeVersion);
+  }
+  assert.equal(nodeVersions.size, 1, "web cache producers and consumers must use the same Node patch");
+}
 const mainValidationJobStart = ciWorkflow.indexOf("  main-validation-and-sync:");
 assert.ok(mainValidationJobStart >= 0, "main-validation-and-sync job must exist");
 const mainValidationJob = ciWorkflow.slice(mainValidationJobStart);
-const mainSyncIndex = mainValidationJob.indexOf("- name: Run repo-state sync");
-const mainReferenceValidationIndex = mainValidationJob.indexOf("- name: Validate references");
-assert.ok(
-  mainSyncIndex >= 0 &&
-    mainReferenceValidationIndex >= 0 &&
-    mainSyncIndex < mainReferenceValidationIndex,
-  "main canonical sync must regenerate source-derived bundle data before validating cross-references",
-);
+assert.match(mainValidationJob, /maintenance_validate\.cjs/);
+assert.doesNotMatch(mainValidationJob, /create-pull-request|merge_canonical_sync/);
 assert.match(
   ciWorkflow,
-  /source-validation:[\s\S]*?- name: Refresh ephemeral derived sources for tests\n\s+if: env\.IS_TRUSTED_CANONICAL_SYNC_PR != 'true'\n\s+run: npm run plugin-compat:sync && npm run index && npm run bundles:sync && npm run sync:metadata && npm run catalog && npm run build:aas-v1-catalog && npm run sync:web-assets\n[\s\S]*?- name: Run tests\n\s+if: env\.IS_TRUSTED_CANONICAL_SYNC_PR != 'true'\n\s+run: npm run test/,
-  "source-only skill PRs must refresh uncommitted mirrors and indexes before tests read them",
+  /source-prerequisites:[\s\S]*?- name: Run component prerequisites[\s\S]*?maintenance_validate\.cjs --base "\$BASE_SHA" --head "\$HEAD_SHA"/,
+  "source validation must execute an exact-diff component plan",
 );
 assert.doesNotMatch(
   ciWorkflow,
@@ -309,23 +260,22 @@ assert.match(
 );
 
 const sourceValidationJob = ciWorkflow.match(/^  source-validation:\n([\s\S]*?)(?=^  [a-z][a-z0-9-]*:)/m)?.[0] || "";
-assert.match(sourceValidationJob, /needs: pr-policy/, "source validation should not wait for independent PR evidence");
+const sourcePrerequisitesJob = ciWorkflow.match(/^  source-prerequisites:\n([\s\S]*?)(?=^  [a-z][a-z0-9-]*:)/m)?.[0] || "";
+assert.match(sourcePrerequisitesJob, /needs: pr-policy/, "source prerequisites should not wait for independent PR evidence");
 assert.doesNotMatch(sourceValidationJob, /needs:.*pr-evidence/);
-const sourceRefreshIndex = sourceValidationJob.indexOf("- name: Refresh ephemeral derived sources for tests");
-const sourceReferenceValidationIndex = sourceValidationJob.indexOf("- name: Validate references");
-assert.ok(
-  sourceRefreshIndex >= 0 &&
-    sourceReferenceValidationIndex >= 0 &&
-    sourceRefreshIndex < sourceReferenceValidationIndex,
-  "source validation must refresh source-derived bundle data before validating cross-references",
-);
+const componentPlan = require("../../lib/maintenance-impact").checkPlan("catalog");
+assert.ok(componentPlan.indexOf("preview") < componentPlan.indexOf("validate:references"),
+  "source validation must refresh source-derived bundle data before validating cross-references");
+
 assert.match(
-  sourceValidationJob,
+  sourcePrerequisitesJob,
   /actions\/checkout@[0-9a-f]{40}[\s\S]*?ref: \$\{\{ github\.event\.pull_request\.head\.sha \}\}/,
   "source validation must generate its preview from the exact PR head instead of GitHub's synthetic merge commit",
 );
 assert.match(sourceValidationJob, /preview_manifest_digest: \$\{\{ steps\.preview_manifest\.outputs\.manifest_digest \}\}/);
-assert.match(sourceValidationJob, /ci_artifact_preview\.cjs create/);
+assert.match(sourcePrerequisitesJob, /ci_artifact_preview\.cjs create/);
+assert.match(sourceValidationJob, /ci_component_lanes\.cjs complete/);
+assert.match(sourceValidationJob, /ci_artifact_preview\.cjs verify-summary/);
 assert.match(sourceValidationJob, /actions\/upload-artifact@[0-9a-f]{40}/);
 assert.match(
   sourceValidationJob,
@@ -377,7 +327,7 @@ assert.match(skillReviewWorkflow, /ref: \$\{\{ github\.event\.pull_request\.base
 assert.match(skillReviewWorkflow, /review_changed_skills\.cjs --plan/);
 assert.match(
   skillReviewWorkflow,
-  /timeout --signal=TERM --kill-after=30s 10m node trusted-base\/tools\/scripts\/review_changed_skills\.cjs/,
+  /timeout --signal=TERM --kill-after=30s 10m node \.\.\/trusted-base\/tools\/scripts\/review_changed_skills\.cjs/,
   "Tessl review must time out into the exact-head manual-review path instead of blocking indefinitely",
 );
 assert.match(skillReviewWorkflow, /actions\/cache\/restore@[0-9a-f]{40}/);
@@ -385,13 +335,64 @@ assert.match(skillReviewWorkflow, /actions\/cache\/save@[0-9a-f]{40}/);
 assert.match(skillReviewWorkflow, /tessl-review-v2-\$\{\{ steps\.plan\.outputs\.fingerprint \}\}/);
 assert.match(skillReviewWorkflow, /steps\.review-cache\.outputs\.cache-hit != 'true'/);
 assert.match(skillReviewWorkflow, /needs\.review-attempt\.outputs\.outcome == 'reviewed'/);
-assert.ok(
-  skillReviewWorkflow.indexOf("- name: Checkout pull request content") <
-    skillReviewWorkflow.indexOf("- name: Checkout trusted base scripts"),
-  "trusted-base checkout must happen after the root checkout so it cannot be cleaned away",
-);
 assert.doesNotMatch(skillReviewWorkflow, /pull_request_target:/);
 assert.doesNotMatch(skillReviewWorkflow, /(?:contents|pull-requests|actions): write/);
+
+function assertTrustedReviewCheckout(workflow) {
+  const attempt = workflow.jobs["review-attempt"];
+  assert.deepEqual(workflow.permissions, { contents: "read" });
+  assert.deepEqual(attempt.permissions, { contents: "read" });
+  for (const job of Object.values(workflow.jobs)) {
+    if (job.permissions) assert.deepEqual(job.permissions, { contents: "read" });
+    for (const step of job.steps) {
+      if (step.uses) assert.match(step.uses, /@[a-f0-9]{40}$/);
+    }
+  }
+  const checkouts = attempt.steps.filter(step => step.uses?.startsWith("actions/checkout@"));
+  assert.deepEqual(checkouts.map(step => step.with), [
+    {
+      ref: '${{ github.event.pull_request.head.sha }}',
+      path: "pr-content",
+      "fetch-depth": 0,
+      filter: "blob:none",
+      "persist-credentials": false,
+    },
+    {
+      ref: '${{ github.event.pull_request.base.sha }}',
+      path: "trusted-base",
+      "fetch-depth": 1,
+      "persist-credentials": false,
+      "sparse-checkout-cone-mode": false,
+      "sparse-checkout": "/tools/\n/package.json\n/package-lock.json\n/README.md\n",
+    },
+  ]);
+  for (const id of ["plan", "tessl-review"]) {
+    const step = attempt.steps.find(step => step.id === id);
+    assert.equal(step["working-directory"], "pr-content");
+    assert.match(step.run, /\bnode \.\.\/trusted-base\/tools\/scripts\/review_changed_skills\.cjs/);
+    assert.equal(step.env.BASE_SHA, checkouts[1].with.ref);
+    assert.equal(step.env.HEAD_SHA, checkouts[0].with.ref);
+  }
+}
+
+test("skill review runs pinned read-only actions and resolves tooling from the sparse protected base", () => {
+  assertTrustedReviewCheckout(yaml.parse(skillReviewWorkflow));
+});
+
+test("skill review contract rejects PR-controlled tooling, broad checkout and mutable actions", () => {
+  for (const mutate of [
+    ({ steps }) => { steps[1].with.ref = steps[0].with.ref; },
+    ({ steps }) => { steps[1].with.path = "pr-content/trusted-base"; },
+    ({ steps }) => { delete steps[1].with["sparse-checkout"]; },
+    ({ steps }) => { steps[1].uses = "actions/checkout@v5"; },
+    ({ steps }) => { steps.find(step => step.id === "plan").run = "node tools/scripts/review_changed_skills.cjs --plan"; },
+    attempt => { attempt.permissions.contents = "write"; },
+  ]) {
+    const workflow = yaml.parse(skillReviewWorkflow);
+    mutate(workflow.jobs["review-attempt"]);
+    assert.throws(() => assertTrustedReviewCheckout(workflow), assert.AssertionError);
+  }
+});
 
 const skillOnly = classifyChangedFiles(["skills/example/SKILL.md"], contract);
 assert.deepStrictEqual(skillOnly.categories, ["skill"]);
@@ -464,6 +465,8 @@ for (const [filePath, expectedKind] of [
   ["apps/web-app/src/pages/Home.tsx", "web_app_source"],
   ["apps/web-app/src/styles/theme.css", "web_app_source"],
   ["apps/web-app/src/data/seoLandingPages.json", "web_app_source"],
+  ["apps/aas-plugin/package-lock.json", "dependency_lockfile"],
+  ["skills/loki-mode/examples/todo-app-generated/backend/package-lock.json", "dependency_lockfile"],
 ]) {
   const policy = classifyPathPolicy(filePath);
   assert.strictEqual(policy.approvalSafe, true, filePath);
@@ -476,6 +479,8 @@ for (const [filePath, reason] of [
   ["skills/example/references/run.py", "unknown_extension"],
   ["apps/web-app/package.json", "unapproved_path"],
   ["apps/web-app/package-lock.json", "unapproved_path"],
+  ["apps/other/package-lock.json", "unapproved_path"],
+  ["skills/loki-mode/examples/other/package-lock.json", "unapproved_path"],
   ["apps/web-app/vite.config.ts", "unapproved_path"],
   ["apps/web-app/public/skills.json", "unapproved_path"],
   ["apps/web-app/e2e/browse.spec.ts", "unapproved_path"],
@@ -492,6 +497,13 @@ for (const [filePath, reason] of [
   const policy = classifyPathPolicy(filePath);
   assert.strictEqual(policy.approvalSafe, false, filePath);
   assert.ok(policy.reasons.includes(reason), `${filePath}: ${policy.reasons.join(",")}`);
+}
+
+for (const name of ["reviewed", "excluded"]) {
+  const file = `apps/core-remote/${name}-bundles.json`;
+  const policy = classifyChangeRecords([addedRecord(file)], { reviewedSupportPaths: [file] });
+  assert.strictEqual(policy.approvalSafe, false);
+  assert.ok(policy.reasons.includes("record_0:new_core_bundle_ledger_owner_only"));
 }
 
 {
@@ -534,6 +546,19 @@ for (const [filePath, reason] of [
   assert.deepStrictEqual(policy.canonicalSkillChanges, []);
   assert.deepStrictEqual(policy.skillContentChanges, []);
   assert.ok(policy.paths.every((entry) => entry.kind === "web_app_source"));
+}
+
+{
+  const lockfiles = [
+    modifiedRecord("apps/aas-plugin/package-lock.json"),
+    modifiedRecord("skills/loki-mode/examples/todo-app-generated/backend/package-lock.json"),
+  ];
+  const policy = classifyChangeRecords(lockfiles);
+  assert.strictEqual(policy.approvalSafe, true);
+  assert.strictEqual(policy.requiresHumanReview, true);
+  assert.deepStrictEqual(policy.skillContentChanges, []);
+  assert.deepStrictEqual(policy.dependencyLockfileChanges, lockfiles.map((record) => record.new_path).sort());
+  assert.ok(policy.paths.every((entry) => entry.kind === "dependency_lockfile"));
 }
 
 {
@@ -713,3 +738,78 @@ for (const [label, record, reason] of [
   const tooLarge = classifyChangeRecords(records, { maxTotalBlobBytes: 700 });
   assert.ok(tooLarge.reasons.includes("oversized_total_diff"));
 }
+
+// Guides with generated release pins must participate in canonical sync and scripted release staging.
+const actualContract = require("../../lib/workflow-contract").loadWorkflowContract(__dirname);
+const releaseManaged = require("../../lib/workflow-contract").getManagedFiles(actualContract, { includeMixed: true, includeReleaseManaged: true });
+for (const guide of ["docs/users/codex-cli-skills.md", "docs/users/claude-code-skills.md", "docs/users/plugins.md"]) {
+  assert.ok(actualContract.mixedFiles.includes(guide), `${guide} must be classified as mixed`);
+  assert.ok(releaseManaged.includes(guide), `${guide} must be included in release staging`);
+}
+
+// Execute the actual workflow resolver: failed bootstrap cannot be a passing review.
+{
+  const YAML = require('yaml');
+  const { spawnSync } = require('node:child_process');
+  const os = require('node:os');
+  const workflow = YAML.parse(skillReviewWorkflow);
+  const steps = workflow.jobs['review-attempt'].steps;
+  const setup = steps.find((step) => step.id === 'tessl-setup');
+  const review = steps.find((step) => step.id === 'tessl-review');
+  const resolver = steps.find((step) => step.id === 'outcome');
+  assert.strictEqual(setup['timeout-minutes'], 2);
+  assert.strictEqual(setup['continue-on-error'], true);
+  assert.match(review.if, /steps\.tessl-setup\.outcome == 'success'/);
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'aas-review-outcome-'));
+  const output = path.join(directory, 'output');
+  try {
+    for (const [setupOutcome, result, cache, expected] of [
+      ['failure', 'reviewed', 'false', 'manual'],
+      ['cancelled', 'reviewed', 'false', 'manual'],
+      ['success', 'manual', 'false', 'manual'],
+      ['success', 'reviewed', 'false', 'reviewed'],
+      ['skipped', '', 'true', 'reviewed'],
+    ]) {
+      fs.writeFileSync(output, '');
+      const run = spawnSync('bash', ['-c', resolver.run], {
+        encoding: 'utf8',
+        env: { ...process.env, GITHUB_OUTPUT: output, REQUIRES_MANUAL: 'false',
+          HAS_SKILLS: 'true', CACHE_HIT: cache, SETUP_OUTCOME: setupOutcome, TESSL_RESULT: result },
+      });
+      assert.strictEqual(run.status, 0, run.stderr);
+      assert.strictEqual(fs.readFileSync(output, 'utf8').trim(), `outcome=${expected}`);
+    }
+    // No setup and no trustworthy result must fail closed, not invent a pass.
+    const unresolved = spawnSync('bash', ['-c', resolver.run], {
+      encoding: 'utf8', env: { ...process.env, GITHUB_OUTPUT: output,
+        REQUIRES_MANUAL: 'false', HAS_SKILLS: 'true', CACHE_HIT: 'false',
+        SETUP_OUTCOME: '', TESSL_RESULT: '' },
+    });
+    assert.notStrictEqual(unresolved.status, 0);
+  } finally {
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+}
+
+test("review and hygiene retain full history without fetching historical blobs", () => {
+  for (const [file, job] of [["skill-review", "review-attempt"], ["repo-hygiene", "source-health"]]) {
+    const workflow = yaml.parse(fs.readFileSync(path.resolve(__dirname, "../../../.github/workflows", file + ".yml"), "utf8"));
+    const checkout = workflow.jobs[job].steps.find(step => step.uses?.startsWith("actions/checkout@"));
+    assert.strictEqual(checkout.with["fetch-depth"], 0);
+    assert.strictEqual(checkout.with.filter, "blob:none");
+    assert.strictEqual(checkout.with["persist-credentials"], false);
+  }
+});
+
+test("only precompressed candidate uploads skip compression", () => {
+  for (const [file, candidate] of [
+    ["aas-agent-first-preview", "aas-preview-candidate"],
+    ["distribution-candidate", "runtime-candidate-${{ github.run_attempt }}"],
+  ]) {
+    const workflow = yaml.parse(fs.readFileSync(path.resolve(__dirname, "../../../.github/workflows", file + ".yml"), "utf8"));
+    const uploads = Object.values(workflow.jobs).flatMap(job => job.steps || [])
+      .filter(step => step.uses?.startsWith("actions/upload-artifact@"));
+    assert.deepStrictEqual(uploads.filter(step => step.with["compression-level"] === 0)
+      .map(step => step.with.name), [candidate]);
+  }
+});

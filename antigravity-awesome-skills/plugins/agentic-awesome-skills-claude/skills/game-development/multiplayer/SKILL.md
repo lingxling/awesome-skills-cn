@@ -4,6 +4,9 @@ description: "Multiplayer game development principles. Architecture, networking,
 risk: none
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/vudovn/ag-kit/blob/d64d2fcf56908aaf76ed86e124c7616397ea72f5/LICENSE"
+license_attribution: "Adapted for AAS from vudovn/ag-kit (.agent/skills/game-development/multiplayer/SKILL.md)."
 ---
 
 # Multiplayer Game Development
@@ -36,9 +39,9 @@ What type of multiplayer?
 
 | Architecture | Latency | Cost | Security |
 |--------------|---------|------|----------|
-| **Dedicated** | Low | High | Strong |
-| **P2P** | Variable | Low | Weak |
-| **Host-based** | Medium | Low | Medium |
+| **Dedicated** | Region and load dependent | Hosting dependent | Can enforce server authority |
+| **P2P** | Topology dependent | Relay costs may apply | Peers require validation |
+| **Host-based** | Host location dependent | Relay costs may apply | Host remains a trust boundary |
 
 ---
 
@@ -101,11 +104,13 @@ Server: Validate → did projectile actually hit?
 | Cheat | Prevention |
 |-------|------------|
 | Speed hack | Server validates movement |
-| Aimbot | Server validates sight line |
+| Aimbot | Validate legal shots; this alone does not detect automated aiming |
 | Item dupe | Server owns inventory |
 | Wall hack | Don't send hidden data |
 
 ---
+
+Validate authenticated player/session ownership, sequence numbers, payload size, rate and legal state transitions on the server. Inventory and purchase grants need atomic/idempotent transitions; merely storing inventory on a server does not prevent duplicate grants. Bound rewind history and timestamps, and test loss/reordering/reconnect as well as latency. Never embed server credentials in clients.
 
 ## 5. Matchmaking
 
@@ -134,9 +139,13 @@ Server: Validate → did projectile actually hit?
 > **Remember:** Never trust the client. The server is the source of truth.
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when selecting multiplayer authority, synchronizing state, testing latency compensation, or preventing inventory duplication.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.
 - Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
 - Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+## Verification
+
+Treat tables as design starting points, not guarantees. Prototype the selected mechanic, test accessibility and recovery paths, and measure frame timing, memory and behavior on target hardware before claiming completion. Store submission and licensing requirements must be checked against current official platform documentation.

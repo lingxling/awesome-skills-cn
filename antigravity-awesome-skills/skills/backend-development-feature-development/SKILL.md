@@ -1,18 +1,19 @@
 ---
 name: backend-development-feature-development
-description: "Orchestrate end-to-end backend feature development from requirements to deployment. Use when coordinating multi-phase feature delivery across teams and services."
+description: "Plan and implement a backend feature across services, storage and rollout stages. Use for service contracts, migrations and compatibility checks."
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/backend-development-feature-development/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
-Orchestrate end-to-end feature development from requirements to production deployment:
-
-[Extended thinking: This workflow orchestrates specialized agents through comprehensive feature development phases - from discovery and planning through implementation, testing, and deployment. Each phase builds on previous outputs, ensuring coherent feature delivery. The workflow supports multiple development methodologies (traditional, TDD/BDD, DDD), feature complexity levels, and modern deployment strategies including feature flags, gradual rollouts, and observability-first development. Agents receive detailed context from previous phases to maintain consistency and quality throughout the development lifecycle.]
+For a change to both a UI and its API, use `full-stack-orchestration-full-stack-feature`. For a service migration, start with an old reader and a new writer. Demonstrate that both can still read the same test record during rollout. Delegate only when explicitly requested and keep credentials out of handoffs.
 
 ## Use this skill when
 
-- Coordinating end-to-end feature delivery across backend, frontend, and data
+- Coordinating end-to-end feature delivery across services and data stores
 - Managing requirements, architecture, implementation, testing, and rollout
 - Planning multi-service changes with deployment and monitoring needs
 - Aligning teams on scope, risks, and success metrics
@@ -34,6 +35,8 @@ Orchestrate end-to-end feature development from requirements to production deplo
 
 - Avoid production changes without approvals and rollback plans.
 - Validate data migrations and feature flags in staging first.
+
+Tool names, role identifiers and flags below describe a workflow, not an installed executable interface. Check available tools or perform the responsibility directly. Effort estimates, coverage thresholds and rollback times are planning examples, not guarantees. A deployment switch does not reverse database writes or external side effects: prefer compatible expand/contract migrations, record a tested recovery plan and coordinate data restoration separately.
 
 ## Configuration Options
 
@@ -186,7 +189,7 @@ Feature description: $ARGUMENTS
 
 **User request:**
 
-> Coordinate end-to-end feature delivery across backend, frontend, and data.
+> Coordinate end-to-end feature delivery across services and data stores.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

@@ -4,6 +4,9 @@ description: Azure Event Grid SDK for Python. Use for publishing events, handlin
 risk: critical
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE"
+license_attribution: "Adapted for AAS from microsoft/skills (.github/skills/azure-eventgrid-py/SKILL.md)."
 ---
 
 # Azure Event Grid SDK for Python
@@ -45,7 +48,8 @@ client = EventGridPublisherClient(endpoint, credential)
 ## Publish CloudEvents
 
 ```python
-from azure.eventgrid import EventGridPublisherClient, CloudEvent
+from azure.eventgrid import EventGridPublisherClient
+from azure.core.messaging import CloudEvent
 from azure.identity import DefaultAzureCredential
 
 client = EventGridPublisherClient(endpoint, DefaultAzureCredential())
@@ -123,9 +127,8 @@ from azure.eventgrid.aio import EventGridPublisherClient
 from azure.identity.aio import DefaultAzureCredential
 
 async def publish_events():
-    credential = DefaultAzureCredential()
-    
-    async with EventGridPublisherClient(endpoint, credential) as client:
+    async with DefaultAzureCredential() as credential, \
+            EventGridPublisherClient(endpoint, credential) as client:
         event = CloudEvent(
             type="MyApp.Events.Test",
             source="/myapp",
@@ -150,13 +153,13 @@ topic_name = "my-topic"
 
 async with EventGridPublisherClient(
     endpoint=namespace_endpoint,
-    credential=DefaultAzureCredential()
+    credential=credential,  # an open azure.identity.aio credential
+    namespace_topic=topic_name,
 ) as client:
-    await client.send(
-        event,
-        namespace_topic=topic_name
-    )
+    await client.send(event)
 ```
+
+Namespace topics support CloudEvents; construct the namespace client with `namespace_topic`, not as a send-only keyword. Match examples to the installed SDK version. Use a test topic and synthetic payloads; publishing can trigger real subscribers. Authentication needs the scoped data-sender role, and application consumers must handle duplicate delivery/idempotency. Close both async clients and credentials. See [official Python SDK guide](https://learn.microsoft.com/en-us/python/api/overview/azure/eventgrid-readme?view=azure-python).
 
 ## Best Practices
 
@@ -168,7 +171,7 @@ async with EventGridPublisherClient(
 6. **Set appropriate event types** for routing and filtering
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Python guide to publish or consume discrete events routed through Event Grid topics.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

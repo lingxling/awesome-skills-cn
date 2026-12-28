@@ -2,7 +2,7 @@
 
 [← Back to main list](../README.md#table-of-contents)
 
-**1202 skills**
+**1165 skills**
 
 - [0g-compute](https://clawskills.sh/skills/in-liberty420-0g-compute) - Use cheap, TEE-verified AI models from the 0G Compute Network as OpenClaw providers.
 - [0protocol](https://clawskills.sh/skills/0isone-0protocol) - Agents can sign plugins, rotate credentials without losing identity, and publicly attest to behavior.
@@ -311,6 +311,8 @@
 - [deapi](https://clawskills.sh/skills/zrewolwerowanykaloryfer-deapi) - The cheapest AI media API on the market.
 - [deen-time](https://clawskills.sh/skills/fermions75-deen-time) - Get daily Islamic prayer (Salah) times, Iftar, and Suhoor schedules for any location worldwide.
 - [deepseek](https://clawskills.sh/skills/barisoezcan1905-deepseek) - Integrates DeepSeek API with OpenClaw agents.
+- [deja-reflect](https://clawhub.ai/vshulcz/deja-reflect) - Review session decisions and recurring command failures, then save durable project rules with deja remember.
+- [deja-search](https://clawhub.ai/vshulcz/deja-search) - Search past coding agent sessions across 44 harnesses locally.
 - [delegation](https://clawskills.sh/skills/michaelmonetized-delegation) - Architecture-first workflow for delegating complex projects to AI coding agents.
 - [dellight-cio-intelligence](https://clawskills.sh/skills/arthurelgindell-dellight-cio-intelligence) - Chief Intelligence Officer operations for AI startups.
 - [dellight-intelligence-ops](https://clawskills.sh/skills/arthurelgindell-dellight-intelligence-ops) - Chief Intelligence Officer operations for AI startups.
@@ -1166,3 +1168,4 @@
 - [zoom-calendar](https://clawskills.sh/skills/shaharsha-zoom-calendar) - Create Zoom meetings and add them to Google Calendar events with proper conferenceData (icon, video entry, notes).
 - [zown-gemini-governor](https://clawskills.sh/skills/gtovd-zown-gemini-governor) - A high-fidelity token management and model stabilization skill.
 - [zyla-api-hub-skill](https://clawskills.sh/skills/alebrega-zyla-api-hub-skill) - Zyla API Hub Skill — Turn your OpenClaw AI agent into a real-world operator.
+- [ponder](https://clawhub.ai/quinnod345/ponder) - Coverage-gated multi-pass deliberation and code review for coding agents.

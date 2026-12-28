@@ -1,7 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "installCommand": "npm ci && npm ci --prefix apps/web-app",
-  "buildCommand": "npm run app:build",
+  "ignoreCommand": "node tools/scripts/vercel_ignore_build.cjs",
+  "installCommand": "npm ci && npm ci --prefix apps/web-app && python3 -m venv node_modules/.aas-build-python && node_modules/.aas-build-python/bin/python -m pip install --disable-pip-version-check --only-binary=:all: PyYAML==6.0.3",
+  "buildCommand": "export ANTIGRAVITY_PYTHON=./node_modules/.aas-build-python/bin/python && npm run index && npm run sync:metadata -- --web-only && npm run app:build",
   "outputDirectory": "apps/web-app/dist",
   "routes": [
     {
@@ -24,11 +25,19 @@
       "continue": true
     },
     {
+      "src": "/(research/catalog|skills)\\.json",
+      "headers": {
+        "Content-Disposition": "inline"
+      },
+      "continue": true
+    },
+    {
       "handle": "filesystem"
     },
     {
       "src": "/(.*)",
-      "dest": "/index.html"
+      "dest": "/404.html",
+      "status": 404
     }
   ]
 }

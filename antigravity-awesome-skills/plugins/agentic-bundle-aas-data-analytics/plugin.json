@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "agentic-bundle-aas-data-analytics",
-  "version": "18.15.0",
-  "description": "Portable skills-only \"AAS Data Analytics\" plugin from Agentic Awesome Skills.",
+  "version": "23.6.0",
+  "description": "Portable skills-only \"AAS Data Analytics & Business Intelligence\" plugin from Agentic Awesome Skills.",
   "author": {
     "name": "sickn33 and contributors",
     "url": "https://github.com/sickn33/agentic-awesome-skills"

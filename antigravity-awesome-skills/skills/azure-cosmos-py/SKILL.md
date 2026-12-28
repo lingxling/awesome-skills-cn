@@ -4,7 +4,21 @@ description: Azure Cosmos DB SDK for Python (NoSQL API). Use for document CRUD, 
 risk: critical
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE"
+license_attribution: "Adapted for AAS from microsoft/skills (.github/skills/azure-cosmos-py/SKILL.md)."
 ---
+## Bundled upstream support
+
+Supporting files are included at skill-relative paths. See [UPSTREAM-NOTICE.md](UPSTREAM-NOTICE.md) for their pinned sources, licenses, hashes, and import changes.
+
+## Supporting material availability
+
+These paths remain unavailable in this catalog copy:
+
+- `<support-root>/scripts/setup_cosmos_container.py`
+
+Do not invoke a step that requires one of these files. Obtain the original material and review its dependencies, license, and effects before use. Independent inline steps and the bundled helpers can proceed within the user’s authorized scope.
 
 # Azure Cosmos DB SDK for Python
 
@@ -46,9 +60,13 @@ client = CosmosClient(url=endpoint, credential=credential)
 
 ## Core Workflow
 
+Confirm account/database/container, partition-key definition and authorized budget before provisioning or changing throughput. `create_*_if_not_exists` does not reconcile an existing container configuration. Examples use different key paths; do not combine them against one container. Tenant partitioning is not authorization isolation. Use ETag conditions for read-modify-write operations and explicit logical-operation deduplication for retries. Change feed is not a globally ordered, exactly-once ledger; checkpoint only after successful idempotent processing and verify the pinned SDK checkpoint API.
+
 ### Setup Database and Container
 
 ```python
+from azure.cosmos import PartitionKey
+
 # Get or create database
 database = client.create_database_if_not_exists(id="mydb")
 
@@ -208,7 +226,7 @@ container = database.create_container_if_not_exists(
 )
 
 # Read current throughput
-offer = container.read_offer()
+offer = container.get_throughput()
 print(f"Throughput: {offer.offer_throughput} RU/s")
 
 # Update throughput
@@ -222,9 +240,7 @@ from azure.cosmos.aio import CosmosClient
 from azure.identity.aio import DefaultAzureCredential
 
 async def cosmos_operations():
-    credential = DefaultAzureCredential()
-    
-    async with CosmosClient(endpoint, credential=credential) as client:
+    async with DefaultAzureCredential() as credential, CosmosClient(endpoint, credential=credential) as client:
         database = client.get_database_client("mydb")
         container = database.get_container_client("mycontainer")
         
@@ -266,7 +282,7 @@ except CosmosHttpResponseError as e:
 1. **Always specify partition key** for point reads and queries
 2. **Use parameterized queries** to prevent injection and improve caching
 3. **Avoid cross-partition queries** when possible
-4. **Use `upsert_item`** for idempotent writes
+4. **Use stable IDs carefully**; upsert replaces existing contents and is not a concurrency or logical-operation deduplication guarantee
 5. **Use async client** for high-throughput scenarios
 6. **Design partition key** for even data distribution
 7. **Use `read_item`** instead of query for single document retrieval
@@ -280,7 +296,7 @@ except CosmosHttpResponseError as e:
 | scripts/setup_cosmos_container.py | CLI tool for creating containers with partitioning, throughput, and indexing |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Python guide to work directly with Cosmos DB containers, items and partition-aware queries.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

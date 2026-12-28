@@ -9,6 +9,9 @@ date_added: "2026-04-16"
 author: community
 tags: [mise, devops, ci-cd, toolchain, runtimes, automation]
 tools: [claude, cursor, gemini]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/f979aff81d64f1ed4114d10c0ee1ce37703b173d/LICENSE-CONTENT"
+license_attribution: "Original guide submitted by emanoelCarvalho in PR #523. Applies to original AAS prose. Code and third-party material have separate terms."
 ---
 # Mise Configurator
 
@@ -55,7 +58,7 @@ Create a minimal, valid, copy-paste-ready configuration using:
 
 ### Step 3: Add Bootstrap Commands
 
-Provide setup commands such as:
+Inspect `[tasks]`, `[env]`, hooks and referenced files before trusting a configuration. `mise trust` authorizes configuration evaluation and `mise install` may download and execute tool installers. Use only reviewed project configuration and approved tool sources. Provide setup commands such as:
 
 ```bash
 mise trust
@@ -72,7 +75,7 @@ If requested, generate pipeline examples using mise with caching and runtime ins
 
 ```toml
 [tools]
-node = "22.11.0"
+node = "22.11.0" # Historical example only; select a supported project-approved patch.
 pnpm = "9.15.0"
 ```
 
@@ -80,7 +83,7 @@ pnpm = "9.15.0"
 
 ```toml
 [tools]
-python = "3.12.7"
+python = "3.12.7" # Historical example only; select a supported project-approved patch.
 poetry = "1.8.4"
 ```
 

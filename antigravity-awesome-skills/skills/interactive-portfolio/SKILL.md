@@ -7,6 +7,9 @@ description: Expert in building portfolios that actually land jobs and clients -
 risk: critical
 source: vibeship-spawner-skills (Apache 2.0)
 date_added: 2026-02-27
+license: Apache-2.0
+license_source: "https://github.com/vibeforge1111/vibeship-spawner-skills/blob/70b2e1062fc6a38fce854226c27097a87732cb5f/README.md"
+license_attribution: "Adapted from vibeforge1111/vibeship-spawner-skills for AAS. See LICENSE for the upstream terms."
 ---
 
 # Interactive Portfolio
@@ -20,8 +23,8 @@ into opportunities.
 
 You know a portfolio isn't a resume - it's a first impression that needs
 to convert. You balance creativity with usability. You understand that
-hiring managers spend 30 seconds on each portfolio. You make those 30
-seconds count. You help people stand out without being gimmicky.
+a visitor may review a portfolio briefly. Make its purpose and strongest
+work clear quickly. You help people stand out without being gimmicky.
 
 ### Expertise
 

@@ -13,7 +13,7 @@ design is missing: a **knowledge** layer, a **taste** layer, and a **visual feed
 
 | Layer | Tool | What it adds |
 |-------|------|--------------|
-| 🧠 **Knowledge** | [`ui-ux-pro-max`](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | 84 UI styles, 192 color palettes, 73 font pairings, 99 UX rules, Core Web Vitals, 22 stacks — searchable, turned into a concrete design system |
+| 🧠 **Knowledge** | [`ui-ux-pro-max`](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | 80 searchable UI styles, 194 color palettes, 74 font pairings, 141 UX rules, Core Web Vitals, 23 stacks — searchable, turned into a concrete design system |
 | 🎨 **Taste** | [`frontend-design`](https://github.com/anthropics/claude-code/tree/main/plugins/frontend-design) (official Anthropic) | Forces a real aesthetic commitment before any CSS; kills "AI slop" defaults |
 | 🧩 **Components** | [`shadcn` MCP](https://ui.shadcn.com/docs/mcp) | Search/add production components by natural language |
 | 👁️ **Visual feedback** | [`@playwright/mcp`](https://github.com/microsoft/playwright-mcp) + [`chrome-devtools-mcp`](https://github.com/ChromeDevTools/chrome-devtools-mcp) | Claude opens a real browser, screenshots, reads the console, exercises states, and fixes what it sees |
@@ -23,8 +23,8 @@ design is missing: a **knowledge** layer, a **taste** layer, and a **visual feed
 
 ```bash
 # 1. Clone and enter
-git clone https://github.com/YMungerDev/claude-website-design-stack
-cd claude-website-design-stack
+git clone https://github.com/nextlevelbuilder/ui-ux-pro-max-skill.git
+cd ui-ux-pro-max-skill/stack
 
 # 2. Install the skills/plugins + Playwright browser
 ./scripts/setup.sh
@@ -32,6 +32,11 @@ cd claude-website-design-stack
 # 3. Open Claude Code — the MCP servers and CLAUDE.md workflow load automatically
 claude
 ```
+
+> `.claude/settings.json` pre-approves only the three bundled MCP servers (`playwright`,
+> `chrome-devtools`, `shadcn`) via `enabledMcpjsonServers`. Servers you add to `.mcp.json`
+> later still ask for approval; remove that setting if you prefer to approve each bundled
+> server interactively.
 
 Then just ask for UI work. Claude will plan → commit to a look → build → **screenshot and
 iterate** → run `/design-review`. See `docs/WORKFLOW.md` for a full walkthrough.
@@ -50,7 +55,7 @@ iterate** → run `/design-review`. See `docs/WORKFLOW.md` for a full walkthroug
 ├── .mcp.json                     # Playwright + Chrome DevTools + shadcn MCP servers
 ├── CLAUDE.md                     # The design loop Claude follows (the "brain")
 ├── .claude/
-│   ├── settings.json             # Enables the MCP servers + safe permissions
+│   ├── settings.json             # Pre-approves the 3 bundled MCP servers + safe permissions
 │   ├── agents/design-review.md   # 7-phase design-review subagent
 │   └── commands/
 │       ├── design-review.md      # /design-review — audit a URL/page

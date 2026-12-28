@@ -1,6 +1,6 @@
 ---
 name: design
-description: "全面的设计技能：品牌标识、设计令牌、UI样式、标志生成（55种风格，Gemini、Atlas Cloud 或 MuAPI AI）、企业标识计划（50个交付物，CIP样机）、HTML演示文稿（Chart.js）、横幅设计（22种风格，社交/广告/网络/印刷）、图标设计（15种风格，SVG，Gemini 3.1 Pro）、社交照片（HTML→截图，多平台）。操作：设计标志、创建CIP、生成样机、构建幻灯片、设计横幅、生成图标、创建社交照片、社交媒体图像、品牌标识、设计系统。平台：Facebook、Twitter、LinkedIn、YouTube、Instagram、Pinterest、TikTok、Threads、Google Ads。"
+description: "全面的设计技能：品牌标识、设计令牌、UI样式、标志生成（55种风格，Gemini、Atlas Cloud、MuAPI 或 MartLLM AI）、企业标识计划（50个交付物，CIP样机）、HTML演示文稿（Chart.js）、横幅设计（22种风格，社交/广告/网络/印刷）、图标设计（15种风格，SVG，Gemini 3.1 Pro）、社交照片（HTML→截图，多平台）。操作：设计标志、创建CIP、生成样机、构建幻灯片、设计横幅、生成图标、创建社交照片、社交媒体图像、品牌标识、设计系统。平台：Facebook、Twitter、LinkedIn、YouTube、Instagram、Pinterest、TikTok、Threads、Google Ads。"
 argument-hint: "[设计类型] [上下文]"
 license: MIT
 metadata:
@@ -44,7 +44,7 @@ metadata:
 ## 标志设计（内置）
 
 55+ 种风格，30个调色板，25个行业指南。使用 Gemini Nano Banana、Atlas
-Cloud 和 MuAPI 进行图像生成。
+Cloud、MuAPI、MartLLM 和 WorldRouter 进行图像生成。
 
 ### 标志：生成设计简报
 
@@ -70,6 +70,8 @@ python3 scripts/logo/generate.py --prompt "coffee shop vintage badge" --style vi
 python3 scripts/logo/generate.py --brand "TechFlow" --provider atlas
 python3 scripts/logo/generate.py --brand "TechFlow" --provider muapi
 python3 scripts/logo/generate.py --brand "TechFlow" --provider muapi --muapi-model nano-banana-pro
+python3 scripts/logo/generate.py --brand "TechFlow" --provider uberllm
+python3 scripts/logo/generate.py --brand "TechFlow" --provider worldrouter
 ```
 
 **重要：** 当脚本失败时，尝试直接修复它们。
@@ -111,7 +113,7 @@ python3 scripts/cip/generate.py --brand "TopGroup" --logo logo.png --deliverable
 python3 scripts/cip/generate.py --brand "TechFlow" --deliverable "business card" --no-logo-prompt
 ```
 
-模型：`flash`（默认，`gemini-2.5-flash-image`），`pro`（`gemini-3-pro-image-preview`）
+模型：`flash`（默认，`gemini-2.5-flash-image`），`pro`（`gemini-3-pro-image`）。可通过 `GEMINI_FLASH_IMAGE_MODEL` / `GEMINI_PRO_IMAGE_MODEL` 覆盖模型 ID。
 
 ### CIP：渲染HTML演示文稿
 
@@ -314,6 +316,12 @@ pip install google-genai pillow
 
 # 可选的 MuAPI 提供商（不需要额外的 Python 包）
 export MUAPI_API_KEY="your-key"
+
+# 可选 MartLLM 提供商（无需额外 Python 包）
+export UBERLLM_API_KEY="your-key"  # https://martllm.com/signup
+
+# 可选 WorldRouter 提供商（无需额外 Python 包）
+export WORLDROUTER_API_KEY="your-key"  # https://www.worldrouter.ai/dashboard/api-keys
 ```
 
 MuAPI 使用异步模型端点和预测结果 API。有关身份验证，请参阅
@@ -323,9 +331,15 @@ MuAPI 使用异步模型端点和预测结果 API。有关身份验证，请参�
 标志生成器支持这两个文档中列出的模型 slug，并发送它们共有的必填字段 `prompt` 以及可选的 `aspect_ratio`
 字段；Pro 模型还接受一个可选的 `resolution` 字段，这个专注于标志的工作流会将其保留为提供商的默认值。
 
+MartLLM（原 UberLLM，仍通过 `--provider uberllm` 选择）使用兼容 OpenAI 的 `POST /v1/images/generations` 接口和 `response_format: b64_json`，因此图像会直接随响应返回，不需要再下载。默认模型为 `google/nano-banana-2-lite`；`--uberllm-model` 可指定 https://api.martllm.com/v1/models?type=image 中的任一图像模型 ID（`GET /v1/models/<id>` 可查看模型支持的宽高比）。实时价格见 https://martllm.com/models。
+
+WorldRouter 使用兼容 OpenAI 的 `POST /v1/images/generations` 接口。默认模型为 `gpt-image-2`，图像会直接随响应返回；宽高比会转换成对应的 `size`（例如 `1:1` 转为 `1024x1024`）。`--worldrouter-model` 可指定 https://www.worldrouter.ai/models 中的其他图像模型 ID；若模型返回托管 URL，会在不带 API key 的情况下下载。可通过 `WORLDROUTER_BASE_URL` 覆盖默认地址 `https://inference-api.worldrouter.ai/v1`。
+
 > **Windows注意事项：** 在需要的地方使用`python`而不是`pip`（例如，使用`python -m pip install ...`）。
 
 ## 集成
 
 **内置子技能：** brand、design-system、ui-styling
 **相关技能：** ui-ux-pro-max
+
+WorldRouter 的图像尺寸尽力而为：即使请求非正方形宽高比，`gpt-image-2` 目前仍会返回正方形图像。

@@ -4,6 +4,9 @@ description: "Automate HelpDesk tasks via Rube MCP (Composio): list tickets, man
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: Apache-2.0
+license_source: "https://github.com/composiohq/awesome-claude-skills/blob/594368e801abaae38ced27706fb6d8387b08f98f/README.md"
+license_attribution: "Adapted for AAS from the Composio guide submitted by sohamganatra in PR #64. Matching publication: https://github.com/composiohq/awesome-claude-skills/blob/594368e801abaae38ced27706fb6d8387b08f98f/helpdesk-automation/SKILL.md. See LICENSE."
 ---
 
 # HelpDesk Automation via Rube MCP
@@ -18,7 +21,7 @@ Automate HelpDesk ticketing operations through Composio's HelpDesk toolkit via R
 
 ## Setup
 
-**Get Rube MCP**: Add `https://rube.app/mcp` as an MCP server in your client configuration. No API keys needed — just add the endpoint and it works.
+**Get Rube MCP**: Add `https://rube.app/mcp` as an MCP server in your client configuration. Verify the client’s current MCP authentication flow and account permissions; adding an endpoint alone does not establish an authenticated HelpDesk connection.
 
 
 1. Verify Rube MCP is available by confirming `RUBE_SEARCH_TOOLS` responds
@@ -167,7 +170,7 @@ Backward pagination:
 | List custom fields | HELPDESK_LIST_CUSTOM_FIELDS | (none) |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the HelpDesk connection in Rube MCP to find support tickets and manage ticket views. Confirm the account and scope before making changes.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

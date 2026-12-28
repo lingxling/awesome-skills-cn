@@ -1,8 +1,8 @@
 # 图像与视频生成
 
-[← 返回主列表](../README.md#table-of-contents)
+[← 返回主列表](../README_CN.md#目录)
 
-**171 skills**
+**175 个技能**
 
 - [aada](https://clawskills.sh/skills/rylena-aada) - 从一个代理向 Moltbook 受众创建和发送有趣、个性化的促销消息。
 - [ace-music](https://clawskills.sh/skills/fspecii-ace-music) - 使用 ACE Music 的免费 API 通过 ACE-Step 1.5 生成 AI 音乐。
@@ -110,7 +110,7 @@
 - [mindmap-generator](https://clawskills.sh/skills/parasharnagle-mindmap-generator) - 从对话、目标、决策和日常优先事项生成可视化思维导图图像 — 以 PNG 形式交付。
 - [mixtiles-it](https://clawskills.sh/skills/saharcarmel-mixtiles-it) - 发送照片到 Mixtiles 订购墙贴。
 - [moonfunsdk](https://clawskills.sh/skills/moonnfunofficial-moonfunsdk) - 专业 Python SDK，用于在 Binance Smart Chain 上创建和交易带有 AI 驱动图像生成的 Meme 代币。
-- [modellix](https://clawhub.ai/modellix/modellix) - 用于 AI 图像和视频生成的统一 API。
+- [modellix-design](https://clawhub.ai/modellix/modellix-design) - 运行 Modellix 图像、视频和音频工作流。
 - [nanobanana-pro-fallback](https://clawskills.sh/skills/yazelin-nanobanana-pro-fallback) - 带有自动模型回退的 Nano Banana Pro — 通过 Gemini Image API 生成/编辑图像。
 - [nk-images-search](https://clawskills.sh/skills/tompltw-nk-images-search) - 搜索 100 万+ 免费高质量 AI 库存照片。
 - [nyne-deep-research](https://clawskills.sh/skills/michaelfanous2-nyne-deep-research) - 使用 Nyne Deep Research API 研究任何人。
@@ -175,3 +175,7 @@
 - [creaa-ai](https://clawskills.sh/skills/yys2024-creaa-ai) - 通过 Creaa API 生成和编辑图像 + 生成视频（Nano Banana 2、Sora 2、Seedance 2.0、Veo 3.1）。
 - [image-gen-guide](https://clawhub.ai/amrree/image-gen-guide) - 使用 Ollama 进行本地 AI 图像生成的完整指南 — 无需 API 密钥，100% 私密。
 - [openshorts](https://clawhub.ai/mutonby/openshorts) - 将长视频剪成竖屏短片并发布。
+- [ai-photo-restyler](https://clawhub.ai/beatra-ai/ai-photo-restyler) - 将照片转换成动漫、漫画或水彩风格，同时保留主体特征。
+- [viral-video-teardown-remake](https://clawhub.ai/beatra-ai/viral-video-teardown-remake) - 拆解短视频的节奏和关键节点，再据此重新制作。
+- [archlang](https://clawhub.ai/chanmeng666/archlang) - 用代码描述平面图，由编译器绘制并检查。
+- [feeling-search](https://clawhub.ai/xixi048/feeling-search) - 把模糊的感受转化为相符的视觉风格。

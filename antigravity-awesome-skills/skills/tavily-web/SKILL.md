@@ -1,44 +1,32 @@
 ---
 name: tavily-web
-description: "Web search, content extraction, crawling, and research capabilities using Tavily API. Use when you need to search the web for current information, extracting content from URLs, or crawling websites."
+description: "Search the web and extract source material with an already configured Tavily connector."
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/87b76a6084fa1f194041f2bf931451a248c8a662/LICENSE-CONTENT"
+license_attribution: "Original AAS prose in the revised guide, PR #2843. Earlier material, software and supporting files are outside this declaration."
 ---
 
-# tavily-web
-
-## Overview
-Web search, content extraction, crawling, and research capabilities using Tavily API
+# Tavily Web
 
 ## When to Use
-- When you need to search the web for current information
-- When extracting content from URLs
-- When crawling websites
 
-## Installation
-```bash
-npx skills add -g BenedictKing/tavily-web
-```
+Search the web and extract source material with an already configured Tavily connector.
 
-## Step-by-Step Guide
-1. Install the skill using the command above
-2. Configure Tavily API key
-3. Use naturally in Claude Code conversations
+## Workflow
 
-## Examples
-See [GitHub Repository](https://github.com/BenedictKing/tavily-web) for examples.
+1. Convert the request into two or three focused queries. Exclude confidential terms and keep any domain or freshness constraints explicit.
+2. Inspect the active Tavily connector and call its search operation with a bounded result count. Open the strongest primary documents using the available extraction operation. Confirm titles, dates and the exact passage supporting each claim.
+3. Return a short synthesis with direct source URLs. Identify queries with thin or conflicting results. Stop before a crawl, paid action or broader extraction unless authorized.
 
-## Best Practices
-- Configure API keys via environment variables
+## Example
 
-## Troubleshooting
-See the GitHub repository for troubleshooting guides.
-
-## Related Skills
-- context7-auto-research, exa-search, firecrawl-scraper, codex-review
+Search for the official release notes for a package version, then extract the upstream announcement and confirm the breaking-change date.
 
 ## Limitations
-- Use this skill only when the task clearly matches the scope described above.
-- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
-- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+Provider-specific actions need the corresponding configured tool and authorization. Report any unavailable source or operation.
+
+Upstream project: https://github.com/BenedictKing/tavily-web

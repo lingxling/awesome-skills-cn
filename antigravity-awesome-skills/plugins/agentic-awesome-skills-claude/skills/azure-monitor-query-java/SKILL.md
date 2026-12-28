@@ -1,9 +1,12 @@
 ---
 name: azure-monitor-query-java
 description: Azure Monitor Query SDK for Java. Execute Kusto queries against Log Analytics workspaces and query metrics from Azure resources.
-risk: safe
+risk: critical
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE"
+license_attribution: "Adapted for AAS from microsoft/skills (.github/skills/azure-monitor-query-java/SKILL.md)."
 ---
 
 # Azure Monitor Query SDK for Java
@@ -385,7 +388,7 @@ try {
     LogsQueryResult result = logsClient.queryWorkspace(workspaceId, query, timeInterval);
     
     // Check partial failure
-    if (result.getStatus() == LogsQueryResultStatus.PARTIAL_FAILURE) {
+    if (result.getError() != null) {
         System.err.println("Partial failure: " + result.getError().getMessage());
     }
 } catch (HttpResponseException e) {
@@ -401,7 +404,7 @@ try {
 3. **Limit result size** — Use `top` or `take` in Kusto queries
 4. **Use projections** — Select only needed columns with `project`
 5. **Check query status** — Handle PARTIAL_FAILURE results gracefully
-6. **Cache results** — Metrics don't change frequently; cache when appropriate
+6. **Cache deliberately** — Define freshness and tenant/access-scoped cache keys; metrics may update or arrive late
 7. **Migrate to new packages** — Plan migration to `azure-monitor-query-logs` and `azure-monitor-query-metrics`
 
 ## Reference Links
@@ -416,9 +419,11 @@ try {
 | Troubleshooting | https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/monitor/azure-monitor-query/TROUBLESHOOTING.md |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Java guide to retrieve existing Azure Monitor logs or metrics for a scoped time range.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.
 - Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
 - Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+These are historical snippets for the deprecated combined package; migrated packages use different namespaces/types. Verify the exact pinned SDK API and imports, credential authority/audience for sovereign clouds, table availability and valid metric/aggregation combinations. Single-query errors and batch statuses are different interfaces; partial results are incomplete, not successful evidence. Bound query timespans, data export and scan cost; a returned row limit does not necessarily reduce scanning work. Do not log raw health/tenant/person data or service errors.

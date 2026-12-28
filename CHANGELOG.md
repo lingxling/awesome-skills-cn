@@ -5,6 +5,20 @@
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.37.0] - 2026-12-28
+
+### 新增
+
+- Antigravity 新增 51 份中文译文，涵盖 44 个 Blender 美术与场景设计技能、7 个代码文档、重构、审查等技能。上游移除 `auri-core` 后，当前共有 448/4009 份译文。
+- 新增 Obsidian Headless 技能和插件说明的中文翻译，将原有 6 份译文迁入 `plugins/obsidian/skills/`。
+
+### 变更
+
+- 同步 11 个上游仓库，其中 9 个有更新。Composio 和 OpenAI 仓库没有新提交。
+- OpenClaw 的 30 个分类补入 39 条中文记录，移除 3 条旧记录，共 5238 条。中文目录与分类页现可双向跳转。
+- 更新 Anthropic、Hugging Face、UI/UX Pro Max 和 Vercel 的相关中文说明，清理失效的技能链接。Hugging Face 主技能目录现有 18 个技能。
+- 翻译进度按主技能目录和 OpenClaw 分类条目统计。Composio 计入全部 864 个技能，项目合计已有 6832/10393 份译文。覆盖率仅表示已有译文，部分旧译文仍需按新版原文复核。
+
 ## [2.36.0] - 2026-10-07
 ### 新增
  - 新增 antigravity-awesome-skills 首批 398 个技能的中文翻译

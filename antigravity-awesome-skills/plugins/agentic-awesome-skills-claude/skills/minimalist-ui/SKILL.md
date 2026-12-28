@@ -10,6 +10,9 @@ date_added: "2026-04-17"
 author: Leonxlnx
 tags: [frontend, design, minimalism, ui]
 tools: [claude, cursor, codex, antigravity]
+license: MIT
+license_source: "https://github.com/leonxlnx/taste-skill/blob/75dc4f0800180a04b2d097cd9b23b55bb42a362a/LICENSE"
+license_attribution: "Adapted for AAS from leonxlnx/taste-skill. Matching licensed revision: https://github.com/leonxlnx/taste-skill/blob/75dc4f0800180a04b2d097cd9b23b55bb42a362a/skills/minimalist-skill/SKILL.md. See LICENSE."
 ---
 # Protocol: Premium Utilitarian Minimalism UI Architect
 
@@ -100,6 +103,10 @@ Motion should feel invisible — present but never distracting. The goal is quie
 - Staggered Reveals: Lists and grid items enter with a cascade delay (`animation-delay: calc(var(--index) * 80ms)`). Never mount everything at once.
 - Background Ambient Motion: Optional. A single, very slow-moving radial gradient blob (`animation-duration: 20s+`, `opacity: 0.02-0.04`) drifting behind hero sections. Must be applied to a `position: fixed; pointer-events: none` layer. Never on scrolling containers.
 - Performance: Animate exclusively via `transform` and `opacity`. No layout-triggering properties (`top`, `left`, `width`, `height`). Use `will-change: transform` sparingly and only on actively animating elements.
+
+## Accessibility and content constraints
+
+Keep content visible when scripts/observers fail and provide a no-motion path for `prefers-reduced-motion`. Validate actual text/background contrast, focus indicators, semantic order and zoom with real content; pale borders alone cannot identify controls. Use authentic licensed assets or explicitly labeled placeholders—do not invent testimonials/customer identities to appear realistic. Existing user/brand/accessibility requirements supersede aesthetic bans.
 
 ## 8. Execution Protocol
 When tasked with writing frontend code (HTML, React, Tailwind, Vue) or designing a layout:

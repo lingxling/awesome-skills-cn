@@ -4,6 +4,9 @@ description: "Apply behavioral science and mental models to marketing decisions,
 risk: none
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/coreyhaines31/marketingskills/blob/df4c6bc132fe77294b24f254d627206edf7966ec/README.md"
+license_attribution: "Adapted for AAS from coreyhaines31/marketingskills. The bundled notice is from the upstream LICENSE at 90606af73c0848bc7d86e011a2e305c83961e0b3."
 ---
 # Marketing Psychology & Mental Models
 
@@ -75,10 +78,11 @@ Every recommended mental model **must be scored**.
 ### Scoring Formula
 
 ```
-PLFS = (Leverage + Fit + Speed + Ethics) − Implementation Cost
+Implementation Cost = 6 − Implementation Ease
+PLFS = min(15, (Leverage + Fit + Speed + Ethics) − Implementation Cost)
 ```
 
-**Score Range:** `-5 → +15`
+**Score Range:** `-1 → +15`. This is a subjective prioritization heuristic, not a validated effect-size or confidence measure.
 
 ---
 
@@ -86,7 +90,7 @@ PLFS = (Leverage + Fit + Speed + Ethics) − Implementation Cost
 
 | PLFS      | Meaning               | Action            |
 | --------- | --------------------- | ----------------- |
-| **12–15** | High-confidence lever | Apply immediately |
+| **12–15** | High-priority hypothesis | Test with ethical safeguards |
 | **8–11**  | Strong                | Prioritize        |
 | **4–7**   | Situational           | Test carefully    |
 | **1–3**   | Weak                  | Defer             |
@@ -130,9 +134,7 @@ PLFS = (5 + 5 + 4 + 5) − 2 = 17 (cap at 15)
 
 ### (Foundational Thinking Models, Buyer Psychology, Persuasion, Pricing Psychology, Design Models, Growth Models)
 
-✅ **Library unchanged**
-✅ **Your original content preserved in full**
-*(All models from your provided draft remain valid and included)*
+No full model library is bundled. Working definitions: framing changes presentation of equivalent choices; anchoring supplies a reference point; social proof shows verified behavior of relevant others; defaults select an initial option while preserving clear choice; loss aversion concerns asymmetric responses to gains/losses. Treat each as a testable context-dependent hypothesis, not a guaranteed conversion lift.
 
 ---
 
@@ -258,7 +260,7 @@ Before responding, confirm:
 
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use to analyze how a buyer perceives choices, uncertainty and value in a marketing message.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

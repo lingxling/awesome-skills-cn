@@ -4,6 +4,9 @@ description: "通过 tmux 会话管理多个本地 CLI 代理（启动/停止/�
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/87b76a6084fa1f194041f2bf931451a248c8a662/LICENSE-CONTENT"
+license_attribution: "Original AAS prose in the revised guide, PR #2843. Earlier material, software and supporting files are outside this declaration."
 ---
 
 # 代理管理技能

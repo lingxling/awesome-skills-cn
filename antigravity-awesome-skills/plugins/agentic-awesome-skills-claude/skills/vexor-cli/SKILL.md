@@ -3,8 +3,19 @@ name: vexor-cli
 description: Semantic file discovery via `vexor`. Use whenever locating where something is implemented/loaded/defined in a medium or large repo, or when the file location is unclear. Prefer this over manual browsing.
 risk: critical
 source: community
-date_added: "2026-09-04"
+date_added: "2026-03-06"
+license: MIT
+license_source: "https://github.com/scarletkc/vexor/blob/8e57d3397b39a457d183a95923ec723421a41319/LICENSE"
+license_attribution: "Adapted for AAS from scarletkc/vexor (plugins/vexor/skills/vexor-cli/SKILL.md)."
 ---
+## Supporting material availability
+
+This catalog copy contains the inline guidance below, but does not include the following supporting paths. They are external prerequisites, not bundled files:
+
+- `<support-root>/references/install-vexor.md`
+
+Ask for the original supporting material or an existing installation before using a step that depends on these paths; this catalog does not identify a verified download source for them. Resolve each path relative to that installation, inspect its contents, and verify any applicable license and execution prerequisites. Do not run a command or claim a referenced procedure was followed until its required file exists. Do not fabricate the missing scripts or treat an unrelated file with the same name as equivalent. Independent steps fully documented here can proceed within the user’s authorized scope; report any dependent step as unavailable.
+
 
 # Vexor CLI Skill
 
@@ -20,12 +31,12 @@ Find files by intent (what they do), not exact text.
 ## Use It Like This
 
 - Use `vexor` first for intent-based file discovery.
-- If `vexor` is missing, follow references/install-vexor.md.
+- If `vexor` is missing, the installation reference is not bundled; obtain the original supporting material or use existing local search tools.
 
 ## Command
 
 ```bash
-vexor "<QUERY>" [--path <ROOT>] [--mode <MODE>] [--ext .py,.md] [--exclude-pattern <PATTERN>] [--top 5] [--format rich|porcelain|porcelain-z]
+vexor search "<QUERY>" [--path <ROOT>] [--mode <MODE>] [--ext .py,.md] [--exclude-pattern <PATTERN>] [--top 5] [--format rich|porcelain|porcelain-z]
 ```
 
 ## Common Flags
@@ -77,10 +88,12 @@ vexor search "config loader" --path . --mode code --ext .py
 
 ```bash
 # Exclude tests and JavaScript files
-vexor search "config loader" --path . --exclude-pattern tests/** --exclude-pattern .js
+vexor search "config loader" --path . --exclude-pattern 'tests/**' --exclude-pattern .js
 ```
 
 ## Tips
+
+- Inspect the configured embedding/index provider before indexing private code. Do not upload repository content without authorization; `--no-cache` does not by itself make an API-backed search local.
 
 - First time search will index files (may take a minute). Subsequent searches are fast. Use longer timeouts if needed.
 - Results return similarity ranking, exact file location, line numbers, and matching snippet preview.

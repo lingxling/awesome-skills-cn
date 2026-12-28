@@ -4,6 +4,9 @@ description: 设计、审计并改进能产生可靠、可支持决策的数据�
 risk: critical
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/coreyhaines31/marketingskills/blob/df4c6bc132fe77294b24f254d627206edf7966ec/README.md"
+license_attribution: "Adapted for AAS from coreyhaines31/marketingskills. The bundled notice is from the upstream LICENSE at 90606af73c0848bc7d86e011a2e305c83961e0b3."
 ---
 
 # 分析追踪与度量策略

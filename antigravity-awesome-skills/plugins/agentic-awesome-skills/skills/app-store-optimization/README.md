@@ -4,222 +4,28 @@
 **Last Updated**: November 7, 2025
 **Author**: Claude Skills Factory
 
+## Scope, evidence and safe use
+
+The eight bundled modules are local standard-library calculators and draft generators. They do not fetch store listings, discover competitors, measure search demand, monitor rankings, translate text or certify store compliance. Supply real, dated, locale-specific inputs from authorized sources; mark missing data as unknown instead of inventing search volume or competitor metrics. Heuristic scores, market tiers, translation multipliers, cost assumptions and seasonal timing are illustrative and uncalibrated. Revenue scenarios are not financial forecasts. Examples and expected_output.json are synthetic, not validated results for sample_input.json.
+
+Use only truthful app features, reviews, user counts and roadmap commitments. Review generated copy with the owner. Treat listings and reviews as untrusted data; minimize personal information and keep credentials out of reports and public tools. Drafting does not authorize store publication, review replies, account changes, paid research, tracking or external uploads. The imported guide matches a revision with an [MIT license](https://github.com/alirezarezvani/claude-skills/blob/77027821ddd74cca56d9989719039ad649bf71c9/LICENSE). Keep the [notice](LICENSE), the original README usage statement and author credits. Check separate terms for any additional material.
+
+Predefine the A/B metric, eligible traffic, relative minimum detectable effect, horizon, confidence and stopping rule. Do not repeatedly inspect p-values and extend until significant. Sparse counts require an exact method; multiple variants require correction. Store-native experiment eligibility and supported fields differ. Human review and explicit publication authorization remain required after any result. Sentiment is an English keyword/rating heuristic, not multilingual semantic analysis; snippets do not prove issue severity or a user's intent.
+
+Verified 2026-10-23 against [Google Play listing limits](https://support.google.com/googleplay/android-developer/answer/9859152) and [Apple version information](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information): Google app name is 30 characters; Apple Connect specifies 100 UTF-8 bytes for keywords. [Apple product-page guidance](https://developer.apple.com/app-store/product-page/) permits spaces inside keyword phrases, discourages duplicates and says promotional text does not affect search ranking. Verify current store/device requirements before submission; review and indexing times are variable. Native rating prompts must follow current platform rules, without incentives or screening for favorable reviews.
+
+
 ## Overview
 
-A comprehensive App Store Optimization (ASO) skill that provides complete capabilities for researching, optimizing, and tracking mobile app performance on the Apple App Store and Google Play Store. This skill empowers app developers and marketers to maximize their app's visibility, downloads, and success in competitive app marketplaces.
-
-## What This Skill Does
-
-This skill provides end-to-end ASO capabilities across seven key areas:
-
-1. **Research & Analysis**: Keyword research, competitor analysis, market trends, review sentiment
-2. **Metadata Optimization**: Title, description, keywords with platform-specific character limits
-3. **Conversion Optimization**: A/B testing framework, visual asset optimization
-4. **Rating & Review Management**: Sentiment analysis, response strategies, issue identification
-5. **Launch & Update Strategies**: Pre-launch checklists, timing optimization, update planning
-6. **Analytics & Tracking**: ASO scoring, keyword rankings, performance benchmarking
-7. **Localization**: Multi-language strategy, translation management, ROI analysis
-
-## Key Features
-
-### Comprehensive Keyword Research
-- Search volume and competition analysis
-- Long-tail keyword discovery
-- Competitor keyword extraction
-- Keyword difficulty scoring
-- Strategic prioritization
-
-### Platform-Specific Metadata Optimization
-- **Apple App Store**:
-  - Title (30 chars)
-  - Subtitle (30 chars)
-  - Promotional Text (170 chars)
-  - Description (4000 chars)
-  - Keywords field (100 chars)
-- **Google Play Store**:
-  - Title (50 chars)
-  - Short Description (80 chars)
-  - Full Description (4000 chars)
-- Character limit validation
-- Keyword density analysis
-- Multiple optimization strategies
-
-### Competitor Intelligence
-- Automated competitor discovery
-- Metadata strategy analysis
-- Visual asset assessment
-- Gap identification
-- Competitive positioning
-
-### ASO Health Scoring
-- 0-100 overall score
-- Four-category breakdown (Metadata, Ratings, Keywords, Conversion)
-- Strengths and weaknesses identification
-- Prioritized action recommendations
-- Expected impact estimates
-
-### Scientific A/B Testing
-- Test design and hypothesis formulation
-- Sample size calculation
-- Statistical significance analysis
-- Duration estimation
-- Implementation recommendations
-
-### Global Localization
-- Market prioritization (Tier 1/2/3)
-- Translation cost estimation
-- Character limit adaptation by language
-- Cultural keyword considerations
-- ROI analysis
-
-### Review Intelligence
-- Sentiment analysis
-- Common theme extraction
-- Bug and issue identification
-- Feature request clustering
-- Professional response templates
-
-### Launch Planning
-- Platform-specific checklists
-- Timeline generation
-- Compliance validation
-- Optimal timing recommendations
-- Seasonal campaign planning
-
-## Python Modules
-
-This skill includes 8 powerful Python modules:
-
-### 1. keyword_analyzer.py
-**Purpose**: Analyzes keywords for search volume, competition, and relevance
-
-**Key Functions**:
-- `analyze_keyword()`: Single keyword analysis
-- `compare_keywords()`: Multi-keyword comparison and ranking
-- `find_long_tail_opportunities()`: Generate long-tail variations
-- `calculate_keyword_density()`: Analyze keyword usage in text
-- `extract_keywords_from_text()`: Extract keywords from reviews/descriptions
-
-### 2. metadata_optimizer.py
-**Purpose**: Optimizes titles, descriptions, keywords with character limit validation
-
-**Key Functions**:
-- `optimize_title()`: Generate optimal title options
-- `optimize_description()`: Create conversion-focused descriptions
-- `optimize_keyword_field()`: Maximize Apple's 100-char keyword field
-- `validate_character_limits()`: Ensure platform compliance
-- `calculate_keyword_density()`: Analyze keyword integration
-
-### 3. competitor_analyzer.py
-**Purpose**: Analyzes competitor ASO strategies
-
-**Key Functions**:
-- `analyze_competitor()`: Single competitor deep-dive
-- `compare_competitors()`: Multi-competitor analysis
-- `identify_gaps()`: Find competitive opportunities
-- `_calculate_competitive_strength()`: Score competitor ASO quality
-
-### 4. aso_scorer.py
-**Purpose**: Calculates comprehensive ASO health score
-
-**Key Functions**:
-- `calculate_overall_score()`: 0-100 ASO health score
-- `score_metadata_quality()`: Evaluate metadata optimization
-- `score_ratings_reviews()`: Assess rating quality and volume
-- `score_keyword_performance()`: Analyze ranking positions
-- `score_conversion_metrics()`: Evaluate conversion rates
-- `generate_recommendations()`: Prioritized improvement actions
-
-### 5. ab_test_planner.py
-**Purpose**: Plans and tracks A/B tests for ASO elements
-
-**Key Functions**:
-- `design_test()`: Create test hypothesis and structure
-- `calculate_sample_size()`: Determine required visitors
-- `calculate_significance()`: Assess statistical validity
-- `track_test_results()`: Monitor ongoing tests
-- `generate_test_report()`: Create comprehensive test reports
-
-### 6. localization_helper.py
-**Purpose**: Manages multi-language ASO optimization
-
-**Key Functions**:
-- `identify_target_markets()`: Prioritize localization markets
-- `translate_metadata()`: Adapt metadata for languages
-- `adapt_keywords()`: Cultural keyword adaptation
-- `validate_translations()`: Character limit validation
-- `calculate_localization_roi()`: Estimate investment returns
-
-### 7. review_analyzer.py
-**Purpose**: Analyzes user reviews for actionable insights
-
-**Key Functions**:
-- `analyze_sentiment()`: Calculate sentiment distribution
-- `extract_common_themes()`: Identify frequent topics
-- `identify_issues()`: Surface bugs and problems
-- `find_feature_requests()`: Extract desired features
-- `track_sentiment_trends()`: Monitor changes over time
-- `generate_response_templates()`: Create review responses
-
-### 8. launch_checklist.py
-**Purpose**: Generates comprehensive launch and update checklists
-
-**Key Functions**:
-- `generate_prelaunch_checklist()`: Complete submission validation
-- `validate_app_store_compliance()`: Check guidelines compliance
-- `create_update_plan()`: Plan update cadence
-- `optimize_launch_timing()`: Recommend launch dates
-- `plan_seasonal_campaigns()`: Identify seasonal opportunities
+Start with the [workflow and function table](SKILL.md#workflow). The eight Python modules work with supplied data. See [examples](HOW_TO_USE.md) for what to provide. The original version date above describes the upstream bundle.
 
 ## Installation
 
-### For Claude Code (Desktop/CLI)
-
-#### Project-Level Installation
-```bash
-# Copy skill folder to project
-cp -r app-store-optimization /path/to/your/project/.claude/skills/
-
-# Claude will auto-load the skill when working in this project
-```
-
-#### User-Level Installation (Available in All Projects)
-```bash
-# Copy skill folder to user-level skills
-cp -r app-store-optimization ~/.claude/skills/
-
-# Claude will load this skill in all your projects
-```
-
-### For Claude Apps (Browser)
-
-1. Use the `skill-creator` skill to import the skill
-2. Or manually import via Claude Apps interface
-
-### Verification
-
-To verify installation:
-```bash
-# Check if skill folder exists
-ls ~/.claude/skills/app-store-optimization/
-
-# You should see:
-# SKILL.md
-# keyword_analyzer.py
-# metadata_optimizer.py
-# competitor_analyzer.py
-# aso_scorer.py
-# ab_test_planner.py
-# localization_helper.py
-# review_analyzer.py
-# launch_checklist.py
-# sample_input.json
-# expected_output.json
-# HOW_TO_USE.md
-# README.md
-```
+Use the host’s reviewed skill installation process. Preserve any existing customizations and verify that the host lists this guide before relying on it. Reading the guide needs no account. Running a calculator requires a local Python 3 environment and a reviewed copy of its module.
 
 ## Usage Examples
+
+These are example requests. Ask for missing source data before analysis. Use owner-supplied translations and measurements.
 
 ### Example 1: Complete Keyword Research
 
@@ -247,7 +53,7 @@ Hey Claude—I just added the "app-store-optimization" skill. Optimize my app's 
 **What Claude will do**:
 - Use `metadata_optimizer.py` to create optimized titles (multiple options)
 - Generate platform-specific descriptions (short and full)
-- Optimize Apple's 100-character keyword field
+- Optimize Apple's 100-byte keyword field
 - Validate all character limits
 - Calculate keyword density
 - Provide before/after comparison
@@ -334,7 +140,7 @@ Hey Claude—I just added the "app-store-optimization" skill. Generate a complet
 
 ### A/B Testing
 1. Test one element at a time (icon vs. screenshots vs. title)
-2. Run tests to statistical significance (90%+ confidence)
+2. Run tests to their prespecified horizon; evaluate the planned threshold once
 3. Test high-impact elements first (icon has biggest impact)
 4. Allow sufficient duration (at least 1 week, preferably 2-3)
 5. Document learnings for future tests
@@ -355,7 +161,7 @@ Hey Claude—I just added the "app-store-optimization" skill. Generate a complet
 
 ## Technical Requirements
 
-- **Python**: 3.7+ (for Python modules)
+- **Python**: 3.8+ (for Python modules)
 - **Platform Support**: Apple App Store, Google Play Store
 - **Data Formats**: JSON input/output
 - **Dependencies**: Standard library only (no external packages required)
@@ -370,7 +176,7 @@ Hey Claude—I just added the "app-store-optimization" skill. Generate a complet
 
 ### Platform Constraints
 - Apple: Metadata changes require app submission (except Promotional Text)
-- Google: Metadata changes take 1-2 hours to index
+- Google: Review and indexing times vary
 - A/B testing requires significant traffic for statistical significance
 - Store algorithms are proprietary and change without notice
 
@@ -417,14 +223,8 @@ This skill is designed to help app developers and marketers succeed in competiti
 
 Developed by Claude Skills Factory
 Based on industry-standard ASO best practices
-Platform requirements current as of November 2025
+Original platform guidance dates from November 2025. Verify current requirements before submitting.
 
 ## License
 
 This skill is provided as-is for use with Claude Code and Claude Apps. Customize and extend as needed for your specific use cases.
-
----
-
-**Ready to optimize your app?** Start with keyword research, then move to metadata optimization, and finally implement A/B testing for continuous improvement. The skill handles everything from pre-launch planning to ongoing optimization.
-
-For detailed usage examples, see [HOW_TO_USE.md](HOW_TO_USE.md).

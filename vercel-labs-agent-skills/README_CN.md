@@ -182,39 +182,16 @@
 - 组合内部以获得灵活性
 - 避免 props 钻取
 
-### vercel-deploy-claimable
+### deploy-to-vercel
 
-立即将应用程序和网站部署到 Vercel。专为与 claude.ai 和 Claude Desktop 一起使用而设计，可直接从对话中启用部署。部署是"可认领的" - 用户可以将所有权转移到自己的 Vercel 账户。
+将应用程序和网站部署到 Vercel。优先在已关联的项目上通过 git push 部署，其次使用 Vercel CLI；未登录时使用 `vercel deploy --temporary`。临时部署会返回认领链接，用户可据此保留部署。
 
 **使用场景：**
 
 - "部署我的应用"
-- "将其部署到生产环境"
 - "上线"
 - "部署并提供链接"
-
-**功能：**
-
-- 从 `package.json` 自动检测 40+ 个框架
-- 返回预览 URL（实时站点）和认领 URL（转移所有权）
-- 自动处理静态 HTML 项目
-- 上传时排除 `node_modules` 和 `.git`
-
-**工作原理：**
-
-1. 将项目打包成 tarball
-2. 检测框架（Next.js、Vite、Astro 等）
-3. 上传到部署服务
-4. 返回预览 URL 和认领 URL
-
-**输出：**
-
-```
-部署成功！
-
-预览 URL：https://skill-deploy-abc123.vercel.app
-认领 URL：https://vercel.com/claim-deployment?code=...
-```
+- "创建预览部署"
 
 ## 安装
 

@@ -1,16 +1,17 @@
 ---
 name: ai-product
-description: Every product will be AI-powered. The question is whether you'll
-  build it right or ship a demo that falls apart in production.
+description: "Design and evaluate LLM product features, retrieval, validated outputs, latency, and cost controls."
 risk: safe
 source: vibeship-spawner-skills (Apache 2.0)
 date_added: 2026-02-27
+license: Apache-2.0
+license_source: "https://github.com/vibeforge1111/vibeship-spawner-skills/blob/70b2e1062fc6a38fce854226c27097a87732cb5f/README.md"
+license_attribution: "Adapted from vibeforge1111/vibeship-spawner-skills for AAS. See LICENSE for the upstream terms."
 ---
 
 # AI Product Development
 
-Every product will be AI-powered. The question is whether you'll build it
-right or ship a demo that falls apart in production.
+Choose AI only when it improves the target user task against an evaluated baseline.
 
 This skill covers LLM integration patterns, RAG architecture, prompt
 engineering that scales, AI UX that users trust, and cost optimization

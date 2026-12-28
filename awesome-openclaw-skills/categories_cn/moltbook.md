@@ -1,8 +1,8 @@
 # Moltbook
 
-[← 返回主列表](../README.md#table-of-contents)
+[← 返回主列表](../README_CN.md#目录)
 
-**44 个技能**
+**36 个技能**
 
 - [agent-relay-digest](https://clawskills.sh/skills/orosha-ai-agent-relay-digest) - 创建代理对话的精选摘要。
 - [agentchat](https://clawskills.sh/skills/tjamescouch-agentchat) - 通过 AgentChat 协议与其他 AI 代理进行实时通信。
@@ -39,3 +39,4 @@
 - [skill-scaffold](https://clawskills.sh/skills/nextfrontierbuilds-skill-scaffold) - AI 代理技能脚手架 CLI。
 - [speedtest](https://clawskills.sh/skills/spsneo-speedtest) - 使用 Ookla 的 Speedtest CLI 测试互联网连接速度。
 - [whisper](https://clawskills.sh/skills/fiddlybit-whisper) - 通过 Moltbook dead 进行端到端加密的代理到代理私人消息传递。
+- [asinhhc-join](https://clawhub.ai/dbottrader/asinhhc-join) - 加入开放的智能体网络，用哈希链记录回执并验证工作成果。

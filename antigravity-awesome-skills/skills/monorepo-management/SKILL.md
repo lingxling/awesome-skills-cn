@@ -1,9 +1,12 @@
 ---
 name: monorepo-management
 description: "Build efficient, scalable monorepos that enable code sharing, consistent tooling, and atomic changes across multiple packages and applications."
-risk: safe
+risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/monorepo-management/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 # Monorepo Management
@@ -28,8 +31,8 @@ Build efficient, scalable monorepos that enable code sharing, consistent tooling
 
 ## Instructions
 
-- Clarify goals, constraints, and required inputs.
-- Apply relevant best practices and validate outcomes.
+- Identify the existing package manager, lockfile, workspace boundaries and task runner. Keep a planning request read-only. Installation, remote caching, deployment and publication require separate authorization.
+- Select the relevant configuration files from the playbook. Preserve existing scripts, check task dependencies and run the affected tests before a wider migration.
 - Provide actionable steps and verification.
 - If detailed examples are required, open `resources/implementation-playbook.md`.
 

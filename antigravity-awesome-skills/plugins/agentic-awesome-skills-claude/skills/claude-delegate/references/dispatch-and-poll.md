@@ -1,3 +1,5 @@
+> Documentation-only distribution: `scripts/relay.mjs` is not bundled. All relay behavior below describes the upstream runtime and must be verified against the exact separately reviewed version before use.
+
 # Dispatch and poll
 
 `scripts/relay.mjs` wraps Claude Code's non-interactive `claude -p` mode, sends a brief on stdin,
@@ -20,10 +22,10 @@ environment.
 ## Dispatch
 
 ```bash
-node "<skill-dir>/scripts/relay.mjs" --brief brief.txt --cd /path/to/repo
+node "<reviewed-runtime>/scripts/relay.mjs" --brief brief.txt --cd /path/to/repo
 ```
 
-`<skill-dir>` is the installed folder containing this skill's `SKILL.md`.
+`<reviewed-runtime>` is the separately reviewed upstream runtime directory. The AAS documentation does not include this helper.
 
 | Flag | Effect |
 | --- | --- |

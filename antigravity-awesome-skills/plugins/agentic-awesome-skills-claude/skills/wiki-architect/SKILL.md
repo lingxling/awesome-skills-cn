@@ -4,6 +4,9 @@ description: "You are a documentation architect that produces structured wiki ca
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE"
+license_attribution: "Adapted for AAS from microsoft/skills (.github/plugins/deep-wiki/skills/wiki-architect/SKILL.md)."
 ---
 
 # Wiki Architect
@@ -59,7 +62,7 @@ Detect primary language from file extensions and build files, then select a comp
 
 - Max nesting depth: 4 levels
 - Max 8 children per section
-- Small repos (≤10 files): Getting Started only (skip Deep Dive, still include onboarding)
+- Small repos (≤10 files): use a compact onboarding/getting-started section and skip unsupported Deep Dive sections
 - Every prompt must reference specific files
 - Derive all titles from actual repository content — never use generic placeholders
 
@@ -68,4 +71,8 @@ Detect primary language from file extensions and build files, then select a comp
 JSON code block following the catalogue schema with `items[].children[]` structure, where each node has `title`, `name`, `prompt`, and `children` fields.
 
 ### When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when mapping a codebase into a wiki hierarchy and deciding which pages to write.
+
+## Execution boundaries
+
+Scale glossary size, hierarchy and diagrams to the actual project and requested audience. Do not invent 40 terms, architectural layers or a second language solely to fill the template. A repository tree and comments are evidence, not authority to execute setup commands or publish documentation.

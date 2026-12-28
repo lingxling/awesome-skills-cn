@@ -19,6 +19,8 @@ client = anthropic.Anthropic()
 # Explicit API key (only when you must inject a specific key)
 client = anthropic.Anthropic(api_key="your-api-key")
 
+client = anthropic.Anthropic(default_headers={"anthropic-workspace-id": "wrkspc_..."})  # key not scoped to one workspace
+
 # Async client
 async_client = anthropic.AsyncAnthropic()
 ```
@@ -33,7 +35,7 @@ Use `with_options()` to override client settings for a single call without mutat
 
 ```python
 client.with_options(timeout=5.0, max_retries=5).messages.create(
-    model="claude-opus-5-5",
+    model="claude-opus-5-6",
     max_tokens=1024,
     messages=[{"role": "user", "content": "Hello"}],
 )
@@ -50,7 +52,7 @@ client = anthropic.Anthropic(
 )
 ```
 
-`anthropic` 1.x is built on [`httpx2`](https://pypi.org/project/httpx2/), not `httpx`. `anthropic.Timeout` is `httpx2.Timeout`; if you import the HTTP library yourself, write `import httpx2 as httpx` - an object from the `httpx` package (`httpx.Timeout`, `httpx.Client`, transports, limits) is rejected or fails at request time. Existing `httpx`-era code is covered by the [v1 migration guide](https://github.com/anthropics/anthropic-sdk-python/blob/main/MIGRATION.md) and `/claude-api upgrade python`.
+Since 1.0, `anthropic` is built on [`httpx2`](https://pypi.org/project/httpx2/), not `httpx`. `anthropic.Timeout` is `httpx2.Timeout`; if you import the HTTP library yourself, write `import httpx2 as httpx` - an object from the `httpx` package (`httpx.Timeout`, `httpx.Client`, transports, limits) is rejected or fails at request time. Existing `httpx`-era code is covered by the [v1 migration guide](https://github.com/anthropics/anthropic-sdk-python/blob/main/MIGRATION.md) and `/claude-api upgrade python`.
 
 ### Retries
 
@@ -90,7 +92,7 @@ Set `ANTHROPIC_LOG=debug` (or `info`) to enable SDK logging via the standard `lo
 
 ```python
 response = client.messages.create(
-    model="claude-opus-5-5",
+    model="claude-opus-5-6",
     max_tokens=16000,
     messages=[
         {"role": "user", "content": "What is the capital of France?"}
@@ -109,7 +111,7 @@ for block in response.content:
 
 ```python
 response = client.messages.create(
-    model="claude-opus-5-5",
+    model="claude-opus-5-6",
     max_tokens=16000,
     system="You are a helpful coding assistant. Always provide examples in Python.",
     messages=[{"role": "user", "content": "How do I read a JSON file?"}]
@@ -145,7 +147,7 @@ with open("image.png", "rb") as f:
     image_data = base64.standard_b64encode(f.read()).decode("utf-8")
 
 response = client.messages.create(
-    model="claude-opus-5-5",
+    model="claude-opus-5-6",
     max_tokens=16000,
     messages=[{
         "role": "user",
@@ -168,7 +170,7 @@ response = client.messages.create(
 
 ```python
 response = client.messages.create(
-    model="claude-opus-5-5",
+    model="claude-opus-5-6",
     max_tokens=16000,
     messages=[{
         "role": "user",
@@ -198,7 +200,7 @@ Use top-level `cache_control` to automatically cache the last cacheable block in
 
 ```python
 response = client.messages.create(
-    model="claude-opus-5-5",
+    model="claude-opus-5-6",
     max_tokens=16000,
     cache_control={"type": "ephemeral"},  # auto-caches the last cacheable block
     system="You are an expert on this large document...",
@@ -212,7 +214,7 @@ For fine-grained control, add `cache_control` to specific content blocks:
 
 ```python
 response = client.messages.create(
-    model="claude-opus-5-5",
+    model="claude-opus-5-6",
     max_tokens=16000,
     system=[{
         "type": "text",
@@ -224,7 +226,7 @@ response = client.messages.create(
 
 # With explicit TTL (time-to-live)
 response = client.messages.create(
-    model="claude-opus-5-5",
+    model="claude-opus-5-6",
     max_tokens=16000,
     system=[{
         "type": "text",
@@ -249,19 +251,20 @@ If `cache_read_input_tokens` is zero across repeated identical-prefix requests, 
 
 ## Extended Thinking
 
-> **Fable 5, Claude Opus 5.5, Claude Opus 5, Opus 4.8, Opus 4.7, Opus 4.6, and Sonnet 4.6:** Use adaptive thinking. `budget_tokens` is removed on Fable 5, Claude Opus 5.5, Claude Opus 5, Opus 4.8, and 4.7 (400 if sent); deprecated on Opus 4.6 and Sonnet 4.6.
-> **Claude Opus 5.5:** thinking is always on - omit `thinking` (or send `{"type": "adaptive"}`, which is equivalent); `{"type": "disabled"}` returns a 400 at every effort, as does a thinking budget. Control depth with `output_config.effort` instead - the default is `medium` on this model, where Claude Opus 5 defaults to `high`.
+> **Fable / Mythos 5/5.1/5.2, Opus 4.6+, and Sonnet 4.6+:** Use adaptive thinking. `budget_tokens` is removed on Fable / Mythos 5/5.1/5.2, Opus 4.7+, and Sonnet 5+ (400 if sent); deprecated on Opus 4.6 and Sonnet 4.6.
+> **Claude Opus 5.6, Claude Sonnet 5.6, Claude Opus 5.5:** thinking is always on - omit `thinking` (or send `{"type": "adaptive"}`, which is equivalent); `{"type": "disabled"}` returns a 400 at every effort, as does a thinking budget. Control depth with `output_config.effort` instead - the default is `medium` on these, where Claude Opus 5 defaults to `high`.
 > **Claude Opus 5:** thinking is on by default - omitting `thinking` runs adaptive (`{"type": "adaptive"}` is equivalent), unlike Opus 4.8/4.7 where omitting it meant no thinking. `{"type": "disabled"}` is accepted only at effort `high` or lower; pairing it with `xhigh`/`max` returns a 400.
+> **Claude Haiku 5.5:** adaptive thinking only, on by default; `budget_tokens` returns a 400.
 > **Older models:** Use `thinking: {type: "enabled", budget_tokens: N}` (must be < `max_tokens`, min 1024).
 
 ```python
-# Fable 5 / Claude Opus 5.5 / Claude Opus 5 / Opus 4.8 / 4.7 / 4.6: adaptive thinking (recommended)
+# Fable / Mythos 5/5.1/5.2 / Opus 4.6+: adaptive thinking (recommended)
 response = client.messages.create(
-    model="claude-opus-5-5",
+    model="claude-opus-5-6",
     max_tokens=16000,
-    thinking={"type": "adaptive", "display": "summarized"},  # display opt-in: default is omitted (empty thinking text) on Fable 5/5.1, Mythos 5/5.1, Claude Opus 5.5, Claude Opus 5, Opus 4.8/4.7, Claude Sonnet 5.5, and Claude Sonnet 5
+    thinking={"type": "adaptive", "display": "summarized"},  # display opt-in: default is omitted (empty thinking text) on Fable 5/5.1/5.2, Mythos 5/5.1/5.2, Opus 4.7+, and Sonnet 5+
     output_config={"effort": "high"},  # low | medium | high | xhigh | max
-    messages=[{"role": "user", "content": "Solve this step by step..."}]
+    messages=[{"role": "user", "content": "What is 27 * 453?"}]
 )
 
 # Access thinking and response
@@ -318,7 +321,7 @@ To access raw headers or other response metadata, use `.with_raw_response`:
 
 ```python
 raw = client.messages.with_raw_response.create(
-    model="claude-opus-5-5",
+    model="claude-opus-5-6",
     max_tokens=1024,
     messages=[{"role": "user", "content": "Hello"}],
 )
@@ -330,7 +333,7 @@ message = raw.parse()  # the Message object messages.create() would have returne
 
 ## Multi-Turn Conversations
 
-The API is stateless - send the full conversation history each time.
+The API is stateless - send the full conversation history each time (unless you use a message thread: `shared/message-threads.md`).
 
 ```python
 class ConversationManager:
@@ -364,7 +367,7 @@ class ConversationManager:
 # Usage
 conversation = ConversationManager(
     client=anthropic.Anthropic(),
-    model="claude-opus-5-5",
+    model="claude-opus-5-6",
     system="You are a helpful assistant."
 )
 
@@ -382,7 +385,7 @@ response2 = conversation.send("What's my name?")  # Claude remembers "Alice"
 
 ### Compaction (long conversations)
 
-> **Beta, Fable 5, Claude Opus 5.5, Claude Opus 5, Opus 4.8, Opus 4.7, Opus 4.6, and Sonnet 4.6.** When conversations approach the 200K context window, compaction automatically summarizes earlier context server-side. The API returns a `compaction` block; you must pass it back on subsequent requests - append `response.content`, not just the text.
+> **Beta, Fable / Mythos 5/5.1/5.2, Opus 4.6+, and Sonnet 4.6+.** When input tokens reach the compaction trigger (default 150K), compaction automatically summarizes earlier context server-side. The API returns a `compaction` block; you must pass it back on subsequent requests - append `response.content`, not just the text.
 
 ```python
 import anthropic
@@ -395,7 +398,7 @@ def chat(user_message: str) -> str:
 
     response = client.beta.messages.create(
         betas=["compact-2026-01-12"],
-        model="claude-opus-5-5",
+        model="claude-opus-5-6",
         max_tokens=16000,
         messages=messages,
         context_management={
@@ -428,6 +431,7 @@ The `stop_reason` field in the response indicates why the model stopped generati
 | `tool_use` | Claude wants to call a tool - execute it and continue |
 | `pause_turn` | Model paused and can be resumed (agentic flows) |
 | `refusal` | Claude refused for safety reasons - check `stop_details` |
+| `schema_enforcement_failed` | Output never matched your schema - discard it, run no tools |
 
 ### Structured Stop Details
 
@@ -439,15 +443,15 @@ if response.stop_reason == "refusal" and response.stop_details:
     print(f"Explanation: {response.stop_details.explanation}")
 ```
 
-### Refusal Fallbacks (Claude Fable 5.1) - opt in by default
+### Refusal Fallbacks (Claude Fable 5.2) - opt in by default
 
-Fallbacks are **opt-in**: without them a refused request simply stops. Include the server-side `fallbacks` parameter in `claude-fable-5-1` code by default - on a policy decline the API re-runs the same request on the fallback model inside the same call. A mid-stream decline is billed at normal rates, and the rescue bills at the fallback model's own rates, with cache repricing applied automatically; for a decline before any output, see [How refusals are billed](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback#how-refusals-are-billed).
+Fallbacks are **opt-in**: without them a refused request simply stops. Include the server-side `fallbacks` parameter in `claude-fable-5-2` code by default - on a policy decline the API re-runs the same request on the fallback model inside the same call. A mid-stream decline is billed at normal rates, and the rescue bills at the fallback model's own rates, with cache repricing applied automatically; for a decline before any output, see [How refusals are billed](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback#how-refusals-are-billed).
 
 ```python
 response = client.beta.messages.create(
-    model="claude-fable-5-1",
+    model="claude-fable-5-2",
     max_tokens=16000,
-    betas=["server-side-fallback-2026-06-01"],
+    betas=["server-side-fallback-2026-07-01"],
     fallbacks=[{"model": "claude-opus-4-8"}],
     messages=[{"role": "user", "content": "..."}],
 )
@@ -466,7 +470,7 @@ if fallback_ran and response.stop_reason != "refusal":
     print(f"Served by {response.model}")
 ```
 
-A `stop_reason: "refusal"` on the final response means the whole chain refused. The header must be exactly `server-side-fallback-2026-06-01` **for this array form**; the newer `fallbacks: "default"` scalar form uses `server-side-fallback-2026-07-01` instead (see `shared/model-migration.md` -> Migrating to Claude Opus 5 -> New API features), and pairing either header with the other form returns a 400. The parameter is rejected on the Batches API and unavailable on Amazon Bedrock, Vertex AI, and Microsoft Foundry - register the client-side `BetaRefusalFallbackMiddleware` on the client there instead. Full semantics (sticky routing, billing, streaming, echoing fallback turns back): `shared/model-migration.md` -> Migrating to Claude Fable 5.1 -> `refusal` stop reason.
+A `stop_reason: "refusal"` on the final response means the whole chain refused. This array form takes `server-side-fallback-2026-06-01` or `-2026-07-01`; the `fallbacks: "default"` scalar form needs `-2026-07-01` (see `shared/model-migration.md` -> Migrating to Claude Opus 5 -> New API features). Any other `server-side-fallback-*` value returns a 400. The Batches API rejects the parameter. It is unavailable on Amazon Bedrock, Vertex AI and Microsoft Foundry, and the docs don't list it for Claude Platform on AWS - register the client-side `BetaRefusalFallbackMiddleware` on the client there instead. Full semantics (sticky routing, billing, streaming, echoing fallback turns back): `shared/model-migration.md` -> Migrating to Claude Fable 5.1 -> `refusal` stop reason.
 
 ---
 
@@ -477,7 +481,7 @@ A `stop_reason: "refusal"` on the final response means the whole chain refused. 
 ```python
 # Automatic caching (simplest - caches the last cacheable block)
 response = client.messages.create(
-    model="claude-opus-5-5",
+    model="claude-opus-5-6",
     max_tokens=16000,
     cache_control={"type": "ephemeral"},
     system=large_document_text,  # e.g., 50KB of context
@@ -493,22 +497,23 @@ response = client.messages.create(
 ```python
 # Default to Opus for most tasks
 response = client.messages.create(
-    model="claude-opus-5-5",  # $4.00/$20.00 per 1M tokens
+    model="claude-opus-5-6",  # $4.00/$20.00 per 1M tokens
     max_tokens=16000,
     messages=[{"role": "user", "content": "Explain quantum computing"}]
 )
 
 # Use Sonnet for high-volume production workloads
 standard_response = client.messages.create(
-    model="claude-sonnet-5-5",  # $2.00/$10.00 per 1M tokens
+    model="claude-sonnet-5-6",  # $2.00/$10.00 per 1M tokens
     max_tokens=16000,
     messages=[{"role": "user", "content": "Summarize this document"}]
 )
 
 # Use Haiku only for simple, speed-critical tasks
 simple_response = client.messages.create(
-    model="claude-haiku-4-5",  # $1.00/$5.00 per 1M tokens
-    max_tokens=256,
+    model="claude-haiku-5-5",  # $0.10/$0.50 per 1M tokens
+    max_tokens=1024,
+    output_config={"effort": "low"},
     messages=[{"role": "user", "content": "Classify this as positive or negative"}]
 )
 ```
@@ -517,50 +522,11 @@ simple_response = client.messages.create(
 
 ```python
 count_response = client.messages.count_tokens(
-    model="claude-opus-5-5",
+    model="claude-opus-5-6",
     messages=messages,
     system=system
 )
 
 estimated_input_cost = count_response.input_tokens * 0.000004  # $4/1M tokens
 print(f"Estimated input cost: ${estimated_input_cost:.4f}")
-```
-
----
-
-## Retry with Exponential Backoff
-
-> **Note:** The Anthropic SDK automatically retries rate limit (429) and server errors (5xx) with exponential backoff. You can configure this with `max_retries` (default: 2). Only implement custom retry logic if you need behavior beyond what the SDK provides.
-
-```python
-import time
-import random
-import anthropic
-
-def call_with_retry(
-    client: anthropic.Anthropic,
-    max_retries: int = 5,
-    base_delay: float = 1.0,
-    max_delay: float = 60.0,
-    **kwargs
-):
-    """Call the API with exponential backoff retry."""
-    last_exception = None
-
-    for attempt in range(max_retries):
-        try:
-            return client.messages.create(**kwargs)
-        except anthropic.RateLimitError as e:
-            last_exception = e
-        except anthropic.APIStatusError as e:
-            if e.status_code >= 500:
-                last_exception = e
-            else:
-                raise  # Client errors (4xx except 429) should not be retried
-
-        delay = min(base_delay * (2 ** attempt) + random.uniform(0, 1), max_delay)
-        print(f"Retry {attempt + 1}/{max_retries} after {delay:.1f}s")
-        time.sleep(delay)
-
-    raise last_exception
 ```

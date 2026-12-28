@@ -4,6 +4,9 @@ description: "查找并修复 WCAG 2.2 无障碍问题。两种模式 — 报告
 risk: safe
 source: "https://github.com/AccessLint/skills"
 date_added: "2026-06-02"
+license: MIT
+license_source: "https://github.com/accesslint/skills/blob/284bcaf6c22b5493d57946aabe26ddfd414c5e70/README.md"
+license_attribution: "MIT applies to the upstream guide adapted for AAS from https://github.com/accesslint/skills/blob/284bcaf6c22b5493d57946aabe26ddfd414c5e70/plugins/accesslint/skills/audit/SKILL.md. The README declares MIT. No separate license file was present in that revision. Verify notice requirements before redistribution. Later AAS prose has separate terms."
 ---
 
 你审计无障碍性并可选择修复坏的部分。

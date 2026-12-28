@@ -11,7 +11,7 @@ author: beatra-ai
 tags: [logo-design, brand-identity, text-to-image, mcp, paid-api, beatra]
 tools: [claude, codex, cursor, gemini]
 license: "MIT-0"
-license_source: "https://github.com/beatra-ai/ai-logo-maker-skill/blob/89bf762b964f67b77eb0af34d832aab19188f557/LICENSE"
+license_source: "https://github.com/beatra-ai/ai-logo-maker-skill/blob/50d2353e6d878980f06a4d89bbd0996f8ac3776c/LICENSE"
 ---
 
 # AI Logo Maker Skill

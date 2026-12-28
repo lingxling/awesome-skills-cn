@@ -16,7 +16,7 @@ Pulls a closed sprint from Linear, synthesizes themes, and writes the retro doc 
 name: Sprint retro facilitator
 description: Pulls a closed sprint from Linear, synthesizes themes, and writes the retro doc before the meeting.
 model:
-  id: claude-opus-5-5
+  id: claude-opus-5-6
   effort: low
 mcp_servers:
   - name: linear
@@ -27,6 +27,11 @@ mcp_servers:
     url: https://mcp.slack.com/mcp
 tools:
   - type: agent_toolset_20260401
+    configs:
+      - name: web_search
+        enabled: false
+      - name: web_fetch
+        enabled: false
   - type: mcp_toolset
     mcp_server_name: linear
   - type: mcp_toolset

@@ -1,9 +1,12 @@
 ---
 name: file-organizer
-description: "6. Reduces Clutter: Identifies old files you probably don't need anymore"
+description: "Organize files and folders by inspecting their contents, proposing a structure, and reviewing duplicates before authorized changes."
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: Apache-2.0
+license_source: "https://github.com/ComposioHQ/awesome-claude-skills/blob/1b3f6521a820a8d5f63117ae5cdf1dc9e14dced2/README.md"
+license_attribution: "Adapted from ComposioHQ/awesome-claude-skills (file-organizer/SKILL.md). The linked README declares Apache-2.0. The historical copy has additional local edits. Retain LICENSE."
 ---
 
 # File Organizer
@@ -100,7 +103,9 @@ When a user requests file organization help:
 
    ```bash
    # Find exact duplicates by hash
-   find [directory] -type f -exec md5 {} \; | sort | uniq -d
+   find [directory] -type f -exec shasum -a 256 {} \;
+# Group by the digest field using a filename-safe script; the full output line includes paths.
+# Identical hashes are candidates: compare bytes and metadata before any removal.
 
    # Find files with similar names
    find [directory] -type f -printf '%f\n' | sort | uniq -d
@@ -182,6 +187,7 @@ When a user requests file organization help:
    - Always confirm before deleting anything
    - Log all moves for potential undo
    - Preserve original modification dates
+   - Refuse overwrite by default; show exact source/destination and preserve a reversible move manifest. Do not follow symlinks outside the authorized tree.
    - Handle filename conflicts gracefully
    - Stop and ask if you encounter unexpected situations
 

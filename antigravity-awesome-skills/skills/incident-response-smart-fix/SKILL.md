@@ -1,9 +1,12 @@
 ---
 name: incident-response-smart-fix
-description: "[Extended thinking: This workflow implements a sophisticated debugging and resolution pipeline that leverages AI-assisted debugging tools and observability platforms to systematically diagnose and res"
+description: "Investigate production issues, reproduce root causes, implement scoped fixes, and verify recovery using tests and observability."
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/incident-response-smart-fix/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 # Intelligent Issue Resolution with Multi-Agent Orchestration
@@ -19,6 +22,10 @@ date_added: "2026-02-27"
 
 - The task is unrelated to intelligent issue resolution with multi-agent orchestration
 - You need a different domain or tool outside this scope
+
+## Operational limits
+
+This is an orchestration playbook, not an installed multi-agent/debugging tool. Use actual available connectors/roles and current incident authorization. Initial triage is read-only; execution, production changes, replay/load/chaos tests and external communications require their own authorized scope. Preserve evidence, stabilize safely and separate service recovery from root-cause remediation. Report observed, inferred and unknown outcomes with exact build/time evidence.
 
 ## Instructions
 

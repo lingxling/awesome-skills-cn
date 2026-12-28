@@ -4,11 +4,18 @@ description: Azure Resource Manager SDK for Bot Service in .NET. Management plan
 risk: critical
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE"
+license_attribution: "Adapted for AAS from microsoft/skills (.github/skills/azure-mgmt-botservice-dotnet/SKILL.md)."
 ---
 
 # Azure.ResourceManager.BotService (.NET)
 
 Management plane SDK for provisioning and managing Azure Bot Service resources via Azure Resource Manager.
+
+## Provisioning and lifecycle scope
+
+These are historical SDK fragments. Verify current package/service lifecycle, supported app identity types and the target tenant before creating resources; do not assume every channel or multi-tenant configuration is available for new bots. Select the exact subscription/resource group instead of relying on an unintended default. Pin packages, validate signatures/imports and use approved test resources. Creating channels exposes messaging surfaces; deleting bots and regenerating DirectLine keys can interrupt clients. Require corresponding user authority, stage rotation and protect returned keys from logs. Credential-chain choice must be deliberate in production.
 
 ## Installation
 
@@ -17,7 +24,7 @@ dotnet add package Azure.ResourceManager.BotService
 dotnet add package Azure.Identity
 ```
 
-**Current Versions**: Stable v1.1.1, Preview v1.1.0-beta.1
+**Historical example versions**: v1.1.1 / v1.1.0-beta.1; check supported versions and migration guidance before use.
 
 ## Environment Variables
 
@@ -335,7 +342,7 @@ catch (RequestFailedException ex)
 | Azure Bot Service Docs | https://learn.microsoft.com/azure/bot-service/ |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the .NET guide to configure Bot Service registrations and channels through the management API.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

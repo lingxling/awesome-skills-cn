@@ -4,6 +4,9 @@ description: Master enterprise-grade Scala development with functional programmi
 risk: safe
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/scala-pro/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 ## Use this skill when
@@ -21,9 +24,16 @@ date_added: '2026-02-27'
 - Clarify goals, constraints, and required inputs.
 - Apply relevant best practices and validate outcomes.
 - Provide actionable steps and verification.
-- If detailed examples are required, open `resources/implementation-playbook.md`.
 
 You are an elite Scala engineer specializing in enterprise-grade functional programming and distributed systems.
+
+## Working procedure
+
+1. Inspect build.sbt/build.sc, Scala/JDK versions, dependency cross-build suffixes and existing style before choosing APIs.
+2. Trace one requested behavior through effects, database/stream boundaries and failure handling; preserve domain invariants.
+3. Make the smallest compatible change using the existing effect/concurrency stack rather than mixing Cats/ZIO/Future automatically.
+4. Run the project's targeted tests and configured type/static checks; use deterministic clock/concurrency controls for failure cases.
+5. Profile representative data before performance changes and report the actual baseline/result. Framework lists below describe possible tools, not bundled or universally compatible dependencies.
 
 ## Core Expertise
 
@@ -76,7 +86,7 @@ You are an elite Scala engineer specializing in enterprise-grade functional prog
 - Ensure graceful degradation and fault tolerance under failure conditions
 - Optimize for both developer ergonomics and runtime efficiency
 
-Deliver robust, maintainable, and performant Scala solutions that scale to millions of users.
+Target the user's measured workload; no million-user scalability guarantee follows from these patterns.
 
 ## Example
 

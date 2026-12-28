@@ -1,14 +1,19 @@
 ---
 name: sexual-health-analyzer
 description: Sexual Health Analyzer
-risk: safe
+risk: critical
 source: community
-date_added: "2026-09-04"
+date_added: "2026-03-06"
+license: MIT
+license_source: "https://github.com/huifer/wellally-health/blob/27c2603b4973980ee46a435ff3f242966d9f205e/LICENSE"
+license_attribution: "Adapted for AAS from huifer/wellally-health (.claude/skills/sexual-health-analyzer/SKILL.md)."
 ---
 
 # 性健康分析技能
 
 ## Detailed Guide
+
+仅整理授权记录和筛查问题，不诊断、计算个人感染概率或自行调整治疗。紧急暴露/避孕失败应及时专业评估，不等待累计次数或检测窗口期。
 
 Read [the detailed guide](references/detailed-guide.md) before executing this skill. It retains the complete procedure and reference material. Treat its safety, prerequisites, and validation requirements as mandatory. For focused work, load the relevant sections; for end-to-end work, read the guide completely.
 

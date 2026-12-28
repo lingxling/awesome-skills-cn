@@ -1,8 +1,12 @@
+import copy
+import json
+import os
 import importlib.util
 import errno
 import pathlib
 import sys
 import tempfile
+import threading
 from unittest import mock
 import unittest
 
@@ -48,10 +52,45 @@ class EditorialBundlesTests(unittest.TestCase):
         self.assertEqual(len(bundle_ids), len(set(bundle_ids)))
 
         for bundle in self.manifest_bundles:
-            self.assertEqual(bundle["id"], get_bundle_skills._normalize_bundle_query(bundle["name"]))
+            self.assertEqual(
+                get_bundle_skills.get_bundle_skills([bundle["name"]]),
+                sorted(skill["id"] for skill in bundle["skills"]),
+            )
             self.assertTrue(bundle["skills"], f'bundle "{bundle["id"]}" should not be empty')
             for skill in bundle["skills"]:
                 self.assertTrue((REPO_ROOT / "skills" / skill["id"]).exists())
+
+    def test_migrations_preserve_skills_and_resolve_retired_names(self):
+        payload = json.loads((REPO_ROOT / "data/editorial-bundles.json").read_text())
+        by_id = {b["id"]: b for b in payload["bundles"]}
+        for migration in payload["migrations"]:
+            self.assertNotIn(migration["from"], by_id)
+            expected = sorted(s["id"] for s in by_id[migration["to"]]["skills"])
+            self.assertEqual(get_bundle_skills.get_bundle_skills([migration["from"]]), expected)
+            self.assertEqual(get_bundle_skills.get_bundle_skills([migration["name"]]), expected)
+            self.assertTrue(set(migration["preservedSkills"]) <= set(expected))
+
+    def test_migration_rejects_loss_missing_target_live_duplicate_and_ambiguous_alias(self):
+        bundles = [
+            {"id": "new", "aliases": ["old"], "skills": [{"id": "keep"}]},
+            {"id": "other", "skills": [{"id": "keep"}]},
+        ]
+        payload = {"migrations": [{"from": "old", "to": "new", "preservedSkills": ["keep"]}]}
+        editorial_bundles._validate_bundle_migrations(payload, bundles)
+        for field, value in [("preservedSkills", ["lost"]), ("to", "missing"), ("from", "new")]:
+            bad = copy.deepcopy(payload)
+            bad["migrations"][0][field] = value
+            with self.assertRaises(ValueError):
+                editorial_bundles._validate_bundle_migrations(bad, bundles)
+        bad = copy.deepcopy(payload)
+        bad["migrations"].append(copy.deepcopy(bad["migrations"][0]))
+        with self.assertRaises(ValueError):
+            editorial_bundles._validate_bundle_migrations(bad, bundles)
+        for aliases in [["old"], ["new"]]:
+            bad_bundles = copy.deepcopy(bundles)
+            bad_bundles[1]["aliases"] = aliases
+            with self.assertRaises(ValueError):
+                editorial_bundles._validate_bundle_migrations(payload, bad_bundles)
 
     def test_bundles_doc_matches_renderer(self):
         metadata = editorial_bundles.load_metadata(str(REPO_ROOT))
@@ -342,13 +381,18 @@ Keep this body byte-for-byte.
     def test_plugin_sync_prunes_stale_bundle_directories(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             root = pathlib.Path(temp_dir)
-            stale_plugin = root / "plugins" / "agentic-bundle-retired"
-            stale_plugin.mkdir(parents=True)
-            (stale_plugin / "marker.txt").write_text("stale", encoding="utf-8")
+            stale_plugins = [
+                root / "plugins" / name
+                for name in ("agentic-bundle-retired", "aasb-retired")
+            ]
+            for plugin in stale_plugins:
+                plugin.mkdir(parents=True)
+                (plugin / "marker.txt").write_text("stale", encoding="utf-8")
 
             editorial_bundles.sync_editorial_bundle_plugins(root, {}, [], {})
 
-            self.assertFalse(stale_plugin.exists())
+            for plugin in stale_plugins:
+                self.assertFalse(plugin.exists())
 
     def test_codex_bundle_plugin_names_keep_qualified_skill_names_valid(self):
         max_name_length = 64
@@ -417,8 +461,8 @@ Keep this body byte-for-byte.
                 editorial_bundles._validate_editorial_bundles(temp_root, payload)
 
     def test_sample_bundle_copy_matches_source_file_inventory(self):
-        sample_bundle = next(bundle for bundle in self.manifest_bundles if bundle["id"] == "documents-presentations")
-        plugin_skills_root = REPO_ROOT / "plugins" / "agentic-bundle-documents-presentations" / "skills"
+        sample_bundle = next(bundle for bundle in self.manifest_bundles if bundle["id"] == "aas-documents-presentations")
+        plugin_skills_root = REPO_ROOT / "plugins" / "agentic-bundle-aas-documents-presentations" / "skills"
 
         for skill in sample_bundle["skills"]:
             source_dir = REPO_ROOT / "skills" / skill["id"]
@@ -455,76 +499,205 @@ Keep this body byte-for-byte.
                 f"Claude root plugin inclusion mismatch for {skill_id}",
             )
 
-    def test_skill_mirror_check_rejects_stale_and_unexpected_files(self):
+    def test_plugin_inventory_repairs_content_modes_and_stale_paths(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             root = pathlib.Path(temp_dir)
             canonical = root / "skills" / "sample"
-            mirror = root / "plugin" / "skills" / "sample"
             canonical.mkdir(parents=True)
-            mirror.mkdir(parents=True)
-            (canonical / "SKILL.md").write_text("canonical\n", encoding="utf-8")
-            (mirror / "SKILL.md").write_text("stale\n", encoding="utf-8")
+            primary = canonical / "SKILL.md"
+            primary.write_text("canonical\n", encoding="utf-8")
+            executable = canonical / "helper.sh"
+            executable.write_text("# inert\n", encoding="utf-8")
+            executable.chmod(0o755)
+            destination = root / "plugin"
 
-            with self.assertRaisesRegex(ValueError, "stale mirrored file: sample/SKILL.md"):
-                editorial_bundles._assert_skill_mirror_matches(
-                    root,
-                    root / "plugin" / "skills",
-                    ["sample"],
-                    "sample plugin",
-                )
+            def build():
+                inventory = {}
+                editorial_bundles.SkillInventory(root).add_skills(inventory, ["sample"])
+                editorial_bundles._add_generated_file(inventory, ".codex-plugin/plugin.json", b"{}\n")
+                return inventory
 
-            (mirror / "SKILL.md").write_text("canonical\n", encoding="utf-8")
-            (mirror / "unexpected.txt").write_text("extra\n", encoding="utf-8")
-            with self.assertRaisesRegex(ValueError, "unexpected mirrored file: sample/unexpected.txt"):
-                editorial_bundles._assert_skill_mirror_matches(
-                    root,
-                    root / "plugin" / "skills",
-                    ["sample"],
-                    "sample plugin",
-                )
+            inventory = build()
+            editorial_bundles._sync_plugin_inventory(destination, inventory)
+            mirror = destination / "skills" / "sample"
+            self.assertEqual((mirror / "helper.sh").stat().st_mode & 0o777, 0o755)
+            with mock.patch.object(editorial_bundles, "_replace_directory_atomically") as replace:
+                editorial_bundles._sync_plugin_inventory(destination, inventory)
+                replace.assert_not_called()
 
-    def test_skill_mirror_check_rejects_symlinks(self):
+            mirrored_primary = mirror / "SKILL.md"
+            before = mirrored_primary.stat()
+            mirrored_primary.write_text("Canonical\n", encoding="utf-8")
+            os.utime(mirrored_primary, ns=(before.st_atime_ns, before.st_mtime_ns))
+            self.assertEqual(
+                editorial_bundles._inventory_drift(destination, inventory),
+                "stale mirrored file: skills/sample/SKILL.md",
+            )
+            editorial_bundles._sync_plugin_inventory(destination, inventory)
+            self.assertEqual(mirrored_primary.read_bytes(), primary.read_bytes())
+
+            (mirror / "helper.sh").chmod(0o644)
+            self.assertEqual(
+                editorial_bundles._inventory_drift(destination, inventory),
+                "incorrect mirrored file mode: skills/sample/helper.sh",
+            )
+            editorial_bundles._sync_plugin_inventory(destination, inventory)
+            self.assertEqual((mirror / "helper.sh").stat().st_mode & 0o777, 0o755)
+
+            (destination / "README.md").write_text("extra", encoding="utf-8")
+            self.assertEqual(
+                editorial_bundles._inventory_drift(destination, inventory),
+                "unexpected mirrored file: README.md",
+            )
+            executable.rename(canonical / "renamed.sh")
+            inventory = build()
+            editorial_bundles._sync_plugin_inventory(destination, inventory)
+            self.assertFalse((destination / "README.md").exists())
+            self.assertFalse((mirror / "helper.sh").exists())
+            self.assertTrue((mirror / "renamed.sh").is_file())
+            self.assertIsNone(editorial_bundles._inventory_drift(destination, inventory))
+
+            mirrored_primary.unlink()
+            mirrored_primary.symlink_to(primary)
+            with self.assertRaisesRegex(ValueError, "unexpected symlink: skills/sample/SKILL.md"):
+                editorial_bundles._sync_plugin_inventory(destination, inventory)
+            self.assertEqual(primary.read_text(encoding="utf-8"), "canonical\n")
+
+            link = root / "linked-plugin"
+            link.symlink_to(destination, target_is_directory=True)
+            with self.assertRaisesRegex(ValueError, "must not be a symlink"):
+                editorial_bundles._sync_plugin_inventory(link, inventory)
+
+    def test_shared_source_snapshot_is_reused_only_within_one_run(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             root = pathlib.Path(temp_dir)
-            canonical = root / "skills" / "sample"
-            mirror = root / "plugin" / "skills" / "sample"
-            canonical.mkdir(parents=True)
-            mirror.mkdir(parents=True)
-            (canonical / "SKILL.md").write_text("canonical\n", encoding="utf-8")
-            (mirror / "SKILL.md").symlink_to(canonical / "SKILL.md")
+            parent = root / "skills" / "sample"
+            nested = parent / "nested"
+            nested.mkdir(parents=True)
+            (parent / "SKILL.md").write_bytes(b"parent")
+            primary = nested / "SKILL.md"
+            primary.write_bytes(b"first")
+            (parent / "alias").symlink_to(primary)
+            sources = editorial_bundles.SkillInventory(root)
+            first, second = {}, {}
+            sources.add_skills(first, ["sample"])
+            primary.write_bytes(b"other")
+            sources.add_skills(second, ["sample/nested"])
+            key = "skills/sample/nested/SKILL.md"
+            self.assertIs(first["skills/sample/alias"], second[key])
+            self.assertEqual(second[key].content, b"first")
+            fresh = {}
+            editorial_bundles.SkillInventory(root).add_skills(fresh, ["sample/nested"])
+            self.assertEqual(fresh[key].content, b"other")
 
-            with self.assertRaisesRegex(ValueError, "unexpected symlink: sample/SKILL.md"):
-                editorial_bundles._assert_skill_mirror_matches(
-                    root,
-                    root / "plugin" / "skills",
-                    ["sample"],
-                    "sample plugin",
-                )
-
-            mirror_root_link = root / "linked-skills"
-            mirror_root_link.symlink_to(root / "plugin" / "skills", target_is_directory=True)
-            with self.assertRaisesRegex(ValueError, "skills directory must not be a symlink"):
-                editorial_bundles._assert_skill_mirror_matches(
-                    root,
-                    mirror_root_link,
-                    ["sample"],
-                    "sample plugin",
-                )
-
-    def test_plugin_metadata_layout_rejects_unexpected_files(self):
+    def test_staging_preserves_empty_dirs_and_independent_files(self):
         with tempfile.TemporaryDirectory() as temp_dir:
-            plugin_root = pathlib.Path(temp_dir) / "plugin"
-            manifest = plugin_root / ".codex-plugin" / "plugin.json"
-            manifest.parent.mkdir(parents=True)
-            manifest.write_text("{}\n", encoding="utf-8")
-            (plugin_root / "README.md").write_text("stale\n", encoding="utf-8")
+            root = pathlib.Path(temp_dir)
+            entry = editorial_bundles.MirroredFile(b"data", 0o640)
+            inventory = {"a/b/file": entry, "a/b": None, "a/empty": None, "a": None}
+            for name in ("one", "two"):
+                editorial_bundles._sync_plugin_inventory(root / name, inventory)
+                self.assertIsNone(editorial_bundles._inventory_drift(root / name, inventory))
+            first = root / "one/a/b/file"
+            first.write_bytes(b"changed")
+            self.assertEqual((root / "two/a/b/file").read_bytes(), b"data")
+            self.assertEqual(editorial_bundles._inventory_drift(root / "one", inventory),
+                             "stale mirrored file: a/b/file")
+            (root / "one/z").symlink_to(first)
+            with self.assertRaisesRegex(ValueError, "unexpected symlink"):
+                editorial_bundles._sync_plugin_inventory(root / "one", inventory)
+            self.assertEqual(first.read_bytes(), b"changed")
 
-            with self.assertRaisesRegex(ValueError, "metadata layout is out of sync: unexpected README.md"):
-                editorial_bundles._assert_plugin_metadata_layout(
-                    plugin_root,
-                    {".codex-plugin/plugin.json"},
-                    "sample plugin",
-                )
+    def test_parallel_plugins_check_and_stage_independent_snapshots(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = pathlib.Path(temp_dir)
+            inventory = {"file": editorial_bundles.MirroredFile(b"data", 0o751)}
+            jobs = [("one", inventory), ("two", inventory)]
+            original = editorial_bundles._inventory_drift
+            barrier = threading.Barrier(2, timeout=10)
+
+            def inspect(path, expected):
+                barrier.wait()
+                return original(path, expected)
+
+            with mock.patch.object(editorial_bundles, "_inventory_drift", inspect):
+                editorial_bundles._process_plugins(root, iter(jobs))
+                editorial_bundles._process_plugins(root, iter(jobs), check=True)
+            (root / "one/file").write_bytes(b"edit")
+            self.assertEqual((root / "two/file").read_bytes(), b"data")
+            with self.assertRaisesRegex(ValueError, "Bundle plugin one: stale mirrored file"):
+                editorial_bundles._process_plugins(root, iter(jobs), check=True)
+            with self.assertRaisesRegex(ValueError, "Duplicate plugin destination"):
+                editorial_bundles._process_plugins(root, iter(jobs + [("ONE", inventory)]))
+
+    def test_parallel_plugins_reject_symlinks_even_after_drift(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = pathlib.Path(temp_dir)
+            for name in ("one", "two"):
+                (root / name).mkdir()
+            (root / "two/a").write_bytes(b"stale")
+            (root / "two/z").symlink_to(root / "one", target_is_directory=True)
+            for check in (True, False):
+                with self.assertRaisesRegex(ValueError, "unexpected symlink"):
+                    editorial_bundles._process_plugins(root, iter([("one", {}), ("two", {})]), check=check)
+                self.assertTrue((root / "two/z").is_symlink())
+
+    def test_parallel_failed_install_rolls_back_and_joins_sibling(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = pathlib.Path(temp_dir)
+            jobs = [(name, {"new": editorial_bundles.MirroredFile(b"new")}) for name in ("one", "two")]
+            for name, _ in jobs:
+                (root / name).mkdir()
+                (root / name / "old").write_bytes(b"old")
+            replace = os.replace
+            barrier = threading.Barrier(2, timeout=10)
+
+            def install(source, destination):
+                if ".staging-" in source.name:
+                    barrier.wait()
+                    if destination == root / "one":
+                        raise OSError("install failed")
+                replace(source, destination)
+
+            with mock.patch.object(os, "replace", install):
+                with self.assertRaisesRegex(OSError, "install failed"):
+                    editorial_bundles._process_plugins(root, iter(jobs))
+            self.assertEqual((root / "one/old").read_bytes(), b"old")
+            self.assertEqual((root / "two/new").read_bytes(), b"new")
+            self.assertEqual(sorted(p.name for p in root.iterdir()), ["one", "two"])
+
+    def test_failed_staging_leaves_original_and_no_temporary_paths(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = pathlib.Path(temp_dir)
+            destination = root / "plugin"
+            destination.mkdir()
+            (destination / "old").write_bytes(b"original")
+            inventory = {"new": editorial_bundles.MirroredFile(b"updated")}
+            with mock.patch("builtins.open", side_effect=OSError("write failed")):
+                with self.assertRaisesRegex(OSError, "write failed"):
+                    editorial_bundles._sync_plugin_inventory(destination, inventory)
+            self.assertEqual(list(root.iterdir()), [destination])
+            self.assertEqual((destination / "old").read_bytes(), b"original")
+
+    def test_portable_markdown_is_transformed_once_per_unique_skill(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = pathlib.Path(temp_dir)
+            canonical = root / "skills" / "nested" / "sample"
+            canonical.mkdir(parents=True)
+            (canonical / "SKILL.md").write_bytes(b"---\r\nname: sample\r\ndescription: Sample skill\r\n---\r\nBody\r\n")
+            sources = editorial_bundles.SkillInventory(root)
+            raw, first, second = {}, {}, {}
+            with mock.patch.object(
+                editorial_bundles, "_portable_skill_markdown", wraps=editorial_bundles._portable_skill_markdown
+            ) as transform:
+                sources.add_skills(raw, ["nested/sample"])
+                sources.add_skills(first, ["nested/sample"], portable=True)
+                sources.add_skills(second, ["nested/sample"], portable=True)
+                transform.assert_called_once()
+            self.assertEqual(first, second)
+            self.assertIn(b"\r\n", raw["skills/nested/sample/SKILL.md"].content)
+            markdown = next(entry.content for name, entry in first.items() if name.endswith("/SKILL.md"))
+            self.assertNotIn(b"\r", markdown)
 
     def test_json_check_requires_canonical_serialization_and_regular_file(self):
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -602,6 +775,29 @@ Keep this body byte-for-byte.
             self.assertTrue(observed["new_hidden_during_populate"])
             self.assertFalse(old_file.exists())
             self.assertTrue((destination / "skills" / "new.txt").is_file())
+
+
+    def test_failed_install_restores_the_original_plugin_tree(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = pathlib.Path(temp_dir)
+            destination = root / "plugin"
+            destination.mkdir()
+            (destination / "old.txt").write_bytes(b"old")
+            replace = os.replace
+
+            def fail_install(source, target):
+                if ".staging-" in source.name:
+                    raise OSError("injected install failure")
+                replace(source, target)
+
+            inventory = {"new.txt": editorial_bundles.MirroredFile(b"new")}
+            with mock.patch.object(editorial_bundles.os, "replace", side_effect=fail_install):
+                with self.assertRaisesRegex(OSError, "injected install failure"):
+                    editorial_bundles._sync_plugin_inventory(destination, inventory)
+
+            self.assertEqual(list(root.iterdir()), [destination])
+            self.assertEqual((destination / "old.txt").read_bytes(), b"old")
+            self.assertFalse((destination / "new.txt").exists())
 
 
 if __name__ == "__main__":

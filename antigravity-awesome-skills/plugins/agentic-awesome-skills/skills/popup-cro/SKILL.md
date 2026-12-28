@@ -4,6 +4,9 @@ description: "Create and optimize popups, modals, overlays, slide-ins, and banne
 risk: none
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/coreyhaines31/marketingskills/blob/df4c6bc132fe77294b24f254d627206edf7966ec/README.md"
+license_attribution: "Adapted for AAS from coreyhaines31/marketingskills. The bundled notice is from the upstream LICENSE at 90606af73c0848bc7d86e011a2e305c83961e0b3."
 ---
 # Popup CRO
 
@@ -86,7 +89,7 @@ Multiple CTAs or mixed goals destroy performance.
 ### Exit Intent
 
 * Desktop: Cursor movement toward browser UI
-* Mobile: Back button / upward scroll
+* Mobile: Use only non-interfering engagement signals; never hijack browser Back navigation or trap users trying to leave.
 * Best for: E-commerce, lead recovery
 
 ### Click-Triggered (Highest Intent)
@@ -255,7 +258,7 @@ Multiple CTAs or mixed goals destroy performance.
 ### Accessibility
 
 * Keyboard navigable
-* Focus trapped while open
+* Trap focus only for a modal dialog, restore it to the invoker on close, and keep non-modal banners/slide-ins from trapping focus.
 * Screen-reader compatible
 * Sufficient contrast
 
@@ -349,7 +352,7 @@ Multiple CTAs or mixed goals destroy performance.
 * **ab-test-setup** – Test popup variants safely
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use to tune the timing, targeting and offer of a modal, banner or exit prompt.
 
 ## Example
 

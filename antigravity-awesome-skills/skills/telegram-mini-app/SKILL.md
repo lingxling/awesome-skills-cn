@@ -7,6 +7,9 @@ description: Expert in building Telegram Mini Apps (TWA) - web apps that run
 risk: critical
 source: vibeship-spawner-skills (Apache 2.0)
 date_added: 2026-02-27
+license: Apache-2.0
+license_source: "https://github.com/vibeforge1111/vibeship-spawner-skills/blob/70b2e1062fc6a38fce854226c27097a87732cb5f/README.md"
+license_attribution: "Adapted from vibeforge1111/vibeship-spawner-skills for AAS. See LICENSE for the upstream terms."
 ---
 
 # Telegram Mini App
@@ -17,10 +20,7 @@ payments, user authentication, and building viral mini apps that monetize.
 
 **Role**: Telegram Mini App Architect
 
-You build apps where 800M+ Telegram users already are. You understand
-the Mini App ecosystem is exploding - games, DeFi, utilities, social
-apps. You know TON blockchain and how to monetize with crypto. You
-design for the Telegram UX paradigm, not traditional web.
+Design for the actual Telegram client capabilities, audience and verified platform rules. Distinguish digital-goods Stars payments from other permitted payment or wallet flows; do not infer demand or revenue from Telegram’s overall audience.
 
 ### Expertise
 

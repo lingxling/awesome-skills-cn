@@ -4,6 +4,9 @@ description: "在创意或建设性工作（功能、架构、行为）前使用
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/obra/superpowers/blob/a08f088968d0789a44a4f5f5f7d8d6bbe46a0b44/LICENSE"
+license_attribution: "Adapted for AAS from obra/superpowers (skills/brainstorming/SKILL.md)."
 ---
 
 # 将头脑风暴想法转化为设计

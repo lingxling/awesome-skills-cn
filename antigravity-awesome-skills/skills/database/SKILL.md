@@ -5,6 +5,9 @@ category: workflow-bundle
 risk: safe
 source: personal
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/6dd1307be6462397eff16f34aeff282eac93cbc3/LICENSE"
+license_attribution: "Original guide by munir-abbasi, included in PR #121. Retain the MIT notice in LICENSE. Later AAS additions and referenced material have separate terms."
 ---
 
 # Database Workflow Bundle
@@ -194,6 +197,10 @@ Skills: bullmq-specialist, upstash-qstash
 ```
 Skills: clickhouse-io, dbt-transformation-patterns
 ```
+
+## Operational boundaries
+
+Select only needed phases and read the actual specialized skill before use. For migrations, identify the exact database/account, backup and tested restore path, lock/downtime effects and rollback or forward-repair plan. Rehearse against representative nonproduction data and verify row counts/invariants and application compatibility. Use least-privileged credentials and synthetic seeds; do not export private production records as test data. Query-plan commands that execute statements need the same scope as those statements. A configured backup is not a verified restore.
 
 ## Quality Gates
 

@@ -4,6 +4,9 @@ description: "Enterprise messaging with queues, topics, and subscriptions."
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE"
+license_attribution: "Adapted for AAS from microsoft/skills (.github/skills/azure-servicebus-ts/SKILL.md)."
 ---
 
 # Azure Service Bus SDK for TypeScript
@@ -35,6 +38,10 @@ const fullyQualifiedNamespace = process.env.SERVICEBUS_NAMESPACE!;
 const client = new ServiceBusClient(fullyQualifiedNamespace, new DefaultAzureCredential());
 ```
 
+## Delivery boundaries
+
+Examples mutate queues and independent fragments reuse names. Sending, scheduling and settling messages require authorization for the exact namespace/entity. Make business processing idempotent before completion; peek-lock can redeliver after failure. Avoid logging private bodies, renew locks where needed and close the shared client on shutdown.
+
 ## Core Workflow
 
 ### Send Messages to Queue
@@ -50,8 +57,10 @@ await sender.sendMessages({
 
 // Batch messages
 const batch = await sender.createMessageBatch();
-batch.tryAddMessage({ body: "Message 1" });
-batch.tryAddMessage({ body: "Message 2" });
+if (!batch.tryAddMessage({ body: "Message 1" }) ||
+    !batch.tryAddMessage({ body: "Message 2" })) {
+  throw new Error("Message batch exceeds size limit; split and retry deliberately");
+}
 await sender.sendMessages(batch);
 
 await sender.close();
@@ -144,8 +153,9 @@ const dlqReceiver = client.createReceiver("my-queue", { subQueueType: "deadLette
 const dlqMessages = await dlqReceiver.receiveMessages(10);
 for (const msg of dlqMessages) {
   console.log(`DLQ Reason: ${msg.deadLetterReason}`);
-  // Reprocess or log
-  await dlqReceiver.completeMessage(msg);
+  // Inspect and durably record the authorized recovery outcome first.
+  // Complete only after successful recovery; logging alone must not delete DLQ evidence.
+  // await dlqReceiver.completeMessage(msg);
 }
 ```
 
@@ -235,7 +245,7 @@ For detailed patterns, see:
 - Error Handling and Reliability - ServiceBusError codes, DLQ handling, lock renewal, graceful shutdown
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the TypeScript guide to handle queued messages, topic subscriptions and message settlement in Service Bus.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

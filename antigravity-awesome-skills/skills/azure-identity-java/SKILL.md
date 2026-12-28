@@ -4,6 +4,9 @@ description: "Authenticate Java applications with Azure services using Microsoft
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE"
+license_attribution: "Adapted for AAS from microsoft/skills (.github/skills/azure-identity-java/SKILL.md)."
 ---
 
 # Azure Identity (Java)
@@ -34,6 +37,8 @@ Authenticate Java applications with Azure services using Microsoft Entra ID (Azu
 | `DeviceCodeCredential` | Headless device authentication |
 
 ## DefaultAzureCredential (Recommended)
+
+Pin SDK versions and verify the exact chain/features before use. For production, prefer the intended managed/workload identity explicitly or constrain the chain so ambient developer credentials cannot silently select another principal. Confirm tenant, resource endpoint and least-privilege role; secret values shown below are placeholders to load from approved storage, never literals to commit. Do not enable verbose/account logging by default.
 
 The `DefaultAzureCredential` tries multiple authentication methods in order:
 
@@ -254,12 +259,11 @@ WorkloadIdentityCredential credential = new WorkloadIdentityCredentialBuilder()
 
 ## Token Caching
 
-Enable persistent token caching for better performance.
+Token caches depend on credential/version. Account-identifier logging is diagnostics, not cache enablement; it may expose account metadata. Configure persistent caching only through the supported credential-specific cache API and an approved protected store.
 
 ```java
-// Enable token caching (in-memory by default)
+// Reuse a credential instance for supported in-memory token reuse
 DefaultAzureCredential credential = new DefaultAzureCredentialBuilder()
-    .enableAccountIdentifierLogging()
     .build();
 
 // With shared token cache (for multi-credential scenarios)
@@ -292,7 +296,7 @@ import com.azure.core.exception.ClientAuthenticationException;
 
 try {
     DefaultAzureCredential credential = new DefaultAzureCredentialBuilder().build();
-    AccessToken token = credential.getToken(new TokenRequestContext()
+    AccessToken token = credential.getTokenSync(new TokenRequestContext()
         .addScopes("https://management.azure.com/.default"));
 } catch (CredentialUnavailableException e) {
     // No credential could authenticate
@@ -368,7 +372,7 @@ AZURE_AUTHORITY_HOST=https://login.microsoftonline.com/
 - "AZURE_CLIENT_ID", "AZURE_TENANT_ID"
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Java guide to choose credentials and authenticate an Azure SDK client.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

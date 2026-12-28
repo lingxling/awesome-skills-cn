@@ -37,6 +37,10 @@ Use this skill when:
 - Sufficient disk space for log storage
 - Network access from log sources
 
+## Lab and production boundaries
+
+The Compose file is a local disposable lab with Elasticsearch security disabled; loopback binding does not make it appropriate for shared networks. Production needs verified compatible patched versions, authentication/TLS between components, least-privilege ingestion and reviewed retention. A read-only docker.sock mount still exposes daemon API capabilities; omit it or use a restricted proxy. Redact secrets/PII before ingestion and restrict dashboards/exported logs. Watcher/webhook creation sends recurring external messages and requires the corresponding user instruction. ILM snippets are version-dependent and need a correctly bootstrapped rollover alias/data stream; date-named Logstash indices do not automatically satisfy that contract.
+
 ## Docker Deployment
 
 ```yaml
@@ -51,7 +55,7 @@ services:
       - xpack.security.enabled=false
       - "ES_JAVA_OPTS=-Xms1g -Xmx1g"
     ports:
-      - "9200:9200"
+      - "127.0.0.1:9200:9200"
     volumes:
       - elasticsearch-data:/usr/share/elasticsearch/data
 
@@ -61,15 +65,15 @@ services:
       - ./logstash/pipeline:/usr/share/logstash/pipeline
       - ./logstash/config:/usr/share/logstash/config
     ports:
-      - "5044:5044"
-      - "5000:5000"
+      - "127.0.0.1:5044:5044"
+      - "127.0.0.1:5000:5000"
     depends_on:
       - elasticsearch
 
   kibana:
     image: docker.elastic.co/kibana/kibana:8.11.0
     ports:
-      - "5601:5601"
+      - "127.0.0.1:5601:5601"
     environment:
       - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
     depends_on:
@@ -93,8 +97,9 @@ volumes:
 
 ### Index Templates
 
+`PUT _index_template/logs-template`
+
 ```json
-PUT _index_template/logs-template
 {
   "index_patterns": ["logs-*"],
   "template": {
@@ -119,8 +124,9 @@ PUT _index_template/logs-template
 
 ### Index Lifecycle Management
 
+`PUT _ilm/policy/logs-policy`
+
 ```json
-PUT _ilm/policy/logs-policy
 {
   "policy": {
     "phases": {
@@ -290,17 +296,23 @@ logging.files:
 
 ### Basic Queries
 
+**Search all logs**
+
+`GET logs-*/_search`
+
 ```json
-// Search all logs
-GET logs-*/_search
 {
   "query": {
     "match_all": {}
   }
 }
+```
 
-// Search by keyword
-GET logs-*/_search
+**Search by keyword**
+
+`GET logs-*/_search`
+
+```json
 {
   "query": {
     "match": {
@@ -308,9 +320,13 @@ GET logs-*/_search
     }
   }
 }
+```
 
-// Filter by field
-GET logs-*/_search
+**Filter by field**
+
+`GET logs-*/_search`
+
+```json
 {
   "query": {
     "bool": {
@@ -328,9 +344,11 @@ GET logs-*/_search
 
 ### Aggregations
 
+**Count by log level**
+
+`GET logs-*/_search`
+
 ```json
-// Count by log level
-GET logs-*/_search
 {
   "size": 0,
   "aggs": {
@@ -339,9 +357,13 @@ GET logs-*/_search
     }
   }
 }
+```
 
-// Error rate over time
-GET logs-*/_search
+**Error rate over time**
+
+`GET logs-*/_search`
+
+```json
 {
   "size": 0,
   "aggs": {
@@ -396,8 +418,9 @@ Create dashboard with:
 
 ### Watcher (X-Pack)
 
+`PUT _watcher/watch/error_alert`
+
 ```json
-PUT _watcher/watch/error_alert
 {
   "trigger": {
     "schedule": { "interval": "5m" }
@@ -437,34 +460,16 @@ PUT _watcher/watch/error_alert
 }
 ```
 
-## Common Issues
+## Troubleshooting
 
-### Issue: High Disk Usage
-**Problem**: Elasticsearch consuming too much disk
-**Solution**: Implement ILM policies, reduce retention
+| Symptom | First check |
+| --- | --- |
+| Disk pressure | Compare shard sizes and retention with the approved retention schedule. Check backups before changing deletion policies. |
+| Slow search | Profile a representative query and check mappings and filters before changing shard counts. |
+| Parsing failures | Reproduce the failure with a redacted event and compare the grok pattern with the current source format. |
+| Memory pressure | Review heap, field data and container limits together before resizing. |
 
-### Issue: Slow Searches
-**Problem**: Queries taking too long
-**Solution**: Optimize index settings, add more shards, use filters
-
-### Issue: Log Parsing Failures
-**Problem**: Logs not parsed correctly
-**Solution**: Test grok patterns, check for log format changes
-
-### Issue: Memory Pressure
-**Problem**: Elasticsearch OOM errors
-**Solution**: Increase heap size (max 50% of RAM), limit field data
-
-## Best Practices
-
-- Implement index lifecycle management
-- Use index templates for consistent mappings
-- Parse logs at ingestion time
-- Limit stored fields to reduce storage
-- Use data streams for time-series data
-- Monitor cluster health
-- Implement proper security (X-Pack)
-- Regular index maintenance
+Keep index templates and ingestion pipelines versioned. Test changes with synthetic logs. Limit stored fields, restrict access and confirm the destination before enabling a webhook.
 
 ## Related Skills
 
@@ -479,9 +484,6 @@ PUT _watcher/watch/error_alert
 
 ### Example
 
-```bash
-git status && git diff --stat
-kubectl diff -f manifest.yaml
-```
+Given one anonymized application event, map the timestamp, level and service fields. Show a query for errors in the last five minutes and explain how to verify the result locally.
 
 > Adapted from [BagelHole/DevOps-Security-Agent-Skills](https://github.com/BagelHole/DevOps-Security-Agent-Skills) (MIT); frontmatter, When to Use/Limitations, and safety boundaries added for upstream compliance. Docs-only import: helper scripts and templates not bundled.

@@ -4,6 +4,9 @@ description: Audit SwiftUI performance issues from code review and profiling evi
 risk: safe
 source: "Dimillian/Skills (MIT)"
 date_added: "2026-03-25"
+license: MIT
+license_source: "https://github.com/dimillian/skills/blob/2bf48d74260dedf1ea24cbef9c779d70e22184c8/LICENSE"
+license_attribution: "Adapted for AAS from dimillian/skills (swiftui-performance-audit/SKILL.md)."
 ---
 
 # SwiftUI Performance Audit
@@ -116,3 +119,18 @@ Use `references/report-template.md` when formatting the final audit.
 - Use this skill only when the task clearly matches the scope described above.
 - Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
 - Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+## Example and evidence limits
+
+If a row sorts 5,000 items each time a favorite changes, record that code path as a
+hypothesis; compare the same scrolling/favorite interaction before and after a
+model-owned cached sort on the same device/build. Do not invent CPU or hitch deltas.
+An async `.task` may inherit MainActor; moving CPU-heavy code into it does not by
+itself offload work. Preserve actor isolation/Sendable rules when moving decoding
+and computation, and cancel obsolete tasks. Singleton mutable formatters need actor
+or synchronization discipline and locale-change invalidation.
+
+Reference summaries are paraphrases, not verbatim Apple transcripts or current tool
+compatibility claims. Trace exports/memory graphs may contain private text, identifiers
+and credentials; minimize and redact before sharing through an approved channel.
+No profiling or compilation is performed by merely applying this review checklist.

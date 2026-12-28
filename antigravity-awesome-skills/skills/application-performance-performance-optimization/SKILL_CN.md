@@ -4,6 +4,9 @@ description: "通过性能剖析、可观测性以及后端/前端调优,进行�
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/application-performance-performance-optimization/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 使用专门的性能与优化代理,端到端地优化应用性能：

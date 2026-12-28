@@ -4,6 +4,9 @@ description: Apple HIG guidance for status and progress UI components including 
 risk: safe
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/raintree-technology/hig-doctor/blob/16fcffa2e8c1c41346a004fae0f7765c96bb7be1/LICENSE"
+license_attribution: "Adapted for AAS from raintree-technology/hig-doctor (.agents/skills/hig-components-status/SKILL.md). Apple HIG reference material is excluded from MIT. See LICENSE."
 ---
 
 # Apple HIG: Status Components
@@ -20,7 +23,7 @@ Check for `.claude/apple-design-context.md` before asking questions. Use existin
 
 3. **Indeterminate when duration is unknown.** A spinner communicates work is happening without promising a timeframe. Use for unpredictable network requests.
 
-4. **Prefer progress bars over spinners.** Determinate progress feels faster and more trustworthy.
+4. **Prefer determinate progress only when measurable.** Never invent a percentage; use a spinner for unknown work or constrained background status, consistent with the platform reference.
 
 5. **Place indicators where content will appear.** Inline progress near the content area, not modal or distant.
 
@@ -42,9 +45,9 @@ Check for `.claude/apple-design-context.md` before asking questions. Use existin
 
 12. **Respect ring color conventions.** Red (Move), green (Exercise), blue (Stand) are strongly associated with Apple Fitness.
 
-13. **Use HealthKit APIs** for activity data rather than manual tracking.
+13. **Use authorized HealthKit APIs** for activity data; respect permission denial and keep health data private. Do not infer absent activity from missing access.
 
-14. **Celebrate completions** with animation and haptics when rings close.
+14. **Respect motion/haptic preferences** for optional completion feedback. Never fabricate activity completion or duplicate system notifications.
 
 ## Reference Index
 
@@ -79,7 +82,7 @@ Check for `.claude/apple-design-context.md` before asking questions. Use existin
 *Built by [Raintree Technology](https://raintree.technology) · [More developer tools](https://raintree.technology)*
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when an Apple app needs to communicate progress, completion or a condition requiring attention.
 
 ## Example
 

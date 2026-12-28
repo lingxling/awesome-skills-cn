@@ -4,6 +4,9 @@ description: "掌握现代 Angular 状态管理：Signals、NgRx 和 RxJS。在�
 risk: safe
 source: self
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/85f26eb18634cc32245de8332fc71aadbd76d659/LICENSE"
+license_attribution: "Guide submitted by chauey in PR #60. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # Angular 状态管理

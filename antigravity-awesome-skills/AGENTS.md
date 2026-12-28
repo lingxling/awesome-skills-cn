@@ -15,7 +15,7 @@ This repository publishes an installable library of agent skills and plugin bund
 - `npm run app:dev`: start the local Vite catalog app.
 - `npm run app:build`: build and prerender the catalog app.
 
-Before PRs, run `npm run validate && npm run test && npm run security:docs`.
+For ordinary external contributions, fetch the official upstream and run `npm run pr:preflight -- --contributor --base upstream/main --head HEAD`. For maintainer topic PRs, run `npm run pr:preflight -- --base origin/main --head HEAD` from the clean committed source head. It runs the component policy in an isolated checkout; unknown and policy changes require the full suite.
 
 ## Coding Style & Naming Conventions
 
@@ -43,11 +43,11 @@ Every command, script, reviewer, or gate described as mandatory must exist on th
 
 For every repository maintenance sweep, PR merge batch, maintainer-side PR repair, canonical synchronization, combined Security/Quality cleanup and merge, or tag/release request, **always invoke and follow the `antigravity-maintainer-batch-release` skill before triage or mutation**. If the client has not installed or discovered that skill, read and follow the repository-canonical copy at `skills/antigravity-maintainer-batch-release/SKILL.md`. This is a hard gate, including when the user asks for direct merges or a direct update to `main`; do not substitute a generic Git or GitHub workflow.
 
-Treat `main` as pull-request-only. Perform maintainer edits on a topic branch or in a clean temporary clone, merge accepted source PRs with `npm run merge:batch`, and let the protected canonical-sync PR own generated state and contributor-credit drift. Never retry a rejected direct push to `main` and never use a generic push helper for releases.
+Treat `main` as pull-request-only; use `npm run merge:batch` with strict protection and no admin bypass. Follow [the maintenance contract](docs/maintainers/maintenance-contract.md) for resumable review, release-only snapshots, immutable artifact publication and independent catalog revisions. Ordinary merges generate ephemeral validation data; general tracked distribution refresh belongs to protected release PRs. The maintenance contract defines narrow owner-only exceptions for byte-identical lockfile replica repairs and Codex marketplace manifest hotfixes; all checks and strict protection remain required.
 
-Use the skill's end-to-end sequence: complete triage, repair mergeable source PRs, run checks in parallel, merge source PRs in conflict-aware order, perform one canonical synchronization after the source batch, use the scripted protected-release flow when requested, and verify final `main`, tag, GitHub Release, npm package, CI, and live public surfaces. For changed `SKILL.md` files, distinguish a real Tessl `review` from `manual-review-required`; the latter means Tessl was unavailable or did not produce a passing result and requires a maintainer review attested to the exact full head SHA. If neither an installed skill nor the repository-canonical copy is available and readable, stop before making repository changes and report that blocker explicitly.
+On strict main, use `npm run pr:consolidate` for three or more independent, conflict-free PRs after intake and review at their full heads. Preserve contributor attribution, review and validate the assembled head, and merge through `merge:batch`. Follow the [consolidation procedure](docs/maintainers/maintenance-cycle.md#consolidate-three-or-more-reviewed-prs) for changelog placement and exact-head closure of originals.
 
-Every stable or prerelease version must finish with the full-release-alignment gate in the maintainer skill. Do not declare a release complete until clean local `main` equals `origin/main`; canonical generated state is drift-free; every Codex and Claude plugin mirror, editorial bundle, manifest, compatibility report, and marketplace is regenerated and version-aligned; the tag, GitHub Release, npm version and intended dist-tag agree; CI, CodeQL, and the release-tag Pages deployment for the exact released commit are green; live catalog and legacy-bridge surfaces match; and every already-configured local AAS MCP host is pinned to and actually running the released version. A release request authorizes updating existing AAS host entries only, never creating an absent host configuration.
+Every stable or prerelease version must finish with the full-release-alignment gate. GitHub Release and Pages are the public release target. npm publication is permanently disabled. Verify the immutable released commit and public bytes even if main advances. Report personal MCP host updates and actual session reload separately. Only authorized existing host entries may be changed.
 
 #### Skill Content Review Gate
 
@@ -75,3 +75,34 @@ or PR-controlled ledger is authorized.
 - `npm run maintainer:jev-hints` evaluates skill content from the `--head` git ref via `git show`; pass `--repo` with a PR worktree when changed skills are not present on the current checkout.
 - Jev hints default to five skills per run, exit 0 with a skip message when `TYPESAFE_API_KEY` is unset, and never satisfy Tessl or `--reviewed-head` skill review.
 - Maintainer documentation for Jev lives in `docs/maintainers/jev-hints.md`; the upstream TypeSafe agent skill is installed under `.agents/skills/typesafe-ai/` via `npx skills add typesafe-ai/skills --skill typesafe-ai`.
+
+### Maintainer state and attribution
+
+Review the category plan in maintenance intake. On the assembled owner branch run
+`npm run maintenance:categories -- --write` for new skills, then
+`npm run maintenance:categories -- --check`. Resolve uncertain placements and new
+technology names using [the category procedure](docs/maintainers/maintenance-cycle.md#classify-new-skills).
+Keep one English primary category per skill and every supported technology.
+Leave shared metadata out of forks. Report pending placements, record them in
+the next owner source batch and verify complete coverage before release.
+Regenerate previews separately and review any changed Core fingerprints individually.
+
+Use private external review receipts and batch journals as described in the maintenance contract. They never replace current protection or exact-head evidence. Update code, rules, canonical skill, installed skill and negative regressions together when the user requests a workflow change.
+
+Follow the [maintenance cycle](docs/maintainers/maintenance-cycle.md) for private state, measured source batches, bounded continuation and exact-run recovery. Continue independent PRs after recording blockers. Stop on uncertain writes and reconcile their outcome before resuming.
+
+## Required end-of-cycle cleanup
+
+After every maintenance cycle, remove obsolete worktrees and local and origin branches following the [cleanup procedure](docs/maintainers/maintenance-cycle.md#required-end-of-cycle-cleanup). Run `npm run maintenance:cleanup` before and after removal. Preserve main, open PRs, protected refs, active users, unrelated work and unsaved changes. Verify commit reachability and report retained resources. When releasing, wait for final public verification.
+
+For every verified source cycle, run `npm run maintenance:cleanup -- --verify-origin STATE_DIR` before and after cleanup. Include bot PRs and closed replacements even without a local branch. Remove obsolete origin heads individually with exact leases. Report every retained head and reason. Never declare a clean inventory while cycle heads remain.
+
+## Mandatory release cycle barrier
+
+Every stable release and prerelease requires **zero pending Core reviews**. In a disposable checkout of the candidate, run `npm run chain:generate` then `npm run core:review`. Follow the [Core review procedure](docs/maintainers/maintenance-cycle.md#resolve-core-reviews-before-release) for each pending fingerprint. Never approve in bulk. The release workflow blocks unresolved reviews.
+
+Before release preparation, verify the full recorded cycle on exact current main. Each PR must be merged through protection or closed with a substantive owner rationale posted before closure and bound to its exact head. Blocked or reopened PRs prevent release. Explicitly record `--prs none` for a release-only cycle. Follow the [maintenance contract](docs/maintainers/maintenance-contract.md#mandatory-release-cycle-barrier) for proof and revalidation, and [release finalization](docs/maintainers/release-finalization.md) for hosted verification. Run release steps only when authorized.
+
+Canonical skill-tree PRs must pass mandatory evidence admission in `pr-policy` and current-body revalidation in `merge:batch`. Body/draft drift stops an active merge. Follow [contribution intake](docs/maintainers/contribution-intake.md) for proportionate, author-actionable evidence and restricted bundles.
+
+Use [component validation](docs/maintainers/component-validation.md) for cache trust, full protected checks and timing. For release tooling repairs, follow the contract's isolated `release:rehearse` procedure while preserving any active release and its installed skill.

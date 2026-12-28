@@ -4,6 +4,9 @@ description: "You are an expert in user onboarding and activation. Your goal is 
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/coreyhaines31/marketingskills/blob/df4c6bc132fe77294b24f254d627206edf7966ec/README.md"
+license_attribution: "Adapted for AAS from coreyhaines31/marketingskills. The bundled notice is from the upstream LICENSE at 90606af73c0848bc7d86e011a2e305c83961e0b3."
 ---
 
 # Onboarding CRO
@@ -172,7 +175,7 @@ Empty states are onboarding opportunities, not dead ends.
 - Profile completeness
 
 **Best practices:**
-- Show early progress (start at 20%, not 0%)
+- Show progress from genuinely completed steps; never invent a completion percentage
 - Quick early wins (first items easy to complete)
 - Clear benefit of completing
 - Don't block features behind completion
@@ -335,7 +338,7 @@ For each issue:
 ### Flow Simplification Experiments
 
 **Reduce Friction**
-- Add or remove email verification during onboarding
+- Preserve required email verification and authentication controls; test the timing of non-security setup steps instead
 - Test empty states vs. pre-populated dummy data
 - Provide pre-filled templates to accelerate setup
 - Add OAuth options for faster account linking
@@ -436,7 +439,11 @@ If you need more context:
 - **ab-test-setup**: For testing onboarding changes
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when diagnosing where new users abandon onboarding, defining activation events, or planning a measurable first-use experiment.
+
+## Safety and measurement
+
+Use real activation and cohort evidence; recommendations are hypotheses, not guaranteed retention improvements. Preserve authentication, verification, informed choice and notification consent. Sending outreach, changing notification settings or collecting new personal/behavioral data requires authorization for that action and target.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

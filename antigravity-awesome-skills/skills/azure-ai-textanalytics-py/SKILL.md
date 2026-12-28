@@ -4,6 +4,9 @@ description: Azure AI Text Analytics SDK for sentiment analysis, entity recognit
 risk: critical
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE"
+license_attribution: "Adapted for AAS from microsoft/skills (.github/skills/azure-ai-textanalytics-py/SKILL.md)."
 ---
 
 # Azure AI Text Analytics SDK for Python
@@ -49,6 +52,10 @@ client = TextAnalyticsClient(
     credential=DefaultAzureCredential()
 )
 ```
+
+## Data handling
+
+Calls send document text to Azure. Obtain authorization for private, PII or health data and verify region, retention and permitted use; redaction is probabilistic and does not guarantee de-identification. Healthcare extraction is not diagnosis. Examples are independent fragments; check each per-document error before consuming result fields.
 
 ## Sentiment Analysis
 
@@ -103,7 +110,7 @@ for doc in result:
     if not doc.is_error:
         print(f"Redacted: {doc.redacted_text}")
         for entity in doc.entities:
-            print(f"PII: {entity.text} ({entity.category})")
+            print(f"PII category: {entity.category}")  # Do not log detected sensitive values.
 ```
 
 ## Key Phrase Extraction
@@ -227,7 +234,7 @@ async def analyze():
 6. **Use context manager** or close client explicitly
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Python guide to extract entities, key phrases or sentiment from documents.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { parseWorkbenchArtifact, reviewWorkbenchEvidencePair, verifySelectionEvidence } from '../workbenchReview';
 import { hash, selectionFixture } from './selectionEvidenceFixture';
@@ -29,6 +30,27 @@ describe('selection evidence import', () => {
       mutate(evidence); evidence.digest = hash(evidence.payload);
       await expect(verifySelectionEvidence(evidence)).rejects.toThrow();
     }
+  });
+  it('checks read and search facts offline, even when the evidence digest was recomputed', async () => {
+    const page = { tool: 'search_skills', input: { query: '', cursor: 1, limit: 3 },
+      output: { ok: true, returnedSkillIds: ['another'], totalMatches: 3, nextCursor: 2 } };
+    const read = { tool: 'get_skill', input: { id: 'another', includeContent: false },
+      output: { ok: true, openedSkillId: 'another' } };
+    const verify = (call: { tool: string; input: Record<string, unknown>; output: Record<string, unknown> }) => {
+      const { evidence } = selectionFixture();
+      evidence.payload.processTrace.calls.push({ ...call, sequence: 3, attempt: 1, canonicalInputBytes: 36, canonicalOutputBytes: 60 });
+      evidence.digest = hash(evidence.payload);
+      return verifySelectionEvidence(evidence);
+    };
+    await expect(verify(page)).resolves.toBeUndefined();
+    await expect(verify(read)).resolves.toBeUndefined();
+    await expect(verify({ ...read, output: { ok: false, code: 'AAS_SKILL_NOT_FOUND', category: 'invalidInput' } })).resolves.toBeUndefined();
+    for (const call of [
+      { ...read, output: { ok: true, openedSkillId: 'different' } },
+      { ...page, output: { ...page.output, totalMatches: 0 } },
+      { ...page, output: { ...page.output, nextCursor: 1 } },
+      { ...page, input: { inputValid: false } },
+    ]) await expect(verify(call)).rejects.toThrow(/trace/i);
   });
   it('rejects unsupported schema fields before rendering without echoing sensitive values', () => {
     const evidence = selectionFixture().evidence;

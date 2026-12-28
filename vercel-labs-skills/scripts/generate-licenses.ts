@@ -4,9 +4,9 @@
  * Run during build to ensure license compliance.
  */
 
-import { execSync } from 'child_process';
-import { writeFileSync, readFileSync, existsSync } from 'fs';
-import { join } from 'path';
+import { writeFileSync, readFileSync, existsSync, realpathSync } from 'fs';
+import { findPackageJSON } from 'node:module';
+import { dirname, join } from 'path';
 
 // Dependencies that get bundled into the CLI
 const BUNDLED_PACKAGES = [
@@ -20,11 +20,13 @@ const BUNDLED_PACKAGES = [
   'is-unicode-supported',
 ];
 
-interface LicenseInfo {
-  licenses: string;
-  repository?: string;
-  publisher?: string;
-  licenseFile?: string;
+interface PackageJsonInfo {
+  name?: string;
+  dependencies?: Record<string, string>;
+  version?: string;
+  license?: string | { type?: string };
+  licenses?: Array<{ type?: string }>;
+  repository?: string | { url?: string };
 }
 
 function getLicenseText(pkgPath: string): string {
@@ -36,6 +38,29 @@ function getLicenseText(pkgPath: string): string {
     }
   }
   return '';
+}
+
+function extractLicense(pkg: PackageJsonInfo): string {
+  if (typeof pkg.license === 'string') return pkg.license;
+  if (pkg.license && typeof pkg.license.type === 'string') return pkg.license.type;
+  if (Array.isArray(pkg.licenses) && pkg.licenses[0]?.type) return pkg.licenses[0].type;
+  return 'UNKNOWN';
+}
+
+function normalizeRepositoryUrl(repo: PackageJsonInfo['repository']): string | undefined {
+  const raw = typeof repo === 'string' ? repo : repo?.url;
+  if (!raw) return undefined;
+  let url = raw.trim();
+  if (url.startsWith('git+')) url = url.slice(4);
+  if (url.startsWith('github:')) {
+    url = `https://github.com/${url.slice('github:'.length)}`;
+  } else if (/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(url)) {
+    url = `https://github.com/${url}`;
+  } else if (url.startsWith('git://')) {
+    url = `https://${url.slice('git://'.length)}`;
+  }
+  if (url.endsWith('.git')) url = url.slice(0, -4);
+  return url;
 }
 
 function main() {
@@ -50,9 +75,54 @@ function main() {
     return;
   }
 
-  // Get license info from license-checker
-  const output = execSync('npx license-checker --json', { encoding: 'utf-8' });
-  const allLicenses: Record<string, LicenseInfo> = JSON.parse(output);
+  const packages: Array<{
+    pkgName: string;
+    pkgNameVersion: string;
+    licenses: string;
+    repository?: string;
+    pkgPath: string;
+  }> = [];
+
+  const manifests = new Map<string, string>();
+  for (const pkgName of BUNDLED_PACKAGES) {
+    const path = join(process.cwd(), 'node_modules', pkgName, 'package.json');
+    if (existsSync(path)) manifests.set(pkgName, path);
+  }
+
+  // Seed top-level packages first. Map iteration also visits dependencies added below.
+  for (const [pkgName, pkgJsonPath] of manifests) {
+    const pkg = JSON.parse(readFileSync(pkgJsonPath, 'utf-8')) as PackageJsonInfo;
+    for (const name of Object.keys(pkg.dependencies ?? {})) {
+      if (!BUNDLED_PACKAGES.includes(name) || manifests.has(name)) continue;
+      // Resolve from pnpm's real parent even when exports hides package.json.
+      try {
+        const path = findPackageJSON(name, realpathSync(pkgJsonPath));
+        if (path) manifests.set(name, path);
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== 'ERR_MODULE_NOT_FOUND') throw error;
+      }
+    }
+
+    const version = pkg.version ?? '0.0.0';
+    packages.push({
+      pkgName,
+      pkgNameVersion: `${pkgName}@${version}`,
+      licenses: extractLicense(pkg),
+      repository: normalizeRepositoryUrl(pkg.repository),
+      pkgPath: dirname(pkgJsonPath),
+    });
+  }
+
+  if (packages.length === 0) {
+    console.error(
+      'Error: none of the bundled packages were found in node_modules. Run `pnpm install` before building.'
+    );
+    process.exit(1);
+  }
+
+  packages.sort((a, b) =>
+    a.pkgNameVersion < b.pkgNameVersion ? -1 : a.pkgNameVersion > b.pkgNameVersion ? 1 : 0
+  );
 
   const lines: string[] = [
     '/*!----------------- Skills CLI ThirdPartyNotices -------------------------------------------------------',
@@ -67,26 +137,14 @@ function main() {
     '',
   ];
 
-  for (const [pkgNameVersion, info] of Object.entries(allLicenses)) {
-    // Extract package name (remove version)
-    const pkgName = pkgNameVersion.replace(/@[\d.]+(-.*)?$/, '').replace(/^(.+)@.*$/, '$1');
-
-    // Check if this is a bundled package
-    const isBundled = BUNDLED_PACKAGES.some(
-      (bundled) => pkgName === bundled || pkgNameVersion.startsWith(bundled + '@')
-    );
-
-    if (!isBundled) continue;
-
-    // Get the actual license text from the package
-    const pkgPath = join(process.cwd(), 'node_modules', pkgName);
+  for (const { pkgNameVersion, licenses, repository, pkgPath } of packages) {
     const licenseText = getLicenseText(pkgPath);
 
     lines.push('='.repeat(80));
     lines.push(`Package: ${pkgNameVersion}`);
-    lines.push(`License: ${info.licenses}`);
-    if (info.repository) {
-      lines.push(`Repository: ${info.repository}`);
+    lines.push(`License: ${licenses}`);
+    if (repository) {
+      lines.push(`Repository: ${repository}`);
     }
     lines.push('-'.repeat(80));
     lines.push('');
@@ -94,7 +152,7 @@ function main() {
       lines.push(licenseText);
     } else {
       // Fallback to generic MIT/ISC text
-      if (info.licenses === 'MIT') {
+      if (licenses === 'MIT') {
         lines.push('MIT License');
         lines.push('');
         lines.push('Permission is hereby granted, free of charge, to any person obtaining a copy');
@@ -116,7 +174,7 @@ function main() {
         lines.push('LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,');
         lines.push('OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE');
         lines.push('SOFTWARE.');
-      } else if (info.licenses === 'ISC') {
+      } else if (licenses === 'ISC') {
         lines.push('ISC License');
         lines.push('');
         lines.push('Permission to use, copy, modify, and/or distribute this software for any');
@@ -128,8 +186,9 @@ function main() {
         lines.push('MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR');
         lines.push('ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES');
         lines.push('WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN');
-        lines.push('ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF');
-        lines.push('OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.');
+        lines.push('ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING FROM,');
+        lines.push('OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE');
+        lines.push('SOFTWARE.');
       }
     }
     lines.push('');

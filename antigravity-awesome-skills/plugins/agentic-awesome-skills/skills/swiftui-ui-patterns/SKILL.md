@@ -4,6 +4,9 @@ description: Apply proven SwiftUI UI patterns for navigation, sheets, async stat
 risk: safe
 source: "Dimillian/Skills (MIT)"
 date_added: "2026-03-25"
+license: MIT
+license_source: "https://github.com/dimillian/skills/blob/2bf48d74260dedf1ea24cbef9c779d70e22184c8/LICENSE"
+license_attribution: "Adapted for AAS from dimillian/skills (swiftui-ui-patterns/SKILL.md)."
 ---
 
 # SwiftUI UI Patterns
@@ -31,6 +34,10 @@ Choose a track based on your goal:
 - Add a minimal `AppTab` and `RouterPath` based on the provided skeletons.
 - Choose the next component reference based on the UI you need first (TabView, NavigationStack, Sheets).
 - Expand the route and sheet enums as new screens are added.
+
+## Example prerequisites
+
+The references contain application sketches, not a complete app. Supply the named project views, models, adapters and theme tokens; verify imports, actual error contracts and minimum OS with the installed SDK before adapting them. Bind every visible action to a real tested handler, make persistence failures observable and use inert preview data. A successful code example is not evidence of a tested screen or deployed service.
 
 ## General rules to follow
 

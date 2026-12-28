@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, it, expect } from 'vitest';
 import fs from 'fs';
 import path from 'path';
@@ -27,6 +28,14 @@ describe('App route loading', () => {
     expect(appSource).toMatch(/<Route element={<CatalogRouteProvider \/>}>/);
     expect(appSource).not.toContain("from './context/SkillContext'");
     expect(mainSource).not.toContain('<SkillProvider>');
+  });
+
+  it('keeps the Core homepage outside the catalog provider and free of catalog requests', () => {
+    const app = fs.readFileSync(path.resolve(__dirname, '..', 'App.tsx'), 'utf8');
+    const landing = fs.readFileSync(path.resolve(__dirname, '..', 'pages', 'Landing.tsx'), 'utf8');
+    expect(app.indexOf('<Route path="/" element={<Landing />} />')).toBeLessThan(app.indexOf('<Route element={<CatalogRouteProvider />}>'));
+    expect(landing).not.toContain('useSkills');
+    expect(landing).not.toContain('fetch(');
   });
 
   it('keeps the Workbench source free of remote, persistence, and mutation APIs', () => {

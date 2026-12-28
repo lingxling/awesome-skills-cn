@@ -4,10 +4,12 @@ description: "Comprehensive techniques for acquiring, analyzing, and extracting 
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/memory-forensics/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 # Memory Forensics
-
 Comprehensive techniques for acquiring, analyzing, and extracting artifacts from memory dumps for incident response and malware analysis.
 
 ## Use this skill when
@@ -25,9 +27,11 @@ Comprehensive techniques for acquiring, analyzing, and extracting artifacts from
 - Clarify goals, constraints, and required inputs.
 - Apply relevant best practices and validate outcomes.
 - Provide actionable steps and verification.
-- If detailed examples are required, open `resources/implementation-playbook.md`.
 
 ## Memory Acquisition
+Confirm authorization for the exact host/VM and sensitive-memory acquisition before collection. Dumps can contain passwords, private keys and personal records: store encrypted/restricted, hash originals, record tool/version/time and chain of custody, and analyze copies offline. Do not upload dumps or credential outputs to external services without explicit disclosure authority. Credential-extraction plugins are a separate sensitive step, not routine triage.
+
+Acquisition can pause/crash or perturb a live system. Use a trusted OS-compatible tool, verify output capacity and document completeness; `/dev/mem` is often restricted and `/proc/kcore` is a sparse virtual view, not a portable substitute for a validated physical capture. Legacy macOS tools may not support the target hardware/OS. No capture command here is universally safe.
 
 ### Live Acquisition Tools
 
@@ -83,6 +87,8 @@ virsh dump <domain> memory.raw --memory-only
 ```
 
 ## Volatility 3 Framework
+
+Verify available plugins and their options using the installed version's help. Some names below are legacy/version-specific; do not assume every Volatility 2 plugin or dump flag exists in Volatility 3. Structure snippets are conceptual and OS-build-dependent. YARA matches, process-list differences and executable memory are leads requiring correlation, not standalone proof of malware.
 
 ### Installation and Setup
 
@@ -471,28 +477,22 @@ floss pid.1234.dmp
 ## Best Practices
 
 ### Acquisition Best Practices
-
 1. **Minimize footprint**: Use lightweight acquisition tools
 2. **Document everything**: Record time, tool, and hash of capture
 3. **Verify integrity**: Hash memory dump immediately after capture
 4. **Chain of custody**: Maintain proper forensic handling
-
 ### Analysis Best Practices
-
 1. **Start broad**: Get overview before deep diving
 2. **Cross-reference**: Use multiple plugins for same data
 3. **Timeline correlation**: Correlate memory findings with disk/network
 4. **Document findings**: Keep detailed notes and screenshots
 5. **Validate results**: Verify findings through multiple methods
-
 ### Common Pitfalls
-
 - **Stale data**: Memory is volatile, analyze promptly
 - **Incomplete dumps**: Verify dump size matches expected RAM
 - **Symbol issues**: Ensure correct symbol files for OS version
 - **Smear**: Memory may change during acquisition
 - **Encryption**: Some data may be encrypted in memory
-
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.
 - Do not treat the output as a substitute for environment-specific validation, testing, or expert review.

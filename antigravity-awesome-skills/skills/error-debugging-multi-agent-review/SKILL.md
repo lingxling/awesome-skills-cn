@@ -1,9 +1,12 @@
 ---
 name: error-debugging-multi-agent-review
-description: "Use when working with error debugging multi agent review"
+description: "Review a defined code diff from relevant correctness, authorization and performance perspectives; delegate only when authorized and reproduce findings centrally."
 risk: safe
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/error-debugging-multi-agent-review/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 ## Compatibility and maintenance

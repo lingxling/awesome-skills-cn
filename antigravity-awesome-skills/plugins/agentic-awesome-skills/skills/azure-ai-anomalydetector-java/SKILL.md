@@ -4,11 +4,20 @@ description: "Build anomaly detection applications with Azure AI Anomaly Detecto
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE"
+license_attribution: "Adapted for AAS from microsoft/skills (.github/skills/azure-ai-anomalydetector-java/SKILL.md)."
 ---
 
 # Azure AI Anomaly Detector SDK for Java
 
 Build anomaly detection applications using the Azure AI Anomaly Detector SDK for Java.
+
+## Service status
+
+Microsoft’s [retirement guidance](https://learn.microsoft.com/en-us/azure/ai-services/anomaly-detector/how-to/create-resource) states that new resources were disabled in September 2023 and service retirement was scheduled for October 2026. Treat these SDK fragments as historical/migration reference, not a path for a new cloud deployment. Verify the actual resource lifecycle and evaluate the documented Fabric/open-source alternatives before implementation.
+
+The snippets omit surrounding application/imports and are not a tested complete program. For asynchronous training/inference, poll terminal status with a deadline and handle failure before accessing results. Use approved data, short-lived least-privilege storage access and private reports; never expose SAS tokens.
 
 ## Installation
 
@@ -80,7 +89,7 @@ import java.util.List;
 
 List<TimeSeriesPoint> series = List.of(
     new TimeSeriesPoint(OffsetDateTime.parse("2023-01-01T00:00:00Z"), 1.0),
-    new TimeSeriesPoint(OffsetDateTime.parse("2023-01-02T00:00:00Z"), 2.5),
+    new TimeSeriesPoint(OffsetDateTime.parse("2023-01-02T00:00:00Z"), 2.5)
     // ... more data points (minimum 12 points required)
 );
 
@@ -258,7 +267,7 @@ AZURE_ANOMALY_DETECTOR_API_KEY=<your-api-key>
 - "Azure AI Anomaly Detector"
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Java guide to inspect time-series samples with an existing Anomaly Detector client.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

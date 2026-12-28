@@ -2,7 +2,7 @@
 
 Patterns you'll write on the client side when driving a Managed Agent session, grounded in working SDK examples.
 
-Code samples are TypeScript - other languages follow the same shape; see `{lang}/managed-agents/README.md` (cURL and C#: `curl/managed-agents.md`) for equivalents.
+Code samples are TypeScript - other languages follow the same shape; see `{lang}/managed-agents/README.md` (cURL: `curl/managed-agents.md`) for equivalents.
 
 ---
 
@@ -18,6 +18,7 @@ const stream = await client.beta.sessions.events.stream(session.id)
 
 // Stream is now open and buffering server-side. Read history first.
 for await (const event of client.beta.sessions.events.list(session.id)) {
+  if (!event.processed_at) continue // still queued: the stream sends it once it's processed
   seenEventIds.add(event.id)
   handle(event)
 }
@@ -26,6 +27,7 @@ for await (const event of client.beta.sessions.events.list(session.id)) {
 // even for already-seen events, or a terminal event that was in the history
 // response gets skipped by `continue` and the loop never exits.
 for await (const event of stream) {
+  if (!('id' in event)) continue // live previews have no id
   if (!seenEventIds.has(event.id)) {
     seenEventIds.add(event.id)
     handle(event)
@@ -35,11 +37,13 @@ for await (const event of stream) {
 }
 ```
 
+Run this again whenever the stream throws or ends before one of the two breaks: the server can end a quiet stream with no error. A session status of `idle` alone doesn't mean the turn is over, so go by the `stop_reason` of the latest idle event. Don't start a call from the history that has a result or that your own record shows you started, and answer the rest; with async tools, see `shared/managed-agents-async-tools.md` -> Reconnecting.
+
 ---
 
 ## 2. `processed_at` - queued vs processed
 
-Every event on the stream carries `processed_at` (ISO 8601), set when the event finishes processing. For client-sent events (`user.message`, `user.interrupt`, `user.tool_confirmation`) it's `null` while the event is queued behind earlier ones, and populated once the agent processes it - so the same event appears on the stream twice, once with `null` and once with a timestamp. (Exception: a `user.interrupt` sent while the session is paused at its budget is accepted and ignored - it never appears at all; see `shared/managed-agents-events.md` § Reaching a session budget.)
+Every event on the stream carries `processed_at` (ISO 8601), set when the event finishes processing. For client-sent events (`user.message`, `user.interrupt`) it's `null` while the event is queued behind earlier ones, and populated once the agent processes it - so the same event appears on the stream twice, once with `null` and once with a timestamp. (Exception: a `user.interrupt` sent while the session is paused at its budget is accepted and ignored - it never appears at all; see `shared/managed-agents-events.md` § Reaching a session budget.)
 
 **Three event types skip the queued phase:** `user.define_outcome`, `user.custom_tool_result`, and `user.tool_result` are processed on receipt and echoed back with `processed_at` already populated. A pending -> acknowledged UI that assumes "first sighting is always `null`" will never clear for these - treat a populated `processed_at` on first sighting as immediately acknowledged.
 
@@ -81,16 +85,19 @@ Reference: `interrupt.ts` - sends the interrupt the moment it sees `span.model_r
 
 ## 4. `tool_confirmation` round-trip
 
-When a call evaluates to `ask` - the tool has `permission_policy: { type: 'always_ask' }`, or it has `{ type: 'auto' }` and the server reached no determination - the `agent.tool_use` / `agent.mcp_tool_use` event carries `evaluated_permission === 'ask'` and the session goes idle waiting for a decision. Respond with `user.tool_confirmation`.
+When a call evaluates to `ask` - the tool has `permission_policy: { type: 'always_ask' }`, or it has `{ type: 'auto' }` and the server reached no determination - the `agent.tool_use` / `agent.mcp_tool_use` / `agent.custom_tool_use` event carries `evaluated_permission === 'ask'` and the session goes idle waiting for a decision (with async tools, only the call waits, and the idle might not come: `shared/managed-agents-async-tools.md`). Respond with `user.tool_confirmation`.
 
 ```ts
 for await (const event of stream) {
-  if ((event.type === 'agent.tool_use' || event.type === 'agent.mcp_tool_use') && event.evaluated_permission === 'ask') {
+  if (
+    (event.type === 'agent.tool_use' || event.type === 'agent.mcp_tool_use' || event.type === 'agent.custom_tool_use') &&
+    event.evaluated_permission === 'ask'
+  ) {
     await client.beta.sessions.events.send(session.id, {
       events: [{
         type: 'user.tool_confirmation',
         tool_use_id: event.id,         // not a toolu_ id - use event.id
-        result: 'allow',               // or 'deny'
+        result: (await approve(event)) ? 'allow' : 'deny', // you write approve(): ask a person or apply your own rule; deny when unattended
         // deny_message: '...',        // optional, only with result: 'deny'
       }],
     })
@@ -101,8 +108,9 @@ for await (const event of stream) {
 Key points:
 - `tool_use_id` is `event.id` (typically `sevt_...`), **not** a `toolu_...` ID.
 - `result` is `'allow' | 'deny'`. Use `deny_message` to tell the model *why* you denied - it gets surfaced back to the agent.
-- Multiple pending tools: respond once per `agent.tool_use` / `agent.mcp_tool_use` event with `evaluated_permission === 'ask'`.
-- Gate on `evaluated_permission === 'ask'`, not on the policy you configured - it covers `always_ask` and `auto`-indeterminate alike. Calls the server **denies** under `auto` (`evaluated_permission === 'deny'`, `evaluation.evaluated_permission.reason_code === 'high_risk'`) never enter this flow: the agent gets an error tool result and the session keeps running; sending a confirmation for one is a 400.
+- Multiple pending tools: respond once per tool-use event with `evaluated_permission === 'ask'`.
+- A custom tool's call that you allow is still yours to run: `shared/managed-agents-tools.md` § Custom Tools.
+- Gate on `evaluated_permission === 'ask'`, not on the policy you configured - it covers `always_ask` and `auto`-indeterminate alike. Calls the server **denies** under `auto` (`evaluated_permission === 'deny'`, `evaluation.evaluated_permission.reason_code` `'high_risk'` or `'indeterminate'`) never enter this flow: the agent gets an error tool result and the session keeps running; sending a confirmation for one is a 400.
 - Log `event.evaluation` for audit (`type` + `reason_code`), and tolerate a `type` or `reason_code` you don't recognize - branch on known values, pass unknown ones through.
 
 Reference: `tool-permissions.ts`.
@@ -136,7 +144,7 @@ for await (const event of stream) {
 
 The SSE stream emits `session.status_idle` slightly before the session's queryable status reflects it. Clients that break on idle and immediately call `sessions.delete()` or `sessions.archive()` will intermittently 400 with "cannot delete/archive while running."
 
-Poll before cleanup:
+If the user asked you to delete or archive the session, poll first:
 
 ```ts
 let s
@@ -149,6 +157,8 @@ if (s?.status !== 'running') {
   await client.beta.sessions.archive(session.id)
 } // else: still running after 2s - don't archive, let it settle or escalate
 ```
+
+While a workflow run is open, the status is not enough: an archive or a delete might return a 400 even when the session is `idle`, and an archive that succeeds ends the run. Before either, ask the agent to stop its runs, or wait until each run has ended (`shared/managed-agents-multiagent.md` § While a run is open).
 
 ---
 
@@ -164,8 +174,6 @@ await client.beta.sessions.events.send(session.id, {
 for await (const event of stream) { /* ... */ }
 ```
 
-The `Promise.all([stream, send])` shape works too, but stream-first is simpler and has the same effect - the stream starts buffering the moment it's opened.
-
 ---
 
 ## 8. File-mount gotchas
@@ -173,16 +181,16 @@ The `Promise.all([stream, send])` shape works too, but stream-first is simpler a
 **The mounted resource has a different `file_id` than the file you uploaded.** Session creation makes a session-scoped copy.
 
 ```ts
-const uploaded = await client.beta.files.upload({ file, purpose: 'agent_resource' })
+const uploaded = await client.beta.files.upload({ file })
 // uploaded.id         -> the original file
 const session = await client.beta.sessions.create({
   /* ... */
-  resources: [{ type: 'file', file_id: uploaded.id, mount_path: '/workspace/data.csv' }],
+  resources: [{ type: 'file', file_id: uploaded.id, mount_path: '/data.csv' }],
 })
 // session.resources[0].file_id !== uploaded.id  <- different IDs
 ```
 
-Delete the original via `files.delete(uploaded.id)`; the session-scoped copy is garbage-collected with the session. `mount_path` must be absolute - see `shared/managed-agents-environments.md`.
+The original stays until you delete it (`files.delete(uploaded.id)`); the session-scoped copy is garbage-collected with the session. `mount_path` must be absolute - see `shared/managed-agents-environments.md`.
 
 ---
 
@@ -192,7 +200,7 @@ Delete the original via `files.delete(uploaded.id)`; the session-scoped copy is 
 
 **First check:** for cloud environments, the first-class answer is now a vault `environment_variable` credential - the agent's shell sees an opaque placeholder and the real secret is substituted at egress. See `shared/managed-agents-tools.md` -> Vaults. Use this pattern instead when that doesn't fit: **self-hosted sandboxes** (env-var credentials not yet supported there), clients that reject the placeholder via local format validation, secrets that must never leave your infrastructure, or calls that need host-side binaries.
 
-**Solution:** move the authenticated call to your side. Declare a custom tool on the agent; when the agent emits `agent.custom_tool_use`, your orchestrator (the process reading the SSE stream) executes the call with its own credentials and responds with `user.custom_tool_result`. The container never sees the key.
+**Solution:** move the authenticated call to your side. Declare a custom tool on the agent; when the agent emits an allowed `agent.custom_tool_use`, your orchestrator (the process reading the SSE stream) executes the call with its own credentials and responds with `user.custom_tool_result`. The container never sees the key.
 
 ```ts
 // Agent template: declare the tool, no credentials
@@ -200,7 +208,8 @@ tools: [{ type: 'custom', name: 'linear_graphql', input_schema: { /* query, vars
 
 // Orchestrator: handle the call with host-side creds
 for await (const event of stream) {
-  if (event.type === 'agent.custom_tool_use' && event.name === 'linear_graphql') {
+  // 'allow' only. For 'ask' and 'deny', see shared/managed-agents-tools.md § Custom Tools
+  if (event.type === 'agent.custom_tool_use' && event.name === 'linear_graphql' && event.evaluated_permission === 'allow') {
     const result = await linear.request(event.input.query, event.input.vars) // host's key
     await client.beta.sessions.events.send(session.id, {
       events: [{

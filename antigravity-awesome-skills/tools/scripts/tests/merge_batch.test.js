@@ -1,5 +1,6 @@
 const assert = require("assert");
 const path = require("path");
+const test = require("node:test");
 
 const mergeBatch = require(path.join(__dirname, "..", "merge_batch.cjs"));
 
@@ -125,13 +126,20 @@ function evidenceSnapshot(overrides = {}) {
 {
   const skippedReview = makeCheckRun("Skill Review / review", "completed", "skipped", "2026-04-01T10:00:00Z", 10);
   const manualReview = makeCheckRun("Skill Review / manual-review-required", "completed", "success", "2026-04-01T10:01:00Z", 11);
+  const headRefOid = "a".repeat(40);
+  const lockfile = "skills/stageshow/package-lock.json";
+  const hasSkillChanges = mergeBatch.isSkillContentRecord({
+    status: "M", old_path: lockfile, new_path: lockfile,
+  });
+  assert.equal(hasSkillChanges, true, "nested lockfiles are skill-tree changes");
+  const pull = { hasSkillChanges, headRefOid };
   const withoutAttestation = mergeBatch.getRequiredCheckAliases(
-    { hasSkillChanges: true },
-    { allowManualReview: false },
+    pull,
+    new Set(["b".repeat(40)]),
   ).at(-1);
   const withAttestation = mergeBatch.getRequiredCheckAliases(
-    { hasSkillChanges: true },
-    { allowManualReview: true },
+    pull,
+    new Set([headRefOid]),
   ).at(-1);
 
   assert.deepStrictEqual(
@@ -378,6 +386,59 @@ function approvalDependencies(overrides = {}) {
   };
 }
 
+const continuationDetails = {
+  number: 450, state: "OPEN", baseRefName: "main", baseRefOid: BASE_SHA, headRefOid: HEAD_SHA,
+  headRefName: "feature/example", headRepository: { nameWithOwner: "contributor/repo" },
+  isDraft: false, mergeStateStatus: "CLEAN",
+  body: "## Change evidence\nCorrect the documented example port.\n## Validation evidence\nChecked the revised example against the source.\n## Source and operational boundaries\nOriginal text, with no external service or account required.",
+};
+
+test("approval-only mode starts the bound workflows and never invokes the merge or check wait", async () => {
+  const details = continuationDetails;
+  const approved = [];
+  let protections = 0;
+  const result = await mergeBatch.runBatch("/repo", [450], {
+    approvalOnly: true, expectedApproval: mergeBatch.pullRequestTuple(details),
+    batchDependencies: {
+      readRepositorySlug: () => "owner/repo", ensureTrustedMain: () => BASE_SHA,
+      assertEffectiveMainProtection: () => { protections++; }, loadPullRequestDetails: () => details,
+      mergePullRequest: () => assert.fail("approval-only must not enter the merge path"),
+    },
+    approvalDependencies: approvalDependencies({
+      loadPullRequestDetails: () => details, approveWorkflowRun: (_root, _repo, run) => approved.push(run.id),
+    }),
+  });
+  assert.deepStrictEqual(approved, [200]);
+  assert.deepStrictEqual(result, [{ prNumber: 450, headSha: HEAD_SHA, prepared: true, merged: false, status: "pending", reviewAttested: false, approvedRuns: [200] }]);
+  assert.strictEqual(protections, 3);
+});
+
+test("approval continuation stops on body/draft drift, invalid admission or a moved main", async () => {
+  for (const variant of ["body", "draft", "admission", "main"]) {
+    const details = variant === "admission" ? { ...continuationDetails, body: "" } : continuationDetails;
+    let prReads = 0;
+    let mainReads = 0;
+    const [result] = await mergeBatch.runBatch("/repo", [450], {
+      approvalOnly: true, expectedApproval: mergeBatch.pullRequestTuple(details),
+      batchDependencies: {
+        readRepositorySlug: () => "owner/repo",
+        ensureTrustedMain: () => ++mainReads === 3 && variant === "main" ? "f".repeat(40) : BASE_SHA,
+        assertEffectiveMainProtection() {}, loadPullRequestDetails: () => details,
+        mergePullRequest: () => assert.fail("approval-only must not merge"),
+      },
+      approvalDependencies: approvalDependencies({
+        loadPullRequestDetails: () => {
+          if (++prReads === 2 && variant === "body") return { ...details, body: details.body + " Changed." };
+          if (prReads === 2 && variant === "draft") return { ...details, isDraft: true };
+          return details;
+        },
+        approveWorkflowRun: () => assert.fail("drift and incomplete admission must stop before approval"),
+      }),
+    });
+    assert.strictEqual(result.failureCode, variant === "admission" ? "SUBMISSION_INCOMPLETE" : "PR_CHANGED");
+  }
+});
+
 {
   const prDetails = { number: 450, baseRefName: "main", baseRefOid: BASE_SHA, headRefOid: HEAD_SHA };
   let blobReads = 0;
@@ -414,10 +475,9 @@ function approvalDependencies(overrides = {}) {
     readRawChangeRecords() { return [supportRecord]; },
     resolveBlobSizes() { return new Map([[BASE_SHA, 100], [BLOB_SHA, 100]]); },
   });
-  assert.throws(
-    () => mergeBatch.approveActionRequiredRuns("/repo", "owner/repo", prDetails, { dependencies }),
-    /--reviewed-head/,
-    "skill support content must require an exact-head maintainer attestation",
+  assert.doesNotThrow(
+    () => mergeBatch.approveActionRequiredRuns("/repo", "owner/repo", prDetails, { dependencies, dryRun: true }),
+    "safe analysis starts before semantic review; merge review remains required",
   );
   const approved = mergeBatch.approveActionRequiredRuns("/repo", "owner/repo", prDetails, {
     dependencies,
@@ -443,10 +503,9 @@ function approvalDependencies(overrides = {}) {
     readRawChangeRecords() { return [webAppRecord]; },
     resolveBlobSizes() { return new Map([[BASE_SHA, 100], [BLOB_SHA, 100]]); },
   });
-  assert.throws(
-    () => mergeBatch.approveActionRequiredRuns("/repo", "owner/repo", prDetails, { dependencies }),
-    /--reviewed-head/,
-    "web-app browser source must require an exact-head maintainer attestation",
+  assert.doesNotThrow(
+    () => mergeBatch.approveActionRequiredRuns("/repo", "owner/repo", prDetails, { dependencies, dryRun: true }),
+    "safe browser-source analysis starts before semantic review",
   );
   const approved = mergeBatch.approveActionRequiredRuns("/repo", "owner/repo", prDetails, {
     dependencies,
@@ -469,20 +528,8 @@ function approvalDependencies(overrides = {}) {
     },
     approveWorkflowRun() { approvals += 1; },
   });
-  assert.throws(
-    () => mergeBatch.approveActionRequiredRuns("/repo", "owner/repo", prDetails, { dependencies }),
-    /--reviewed-head/,
-  );
-  assert.throws(
-    () => mergeBatch.approveActionRequiredRuns("/repo", "owner/repo", prDetails, {
-      dependencies,
-      reviewedHeads: [BASE_SHA],
-    }),
-    /--reviewed-head/,
-    "a stale but full reviewed head must fail closed",
-  );
-  assert.strictEqual(approvals, 0);
-
+  // Analysis approval carries no semantic merge authority, with or without
+  // a stale attestation. getRequiredCheckAliases tests above keep merge gated.
   const result = mergeBatch.approveActionRequiredRuns("/repo", "owner/repo", prDetails, {
     dependencies,
     reviewedHeads: [HEAD_SHA],
@@ -605,6 +652,11 @@ function approvalDependencies(overrides = {}) {
     listActionRequiredRuns() { return []; },
     loadPullRequestDetails() { return prDetails; },
   });
+  assert.throws(() => mergeBatch.approveActionRequiredRuns("/repo", "owner/repo", prDetails, {dependencies}),
+    error => error.failureCode === "REVIEW_REQUIRED" && error.message.includes(HEAD_SHA));
+  assert.throws(() => mergeBatch.approveActionRequiredRuns("/repo", "owner/repo", {...prDetails, author:{login:"contributor"}}, {dependencies,reviewedHeads:[HEAD_SHA]}),
+    error => error.failureCode === "POLICY_BLOCKED");
+  classifications = 0;
   const result = mergeBatch.approveActionRequiredRuns("/repo", "owner/repo", prDetails, {
     dependencies,
     reviewedHeads: [HEAD_SHA],
@@ -703,6 +755,23 @@ function approvalDependencies(overrides = {}) {
     ),
     /duplicate Git records/,
   );
+  const deleted = { ...record, status: "D", new_path: null, new_mode: "000000", new_oid: "0".repeat(40) };
+  const target = "example";
+  const alias = { ...deleted, old_path: "skills/alias", old_mode: "120000",
+    old_oid: require("node:crypto").createHash("sha1").update(`blob ${target.length}\0${target}`).digest("hex") };
+  const deletionReport = { ...report, changes: [{ change_type: "deleted", old_skill_id: target,
+    new_skill_id: null, before: evidenceSnapshot(), after: null, records: [deleted] }],
+    deleted_aliases: [{ target_skill_id: target, record: alias }] };
+  const deletionExpected = { mergeBaseOid: BASE_SHA, headOid: HEAD_SHA, rawRecords: [deleted, alias] };
+  assert.strictEqual(mergeBatch.validateChangedSkillEvidence(deletionReport, deletionExpected), deletionReport);
+  for (const patch of [{ old_oid: BLOB_SHA }, { old_mode: "100644" }, { status: "M" }, { new_path: "skills/alias" }]) {
+    assert.throws(() => mergeBatch.validateChangedSkillEvidence({ ...deletionReport,
+      deleted_aliases: [{ target_skill_id: target, record: { ...alias, ...patch } }] }, deletionExpected));
+  }
+  assert.throws(() => mergeBatch.validateChangedSkillEvidence({ ...deletionReport,
+    deleted_aliases: [{ target_skill_id: "retained", record: alias }] }, deletionExpected));
+  assert.throws(() => mergeBatch.validateChangedSkillEvidence({ ...deletionReport,
+    deleted_aliases: [...deletionReport.deleted_aliases, ...deletionReport.deleted_aliases] }, deletionExpected), /duplicate Git records/);
   const orphan = { ...record, old_path: "skills/orphan/assets/note.md", new_path: "skills/orphan/assets/note.md" };
   assert.throws(
     () => mergeBatch.validateChangedSkillEvidence(
@@ -939,3 +1008,94 @@ function approvalDependencies(overrides = {}) {
 }
 
 console.log("ok");
+
+// Release mirrors may be detected as copies from an unchanged canonical tree.
+assert.equal(mergeBatch.isSkillContentRecord({status:"C",old_path:"skills/example/references/guide.md",new_path:"plugins/bundle/skills/example/references/guide.md"}),false);
+assert.equal(mergeBatch.isSkillContentRecord({status:"C",old_path:"plugins/bundle/skills/example/SKILL.md",new_path:"skills/new-example/SKILL.md"}),true);
+assert.equal(mergeBatch.isSkillContentRecord({status:"R",old_path:"skills/example/SKILL.md",new_path:"docs/example.md"}),true);
+assert.equal(mergeBatch.isSkillContentRecord({status:"D",old_path:"skills/example/SKILL.md",new_path:null}),true);
+
+// Copied licenses bind the destination tree, not the unchanged root LICENSE.
+assert.deepEqual(mergeBatch.reviewedSkillIds([
+  {status:"A",old_path:null,new_path:"skills/deja-history/SKILL.md"},
+  {status:"C",old_path:"LICENSE",new_path:"skills/deja-history/LICENSE"},
+]),["deja-history"]);
+assert.deepEqual(mergeBatch.reviewedSkillIds([{status:"C",old_path:"skills/origin/LICENSE",new_path:"skills/destination/LICENSE"}]),["destination"]);
+assert.deepEqual(mergeBatch.reviewedSkillIds([{status:"C",old_path:"plugins/bundle/skills/origin/LICENSE",new_path:"skills/destination/LICENSE"}]),["destination"]);
+assert.deepEqual(mergeBatch.reviewedSkillIds([{status:"R",old_path:"skills/before/SKILL.md",new_path:"skills/after/SKILL.md"}]),["before","after"]);
+assert.deepEqual(mergeBatch.reviewedSkillIds([{status:"D",old_path:"skills/removed/SKILL.md",new_path:null}]),["removed"]);
+assert.throws(()=>mergeBatch.reviewedSkillIds([{status:"M",old_path:"LICENSE",new_path:"LICENSE"}]),/canonical skill paths/);
+assert.throws(()=>mergeBatch.reviewedSkillIds([{status:"R",old_path:"skills/before/SKILL.md",new_path:"docs/after.md"}]),/canonical skill paths/);
+
+test("a cross-boundary rename needs fresh full-head review and cannot use a skill receipt", () => {
+  const update = { status: "M", old_path: "skills/demo/SKILL.md", new_path: "skills/demo/SKILL.md" };
+  const out = { status: "R", old_path: "skills/demo/sample.gif", new_path: "docs/sample.gif" };
+  const into = { status: "R", old_path: out.new_path, new_path: out.old_path };
+  for (const move of [out, into]) {
+    for (const records of [[move], [move, update], [update, move, {status:"A", new_path:"docs/index.md"}]]) {
+      assert.throws(() => mergeBatch.canUseSkillReceipt(records, new Set([BASE_SHA]), HEAD_SHA, 123),
+        /requires --reviewed-head/);
+      assert.equal(mergeBatch.canUseSkillReceipt(records, new Set([HEAD_SHA]), HEAD_SHA, 123), false);
+      assert.equal(mergeBatch.isSkillContentRecord(move), true);
+    }
+  }
+  assert.equal(mergeBatch.canUseSkillReceipt([update], new Set(), HEAD_SHA, 123), true);
+  assert.equal(mergeBatch.canUseSkillReceipt([{...into, status:"C"}], new Set(), HEAD_SHA, 123), true);
+  assert.equal(mergeBatch.canUseSkillReceipt([{...out, status:"C"}], new Set(), HEAD_SHA, 123), false);
+  assert.equal(mergeBatch.canUseSkillReceipt([], new Set(), HEAD_SHA, 123), false);
+  assert.equal(mergeBatch.canUseSkillReceipt([
+    {...out, new_path:"skills/another/sample.gif"}
+  ], new Set(), HEAD_SHA, 123), true);
+});
+
+test("mixed crossing rename bypasses authenticated stale review even with an internal copy and edit", async (t) => {
+  const fs = require("node:fs");
+  const os = require("node:os");
+  const { openStore } = require("../../lib/maintenance-state");
+  const root = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "aas-crossing-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const repo = path.join(root, "repo");
+  fs.mkdirSync(repo);
+  const stateStore = openStore(fs.mkdtempSync(path.join(root, "state-")), repo);
+  const fingerprint = { digest: "a".repeat(64), skills: [{ id: "example", tree: BLOB_SHA }], context: [] };
+  stateStore.saveReview({ fingerprint, reviewedHead: BASE_SHA, reviewer: "owner", evidence: "old bundle", outcome: "approved" });
+  assert.equal(stateStore.reuseReview(fingerprint, HEAD_SHA).reusedFrom, BASE_SHA);
+  const reuse = t.mock.method(stateStore, "reuseReview");
+  const save = t.mock.method(stateStore, "saveReview");
+
+  // The initial PR lookup captures spawnSync at module load. Isolate that binding.
+  const filename = require.resolve("../merge_batch.cjs");
+  const cached = require.cache[filename];
+  const spawn = t.mock.method(require("node:child_process"), "spawnSync", (command, args) => {
+    assert.equal(command, "gh");
+    assert.deepEqual(args.slice(0, 3), ["pr", "view", "450"]);
+    return { status: 0, stdout: JSON.stringify(continuationDetails), stderr: "" };
+  });
+  let isolated;
+  try {
+    delete require.cache[filename];
+    isolated = require(filename);
+  } finally {
+    require.cache[filename] = cached;
+    spawn.mock.restore();
+  }
+
+  const records = [
+    { status: "M", old_path: "skills/example/SKILL.md", new_path: "skills/example/SKILL.md" },
+    { status: "R", old_path: "skills/example/demo.gif", new_path: "docs/demo.gif" },
+    { status: "C", old_path: "skills/example/a.md", new_path: "skills/example/b.md" },
+  ];
+  const run = (head) => isolated.mergePullRequest(repo, "owner/repo", 450, {
+    dryRun: true, stateStore, reviewedHeads: [head], reviewer: "owner", reviewEvidence: "full diff",
+    approvalDependencies: approvalDependencies({
+      readRawChangeRecords: () => records,
+      classifyChangeRecords: () => ({ approvalSafe: true, requiresHumanReview: true }),
+      loadPullRequestDetails: () => continuationDetails,
+      listActionRequiredRuns: () => [],
+    }),
+  });
+  await assert.rejects(run(BASE_SHA), new RegExp(`requires --reviewed-head ${HEAD_SHA} for a cross-boundary rename`));
+  assert.equal((await run(HEAD_SHA)).merged, false);
+  assert.equal(reuse.mock.callCount(), 0);
+  assert.equal(save.mock.callCount(), 0);
+});

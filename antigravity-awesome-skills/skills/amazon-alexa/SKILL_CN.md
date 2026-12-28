@@ -1,7 +1,7 @@
 ---
 name: amazon-alexa
 description: "与 Amazon Alexa 完全集成，创建智能语音技能，使用 Claude 作为大脑将 Alexa 转变为助手（Auri 项目），并与 AWS 生态系统集成（Lambda、DynamoDB、Polly、Transcribe、Lex、Smart Home）。"
-risk: safe
+risk: critical
 source: community
 date_added: '2026-03-06'
 author: renat
@@ -17,6 +17,9 @@ tools:
 - cursor
 - gemini-cli
 - codex-cli
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/61ec71c5c7b9b9eaa12504452deda8da8677ba48/LICENSE"
+license_attribution: "Guide submitted by ProgramadorBrasil in PR #217. Credited to renat. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # AMAZON ALEXA — 使用 Claude 的智能语音

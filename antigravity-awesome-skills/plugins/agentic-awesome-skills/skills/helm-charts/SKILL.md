@@ -36,6 +36,10 @@ Use this skill when:
 - kubectl configured with cluster access
 - Basic Kubernetes knowledge
 
+## Release and template scope
+
+Confirm cluster/context/namespace/release and exact chart/dependency versions before writes. These snippets omit Service/Secret/application files and are not a complete deployable chart; supply referenced assets and review rendered output. Helm hooks/tests execute containers and can run migrations; rollback/uninstall cannot undo database/external effects automatically. Dry-run/debug/template/get-values output may expose secrets. Use protected secret references, reviewed charts/images and valid version constraints/Chart.lock; render/lint/schema-check before an authorized staged rollout and verify readiness beyond successful release metadata.
+
 ## Chart Structure
 
 ```
@@ -120,7 +124,7 @@ postgresql:
 
 ### Deployment Template
 
-```yaml
+```gotemplate
 # templates/deployment.yaml
 apiVersion: apps/v1
 kind: Deployment
@@ -159,7 +163,7 @@ spec:
 
 ### Helper Functions
 
-```yaml
+```gotemplate
 # templates/_helpers.tpl
 {{/*
 Expand the name of the chart.
@@ -201,7 +205,7 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 
 ### Conditional Resources
 
-```yaml
+```gotemplate
 # templates/ingress.yaml
 {{- if .Values.ingress.enabled -}}
 apiVersion: networking.k8s.io/v1
@@ -329,7 +333,7 @@ helm show values bitnami/postgresql
 
 ### Hooks
 
-```yaml
+```gotemplate
 # templates/pre-install-job.yaml
 apiVersion: batch/v1
 kind: Job
@@ -351,7 +355,7 @@ spec:
 
 ### Tests
 
-```yaml
+```gotemplate
 # templates/tests/test-connection.yaml
 apiVersion: v1
 kind: Pod
@@ -413,7 +417,7 @@ helm install myapp oci://registry.example.com/charts/mychart
 **Problem**: Template renders with wrong indentation
 **Solution**: Use `nindent` helper function
 
-```yaml
+```gotemplate
 {{- toYaml .Values.resources | nindent 12 }}
 ```
 
@@ -453,6 +457,10 @@ helm upgrade --install myapp ./mychart
 - kubernetes-ops (`kubernetes-ops`) - K8s fundamentals
 - argocd-gitops (`argocd-gitops`) - GitOps with Helm
 - kustomize (`kustomize`) - Alternative templating
+
+## Validate rendered output
+
+Blocks marked `gotemplate` use Helm’s Go template syntax. Place each fragment in the intended chart context, including its values and named helpers. Run local lint and template rendering on a reviewed chart with representative test values. Parse the rendered resources as YAML and verify their names, selectors and references. Avoid real secrets and cluster access for this check.
 
 ## Limitations
 

@@ -10,6 +10,9 @@ author: WHOISABHISHEKADHIKARI
 tags: [sme, business, operations, database, csv, notion, sql, develop]
 tools: []
 source_repo: WHOISABHISHEKADHIKARI/sme-ops-system-builder
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/6d9d2dda3b352ac042b48e54e6366dc1dd51dbdf/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #1692. Code and third-party material have separate terms."
 ---
 
 # Gamification Engine
@@ -292,7 +295,7 @@ We want more people to share knowledge internally.
 
 ## Related Skills
 
-- ](https://github.com/sickn33/agentic-awesome-skills/blob/main/CATALOG.md) - find the relevant module, then read its skill.
+- [Module Catalog](https://github.com/sickn33/agentic-awesome-skills/blob/main/CATALOG.md) - find the relevant module, then read its skill.
 - @people-directory - the employee master record most modules link to.
 - @notification-reminder-hub - turns due dates in this module into reminders.
 

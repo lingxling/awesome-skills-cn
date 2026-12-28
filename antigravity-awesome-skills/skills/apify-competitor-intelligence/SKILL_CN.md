@@ -3,7 +3,10 @@ name: apify-competitor-intelligence
 description: 分析 Google 地图、Booking.com、Facebook、Instagram、YouTube 和 TikTok 上的竞争对手策略、内容、定价、广告和市场定位。
 risk: critical
 source: community
-date_added: "2026-09-04"
+date_added: "2026-03-01"
+license: Apache-2.0
+license_source: "https://github.com/apify/agent-skills/blob/64aa987a6c6d1609a09aa6ed717c5ba8687e1392/README.md"
+license_attribution: "Adapted from apify/agent-skills (skills/apify-competitor-intelligence/SKILL.md). See LICENSE for terms."
 ---
 
 # 竞争对手情报

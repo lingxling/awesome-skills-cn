@@ -4,10 +4,13 @@ version: 0.3.0
 description: 使用 AgentPhone API 构建 AI 电话代理。当用户想进行电话呼叫、发送/接收短信、管理电话号码、创建语音代理、设置 webhooks 或检查使用情况时使用——任何与电话、电话号码或语音 AI 相关的内容。
 risk: critical
 source: community
-date_added: "2026-09-04"
+date_added: "2026-04-03"
 homepage: https://agentphone.to
 docs: https://docs.agentphone.to
 metadata: {"api_base": "https://api.agentphone.to/v1"}
+license: MIT
+license_source: "https://github.com/agentphone-ai/skills/blob/89dcee6421d3116d7032834d08e66fab0f99e59b/README.md"
+license_attribution: "MIT applies to the upstream guide adapted for AAS from https://github.com/agentphone-ai/skills/blob/89dcee6421d3116d7032834d08e66fab0f99e59b/SKILL.md. The original material is in references/detailed-guide.md. The README declares MIT. No separate license file was present in that revision. Verify notice requirements before redistribution. Later AAS prose has separate terms."
 ---
 
 # AgentPhone

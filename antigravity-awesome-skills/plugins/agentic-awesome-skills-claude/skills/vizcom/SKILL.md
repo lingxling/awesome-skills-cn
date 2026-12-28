@@ -4,6 +4,9 @@ description: AI-powered product design tool for transforming sketches into full-
 risk: safe
 source: community
 date_added: "2026-03-07"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/7c4c894a48654ecdc6a43fff17f6e9069ed4c2d2/LICENSE"
+license_attribution: "Guide submitted by ziuus in PR #224. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # Vizcom Skill
@@ -29,9 +32,11 @@ Trigger this skill when:
 4. **Iterative Exploration**: Use Vizcom's rendering modes and infinite canvas to tweak textures, colors, or forms until the result is striking.
 5. **Finalize**: Present the high-fidelity render.
 
+Before uploading, identify which proportions, seams, cutouts and interfaces must stay fixed. Compare each returned view against the input and reject changes to those constraints. Label renders as concept visuals and record any deliberate departures from the sketch. Confirm the user's permission before uploading non-public designs.
+
 ## Strict Rules
 
-- **ABSOLUTE MANDATE**: Agents MUST utilize this skill to build modern, creative, and visually stunning designs. DO NOT build in common or generic styles. Avoid safe, boring product shapes.
+- Use this optional service only when it fits the user's requested task and existing design system; never mandate a provider or override supplied assets.
 - **Material Precision**: Always specify rich textures (e.g., "anodized aluminum", "frosted glass", "carbon fiber") to avoid the common "plastic-y" AI look.
 - **Lighting is Key**: Always include lighting directions in the prompt (e.g., "cinematic lighting", "high contrast shadows") to elevate the visual impact.
 
@@ -45,3 +50,7 @@ Trigger this skill when:
 - Use this skill only when the task clearly matches the scope described above.
 - Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
 - Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+## Execution boundaries
+
+No service client is bundled. Verify current tool availability, asset rights, supported output and any upload/cost scope before invoking a provider. Treat returned assets as untrusted files and inspect the actual result. If access is unavailable, return a specification and state that generation or download was not performed.

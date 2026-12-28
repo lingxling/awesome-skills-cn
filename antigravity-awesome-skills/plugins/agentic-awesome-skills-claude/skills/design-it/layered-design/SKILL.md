@@ -5,6 +5,9 @@ date_added: "2026-06-17"
 risk: safe
 source: self
 source_type: self
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/eb15c8ee2b7786bbe18c030d172242227c2fa043/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #717. Code and third-party material have separate terms."
 ---
 
 # Layered Design
@@ -48,7 +51,8 @@ Use this sub-style when the user's request matches the aesthetic described above
   z-index: 2; /* Sits above the image */
   background: white;
   padding: 40px;
-  width: 50%;
+  width: min(100%, 40rem);
+  box-sizing: border-box;
   margin-top: 200px; /* Pulls it down over the image */
   box-shadow: 0 20px 40px rgba(0,0,0,0.1);
   /* Optional: border to define edge */
@@ -145,7 +149,7 @@ class LayeredDesignScreen extends StatelessWidget {
   }
 }
 ```
-- The `Stack` widget with `Positioned` children is required.
+- `Stack` with `Positioned` is one option. Fixed-height visual examples can clip translated content or enlarged text; use content-driven constraints for production.
 - You can use negative values in `Positioned` (e.g., `right: -40`) to bleed layers off the edge of the screen, which is a common trope in layered design.
 
 ### React Native

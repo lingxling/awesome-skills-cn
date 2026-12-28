@@ -4,6 +4,9 @@ description: "实现或审查认证和授权，明确令牌、会话和资源访
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/auth-implementation-patterns/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 # 身份验证和授权实现模式

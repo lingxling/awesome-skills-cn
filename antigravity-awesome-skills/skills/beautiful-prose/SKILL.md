@@ -3,9 +3,11 @@ name: beautiful-prose
 description: A hard-edged writing style contract for timeless, forceful English prose without modern AI tics. Use when users ask for prose or rewrites that must be clean, exact, concrete, and free of AI cadence, filler, or therapeutic tone.
 risk: none
 source: community
-date_added: "2026-09-04"
+date_added: "2026-01-30"
+license: NOASSERTION
+license_source: "https://github.com/shadowpr0/beautiful_prose/blob/bf44efb7f9706f8f563af3b6913a3784c7c52a12/SKILL.md"
+license_attribution: "The replacement retains material from shadowpr0/beautiful_prose. Obtain terms covering this text before reuse."
 ---
-
 # Beautiful Prose (Claude Skill)
 
 A hard-edged writing skill for producing timeless, forceful English prose without modern AI tics.
@@ -194,7 +196,7 @@ Fail the output if any are true:
 
 ## Tests
 
-See `references/test-cases.md`.
+Use the inline good/bad examples and manual lint checklist above. This catalog copy has no automated style test suite.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

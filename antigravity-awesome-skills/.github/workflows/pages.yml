@@ -8,16 +8,16 @@ on:
   workflow_dispatch:
     inputs:
       deployment_target:
-        description: "Deploy the current protected main commit or an exact released tag"
+        description: "Deploy the tested bytes for an exact released tag"
         required: true
         type: choice
         default: release
         options:
           - release
-          - main
 
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 
@@ -31,11 +31,14 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      indexnow_sha: ${{ steps.indexnow.outputs.sha }}
     steps:
       - name: Checkout
         uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
         with:
           fetch-depth: 0
+          filter: blob:none
           persist-credentials: false
 
       - name: Verify deployment provenance
@@ -51,24 +54,11 @@ jobs:
             exit 1
           fi
 
-          if [[ "${DEPLOYMENT_TARGET}" == "main" ]]; then
-            if [[ "${GITHUB_REF}" != "refs/heads/main" ]]; then
-              echo "Main deployment must be dispatched from protected main." >&2
-              exit 1
-            fi
-            main_commit="$(gh api --method GET "repos/${GITHUB_REPOSITORY}/commits/main" --jq '.sha')"
-            if [[ "${main_commit}" != "${GITHUB_SHA}" || "$(git rev-parse HEAD)" != "${GITHUB_SHA}" ]]; then
-              echo "Pages deployment must use the exact current main commit." >&2
-              exit 1
-            fi
-            exit 0
-          fi
-
           if [[ "${DEPLOYMENT_TARGET}" != "release" || "${GITHUB_REF_TYPE}" != "tag" ]]; then
             echo "Manual Pages deployment must be dispatched from an immutable release tag." >&2
             exit 1
           fi
-          if [[ ! "${GITHUB_REF_NAME}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+          if [[ ! "${GITHUB_REF_NAME}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
             echo "Pages deployment tag must match vX.Y.Z exactly: ${GITHUB_REF_NAME}" >&2
             exit 1
           fi
@@ -98,75 +88,35 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
-          node-version: "lts/*"
-          cache: "npm"
+          node-version: "24"
 
-      - name: Setup Python
-        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
-        with:
-          python-version: "3.10"
-
-      - name: Install Python dependencies
-        run: pip install -r tools/requirements.txt
-
-      - name: Install root dependencies
-        run: npm ci
-
-      - name: Validate canonical repository state
-        run: |
-          npm run validate:strict
-          npm run validate:glossary
-          npm run validate:references
-          npm run audit:consistency
-          npm run check:warning-budget
-          npm run security:docs
-          npm run security:scan:strict
-          npm run plugin-compat:check
-          npm run bundles:check
-          npm run test
-
-      - name: Prepare web app (index + skills)
-        run: npm run app:setup
-
-      - name: Install web-app dependencies
-        run: cd apps/web-app && npm ci
-
-      - name: Run web app coverage
-        run: npm run app:test:coverage
-
-      - name: Audit web app dependencies
-        run: npm --prefix apps/web-app audit --audit-level=high
-
-      - name: Build web app for GitHub Pages
-        run: cd apps/web-app && npm run build
+      - name: Fetch and verify tested immutable candidate
         env:
-          VITE_BASE_PATH: /
-          SEO_SITE_URL: https://aaskills.tech
+          GH_TOKEN: ${{ github.token }}
+        run: node tools/scripts/distribution_fetch.cjs "$RUNNER_TEMP/distribution"
 
-      - name: Validate SEO artifact quality
-        run: cd apps/web-app && npm run verify:seo -- --require-hosted-url
-
-      - name: Validate generated sitemap and asset consistency
+      - name: Extract verified site bytes
         run: |
-          cd apps/web-app
-          test -f dist/robots.txt
-          test -f dist/sitemap.xml
-          test -f dist/site.webmanifest
-
-      - name: Prepare artifact (404 + .nojekyll)
-        run: |
-          cd apps/web-app/dist
-          cp index.html 404.html
-          touch .nojekyll
-          test -f 404.html
+          mkdir -p "$RUNNER_TEMP/site"
+          tar -xf "$RUNNER_TEMP/distribution/site.tar" -C "$RUNNER_TEMP/site"
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
 
+      - name: Record optional search manifest digest
+        id: indexnow
+        continue-on-error: true
+        run: |
+          manifest="$RUNNER_TEMP/site/indexnow-manifest.json"
+          if [[ -f "$manifest" ]]; then
+            digest="$(node apps/web-app/scripts/indexnow.js digest "$RUNNER_TEMP/site")"
+            echo "sha=$digest" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
-          path: apps/web-app/dist
+          path: ${{ runner.temp }}/site
 
   deploy:
     needs: build
@@ -176,18 +126,33 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
-      - name: Verify current main before deployment
-        if: inputs.deployment_target == 'main'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          main_commit="$(gh api --method GET "repos/${GITHUB_REPOSITORY}/commits/main" --jq '.sha')"
-          if [[ "${main_commit}" != "${GITHUB_SHA}" ]]; then
-            echo "A newer main commit exists; refusing to deploy a stale Pages artifact." >&2
-            exit 1
-          fi
-
       - name: Deploy to GitHub Pages
         id: deploy
         uses: actions/deploy-pages@cd2ce8fcbc39b97be8ca5fce6e763baed58fa128 # v5
+
+      - name: Load the verified IndexNow helper
+        if: steps.deploy.outcome == 'success' && needs.build.outputs.indexnow_sha != '' && github.run_attempt == 1
+        id: indexnow_checkout
+        continue-on-error: true
+        uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          sparse-checkout: apps/web-app/scripts
+          persist-credentials: false
+
+      - name: Notify IndexNow of verified changes on aaskills.tech
+        if: steps.indexnow_checkout.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 4
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INDEXNOW_EXPECTED_SHA256: ${{ needs.build.outputs.indexnow_sha }}
+        run: |
+          set -euo pipefail
+          # Re-dispatches for an already deployed tag do not send a second batch.
+          previous="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/pages.yml/runs?head_sha=$GITHUB_SHA&status=success&per_page=1" --jq .total_count)"
+          if [[ "$previous" == 0 ]]; then
+            unset GH_TOKEN
+            node apps/web-app/scripts/indexnow.js submit
+          fi

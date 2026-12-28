@@ -4,6 +4,9 @@ description: "Simulate a structured peer-review process using multiple specializ
 risk: none
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/ae3d038711182b5f81b7f6b1588be38a6aa6b12e/LICENSE"
+license_attribution: "Guide submitted by munir-abbasi in PR #28. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # Multi-Agent Brainstorming (Structured Design Review)
@@ -24,6 +27,8 @@ This is **not parallel brainstorming**.
 It is **sequential design review with enforced roles**.
 
 ---
+
+Distinguish actual independently invoked reviewers from one model simulating roles; never claim independent consensus from a role-play. Use only available host agents within authorized delegation scope. Set a maximum review/revision budget and end with APPROVED, REVISE or REJECT plus unresolved issues if convergence fails; missing reviewers cannot be counted as invoked. This review does not authorize implementation or safety certification.
 
 ## Operating Model
 
@@ -216,7 +221,7 @@ You may exit multi-agent brainstorming **only when all are true**:
 - All objections are resolved or explicitly rejected
 - Decision Log is complete
 - Arbiter has declared the design acceptable
-- 
+
 If any criterion is unmet:
 - Continue review
 - Do NOT proceed to implementation
@@ -253,7 +258,7 @@ This skill exists to answer one question with confidence:
 If the answer is unclear, **do not exit this skill**.
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use for a requested multi-reviewer design discussion where independent critiques can expose competing assumptions.
 
 ## Example
 

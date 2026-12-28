@@ -3,8 +3,21 @@ name: variant-analysis
 description: Find similar vulnerabilities and bugs across codebases using pattern-based analysis. Use when hunting bug variants, building CodeQL/Semgrep queries, analyzing security vulnerabilities, or performing systematic code audits after finding an initial issue.
 risk: offensive
 source: community
-date_added: "2026-09-04"
+date_added: "2026-03-06"
+license: CC-BY-SA-4.0
+license_source: "https://github.com/trailofbits/skills/blob/c6097699e4553f0dda4db615330f4a5097c4ff99/LICENSE"
+license_attribution: "Adapted for AAS from Trail of Bits. Original: https://github.com/trailofbits/skills/blob/c6097699e4553f0dda4db615330f4a5097c4ff99/plugins/variant-analysis/skills/variant-analysis/SKILL.md. See LICENSE for the ShareAlike terms."
 ---
+## Supporting material availability
+
+This catalog copy contains the inline guidance below, but does not include the following supporting paths. They are external prerequisites, not bundled files:
+
+- `<support-root>/resources/codeql/`
+- `<support-root>/resources/semgrep/`
+- `<support-root>/resources/variant-report-template.md`
+
+Ask for the original supporting material or an existing installation before using a step that depends on these paths; this catalog does not identify a verified download source for them. Resolve each path relative to that installation, inspect its contents, and verify any applicable license and execution prerequisites. Do not run a command or claim a referenced procedure was followed until its required file exists. Do not fabricate the missing scripts or treat an unrelated file with the same name as equivalent. Independent steps fully documented here can proceed within the user’s authorized scope; report any dependent step as unavailable.
+
 
 > **⚠️ AUTHORIZED USE ONLY**
 > This skill is for educational purposes or authorized security assessments only.

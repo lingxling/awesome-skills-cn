@@ -16,6 +16,7 @@ import re
 import json
 import sys
 import os
+from html.parser import HTMLParser
 from pathlib import Path
 from typing import Dict, List, Tuple, Optional
 
@@ -63,12 +64,15 @@ ASSET_DIRS = {
 
 # Patterns that indicate hardcoded values (should use tokens)
 FORBIDDEN_PATTERNS = [
-    (r'#[0-9A-Fa-f]{3,8}\b', 'hex color'),
+    # Not after &: &#9670; is a character reference, not the color #9670.
+    (r'(?<!&)#[0-9A-Fa-f]{3,8}\b', 'hex color'),
     (r'rgb\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*\)', 'rgb color'),
     (r'rgba\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*,\s*[\d.]+\s*\)', 'rgba color'),
     (r'hsl\([^)]+\)', 'hsl color'),
-    (r"font-family:\s*'[^v][^a][^r][^']*',", 'hardcoded font'),  # Exclude var()
-    (r'font-family:\s*"[^v][^a][^r][^"]*",', 'hardcoded font'),
+    # Any font-family that isn't a var() token or a CSS-wide keyword: one family
+    # or a stack, quoted or not. The lookahead needs its own \s*: with only the
+    # outer one, the match can take no spaces, see " var(" and flag a token.
+    (r"font-family:(?!\s*(?:var\(|(?:inherit|initial|unset|revert)\b))\s*[^;}<>\n]+", 'hardcoded font'),
 ]
 
 # Allowed rgba patterns (brand colors with transparency - CSS limitation)
@@ -111,7 +115,7 @@ def load_css_variables() -> Dict[str, str]:
     """Load CSS variables from design-tokens.css."""
     variables = {}
     if TOKENS_CSS_PATH.exists():
-        content = TOKENS_CSS_PATH.read_text()
+        content = TOKENS_CSS_PATH.read_text(encoding="utf-8")
         # Extract --var-name: value patterns
         for match in re.finditer(r'(--[\w-]+):\s*([^;]+);', content):
             variables[match.group(1)] = match.group(2).strip()
@@ -119,7 +123,7 @@ def load_css_variables() -> Dict[str, str]:
 
 
 def is_inside_block(content: str, match_pos: int, open_tag: str, close_tag: str) -> bool:
-    """Check if position is inside a specific HTML block."""
+    """Check whether the last opening marker precedes the match without a closing marker."""
     pre = content[:match_pos]
     tag_open = pre.rfind(open_tag)
     tag_close = pre.rfind(close_tag)
@@ -144,23 +148,33 @@ def get_context(content: str, pos: int, chars: int = 100) -> str:
     return content[start:end]
 
 
-def validate_html(content: str, file_path: Path, verbose: bool = False) -> ValidationResult:
-    """
-    Validate HTML content for design token compliance.
+class _StyleParser(HTMLParser):
+    """Keep each style attribute and style block in its own validation context."""
 
-    Checks:
-    1. design-tokens.css import present
-    2. No hardcoded colors in CSS (except in <script> for Chart.js)
-    3. No hardcoded fonts
-    4. Uses var(--token-name) pattern
-    """
-    result = ValidationResult(file_path)
+    def __init__(self):
+        super().__init__()
+        self.sections = []
+        self.block = None
 
-    # 1. Check for design-tokens.css import
-    if 'design-tokens.css' not in content:
-        result.add_error("Missing design-tokens.css import")
+    def handle_starttag(self, tag, attrs):
+        for name, value in attrs:
+            if name == 'style' and value:
+                self.sections.append(('inline style', value))
+        if tag in ('style', 'script'):
+            self.block = tag
 
-    # 2. Check for forbidden patterns in CSS
+    def handle_endtag(self, tag):
+        if tag == self.block:
+            self.block = None
+
+    def handle_data(self, data):
+        if self.block:
+            self.sections.append((f'<{self.block}>', data))
+
+
+def _check_section(content: str, location: str, result: ValidationResult, verbose: bool) -> None:
+    if location == '<script>' and not verbose:
+        return
     for pattern, description in FORBIDDEN_PATTERNS:
         for match in re.finditer(pattern, content):
             match_text = match.group()
@@ -168,9 +182,12 @@ def validate_html(content: str, file_path: Path, verbose: bool = False) -> Valid
             context = get_context(content, match_pos)
 
             # Skip if in <script> block (Chart.js allowed)
-            if is_inside_block(content, match_pos, '<script', '</script>'):
-                if verbose:
-                    result.add_warning(f"Allowed in <script>: {match_text}")
+            if location == '<script>':
+                result.add_warning(f"Allowed in <script>: {match_text}")
+                continue
+
+            # An @font-face rule has to name the family it defines
+            if description == 'hardcoded font' and is_inside_block(content, match_pos, '@font-face', '}'):
                 continue
 
             # Skip if in allowed exception context (external URLs)
@@ -192,11 +209,31 @@ def validate_html(content: str, file_path: Path, verbose: bool = False) -> Valid
                 if re.search(var_pattern, context):
                     continue
 
-            # Error if in <style> or inline style
-            if is_inside_block(content, match_pos, '<style', '</style>'):
-                result.add_error(f"Hardcoded {description} in <style>: {match_text}")
-            elif 'style="' in context:
-                result.add_error(f"Hardcoded {description} in inline style: {match_text}")
+            result.add_error(f"Hardcoded {description} in {location}: {match_text}")
+
+
+def validate_html(content: str, file_path: Path, verbose: bool = False) -> ValidationResult:
+    """
+    Validate HTML content for design token compliance.
+
+    Checks:
+    1. design-tokens.css import present
+    2. No hardcoded colors in CSS (except in <script> for Chart.js)
+    3. No hardcoded fonts
+    4. Uses var(--token-name) pattern
+    """
+    result = ValidationResult(file_path)
+
+    # 1. Check for design-tokens.css import
+    if 'design-tokens.css' not in content:
+        result.add_error("Missing design-tokens.css import")
+
+    # 2. Check for forbidden patterns in CSS
+    parser = _StyleParser()
+    parser.feed(content)
+    parser.close()
+    for location, section in parser.sections:
+        _check_section(section, location, result, verbose)
 
     # 3. Check for required var() usage indicators
     token_patterns = [
@@ -221,7 +258,7 @@ def validate_file(file_path: Path, verbose: bool = False) -> ValidationResult:
         result.add_error("File not found")
         return result
 
-    content = file_path.read_text()
+    content = file_path.read_text(encoding="utf-8")
     return validate_html(content, file_path, verbose)
 
 

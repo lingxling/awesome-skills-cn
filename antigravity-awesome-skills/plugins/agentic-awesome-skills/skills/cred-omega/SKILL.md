@@ -17,9 +17,16 @@ tools:
 - cursor
 - gemini-cli
 - codex-cli
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/61ec71c5c7b9b9eaa12504452deda8da8677ba48/LICENSE"
+license_attribution: "Guide submitted by ProgramadorBrasil in PR #217. Credited to renat. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # CRED-OMEGA: Security Engine for All API Keys (Enterprise)
+
+## Execution boundaries
+
+Scan only explicitly in-scope repositories/hosts. Never print matching secret values, raw diffs, environment values or complete logs into chat; report paths and redacted fingerprints. Regex matches are candidates, not proof of validity, and no matches do not prove coverage. The referenced scripts are not bundled. Revocation, rotation, firewall changes and history rewriting need an authorized target and recovery plan; this document does not grant that authority.
 
 ## Detailed Guide
 

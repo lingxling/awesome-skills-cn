@@ -9,6 +9,9 @@ date_added: "2026-05-07"
 author: abubakar
 tags: [elicitation, clarifying-questions, ambiguity, multi-round, prompt-engineering]
 tools: [antigravity]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/e286f8e35f57b2e7b8fd9c3f3ea5794fac981dfa/LICENSE-CONTENT"
+license_attribution: "Original guide submitted by CyberZenithX in PR #577, credited to abubakar. Applies to original AAS prose. Code and third-party material have separate terms."
 ---
 
 # Rich Elicitation Skill
@@ -188,7 +191,7 @@ Q2: What's the primary goal?
 
 This skill is pure reasoning — it issues no shell commands, reads no files, makes no network requests, and mutates no state. Risk level is `none`.
 
-No `npm run security:docs` review is required for this skill.
+Repository validation requirements still apply; this skill cannot exempt itself from mandatory checks.
 
 ---
 
@@ -211,3 +214,5 @@ No `npm run security:docs` review is required for this skill.
 ## Related Skills
 
 - `@ask-user-questions` — Single-round elicitation with recommended options. Use that skill for simpler tasks; use rich-elicitation when answers to early questions open up new meaningful choices.
+
+Use whichever question tool the host actually provides, or concise plain-text questions. The round cap does not convert a missing authorization, target scope, identity fact or safety requirement into permission; continue only work independent of those missing inputs. Reuse prior user answers and stop asking once a reasonable scoped result can be produced.

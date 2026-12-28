@@ -1,34 +1,32 @@
 ---
 name: superpowers-lab
-description: "Lab environment for Claude superpowers"
+description: "Evaluate experimental Claude workflow skills in an isolated lab with reproducible tasks, observed results, and explicit adoption criteria."
 risk: safe
 source: "https://github.com/obra/superpowers-lab"
 date_added: "2026-02-27"
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/177869f0f476325c7e4da7b6a0ed60fbe0ec4782/LICENSE-CONTENT"
+license_attribution: "Original AAS prose in the revised guide, PR #1912. Earlier material, software and supporting files are outside this declaration."
 ---
 
 # Superpowers Lab
 
-## Overview
+## When to Use
+- You want to evaluate an experimental workflow from the upstream Superpowers lab before adopting it.
+- You need a reproducible comparison of baseline behavior and a proposed skill.
 
-Lab environment for Claude superpowers
-
-## When to Use This Skill
-
-Use this skill when you need to work with lab environment for claude superpowers.
-
-## Instructions
-
-This skill provides guidance and patterns for lab environment for claude superpowers.
-
-For more information, see the [source repository](https://github.com/obra/superpowers-lab).
+## Workflow
+1. Select one experiment from the [upstream lab](https://github.com/obra/superpowers-lab). Read its instructions, status, prerequisites, and license before using it; this entry does not bundle the lab's experiments.
+2. Define a small representative task, success criteria, time/cost limits, and the files/tools each run may access. Use disposable fixtures and no production credentials.
+3. Record the baseline agent/tool configuration and run the task without the experimental skill. Capture outputs, observed failures, and validation results.
+4. Review the experiment's complete content and any commands before loading it. Run the same task with the experimental skill in an isolated workspace under the same permissions and acceptance criteria.
+5. Compare the actual outputs and failures. Separate observed improvements from subjective preferences; record changed model/tool settings as confounders.
+6. Decide whether to retain, revise, or reject the experiment. Keep production adoption separate from the lab run, and include a rollback/removal plan if adoption is proposed.
 
 ## Example
-
-**User request:**
-
-> Use @superpowers-lab for this task: Lab environment for Claude superpowers.
+> Compare one lab workflow against our baseline on a disposable bug-fix fixture. Report tests and failure modes without installing it globally.
 
 ## Limitations
-- Use this skill only when the task clearly matches the scope described above.
-- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
-- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+- Experimental guidance is not a production guarantee. Do not infer compatibility or improvement without a controlled run.
+- The original experiment and its fixtures are external prerequisites; report unavailable materials.
+- Do not execute unreviewed scripts, expand permissions, or use private production data for the experiment.

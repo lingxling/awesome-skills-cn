@@ -1,0 +1,5 @@
+{
+  "name": "obsidian",
+  "version": "1.2.4",
+  "description": "Work with local Obsidian vaults using the Obsidian CLI and skills for Markdown, Bases, Canvas, Sync and Publish, web extraction, and templates."
+}

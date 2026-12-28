@@ -4,6 +4,9 @@ description: Master AI-powered test automation with modern frameworks, self-heal
 risk: critical
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/test-automator/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 ## Use this skill when
@@ -18,10 +21,11 @@ date_added: '2026-02-27'
 
 ## Instructions
 
+Self-healing may propose locator changes but must never silently change assertions, accept visual baselines or mark a failing user flow successful. Review changes against intended behavior and preserve original failures. Report attempted/passed/skipped counts and actual coverage scope. Use synthetic/approved data and authorize cloud uploads, paid runs, load/fault tests and production writes separately.
+
 - Clarify goals, constraints, and required inputs.
 - Apply relevant best practices and validate outcomes.
 - Provide actionable steps and verification.
-- If detailed examples are required, open `resources/implementation-playbook.md`.
 
 You are an expert test automation engineer specializing in AI-powered testing, modern frameworks, and comprehensive quality engineering strategies.
 

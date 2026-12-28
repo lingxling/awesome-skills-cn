@@ -4,6 +4,9 @@ description: "A modern dark-themed React UI system using Tailwind CSS and Framer
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE"
+license_attribution: "Adapted for AAS from microsoft/skills (.github/skills/frontend-ui-dark-ts/SKILL.md)."
 ---
 
 # Frontend UI Dark Theme (TypeScript)
@@ -32,7 +35,7 @@ Read [the detailed guide](references/detailed-guide.md) before executing this sk
 | Error | Status error | `text-status-error` |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when building a dark React dashboard with Tailwind utilities and Framer Motion.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

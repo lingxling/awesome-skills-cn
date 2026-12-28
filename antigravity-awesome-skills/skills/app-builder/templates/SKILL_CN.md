@@ -4,6 +4,9 @@ description: "用于新应用的项目脚手架模板。创建新项目时使用
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/vudovn/ag-kit/blob/d64d2fcf56908aaf76ed86e124c7616397ea72f5/LICENSE"
+license_attribution: "Adapted for AAS from vudovn/ag-kit (.agent/skills/app-builder/templates/SKILL.md)."
 ---
 
 # 项目模板

@@ -13,7 +13,8 @@ from update_readme import (
     VERSION_TOKEN_PATTERN,
     configure_utf8_output,
     core_release_boundary,
-    core_release_status,
+    sync_github_skill_release_pins,
+    sync_readme_fields,
     find_repo_root,
     load_metadata,
     update_readme,
@@ -21,39 +22,11 @@ from update_readme import (
 
 
 ABOUT_DESCRIPTION_RE = re.compile(r'"description"\s*:\s*"([^"]*)"')
-GITHUB_HOMEPAGE_URL = "https://aaskills.tech/"
-RECOMMENDED_TOPICS = [
-    "antigravity",
-    "antigravity-skills",
-    "claude-code",
-    "claude-code-skills",
-    "cursor",
-    "cursor-skills",
-    "codex-cli",
-    "codex-skills",
-    "gemini-cli",
-    "gemini-skills",
-    "kiro",
-    "ai-agents",
-    "ai-agent-skills",
-    "agent-skills",
-    "agentic-skills",
-    "developer-tools",
-    "skill-library",
-    "ai-workflows",
-    "ai-coding",
-    "mcp",
-]
+GITHUB_ABOUT = json.loads((Path(__file__).resolve().parents[1] / "config/github-about.json").read_text(encoding="utf-8"))
+GITHUB_HOMEPAGE_URL = GITHUB_ABOUT["homepage"]
+RECOMMENDED_TOPICS = GITHUB_ABOUT["topics"]
 README_TAGLINE_RE = re.compile(
     r"^> \*\*(?:Local, agent-owned skill stacks for coding agents—from complete catalog access to a reproducible, reviewable plan\.|A complete local skill catalog for coding agents—from project inspection and agent-owned selection to a reproducible, reviewable plan\.|Local, deterministic skill-stack composition for coding agents—from an explicit project profile to a reviewable plan before any target change\.|AAS Core is the local, agent-first control plane for composing explainable, reproducible skill stacks from a catalog of \d[\d,]*\+ agentic skills\.|Installable GitHub library of \d[\d,]*\+ agentic skills for Claude Code, Cursor, Codex CLI, (?:Autohand Code, )?Gemini CLI, Antigravity, and other AI coding assistants\.)\*\*$",
-    re.MULTILINE,
-)
-README_TITLE_RE = re.compile(
-    r"^# (?:🌌 Agentic Awesome Skills: .*|AAS Core — Agentic Awesome Skills)$",
-    re.MULTILINE,
-)
-README_RELEASE_RE = re.compile(
-    rf"^\*\*Current release: V{VERSION_TOKEN_PATTERN}\.\*\* .*?$",
     re.MULTILINE,
 )
 README_BROAD_COVERAGE_RE = re.compile(
@@ -62,13 +35,6 @@ README_BROAD_COVERAGE_RE = re.compile(
 )
 README_NEW_HERE_RE = re.compile(
     r"^\*\*Agentic Awesome Skills\*\* \(Release [\d.]+\) is a large, installable skill library.*$",
-    re.MULTILINE,
-)
-README_INLINE_BROWSE_RE = re.compile(
-    r"\[📚 Browse \d[\d,]*\+ Skills\]\(#browse-\d+-skills\)"
-)
-README_TOC_BROWSE_RE = re.compile(
-    r"^- \[Browse \d[\d,]*\+ Skills\]\(#browse-\d+-skills\)$",
     re.MULTILINE,
 )
 README_AGENT_SELECTION_PARAGRAPH_RE = re.compile(
@@ -93,11 +59,7 @@ BUNDLES_FOOTER_RE = re.compile(
 
 
 def build_about_description(metadata: dict) -> str:
-    return (
-        "AAS Core is the local, agent-first control plane for complete catalog discovery, agent-owned selection, "
-        f"stack validation, and planning, backed by {metadata['total_skills_label']} agentic skills. "
-        "Includes CLI, local MCP, catalog, plugins, and Workbench."
-    )
+    return GITHUB_ABOUT["description"].format(total_skills_label=metadata["total_skills_label"])
 
 
 def build_about_topics() -> list[str]:
@@ -159,33 +121,12 @@ def count_documented_bundles(content: str) -> int:
 
 
 def sync_readme_copy(content: str, metadata: dict) -> str:
-    version = metadata["version"]
-    release_status = core_release_status(metadata)
     replacements = [
-        (
-            README_TITLE_RE,
-            "# AAS Core — Agentic Awesome Skills",
-        ),
         (
             README_TAGLINE_RE,
             (
                 "> **Local, agent-owned skill stacks for coding agents—from complete catalog access to a "
                 "reproducible, reviewable plan.**"
-            ),
-        ),
-        (
-            README_RELEASE_RE,
-            (
-                f"**Current release: V{version}.** AAS Core supports local catalog inspection, "
-                "agent-owned selection, stack validation, and plan preview. Apply and recovery remain "
-                "experimental. [Read the AAS Core preview guide]"
-                f"(https://github.com/sickn33/agentic-awesome-skills/blob/v{version}/docs/users/aas-core.md) "
-                "for setup and exact trust boundaries."
-                if re.search(r"^Agentic Awesome Skills is a library of \d[\d,]*\+", content, re.MULTILINE)
-                else (
-                    f"**Current release: V{version}.** {release_status}Apply and recovery remain experimental "
-                    "and outside the supported preview path."
-                )
             ),
         ),
         (
@@ -233,43 +174,12 @@ def sync_readme_copy(content: str, metadata: dict) -> str:
                 "reuse proven operating instructions instead of one-off prompts."
             ),
         ),
-        (
-            README_INLINE_BROWSE_RE,
-            f"[📚 Browse {metadata['total_skills_label']} Skills](#browse-{metadata['total_skills']}-skills)",
-        ),
-        (
-            README_TOC_BROWSE_RE,
-            f"- [Browse {metadata['total_skills_label']} Skills](#browse-{metadata['total_skills']}-skills)",
-        ),
     ]
 
     for pattern, replacement in replacements:
         content, _ = replace_if_present(content, pattern, replacement)
 
-    compact_readme = re.search(r"^Agentic Awesome Skills is a library of \d[\d,]*\+", content, re.MULTILINE)
-    if compact_readme:
-        content = re.sub(
-            r"(--package=agentic-awesome-skills@)" + VERSION_TOKEN_PATTERN,
-            rf"\g<1>{version}",
-            content,
-        )
-        content = re.sub(
-            r"(--release )" + VERSION_TOKEN_PATTERN,
-            rf"\g<1>{version}",
-            content,
-        )
-
-    core_guide_url = (
-        "https://github.com/sickn33/agentic-awesome-skills/"
-        f"blob/v{version}/docs/users/aas-core.md"
-    )
-    content = re.sub(
-        r"https://github\.com/sickn33/agentic-awesome-skills/blob/(?:main|v[^/]+)/docs/users/aas-core\.md",
-        core_guide_url,
-        content,
-    )
-
-    return content
+    return sync_readme_fields(content, metadata)
 
 
 def sync_getting_started(content: str, metadata: dict) -> str:
@@ -278,17 +188,80 @@ def sync_getting_started(content: str, metadata: dict) -> str:
         GETTING_STARTED_TITLE_RE,
         "# Getting Started with AAS Core",
     )
+    version = metadata["version"]
+    content = re.sub(
+        r"In release " + VERSION_TOKEN_PATTERN,
+        f"In release {version}",
+        content,
+    )
+    content = re.sub(
+        r"The " + VERSION_TOKEN_PATTERN + r" installer requires",
+        f"The {version} installer requires",
+        content,
+    )
+    content = re.sub(
+        r"(--branch |--tag )v" + VERSION_TOKEN_PATTERN,
+        rf"\g<1>v{version}",
+        content,
+    )
+    content = re.sub(
+        r"(aas-review-)v" + VERSION_TOKEN_PATTERN,
+        rf"\g<1>v{version}",
+        content,
+    )
+    content = sync_github_skill_release_pins(content, version)
+    content = re.sub(
+        r"^For this published release, the commit is `[0-9a-f]{40}`\. "
+        r"Inspect the selected trees before activation; use the direct installer for its destination and update checks\.$",
+        "Inspect the selected trees before activation. Confirm the Git tag in GitHub Releases; "
+        "use the direct installer for its destination and update checks.",
+        content,
+        flags=re.MULTILINE,
+    )
     return content
 
 
+def sync_codex_marketplace_version(content: str, metadata: dict) -> str:
+    return re.sub(
+        r"(^codex plugin marketplace add sickn33/agentic-awesome-skills --ref v)" + VERSION_TOKEN_PATTERN,
+        rf"\g<1>{metadata['version']}",
+        content,
+        flags=re.MULTILINE,
+    )
+
+
+def localized_install_guides():
+    contract = Path(__file__).resolve().parents[1] / "config" / "generated-files.json"
+    files = json.loads(contract.read_text(encoding="utf-8"))["mixedFiles"]
+    return [name for name in files if re.fullmatch(r"docs_zh-CN/(?:[\w-]+/)*[\w-]+\.md", name)]
+
+
+def sync_localized_install_pins(content: str, metadata: dict) -> str:
+    """Only update AAS installer commands, leaving historical prose and other repos alone."""
+    return re.sub(
+        r'(\$AAS_SOURCE/tools/bin/install\.js" --tag v|'
+        r'gh skill install sickn33/agentic-awesome-skills [^\n`]*?--pin v)' + VERSION_TOKEN_PATTERN,
+        rf"\g<1>{metadata['version']}",
+        content,
+    )
+
+
+def sync_agent_setup_version(content: str, metadata: dict) -> str:
+    content = sync_github_skill_release_pins(content, metadata["version"])
+    content = re.sub(
+        r"(--host [a-z-]+ --scope user --version )" + VERSION_TOKEN_PATTERN,
+        rf"\g<1>{metadata['version']}",
+        content,
+    )
+    return re.sub(
+        r"(These examples use release `v)" + VERSION_TOKEN_PATTERN + r"(`)",
+        rf"\g<1>{metadata['version']}\g<2>",
+        content,
+    )
+
+
 def sync_aas_core_guide(content: str, metadata: dict) -> str:
-    if metadata["core_included"]:
-        content = re.sub(
-            r"--package=agentic-awesome-skills@(?:X\.Y\.Z|[^\s\\]+)",
-            f"--package=agentic-awesome-skills@{metadata['version']}",
-            content,
-            count=1,
-        )
+    content = sync_agent_setup_version(content, metadata)
     return content.replace(
         "searchable, readable, selectable, and usable",
         "searchable, readable, and available for agent selection",
@@ -389,7 +362,7 @@ def update_text_file(path: Path, transform, metadata: dict, dry_run: bool) -> bo
     return True
 
 
-def sync_curated_docs(base_dir: str, metadata: dict, dry_run: bool) -> int:
+def sync_curated_docs(base_dir: str, metadata: dict, dry_run: bool, *, web_only: bool = False) -> int:
     root = Path(base_dir)
 
     regex_text_replacements = [
@@ -450,9 +423,18 @@ def sync_curated_docs(base_dir: str, metadata: dict, dry_run: bool) -> int:
     ]
 
     updated_files = 0
-    updated_files += int(update_text_file(root / "README.md", sync_readme_copy, metadata, dry_run))
+    if not web_only:
+        updated_files += int(update_text_file(root / "README.md", sync_readme_copy, metadata, dry_run))
+        for guide in localized_install_guides():
+            updated_files += int(update_text_file(root / guide, sync_localized_install_pins, metadata, dry_run))
+        updated_files += int(update_text_file(root / "docs" / "integrations" / "jetski-cortex.md", sync_jetski_cortex, metadata, dry_run))
     updated_files += int(update_text_file(root / "docs" / "users" / "getting-started.md", sync_getting_started, metadata, dry_run))
     updated_files += int(update_text_file(root / "docs" / "users" / "aas-core.md", sync_aas_core_guide, metadata, dry_run))
+    updated_files += int(update_text_file(root / "docs" / "users" / "plugins.md", sync_codex_marketplace_version, metadata, dry_run))
+    for agent_guide in ("codex-cli-skills.md", "claude-code-skills.md"):
+        updated_files += int(
+            update_text_file(root / "docs" / "users" / agent_guide, sync_agent_setup_version, metadata, dry_run)
+        )
     updated_files += int(update_text_file(root / "apps" / "web-app" / "index.html", sync_web_index_shell, metadata, dry_run))
     updated_files += int(update_text_file(root / "apps" / "web-app" / "public" / "llms.txt", sync_llms_text, metadata, dry_run))
     updated_files += int(
@@ -463,9 +445,10 @@ def sync_curated_docs(base_dir: str, metadata: dict, dry_run: bool) -> int:
             dry_run,
         )
     )
-    updated_files += int(update_text_file(root / "docs" / "integrations" / "jetski-cortex.md", sync_jetski_cortex, metadata, dry_run))
 
     for path, replacements in regex_text_replacements:
+        if web_only and path.parent != root / "docs" / "users":
+            continue
         updated_files += int(
             update_text_file(
                 path,
@@ -518,22 +501,34 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--dry-run", action="store_true", help="Preview updates without writing files.")
     parser.add_argument(
+        "--web-only",
+        action="store_true",
+        help="Refresh the web shell, reader and hosted guides from the current index in a disposable build.",
+    )
+    parser.add_argument(
         "--refresh-volatile",
         action="store_true",
-        help="Refresh live star count and updated_at when syncing README metadata.",
+        help="Refresh live stars, README badges and updated_at when syncing README metadata.",
     )
     parser.add_argument(
         "--apply-github-about",
         action="store_true",
         help="Apply the GitHub About description, homepage, and topics to the remote repository via gh CLI.",
     )
-    return parser.parse_args()
+    args = parser.parse_args()
+    if args.web_only and (args.apply_github_about or args.refresh_volatile):
+        parser.error("--web-only cannot refresh volatile data or change GitHub settings")
+    return args
 
 
 def main() -> int:
     args = parse_args()
     base_dir = find_repo_root(os.path.dirname(__file__))
     metadata = load_metadata(base_dir, refresh_volatile=args.refresh_volatile)
+    if args.web_only:
+        updated = sync_curated_docs(base_dir, metadata, args.dry_run, web_only=True)
+        print(f"Web catalog {metadata['total_skills_label']} · release {metadata['version']} · {updated} file(s) changed")
+        return 0
 
     print("Repository metadata")
     print(json.dumps(metadata, indent=2))
@@ -543,6 +538,10 @@ def main() -> int:
     )
     package_updated = update_package_description(base_dir, metadata, args.dry_run)
     docs_updated = sync_curated_docs(base_dir, metadata, args.dry_run)
+    if args.refresh_volatile:
+        from readme_badges import refresh_badges
+
+        refresh_badges(base_dir, dry_run=args.dry_run)
     if args.apply_github_about:
         sync_github_about(metadata, dry_run=args.dry_run)
     print_manual_github_about(readme_metadata)

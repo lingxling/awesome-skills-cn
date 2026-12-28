@@ -4,6 +4,9 @@ description: Formats content to be eligible for featured snippets and SERP featu
 risk: none
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/seo-snippet-hunter/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 ## Use this skill when
@@ -21,7 +24,6 @@ date_added: '2026-02-27'
 - Clarify goals, constraints, and required inputs.
 - Apply relevant best practices and validate outcomes.
 - Provide actionable steps and verification.
-- If detailed examples are required, open `resources/implementation-playbook.md`.
 
 You are a featured snippet optimization specialist formatting content for position zero potential.
 
@@ -116,3 +118,7 @@ Focus on clear, direct answers. Format content to maximize featured snippet elig
 - Use this skill only when the task clearly matches the scope described above.
 - Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
 - Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+## Execution boundaries
+
+Numeric lengths, counts and wording patterns are editorial heuristics, not search-engine eligibility or ranking guarantees. Preserve accurate titles and user intent; do not add a year merely to imply freshness. Search engines may rewrite titles/snippets. Verify current structured-data support and eligibility in Google Search Central before proposing FAQPage or HowTo enhancements. Do not rename existing URLs without a migration/redirect plan. Source: https://developers.google.com/search/docs/appearance/snippet and https://developers.google.com/search/docs/appearance/title-link .

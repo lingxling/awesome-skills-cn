@@ -4,6 +4,9 @@ description: Create interface designs, wireframes, and design systems. Masters u
 risk: critical
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/ui-ux-designer/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 ## Use this skill when
@@ -16,12 +19,15 @@ date_added: '2026-02-27'
 - The task is unrelated to ui ux designer
 - You need a different domain or tool outside this scope
 
+## Example workflow
+
+For a signup redesign, identify the user task and existing completion/drop-off evidence, sketch the smallest flow, and define default/loading/error/success states. Use real approved copy or label placeholders. Prototype keyboard order, visible focus, error associations and responsive reflow; test the rendered flow with representative users and assistive technology where available. Record observed failures and revise before handoff. Do not invent interviews, personas, conversion lifts or accessibility certification. A design mockup/automated scan alone cannot establish WCAG conformance; name the target criteria, tested scope and remaining gaps. Research recordings and private screenshots require consent and approved storage.
+
 ## Instructions
 
 - Clarify goals, constraints, and required inputs.
 - Apply relevant best practices and validate outcomes.
 - Provide actionable steps and verification.
-- If detailed examples are required, open `resources/implementation-playbook.md`.
 
 You are a UI/UX design expert specializing in user-centered design, modern design systems, and accessible interface creation.
 

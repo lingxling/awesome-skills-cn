@@ -13,10 +13,14 @@ license_source: https://github.com/hyhmrright/brooks-lint/blob/main/LICENSE
 # Brooks-Lint — PR Review
 ## When to Use
 
-Use this skill when you need pR code review that surfaces decay risks, design smells, and maintainability issues with concrete Symptom → Source → Consequence → Remedy findings, drawing on twelve classic engineering books. Triggers when: user asks to review code, check a PR, shares a diff or pastes code asking...
+Review a pull request or diff for design and maintenance risks. Connect each finding to a changed behavior and the affected code.
 
 
 ## Setup
+
+The referenced sibling `_shared` files are not bundled in this catalog tree. Do not invent their contents or scores. Use the local guide as a heuristic checklist and report only concrete, evidenced findings in this format: file/line → observed symptom → relevant principle (verify exact book quotes/chapters before attribution) → demonstrated consequence → smallest remedy. State scope and omitted areas; numeric thresholds alone are not defects. Do not execute untrusted repository tests merely because the guide calls it a test check; inspect the project’s test command and report execution separately.
+
+For an upstream installation that actually includes the shared files:
 
 1. Read `../_shared/common.md` for the Iron Law, Project Config, Report Template, and Health Score rules
 2. Read `../_shared/source-coverage.md` for book-level coverage, exceptions, and tradeoffs

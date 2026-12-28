@@ -4,6 +4,9 @@ description: "Automate Jira tasks via Rube MCP (Composio): issues, projects, spr
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: Apache-2.0
+license_source: "https://github.com/composiohq/awesome-claude-skills/blob/594368e801abaae38ced27706fb6d8387b08f98f/README.md"
+license_attribution: "Adapted for AAS from the Composio guide submitted by sohamganatra in PR #64. Matching publication: https://github.com/composiohq/awesome-claude-skills/blob/594368e801abaae38ced27706fb6d8387b08f98f/jira-automation/SKILL.md. See LICENSE."
 ---
 
 # Jira Automation via Rube MCP
@@ -18,12 +21,16 @@ Automate Jira operations through Composio's Jira toolkit via Rube MCP.
 
 ## Setup
 
-**Get Rube MCP**: Add `https://rube.app/mcp` as an MCP server in your client configuration. No API keys needed — just add the endpoint and it works.
+**Get Rube MCP**: Add `https://rube.app/mcp` as an MCP server in your client configuration. Verify actual MCP authentication and Jira site/account scopes; endpoint configuration alone does not establish access.
 
 1. Verify Rube MCP is available by confirming `RUBE_SEARCH_TOOLS` responds
 2. Call `RUBE_MANAGE_CONNECTIONS` with toolkit `jira`
 3. If connection is not ACTIVE, follow the returned auth link to complete Jira OAuth
 4. Confirm connection status shows ACTIVE before running any workflows
+
+## Target and notification scope
+
+Resolve exact site/project/issue and authorized payload before edits, role changes or comments. Comments/mentions may notify people and require user messaging authorization; reading an issue does not grant it. Preserve fields not requested and reconcile ambiguous writes before retrying.
 
 ## Core Workflows
 
@@ -185,7 +192,7 @@ Automate Jira operations through Composio's Jira toolkit via Rube MCP.
 | Project versions | JIRA_GET_PROJECT_VERSIONS | projectIdOrKey |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Jira connection in Rube MCP to find issues in a project and manage fields or transitions. Confirm the account and scope before making changes.
 
 ## Example
 

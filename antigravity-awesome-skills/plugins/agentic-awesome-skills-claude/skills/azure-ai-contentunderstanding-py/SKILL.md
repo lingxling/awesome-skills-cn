@@ -4,6 +4,9 @@ description: Azure AI Content Understanding SDK for Python. Use for multimodal c
 risk: critical
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE"
+license_attribution: "Adapted for AAS from microsoft/skills (.github/skills/azure-ai-contentunderstanding-py/SKILL.md)."
 ---
 
 # Azure AI Content Understanding SDK for Python
@@ -187,8 +190,10 @@ poller = client.begin_analyze(
 result = poller.result()
 
 # Access extracted fields
-print(result.fields["vendor_name"])
-print(result.fields["invoice_total"])
+for content in result.contents or []:
+    fields = content.fields or {}
+    print(fields.get("vendor_name"))
+    print(fields.get("invoice_total"))
 ```
 
 ## Analyzer Management
@@ -273,9 +278,11 @@ from azure.ai.contentunderstanding.models import (
 7. **Use URL sources** when possible to avoid upload overhead
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Python guide to configure analyzers and inspect fields extracted from documents or media.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.
 - Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
 - Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+SDK/service versions differ: verify analyzer schemas and result fields against the pinned package; guard empty `contents` before indexing and missing extracted fields before use. These are fragments, not a full analyzer lifecycle. Close async clients and credentials with context managers, bound polling and report failures. Documents/audio/video leave the local environment; authorize sensitive transfer, redact extracted fields and validate outputs before financial/legal decisions. See [official SDK guide](https://learn.microsoft.com/en-us/python/api/overview/azure/ai-contentunderstanding-readme?view=azure-python-preview).

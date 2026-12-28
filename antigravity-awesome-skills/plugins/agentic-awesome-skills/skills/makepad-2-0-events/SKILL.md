@@ -1,26 +1,28 @@
 ---
 name: makepad-2-0-events
-description: Makepad 2.0 guidance for events; use when building or debugging Makepad UI code.
+description: "Trace Makepad 2.0 widget actions, event routing and handlers when input does not reach the expected component."
 source_repo: zhanghandong/makepad-skills
 source_type: community
 source: community
 date_added: '2026-09-21'
 risk: unknown
+license: MIT
+license_source: "https://github.com/zhanghandong/makepad-skills/blob/6e16c8d5beefcb410d57e83a799014beb2957977/README.md"
+license_attribution: "Adapted from zhanghandong/makepad-skills (skills/makepad-2.0-events/SKILL.md). License declared in the upstream README."
 ---
-
 ## Limitations
-
-- Verify against current Makepad 2.0 docs; upstream APIs change frequently.
+- Pin the Makepad Git revision from Cargo.lock and use that revision’s source/examples for every macro, event and widget method. “2.0” alone is not an API compatibility guarantee; these imported snippets span a changing development branch.
 - Do not run bundled scripts without explicit user approval.
-
 ## When to Use
-- Use when this upstream workflow matches the user's stated goal.
-- Use when the task requires the procedures documented in this skill.
+- Use when building or debugging Makepad UI event routing, widget actions, timer-driven updates, or Rust/Splash communication.
+- First identify whether the target uses script_mod/Splash or older live_design APIs; use matching examples.
 
 # Makepad 2.0 Event & Action System
 
-## Overview
+## Example and verification
+For “debounce this search field”, identify the pinned event API, preserve pending input, cancel superseded timers, tag responses to prevent stale updates, and test typing, empty input, cancellation, focus changes and teardown. Repeated Enter/click events must not duplicate a mutation; UI validation is separate from server authorization. Do not log sensitive input or response bodies.
 
+## Overview
 Makepad 2.0 uses a **two-layer event system**:
 
 1. **Splash Layer** -- Inline event handlers written directly in `script_mod!` Splash code
@@ -222,7 +224,7 @@ pub trait MatchEvent {
 
 ### Standard App boilerplate (required)
 
-Every Makepad 2.0 app needs this Rust structure:
+This is an illustrative script-era app structure. Confirm bootstrap and event dispatch against the pinned example; it is not required boilerplate for every Makepad generation:
 
 ```rust
 use makepad_widgets::*;

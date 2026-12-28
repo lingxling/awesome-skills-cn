@@ -4,6 +4,9 @@ description: "Build content moderation applications using the Azure AI Content S
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE"
+license_attribution: "Adapted for AAS from microsoft/skills (.github/skills/azure-ai-contentsafety-java/SKILL.md)."
 ---
 
 # Azure AI Content Safety SDK for Java
@@ -284,9 +287,11 @@ CONTENT_SAFETY_KEY=<your-api-key>
 - "harmful content filter"
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Java guide to classify supplied text or images with a Content Safety resource.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.
 - Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
 - Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+Model scores are probabilistic signals, not a guarantee that content is safe. Missing/malformed analyses or service errors are unassessed, not severity zero; choose a documented fail-closed/escalation policy for the application. Authorize transfer of sensitive text/images, minimize retention and bound batch concurrency. Blocklist changes affect live moderation and require the intended resource/list scope.

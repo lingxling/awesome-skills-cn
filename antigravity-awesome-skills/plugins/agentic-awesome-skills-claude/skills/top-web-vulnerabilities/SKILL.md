@@ -1,10 +1,13 @@
 ---
 name: top-web-vulnerabilities
-description: "Provide a comprehensive, structured reference for the 100 most critical web application vulnerabilities organized by category. This skill enables systematic vulnerability identification, impact assessment, and remediation guidance across the full spectrum of web security threats."
+description: "Provide an illustrative, overlapping reference for common web application vulnerability patterns organized by category. This skill enables systematic vulnerability identification, impact assessment, and remediation guidance across the full spectrum of web security threats."
 risk: offensive
 source: community
 author: zebbern
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/zebbern/claude-code-guide/blob/6973429eb503a412a54314c11722671659facdb4/LICENSE"
+license_attribution: "Adapted for AAS from zebbern/claude-code-guide (skills/top-web-vulnerabilities/SKILL.md)."
 ---
 
 > **⚠️ AUTHORIZED USE ONLY**

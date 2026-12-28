@@ -4,6 +4,9 @@ description: "Production patterns for Linkerd service mesh - the lightweight, se
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/linkerd-patterns/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 # Linkerd Patterns
@@ -20,7 +23,6 @@ Production patterns for Linkerd service mesh - the lightweight, security-first s
 - Clarify goals, constraints, and required inputs.
 - Apply relevant best practices and validate outcomes.
 - Provide actionable steps and verification.
-- If detailed examples are required, open `resources/implementation-playbook.md`.
 
 ## Use this skill when
 
@@ -39,7 +41,7 @@ Production patterns for Linkerd service mesh - the lightweight, security-first s
 ┌─────────────────────────────────────────────┐
 │                Control Plane                 │
 │  ┌─────────┐ ┌──────────┐ ┌──────────────┐ │
-│  │ destiny │ │ identity │ │ proxy-inject │ │
+│  │ destination │ │ identity │ │ proxy-inject │ │
 │  └─────────┘ └──────────┘ └──────────────┘ │
 └─────────────────────────────────────────────┘
                       │
@@ -63,6 +65,10 @@ Production patterns for Linkerd service mesh - the lightweight, security-first s
 | **TrafficSplit** | Canary deployments, A/B testing |
 | **Server** | Define server-side policies |
 | **ServerAuthorization** | Access control policies |
+
+## Version and deployment boundaries
+
+Examples mix version-specific APIs and partial manifests. Check the installed Linkerd/Kubernetes CRDs and supported Gateway API/SMI versions before rendering or applying; the Deployment fragment omits required selectors/containers. mTLS protects eligible meshed traffic, not all traffic automatically; verify injection, identities and explicit authorization. The broad unauthenticated CIDR example requires an intentional approved exception. Pin/review installer and image versions, preview rendered changes against the exact context/namespace, and preserve rollout/rollback access. Tap/log output may disclose sensitive traffic.
 
 ## Templates
 
@@ -234,14 +240,14 @@ spec:
   parentRefs:
     - name: my-service
       kind: Service
-      group: core
+      group: ""
       port: 8080
   rules:
     - matches:
         - path:
             type: PathPrefix
             value: /api/v2
-        - headers:
+          headers:
             - name: x-api-version
               value: v2
       backendRefs:

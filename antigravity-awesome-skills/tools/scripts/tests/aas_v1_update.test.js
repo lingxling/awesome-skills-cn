@@ -6,7 +6,7 @@ const fs = require("node:fs");
 const fsp = require("node:fs/promises");
 const os = require("node:os");
 const path = require("node:path");
-const { execFileSync } = require("node:child_process");
+const { packCandidateTarball, readCandidateTarball } = require("./run-test-suite");
 const { after, before, test } = require("node:test");
 const { canonicalJson, sha256 } = require("../../lib/aas-v1/canonical-json");
 const {
@@ -53,15 +53,10 @@ async function makeAlternateBundledCatalog(sourceRoot, destinationRoot) {
 
 before(async () => {
   fixtureRoot = await fsp.mkdtemp(path.join(os.tmpdir(), "aas-v1-update-test-"));
-  const packDirectory = path.join(fixtureRoot, "pack");
-  await fsp.mkdir(packDirectory, { mode: 0o700 });
-  execFileSync("npm", ["pack", "--ignore-scripts", "--pack-destination", packDirectory, "--silent"], {
-    cwd: ROOT,
-    env: { ...process.env, npm_config_cache: path.join(fixtureRoot, "npm-cache") },
-    stdio: "ignore",
-  });
-  const archivePath = path.join(packDirectory, `${packageMetadata.name}-${packageMetadata.version}.tgz`);
-  archiveBytes = await fsp.readFile(archivePath);
+  const candidate = process.env.AAS_TEST_CANDIDATE_TARBALL
+    ? { archivePath: process.env.AAS_TEST_CANDIDATE_TARBALL, digest: process.env.AAS_TEST_CANDIDATE_TARBALL_SHA256 }
+    : packCandidateTarball(ROOT, fixtureRoot);
+  archiveBytes = readCandidateTarball(candidate.archivePath, candidate.digest);
   archiveIntegrity = npmIntegrity(archiveBytes);
 });
 
@@ -86,7 +81,10 @@ test("an SRI failure leaves the cache absent", async (t) => {
   const wrongIntegrity = `sha512-${Buffer.alloc(64, 0).toString("base64")}`;
   const fetcher = async (url) => {
     if (url === `${REGISTRY_ORIGIN}/${packageMetadata.name}/${packageMetadata.version}`) {
-      return Buffer.from(JSON.stringify({ dist: { integrity: wrongIntegrity, tarball: TARBALL_URL } }));
+      return Buffer.from(JSON.stringify({
+        name: packageMetadata.name, version: packageMetadata.version,
+        dist: { integrity: wrongIntegrity, tarball: TARBALL_URL },
+      }));
     }
     if (url === TARBALL_URL) return archiveBytes;
     throw new Error(`unexpected mocked registry URL: ${url}`);
@@ -108,6 +106,8 @@ test("the mocked npm registry promotes, verifies, resolves, and reuses the real 
     calls.push({ url, maximumBytes });
     if (url === `${REGISTRY_ORIGIN}/${packageMetadata.name}/${packageMetadata.version}`) {
       return Buffer.from(JSON.stringify({
+        name: packageMetadata.name,
+        version: packageMetadata.version,
         dist: {
           integrity: archiveIntegrity,
           tarball: TARBALL_URL,
@@ -129,7 +129,7 @@ test("the mocked npm registry promotes, verifies, resolves, and reuses the real 
   assert.equal(result.provenance.attestationsPresent, true);
   assert.deepEqual(calls, [
     { url: `${REGISTRY_ORIGIN}/${packageMetadata.name}/${packageMetadata.version}`, maximumBytes: 2 * 1024 * 1024 },
-    { url: TARBALL_URL, maximumBytes: 64 * 1024 * 1024 },
+    { url: TARBALL_URL, maximumBytes: 80 * 1024 * 1024 },
   ]);
 
   const status = await catalogStatus({

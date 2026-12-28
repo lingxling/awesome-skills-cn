@@ -22,7 +22,7 @@ description: 使用 Hugging Face Transformers 在 Hugging Face Jobs 云 GPU 上�
 ## 相关技能
 
 - **`hugging-face-jobs`** — 通用 HF Jobs 基础设施：令牌认证、硬件类型、超时管理、成本估算、密钥、环境变量、计划作业和结果持久性。**有关任何非训练特定的 Jobs 问题**（例如，"密钥如何工作？"、"有哪些硬件可用？"、"如何传递令牌？"），请参考 Jobs 技能。
-- **`hugging-face-model-trainer`** — 基于 TRL 的语言模型训练（SFT、DPO、GRPO）。使用该技能进行文本/语言模型微调。
+- **`trl-training`** — 基于 TRL 的语言模型训练（SFT、DPO、GRPO）。使用该技能进行文本/语言模型微调。
 
 ## 本地脚本执行
 
@@ -37,7 +37,7 @@ uv run scripts/estimate_cost.py --help
 在开始任何训练作业之前，验证：
 
 ### 账户和认证
-- 具有 [Pro](https://hf.co/pro)、[Team](https://hf.co/enterprise) 或 [Enterprise](https://hf.co/enterprise) 计划的 Hugging Face 账户（Jobs 需要付费计划）
+- Hugging Face 账户的可用额度必须大于零。[PRO](https://hf.co/pro)、[Team](https://hf.co/enterprise) 和 [Enterprise](https://hf.co/enterprise) 每月附带的计算额度也计入余额。
 - 已认证登录：使用 `hf_whoami()`（工具）或 `hf auth whoami`（终端）检查
 - 令牌具有 **写入** 权限
 - **必须在作业密钥中传递令牌** — 有关语法（MCP 工具 vs Python API），请参见下面的指令 #3
@@ -80,12 +80,11 @@ uv run scripts/estimate_cost.py --help
 
 ### 运行检查器
 
-**选项 1：通过 HF Jobs（推荐 — 避免本地 SSL/依赖问题）：**
-```python
-hf_jobs("uv", {
-    "script": "path/to/dataset_inspector.py",
-    "script_args": ["--dataset", "username/dataset-name", "--split", "train"]
-})
+在技能目录下运行以下命令。
+
+**选项 1：使用 HF Jobs CLI（推荐，可避免本地 SSL 和依赖问题）**
+```bash
+hf jobs uv run -- scripts/dataset_inspector.py --dataset username/dataset-name --split train
 ```
 
 **选项 2：本地：**
@@ -93,7 +92,7 @@ hf_jobs("uv", {
 uv run scripts/dataset_inspector.py --dataset username/dataset-name --split train
 ```
 
-**选项 3：通过 `HfApi().run_uv_job()`（如果 hf_jobs MCP 不可用）：**
+**选项 3：通过 `HfApi().run_uv_job()`：**
 ```python
 from huggingface_hub import HfApi
 api = HfApi()

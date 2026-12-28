@@ -5,6 +5,9 @@ category: granular-workflow-bundle
 risk: safe
 source: personal
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/6dd1307be6462397eff16f34aeff282eac93cbc3/LICENSE"
+license_attribution: "Original guide by munir-abbasi, included in PR #121. Retain the MIT notice in LICENSE. Later AAS additions and referenced material have separate terms."
 ---
 
 # API Documentation Workflow
@@ -21,6 +24,12 @@ Use this workflow when:
 - Writing developer guides
 - Adding code examples
 - Setting up API portals
+
+## Scope and execution
+
+Choose the phases that match the user’s task; this document is an index, not an instruction to run every listed skill. Read a selected skill before using it. Respect repository and user constraints. Cloud calls, host configuration, publishing, destructive operations and spending require the applicable authorization; a workflow checklist does not grant it.
+
+Base the contract on the actual implementation/specification and keep secrets out of examples. “Try it” can send real requests: use explicit sandbox endpoints and test credentials. Preview documentation locally before publishing; deployment is a separate authorized action.
 
 ## Workflow Phases
 
@@ -159,7 +168,7 @@ Use @api-documenter to set up automated doc generation
 ## Related Workflow Bundles
 
 - `documentation` - Documentation
-- `api-development` - API development
+- `api-design-principles` - API contract design
 - `development` - Development
 
 ## Limitations

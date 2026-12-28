@@ -4,6 +4,9 @@ description: Apple HIG guidance for navigation-related components including sear
 risk: safe
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/raintree-technology/hig-doctor/blob/16fcffa2e8c1c41346a004fae0f7765c96bb7be1/LICENSE"
+license_attribution: "Adapted for AAS from raintree-technology/hig-doctor (.agents/skills/hig-components-search/SKILL.md). Apple HIG reference material is excluded from MIT. See LICENSE."
 ---
 
 # Apple HIG: Navigation Components
@@ -12,17 +15,17 @@ Check for `.claude/apple-design-context.md` before asking questions. Use existin
 
 ## Key Principles
 
-1. **Search: discoverable with instant feedback.** Place search fields where users expect them (top of list, toolbar/navigation bar). Show results as the user types.
+1. **Search: discoverable with instant feedback.** Choose placement per platform and context, including bottom search/tab affordances on iOS. Show results as the user types when feasible, with debounce/cancellation for remote searches.
 
 2. **Page controls: position in a flat page sequence.** For discrete, equally weighted pages (onboarding, photo gallery). Show current page and total count.
 
 3. **Path controls: file hierarchy navigation.** macOS path controls display location within a directory structure and allow jumping to any ancestor.
 
-4. **Search scopes narrow large result sets.** Provide scope buttons so users can filter without complex queries.
+4. **Search scopes narrow large result sets.** Consider scope controls when categories are clear; default to a broad scope and avoid unnecessary controls.
 
 5. **Clear empty states for search.** Helpful message suggesting corrections or alternatives, not a blank screen.
 
-6. **Page controls are not for hierarchical navigation.** Flat, linear sequences only. Use navigation controllers, tab bars, or sidebars for hierarchy.
+6. **Page controls are not for hierarchical navigation.** Flat, linear sequences only. Use a navigation stack, sidebar or split view for hierarchy; tab bars also represent peer destinations.
 
 7. **Keep path controls concise.** Show meaningful segments only. Users can click any segment to navigate directly.
 
@@ -62,7 +65,7 @@ Check for `.claude/apple-design-context.md` before asking questions. Use existin
 *Built by [Raintree Technology](https://raintree.technology) · [More developer tools](https://raintree.technology)*
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use to design search entry, filtering and result discovery in an Apple app.
 
 ## Example
 

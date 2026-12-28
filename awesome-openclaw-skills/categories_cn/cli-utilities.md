@@ -1,8 +1,8 @@
 # CLI 工具
 
-[← 返回主列表](../README.md#table-of-contents)
+[← 返回主列表](../README_CN.md#目录)
 
-**179 个技能**
+**170 个技能**
 
 - [13-day-sprint-method](https://clawskills.sh/skills/galizki-13-day-sprint-method) - 基于玛雅日历的生产力系统，包含 13 个自然音调，用于项目管理和个人发展。
 - [a-share-short-decision](https://clawskills.sh/skills/kenera-a-share-short-decision) - A 股短期交易决策技能，适用于 1-5 天的时间范围。

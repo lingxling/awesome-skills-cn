@@ -4,6 +4,9 @@ description: "Extract text, tables, and structured data from documents using pre
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE"
+license_attribution: "Adapted for AAS from microsoft/skills (.github/skills/azure-ai-document-intelligence-ts/SKILL.md)."
 ---
 
 # Azure Document Intelligence REST SDK for TypeScript
@@ -11,6 +14,8 @@ date_added: "2026-02-27"
 Extract text, tables, and structured data from documents using prebuilt and custom models.
 
 ## Installation
+
+Pin compatible REST SDK/API versions and confirm model availability in the target region. Document uploads and URL analysis disclose content to Azure and can incur charges: use only authorized documents, short-lived scoped SAS and approved retention settings. Never log extracted IDs, medical/bank data or SAS URLs. Confidence scores are not calibrated guarantees; validate material totals/dates against the original document and route uncertain results for review. Bound polling with a deadline/abort signal and inspect terminal operation status; casting a response type does not prove success.
 
 ```bash
 npm install @azure-rest/ai-document-intelligence @azure/identity
@@ -152,6 +157,7 @@ const initialResponse = await client
     body: { urlSource: receiptUrl }
   });
 
+if (isUnexpected(initialResponse)) throw initialResponse.body.error;
 const poller = getLongRunningPoller(client, initialResponse);
 const result = (await poller.pollUntilDone()).body as AnalyzeOperationOutput;
 
@@ -325,7 +331,7 @@ import DocumentIntelligence, {
 6. **Prefer neural mode** - For custom models, neural handles more variation than template
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the TypeScript guide to extract text, tables or named fields from documents with Document Intelligence.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

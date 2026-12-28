@@ -3,7 +3,7 @@ name: fp-pragmatic
 description: A practical, jargon-free guide to functional programming - the 80/20 approach that gets results without the academic overhead
 risk: critical
 source: community
-date_added: "2026-09-04"
+date_added: "2026-01-30"
 version: 1.0.0
 author: kadu
 tags:
@@ -13,6 +13,9 @@ tags:
   - pragmatic
   - beginner-friendly
   - best-practices
+license: MIT
+license_source: "https://github.com/whatiskadudoing/fp-ts-skills/blob/b1c9eb70fc48aec470a98b3436d5fda4b338df3c/README.md"
+license_attribution: "Adapted from whatiskadudoing/fp-ts-skills (skills/fp-pragmatic/SKILL.md). License declared in the upstream README."
 ---
 
 # Pragmatic Functional Programming
@@ -69,7 +72,7 @@ const result = pipe(
 ### Performance-Critical Code
 
 ```typescript
-// For hot paths, imperative is faster (no intermediate arrays)
+// Benchmark hot paths on the actual runtime; no universal speed claim
 function sumLarge(numbers: number[]): number {
   let sum = 0
   for (let i = 0; i < numbers.length; i++) {
@@ -78,7 +81,7 @@ function sumLarge(numbers: number[]): number {
   return sum
 }
 
-// fp-ts creates intermediate structures
+// A.reduce does not create an intermediate array per item
 const sum = pipe(numbers, A.reduce(0, (acc, n) => acc + n))
 ```
 
@@ -90,7 +93,7 @@ If you're the only one who can read the code, it's not good code.
 // If your team knows this pattern
 async function getUser(id: string): Promise<User | null> {
   try {
-    const response = await fetch(`/api/users/${id}`)
+    const response = await fetch(`/api/users/${encodeURIComponent(id)}`)
     if (!response.ok) return null
     return await response.json()
   } catch {
@@ -101,7 +104,7 @@ async function getUser(id: string): Promise<User | null> {
 // Don't force this on them
 const getUser = (id: string): TE.TaskEither<Error, User> =>
   pipe(
-    TE.tryCatch(() => fetch(`/api/users/${id}`), E.toError),
+    TE.tryCatch(() => fetch(`/api/users/${encodeURIComponent(id)}`), E.toError),
     TE.flatMap(r => r.ok ? TE.right(r) : TE.left(new Error('Not found'))),
     TE.flatMap(r => TE.tryCatch(() => r.json(), E.toError))
   )

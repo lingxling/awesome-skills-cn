@@ -2,7 +2,7 @@
 name: ai-red-teaming
 description: 为越狱抵抗能力、数据泄露风险、有害输出控制和 Agent 工具滥用防护能力，开展结构化的 AI 红队演练。
 category: security
-risk: safe
+risk: offensive
 source: https://github.com/BagelHole/DevOps-Security-Agent-Skills
 source_repo: BagelHole/DevOps-Security-Agent-Skills
 source_type: community

@@ -4,6 +4,9 @@ description: Orchestrates design workflows by routing work through brainstorming
 risk: none
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/ae3d038711182b5f81b7f6b1588be38a6aa6b12e/LICENSE"
+license_attribution: "Guide submitted by munir-abbasi in PR #28. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # Design Orchestration (Meta-Skill)
@@ -91,9 +94,9 @@ Use factors such as:
   → Recommend `multi-agent-brainstorming`
 
 - **High risk**  
-  → REQUIRE `multi-agent-brainstorming`
+  → Require a substantive review; use multi-agent-brainstorming only with explicit delegation authorization, otherwise perform a documented single-agent review
 
-Skipping escalation when required is prohibited.
+Do not silently skip a required substantive review. Review depth is not permission to spawn agents or override the user’s workflow.
 
 ---
 
@@ -166,7 +169,7 @@ Bad systems fail in production.
 This meta-skill exists to enforce the former.
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when a material feature/system decision needs a design, risk assessment and implementation-readiness review. Respect already approved designs and project-required workflows; routine bounded fixes do not need invented artifacts or mandatory brainstorming.
 
 ## Example
 
@@ -175,6 +178,6 @@ This skill is applicable to execute the workflow or actions described in the ove
 > Review this interface with @design-orchestration, identify the highest-impact design problems, and propose an implementation-ready improvement.
 
 ## Limitations
-- Use this skill only when the task clearly matches the scope described above.
+- A routing skill cannot grant execution, publishing, spending or delegation permissions. Interpret Understanding Lock/Decision Log as actual project artifacts or concise evidence, not missing tools to invent or a reason to repeatedly stop authorized work.
 - Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
 - Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.

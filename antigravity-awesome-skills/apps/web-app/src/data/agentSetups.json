@@ -1,0 +1,22 @@
+{
+  "Codex": {
+    "prompt": "Help me install and configure Agentic Awesome Skills (AAS) for Codex on this device. Read the official setup instructions at https://aaskills.tech/docs/codex-cli-skills/. Inspect my OS and existing configuration first, preserve unrelated settings and avoid duplicate installations. Explain the proposed changes and ask me to approve them before installing or changing configuration. Then follow the supported installation steps and verify that AAS works in my agent. Do not install the entire skill catalog unless I explicitly choose it.",
+    "guide": "https://aaskills.tech/docs/codex-cli-skills/"
+  },
+  "Claude Code": {
+    "prompt": "Help me install and configure Agentic Awesome Skills (AAS) for Claude Code on this device. Read the official setup instructions at https://aaskills.tech/docs/claude-code-skills/. Inspect my OS and existing configuration first, preserve unrelated settings and avoid duplicate installations. Explain the proposed changes and ask me to approve them before installing or changing configuration. Then follow the supported installation steps and verify that AAS works in my agent. Do not install the entire skill catalog unless I explicitly choose it.",
+    "guide": "https://aaskills.tech/docs/claude-code-skills/"
+  },
+  "Cursor": {
+    "prompt": "Help me install and configure Agentic Awesome Skills (AAS) for Cursor on this device. Read the official setup instructions at https://aaskills.tech/docs/cursor-skills/. Inspect my OS and existing configuration first, preserve unrelated settings and avoid duplicate installations. Explain the proposed changes and ask me to approve them before installing or changing configuration. Then follow the supported installation steps and verify that AAS works in my agent. Do not install the entire skill catalog unless I explicitly choose it.",
+    "guide": "https://aaskills.tech/docs/cursor-skills/"
+  },
+  "Antigravity": {
+    "prompt": "Help me install and configure Agentic Awesome Skills (AAS) for Antigravity on this device. Read the official setup instructions at https://github.com/sickn33/agentic-awesome-skills#choose-your-tool. Inspect my OS and existing configuration first, preserve unrelated settings and avoid duplicate installations. Explain the proposed changes and ask me to approve them before installing or changing configuration. Then follow the supported installation steps and verify that AAS works in my agent. Do not install the entire skill catalog unless I explicitly choose it.",
+    "guide": "https://github.com/sickn33/agentic-awesome-skills#choose-your-tool"
+  },
+  "T3 Code": {
+    "prompt": "Help me install and configure Agentic Awesome Skills (AAS) for T3 Code on this device. Read the official setup instructions at https://github.com/sickn33/agentic-awesome-skills#choose-your-tool. Inspect my OS and existing configuration first, preserve unrelated settings and avoid duplicate installations. Explain the proposed changes and ask me to approve them before installing or changing configuration. Then follow the supported installation steps and verify that AAS works in my agent. Do not install the entire skill catalog unless I explicitly choose it. Identify the actual coding agent used by this T3 Code session and configure AAS for that agent; do not invent a T3-specific installer flag.",
+    "guide": "https://github.com/sickn33/agentic-awesome-skills#choose-your-tool"
+  }
+}

@@ -4,6 +4,9 @@ description: "Expert patterns for Kotlin Coroutines and Flow, covering structure
 risk: safe
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/5c85082b3f747a2eaf4767b3cc9ae523e6718c02/LICENSE"
+license_attribution: "Guide submitted by nikolasdehor in PR #119. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # Kotlin Coroutines Expert
@@ -29,7 +32,7 @@ Always launch coroutines within a defined `CoroutineScope`. Use `coroutineScope`
 suspend fun loadDashboardData(): DashboardData = coroutineScope {
     val userDeferred = async { userRepo.getUser() }
     val settingsDeferred = async { settingsRepo.getSettings() }
-    
+
     DashboardData(
         user = userDeferred.await(),
         settings = settingsDeferred.await()
@@ -76,12 +79,13 @@ val uiState: StateFlow<UiState> = _uiState.asStateFlow()
 
 ```kotlin
 suspend fun fetchDataWithErrorHandling() = supervisorScope {
-    val task1 = async { 
-        try { api.fetchA() } catch (e: Exception) { null } 
+    val task1 = async {
+        try { api.fetchA() } catch (e: CancellationException) { throw e } catch (e: IOException) { null }
     }
     val task2 = async { api.fetchB() }
-    
-    // If task2 fails, task1 is NOT cancelled because of supervisorScope
+
+    // A child failure does not directly cancel its siblings.
+    // But an uncaught exception from await escapes the supervisor block and cancels it.
     val result1 = task1.await()
     val result2 = task2.await() // May throw
 }
@@ -104,3 +108,5 @@ suspend fun fetchDataWithErrorHandling() = supervisorScope {
 - Use this skill only when the task clearly matches the scope described above.
 - Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
 - Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+Examples are fragments: supply imports, repository interfaces, Android lifecycle dependencies and the installed coroutines version. Handle each awaited failure deliberately and rethrow cancellation. `SharedFlow` replay/buffer choices determine delivery while no collector is active; it is not a guaranteed event queue. `StateFlow` conflates state changes. Test cancellation and slow/absent collectors, not only happy paths. [Official exception behavior](https://kotlinlang.org/docs/exception-handling.html).

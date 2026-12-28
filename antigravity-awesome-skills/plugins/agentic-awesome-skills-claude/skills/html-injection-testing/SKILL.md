@@ -5,6 +5,9 @@ risk: offensive
 source: community
 author: zebbern
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/zebbern/claude-code-guide/blob/2e18e72e9c159c8df2ae3846e271618d5e7db9c8/LICENSE"
+license_attribution: "Adapted for AAS from zebbern/claude-code-guide (skills/html-injection-testing/SKILL.md)."
 ---
 
 > **⚠️ AUTHORIZED USE ONLY**
@@ -46,7 +49,7 @@ Read [the detailed guide](references/detailed-guide.md) before executing this sk
 ## Constraints and Limitations
 
 ### Attack Limitations
-- Modern browsers may sanitize some injections
+- Browsers generally parse supplied markup; sanitization is the application’s responsibility
 - CSP can prevent inline styles and scripts
 - WAFs may block common payloads
 - Some applications escape output properly
@@ -58,7 +61,7 @@ Read [the detailed guide](references/detailed-guide.md) before executing this sk
 - Check for stored vs reflected
 
 ### Severity Assessment
-- Lower severity than XSS (no script execution)
+- Severity depends on actual context and impact; HTML-only injection is distinct from demonstrated script execution
 - Higher impact when combined with phishing
 - Consider defacement/reputation damage
 - Evaluate credential theft potential

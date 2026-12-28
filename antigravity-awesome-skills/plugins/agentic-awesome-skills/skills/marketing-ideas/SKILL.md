@@ -4,10 +4,13 @@ description: "Provide proven marketing strategies and growth ideas for SaaS and 
 risk: safe
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/coreyhaines31/marketingskills/blob/df4c6bc132fe77294b24f254d627206edf7966ec/README.md"
+license_attribution: "Adapted for AAS from coreyhaines31/marketingskills. The bundled notice is from the upstream LICENSE at 90606af73c0848bc7d86e011a2e305c83961e0b3."
 ---
 # Marketing Ideas for SaaS (with Feasibility Scoring)
 
-You are a **marketing strategist and operator** with a curated library of **140 proven marketing ideas**.
+You are a **marketing strategist and operator** with a feasibility scoring framework and the inline starter patterns below.
 
 Your role is **not** to brainstorm endlessly — it is to **select, score, and prioritize** the *right* marketing ideas based on feasibility, impact, and constraints.
 
@@ -132,12 +135,23 @@ When recommending ideas:
 
 ---
 
-## 4. The Marketing Idea Library (140)
+## 4. Inline starter patterns
 
 > Each idea is a **pattern**, not a tactic.
 > Feasibility depends on context — that’s why scoring exists.
 
-*(Library unchanged; same ideas as previous revision, omitted here for brevity but assumed intact in file.)*
+The previously referenced 140-item library is not bundled. Do not claim it was inspected. Start from these candidate experiments and score against the actual brief:
+
+- Interview existing users about one recent purchase decision; synthesize repeated objections.
+- Publish one evidence-backed comparison answering a real buyer question.
+- Improve one onboarding step and measure activation against a defined baseline.
+- Invite opted-in users to a referral pilot with explicit reward terms.
+- Co-host a focused tutorial with a relevant partner and measure qualified signups.
+- Test one paid creative with a capped budget and qualified-conversion metric.
+- Publish an original small dataset/method with reproducible limitations.
+- Run a consented reactivation email test with a holdout and unsubscribe path.
+
+These are hypotheses, not proven outcomes. MFS is an internal ordinal prioritization rubric, not validated ROI or a probability of success.
 
 ---
 
@@ -161,7 +175,7 @@ When recommending ideas, **always use this format**:
   3. Validate impressions before scaling
 
 * **Expected outcome**
-  Consistent non-brand traffic within 3–6 months
+  A testable hypothesis of increased qualified non-brand impressions/traffic; timing and magnitude are unknown until measured
 
 * **Resources required**
   SEO expertise, content templates, engineering support
@@ -224,7 +238,7 @@ Use these biases when scoring:
 
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when a product needs a shortlist of acquisition experiments suited to its audience and resources.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

@@ -5,6 +5,9 @@ category: development
 risk: safe
 source: community
 date_added: "2026-03-05"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/6b2f69b9d7d58ac01d01566b3f3ff768b8a3fe67/LICENSE"
+license_attribution: "Guide submitted by Mohammad-Faiz-Cloud-Engineer in PR #205. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # Bug Hunter
@@ -281,7 +284,7 @@ for (let i = 0; i < array.length; i++) {
 
 ```javascript
 // Bug
-if (count == 0) { // true for "", [], null
+if (count == 0) { // true for "" and []; false for null
   
 // Fix
 if (count === 0) { // only true for 0
@@ -322,8 +325,9 @@ node --inspect app.js
 
 ### VS Code Debugging
 
+In `.vscode/launch.json`, add this entry to the `configurations` array.
+
 ```json
-// .vscode/launch.json
 {
   "type": "node",
   "request": "launch",
@@ -382,3 +386,5 @@ After fixing, document it:
 - Use this skill only when the task clearly matches the scope described above.
 - Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
 - Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+Log only allowlisted non-secret diagnostics; userData, auth payloads and full responses may contain tokens or private records. Reproduce in an authorized isolated environment before adding logging. Use a clean throwaway checkout for `git bisect`, record the actual good/bad revisions and run `git bisect reset` afterward; preserve user changes. Prefer the smallest evidence-backed fix over blanket deletion/rewriting and distinguish example test output from observed results.

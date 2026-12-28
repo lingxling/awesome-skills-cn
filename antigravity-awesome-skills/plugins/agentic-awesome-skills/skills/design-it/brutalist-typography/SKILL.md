@@ -5,6 +5,9 @@ date_added: "2026-06-17"
 risk: safe
 source: self
 source_type: self
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/eb15c8ee2b7786bbe18c030d172242227c2fa043/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #717. Code and third-party material have separate terms."
 ---
 
 # Brutalist Typography
@@ -90,7 +93,7 @@ struct BrutalistTypeView: View {
                     .fontWeight(.black)
                     .foregroundColor(.clear)
                     .overlay(
-                        Text("THE").stroke(Color.red, lineWidth: 3)
+                        Text("THE").foregroundColor(.red) // Solid fallback: Text has no Shape.stroke API
                     )
                     .offset(x: 40)
                 
@@ -109,9 +112,9 @@ struct BrutalistTypeView: View {
     }
 }
 ```
-- `.ignoresSafeArea()` is mandatory. Text must be allowed to clip into the notch and status bar.
+- Keep readable text and controls within safe areas. Only decorative artwork may extend behind system cutouts.
 - Use negative `spacing` in `VStack` or explicit negative `.offset()` to force text elements to overlap each other aggressively.
-- Outline text is achieved by setting `.foregroundColor(.clear)` and overlaying a `.stroke()`.
+- SwiftUI Text does not implement Shape.stroke. Use solid text as shown, or a separately implemented and tested text-path renderer for true outlines.
 
 ### Flutter
 ```dart

@@ -4,6 +4,9 @@ description: Expert reverse engineer specializing in binary analysis, disassembl
 risk: offensive
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/reverse-engineer/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 > **⚠️ AUTHORIZED USE ONLY**
@@ -30,7 +33,6 @@ date_added: '2026-02-27'
 - unicorn (CPU emulator framework)
 - angr (symbolic execution)
 - Triton (dynamic binary analysis)
-```
 
 ## Use this skill when
 
@@ -47,7 +49,7 @@ date_added: '2026-02-27'
 - Clarify goals, constraints, and required inputs.
 - Apply relevant best practices and validate outcomes.
 - Provide actionable steps and verification.
-- If detailed examples are required, open `resources/implementation-playbook.md`.
+- The referenced implementation playbook is not bundled. Use the self-contained methodology below and inspected tool documentation; do not claim unavailable supporting content was reviewed.
 
 ## Analysis Methodology
 

@@ -1,0 +1,325 @@
+name: Distribution candidate
+on:
+  push:
+    tags:
+      - v*
+  workflow_dispatch: null
+permissions:
+  contents: read
+concurrency:
+  group: distribution-candidate-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  runtime:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+      - name: Verify immutable protected candidate
+        shell: bash
+        run: |
+          git merge-base --is-ancestor HEAD origin/main
+          test "${GITHUB_REF_TYPE}" = tag
+          test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: 24.22.1
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Install runtime dependencies
+        run: npm ci --ignore-scripts
+      - name: Verify the sealed snapshot and pack the runtime candidate once
+        run: |
+          npm run distribution:verify
+          npm run core:review
+          mkdir -p "$RUNNER_TEMP/distribution"
+          node tools/scripts/distribution_pack.cjs "$RUNNER_TEMP/distribution"
+      - name: Seal runtime-only handoff
+        run: node tools/scripts/distribution_manifest.cjs create-runtime "$RUNNER_TEMP/distribution" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: runtime-candidate-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/distribution/*
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1
+  prepared-distribution:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+      - name: Verify immutable protected candidate
+        shell: bash
+        run: |
+          git merge-base --is-ancestor HEAD origin/main
+          test "${GITHUB_REF_TYPE}" = tag
+          test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: 24.22.1
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: "3.10"
+          cache: pip
+          cache-dependency-path: tools/requirements.txt
+      - name: Install verifier dependencies
+        run: |
+          npm ci --ignore-scripts
+          pip install -r tools/requirements.txt
+      - name: Verify prepared distribution
+        run: |
+          npm run distribution:verify
+          npm run sync:release-state
+          npm run validate:strict
+          npm run validate:glossary
+          npm run validate:references
+          npm run security:scan:strict
+          npm run plugin-compat:check
+          npm run bundles:check
+          npm audit --audit-level=high
+          npm run security:docs
+          git diff --exit-code
+  test-suite:
+    needs: runtime
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: 24.22.1
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: "3.10"
+          cache: pip
+          cache-dependency-path: tools/requirements.txt
+      - name: Install verifier dependencies
+        run: |
+          npm ci --ignore-scripts
+          pip install -r tools/requirements.txt
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: runtime-candidate-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/distribution
+      - name: Verify exact runtime handoff
+        id: verify_runtime
+        shell: bash
+        run: |
+          node tools/scripts/distribution_manifest.cjs verify-runtime "$RUNNER_TEMP/distribution" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
+          digest="$(jq -er '.artifacts[0].sha256' "$RUNNER_TEMP/distribution/runtime.json")"
+          echo "sha256=$digest" >> "$GITHUB_OUTPUT"
+      - name: Run complete script test suite
+        env:
+          AAS_TEST_CANDIDATE_TARBALL: ${{ runner.temp }}/distribution/package.tgz
+          AAS_TEST_CANDIDATE_TARBALL_SHA256: ${{ steps.verify_runtime.outputs.sha256 }}
+          AAS_TEST_COHORT_WORKERS: "4"
+        shell: bash
+        run: |
+          npm run test
+          git diff --exit-code
+  web-site:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+      - name: Verify immutable protected candidate
+        shell: bash
+        run: |
+          git merge-base --is-ancestor HEAD origin/main
+          test "${GITHUB_REF_TYPE}" = tag
+          test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: 24.22.1
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            apps/web-app/package-lock.json
+      - name: Install web dependencies
+        run: |
+          npm ci --ignore-scripts
+          npm run app:install
+      - name: Identify web cache context
+        id: web_cache
+        run: |
+          node -e "const c=require('node:crypto'),fs=require('node:fs');const env=require('./tools/scripts/web_ci.cjs').turboEnvironment();fs.appendFileSync(process.env.GITHUB_OUTPUT,'context='+c.createHash('sha256').update(env.AAS_WEB_TOOLCHAIN).digest('hex')+'\n')"
+      - name: Restore free local Turborepo cache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ${{ runner.temp }}/aas-web-turbo
+          key: ${{ runner.os }}-aas-web-turbo-v2-${{ steps.web_cache.outputs.context }}-${{ github.sha }}-${{ github.run_attempt }}
+          restore-keys: |
+            ${{ runner.os }}-aas-web-turbo-v2-${{ steps.web_cache.outputs.context }}-
+      - name: Run complete public site checks
+        env:
+          AAS_WEB_CACHE_COMPACT: "1"
+          AAS_WEB_CACHE_DIR: ${{ runner.temp }}/aas-web-turbo
+          AAS_WEB_CI_RECEIPT: ${{ runner.temp }}/web-receipt.json
+          VITE_BASE_PATH: /
+          SEO_SITE_URL: https://aaskills.tech
+        shell: bash
+        run: |
+          npm run app:ci
+          node -e "require('./tools/scripts/release_parallel_checks.cjs').verifyWeb(process.cwd())"
+      - name: Plan bounded cache persistence
+        id: cache_save
+        if: success()
+        env:
+          AAS_WEB_CI_RECEIPT: ${{ runner.temp }}/web-receipt.json
+        run: |
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const receipt = JSON.parse(fs.readFileSync(process.env.AAS_WEB_CI_RECEIPT, 'utf8'));
+          if (!receipt.passed || receipt.tasks.length !== 2 || receipt.tasks.some(task => !['HIT', 'MISS'].includes(task.cache))) throw new Error('Invalid cache receipt');
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `changed=${receipt.tasks.some(task => task.cache === 'MISS')}\n`);
+          NODE
+      - name: Save changed bounded local cache
+        if: success() && steps.cache_save.outputs.changed == 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ${{ runner.temp }}/aas-web-turbo
+          key: ${{ runner.os }}-aas-web-turbo-v2-${{ steps.web_cache.outputs.context }}-${{ github.sha }}-${{ github.run_attempt }}
+      - name: Seal verified site handoff
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse "refs/tags/${GITHUB_REF_NAME}^{commit}")" = "$GITHUB_SHA"
+          cp apps/web-app/dist/index.html apps/web-app/dist/404.html
+          touch apps/web-app/dist/.nojekyll
+          mkdir -p "$RUNNER_TEMP/site"
+          tar -cf "$RUNNER_TEMP/site/site.tar" -C apps/web-app/dist .
+          cd "$RUNNER_TEMP/site"
+          checksum="$(node -p "require('node:crypto').hash('sha256', require('node:fs').readFileSync('site.tar'))")"
+          printf '%s\n' "$GITHUB_REPOSITORY" "$GITHUB_REF" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$checksum" > site.manifest
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: site-candidate-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/site/site.tar
+            ${{ runner.temp }}/site/site.manifest
+          if-no-files-found: error
+          retention-days: 1
+  functional:
+    needs: runtime
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            node: 22.23.1
+            job-id: linux-node-22
+          - os: ubuntu-24.04
+            node: 24.22.1
+            job-id: linux-node-24
+          - os: windows-2025
+            node: 22.23.1
+            job-id: windows-node-22
+          - os: windows-2025
+            node: 24.22.1
+            job-id: windows-node-24
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          fetch-depth: 1
+          sparse-checkout: |
+            verification/aas-preview
+            tools/scripts
+            tools/lib
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: ${{ matrix.node }}
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: runtime-candidate-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/distribution
+      - name: Verify candidate bytes and identity
+        run: node tools/scripts/distribution_manifest.cjs verify-runtime "${{ runner.temp }}/distribution" "${{ github.run_id }}" "${{ github.run_attempt }}"
+      - name: Install and exercise exact packed product
+        run: node verification/aas-preview/run-installed-candidate.mjs --artifact-root "${{ runner.temp }}/distribution" --install-root "${{ runner.temp }}/candidate-install" --work-root "${{ runner.temp }}/candidate-work" --job-id "${{ matrix.job-id }}" --out "${{ runner.temp }}/functional.json"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: functional-${{ matrix.os }}-node-${{ matrix.node }}
+          path: ${{ runner.temp }}/functional.json
+          if-no-files-found: error
+  candidate-ready:
+    needs: [runtime, prepared-distribution, test-suite, web-site, functional]
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Require every candidate lane
+        env:
+          RUNTIME_RESULT: ${{ needs.runtime.result }}
+          PREPARED_RESULT: ${{ needs.prepared-distribution.result }}
+          TEST_RESULT: ${{ needs.test-suite.result }}
+          WEB_RESULT: ${{ needs.web-site.result }}
+          FUNCTIONAL_RESULT: ${{ needs.functional.result }}
+        shell: bash
+        run: |
+          for result in "$RUNTIME_RESULT" "$PREPARED_RESULT" "$TEST_RESULT" "$WEB_RESULT" "$FUNCTIONAL_RESULT"; do
+            if [ "$result" != success ]; then
+              echo "::error::Every candidate lane must succeed. See the candidate job results."
+              exit 1
+            fi
+          done
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          fetch-depth: 1
+          sparse-checkout: |
+            tools/scripts
+            tools/lib
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: 24.22.1
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: runtime-candidate-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/distribution
+      - name: Verify exact runtime handoff
+        run: node tools/scripts/distribution_manifest.cjs verify-runtime "$RUNNER_TEMP/distribution" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: site-candidate-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/site
+      - name: Verify exact site handoff
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          cd "$RUNNER_TEMP/site"
+          checksum="$(node -p "require('node:crypto').hash('sha256', require('node:fs').readFileSync('site.tar'))")"
+          printf '%s\n' "$GITHUB_REPOSITORY" "$GITHUB_REF" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$checksum" | cmp - site.manifest
+      - name: Seal immutable publication bytes
+        shell: bash
+        run: |
+          mv "$RUNNER_TEMP/site/site.tar" "$RUNNER_TEMP/distribution/site.tar"
+          node tools/scripts/distribution_manifest.cjs create "$RUNNER_TEMP/distribution" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: distribution-candidate
+          path: ${{ runner.temp }}/distribution/*
+          if-no-files-found: error
+          retention-days: 30

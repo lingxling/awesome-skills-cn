@@ -7,26 +7,31 @@ import json
 import re
 import tempfile
 from collections import Counter, defaultdict
+from collections.abc import Mapping, Sequence
 from pathlib import Path
+from typing import TypedDict, cast
 
 from _project_paths import find_repo_root
 from audit_skills import build_skill_report
 from check_readme_credits import (
     SOURCE_REPO_PATTERN,
-    extract_credit_repos,
+    credit_sets_for_head,
     normalize_repo_slug,
     parse_frontmatter,
 )
 from git_change_records import (
+    BatchBlobReader,
     ChangeRecord,
+    TreeEntry,
+    batch_blob_reader,
     list_tree,
     materialize_tree,
-    read_blob,
     read_change_records,
     read_path,
     resolve_commit,
 )
 from security_scanner import scan_skill_file
+import reviewed_source_exceptions
 
 
 SCHEMA_VERSION = 1
@@ -106,12 +111,21 @@ def load_provenance_exceptions(
     return policy_oid, allowed
 
 
-def canonical_skill_roots(repo: Path, commit_oid: str) -> set[str]:
-    roots: set[str] = set()
-    for entry in list_tree(repo, commit_oid, "skills"):
-        if entry.path.startswith("skills/") and entry.path.endswith("/SKILL.md"):
-            roots.add(entry.path[len("skills/") : -len("/SKILL.md")])
-    return roots
+def index_skill_trees(repo: Path, commit_oid: str) -> dict[str, list[TreeEntry]]:
+    entries = list_tree(repo, commit_oid, "skills")
+    trees: dict[str, list[TreeEntry]] = {
+        entry.path[len("skills/") : -len("/SKILL.md")]: []
+        for entry in entries
+        if entry.path.startswith("skills/") and entry.path.endswith("/SKILL.md")
+    }
+    for entry in entries:
+        parent = entry.path.rpartition("/")[0]
+        while parent.startswith("skills/"):
+            skill_id = parent[len("skills/") :]
+            if skill_id in trees:
+                trees[skill_id].append(entry)
+            parent = parent.rpartition("/")[0]
+    return trees
 
 
 def canonical_skill_id(path: str | None, roots: set[str]) -> str | None:
@@ -153,6 +167,17 @@ def skill_pairs(
         ):
             rename_pairs[(old_id, new_id)].append(record)
 
+    def belongs_to_source(record: ChangeRecord, source: str, target: str) -> bool:
+        if canonical_skill_id(record.old_path, old_roots) != source:
+            return False
+        # A move out of skills/ removes a bundled file. No destination skill
+        # can claim the rename. A copy out leaves the source unchanged.
+        if record.status == "R" and record.new_path and not record.new_path.startswith("skills/"):
+            return True
+        if record.status in {"R", "C"}:
+            return canonical_skill_id(record.new_path, new_roots) in {source, target}
+        return True
+
     result: list[tuple[str | None, str | None, list[ChangeRecord]]] = []
     consumed: set[str] = set()
     for (old_id, new_id), pair_records in sorted(rename_pairs.items()):
@@ -171,13 +196,7 @@ def skill_pairs(
                 for record in records
                 if (
                     canonical_skill_id(record.new_path, new_roots) == new_id
-                    or (
-                        canonical_skill_id(record.old_path, old_roots) == old_id
-                        and not (
-                            record.status in {"R", "C"}
-                            and canonical_skill_id(record.new_path, new_roots) not in {old_id, new_id}
-                        )
-                    )
+                    or belongs_to_source(record, old_id, new_id)
                 )
             ]
         result.append((old_id, new_id, relevant or pair_records))
@@ -191,13 +210,7 @@ def skill_pairs(
             for record in records
             if (
                 canonical_skill_id(record.new_path, new_roots) == skill_id
-                or (
-                    canonical_skill_id(record.old_path, old_roots) == skill_id
-                    and not (
-                        record.status in {"R", "C"}
-                        and canonical_skill_id(record.new_path, new_roots) != skill_id
-                    )
-                )
+                or belongs_to_source(record, skill_id, skill_id)
             )
         ]
         if relevant:
@@ -205,7 +218,7 @@ def skill_pairs(
     return result
 
 
-def _findings_by_severity_and_code(findings: list[dict[str, object]]) -> dict[str, dict[str, list[str]]]:
+def _findings_by_severity_and_code(findings: Sequence[Mapping[str, object]]) -> dict[str, dict[str, list[str]]]:
     grouped: dict[str, dict[str, list[str]]] = {}
     for finding in findings:
         severity = str(finding.get("severity", "unknown"))
@@ -233,13 +246,72 @@ def _safe_metadata_value(value: object) -> object:
     return {"invalid_type": type(value).__name__}
 
 
-def evaluate_snapshot(snapshot_root: Path, skill_id: str) -> dict[str, object]:
+class AuditEvidenceDetails(TypedDict, total=False):
+    status: str
+    counts: dict[str, int]
+
+
+class AuditEvidence(AuditEvidenceDetails):
+    findings: dict[str, dict[str, list[str]]]
+
+
+class SecurityFlagEvidence(TypedDict):
+    code: str
+    severity: str
+    message: str
+    line: int
+    matched_text: str
+
+
+class SecurityEvidenceDetails(TypedDict, total=False):
+    skill_id: str
+    status: str
+    is_offensive: bool
+    error_count: int
+    warning_count: int
+
+
+class SecurityEvidence(SecurityEvidenceDetails):
+    flags: list[SecurityFlagEvidence]
+
+
+class RiskEvidence(TypedDict):
+    declared: object
+
+
+class LicenseEvidence(TypedDict):
+    declared: object
+    source: object
+    retained_notice: bool
+
+
+class ProvenanceEvidence(TypedDict):
+    source: object
+    source_type: str | None
+    source_repo: str | None
+
+
+class RegressionSnapshot(TypedDict):
+    audit: AuditEvidence
+    security: SecurityEvidence | None
+    risk: RiskEvidence
+
+
+class SkillSnapshot(RegressionSnapshot):
+    license: LicenseEvidence
+    provenance: ProvenanceEvidence
+
+
+def evaluate_snapshot(snapshot_root: Path, skill_id: str) -> SkillSnapshot:
     skills_root = snapshot_root / "skills"
     skill_root = skills_root / skill_id
     audit = build_skill_report(skill_root, skills_root, snapshot_root=snapshot_root)
     try:
         security = scan_skill_file(skill_root)
-        security_payload = security.to_dict() if security is not None else None
+        # ScanResult.to_dict serializes the scanner's fixed report fields.
+        security_payload: SecurityEvidence | None = (
+            cast(SecurityEvidence, security.to_dict()) if security is not None else None
+        )
     except (OSError, UnicodeError, TypeError, ValueError):
         security_payload = {
             "skill_id": skill_id,
@@ -277,6 +349,12 @@ def evaluate_snapshot(snapshot_root: Path, skill_id: str) -> dict[str, object]:
         "risk": {
             "declared": _safe_metadata_value(metadata.get("risk")),
         },
+        "license": {
+            "declared": _safe_metadata_value(metadata.get("license")),
+            "source": _safe_metadata_value(metadata.get("license_source")),
+            "retained_notice": (skill_root / "LICENSE").is_file()
+                and 0 < (skill_root / "LICENSE").stat().st_size <= 64 * 1024,
+        },
         "provenance": {
             "source": _safe_metadata_value(metadata.get("source")),
             "source_type": source_type,
@@ -290,6 +368,8 @@ def materialize_skill_snapshot(
     commit_oid: str,
     skill_id: str,
     snapshot_root: Path,
+    entries: list[TreeEntry],
+    blobs: BatchBlobReader,
 ) -> list[dict[str, str]]:
     """Materialize a skill, parsing a legacy executable SKILL.md as inert data.
 
@@ -305,6 +385,8 @@ def materialize_skill_snapshot(
         commit_oid,
         f"skills/{skill_id}",
         skill_root,
+        entries=entries,
+        blobs=blobs,
     )
     skill_file = skill_root / "SKILL.md"
     if not skill_file.exists():
@@ -318,12 +400,12 @@ def materialize_skill_snapshot(
             None,
         )
         if legacy_entry is not None:
-            skill_file.write_bytes(read_blob(repo, legacy_entry["oid"]))
+            skill_file.write_bytes(blobs.read(legacy_entry["oid"]))
             skill_file.chmod(0o600)
     return unsafe
 
 
-def _audit_severities(snapshot: dict[str, object] | None) -> dict[str, list[str]]:
+def _audit_severities(snapshot: RegressionSnapshot | None) -> dict[str, list[str]]:
     severities: dict[str, list[str]] = defaultdict(list)
     if not snapshot:
         return severities
@@ -334,11 +416,12 @@ def _audit_severities(snapshot: dict[str, object] | None) -> dict[str, list[str]
     return severities
 
 
-def _security_severities(snapshot: dict[str, object] | None) -> dict[str, list[str]]:
+def _security_severities(snapshot: RegressionSnapshot | None) -> dict[str, list[str]]:
     severities: dict[str, list[str]] = defaultdict(list)
-    if not snapshot or snapshot.get("security") is None:
+    security = snapshot.get("security") if snapshot else None
+    if security is None:
         return severities
-    for flag in snapshot["security"]["flags"]:
+    for flag in security["flags"]:
         severities[str(flag["code"])].append(str(flag["severity"]))
     return severities
 
@@ -365,8 +448,8 @@ def _worsened_codes(
 def regression_reasons(
     skill_id: str,
     change_type: str,
-    before: dict[str, object] | None,
-    after: dict[str, object] | None,
+    before: RegressionSnapshot | None,
+    after: RegressionSnapshot | None,
 ) -> list[str]:
     if change_type == "deleted" or after is None:
         return []
@@ -386,11 +469,36 @@ def regression_reasons(
     return reasons
 
 
+def license_reasons(skill_id, change_type, before, after):
+    """Enforce new-import notices without imposing a full legacy migration.
+
+    Presence and declared provenance are structural evidence, not a legal
+    determination that the license grants the requested use.
+    """
+    if after is None or change_type == "deleted":
+        return []
+    reasons = []
+    current = after.get("license", {})
+    if before and before.get("license", {}).get("retained_notice") and not current.get("retained_notice"):
+        reasons.append(f"{skill_id}:license_notice_removed")
+    provenance = after.get("provenance", {})
+    source = provenance.get("source")
+    external = not (isinstance(source, str) and source.strip().lower() == "self")
+    if change_type in {"added", "copied"} and external:
+        declared, origin = current.get("declared"), current.get("source")
+        if (not isinstance(declared, str) or declared.strip().upper() in {"", "NOASSERTION", "NONE"}
+                or not isinstance(origin, str) or not origin.startswith("https://")):
+            reasons.append(f"{skill_id}:external_license_metadata_missing")
+        if not current.get("retained_notice"):
+            reasons.append(f"{skill_id}:external_license_notice_missing")
+    return reasons
+
+
 def provenance_reasons(
     skill_id: str,
     change_type: str,
-    before: dict[str, object] | None,
-    after: dict[str, object] | None,
+    before: SkillSnapshot | None,
+    after: SkillSnapshot | None,
     readme_credits: dict[str, set[str]],
     provenance_exceptions: set[tuple[str, str, str, str]],
 ) -> tuple[list[str], list[str]]:
@@ -463,21 +571,36 @@ def build_report(
     policy_ref: str | None = None,
 ) -> dict[str, object]:
     root = Path(repo)
+    with batch_blob_reader(root) as blobs:
+        return _build_report(root, base_ref, head_ref, policy_ref, blobs)
+
+
+def _build_report(
+    root: Path, base_ref: str, head_ref: str, policy_ref: str | None, blobs: BatchBlobReader,
+) -> dict[str, object]:
     base_oid, head_oid, records = read_change_records(root, base_ref, head_ref, merge_base=True)
     policy_oid, provenance_exceptions = load_provenance_exceptions(
         root, policy_ref or base_ref
     )
-    old_roots = canonical_skill_roots(root, base_oid)
-    new_roots = canonical_skill_roots(root, head_oid)
+    reviewed_sources = reviewed_source_exceptions.load(root, policy_oid)
+    old_trees = index_skill_trees(root, base_oid)
+    new_trees = index_skill_trees(root, head_oid)
+    old_roots, new_roots = set(old_trees), set(new_trees)
+    pairs = skill_pairs(records, old_roots, new_roots)
     readme_bytes = read_path(root, head_oid, "README.md") or b""
-    readme_credits = extract_credit_repos(readme_bytes.decode("utf-8", "replace"))
+    changed_skill_paths = sorted({
+        f"skills/{new_id}/SKILL.md"
+        for _, new_id, _ in pairs
+        if new_id and new_id in new_roots
+    })
+    readme_credits, _ = credit_sets_for_head(root, head_oid, changed_skill_paths, readme_bytes.decode("utf-8", "replace"))
     changes: list[dict[str, object]] = []
     all_reasons: list[str] = []
     all_applied_exceptions: list[str] = []
 
     with tempfile.TemporaryDirectory(prefix="changed-skill-evidence-") as temporary:
         temp_root = Path(temporary)
-        for index, (old_id, new_id, pair_records) in enumerate(skill_pairs(records, old_roots, new_roots)):
+        for index, (old_id, new_id, pair_records) in enumerate(pairs):
             # Tree membership, rather than blob readability, distinguishes a
             # deleted skill from a SKILL.md replaced by a symlink or gitlink.
             base_exists = bool(old_id and old_id in old_roots)
@@ -502,12 +625,12 @@ def build_report(
             after_unsafe: list[dict[str, str]] = []
             if base_exists and old_id:
                 before_root = temp_root / f"{index}-before"
-                before_unsafe = materialize_skill_snapshot(root, base_oid, old_id, before_root)
+                before_unsafe = materialize_skill_snapshot(root, base_oid, old_id, before_root, old_trees[old_id], blobs)
                 if (before_root / "skills" / old_id / "SKILL.md").is_file():
                     before = evaluate_snapshot(before_root, old_id)
             if head_exists and new_id:
                 after_root = temp_root / f"{index}-after"
-                after_unsafe = materialize_skill_snapshot(root, head_oid, new_id, after_root)
+                after_unsafe = materialize_skill_snapshot(root, head_oid, new_id, after_root, new_trees[new_id], blobs)
                 if (after_root / "skills" / new_id / "SKILL.md").is_file():
                     after = evaluate_snapshot(after_root, new_id)
 
@@ -528,6 +651,7 @@ def build_report(
                         )
             comparison_before = None if change_type in {"added", "copied"} else before
             reasons.extend(regression_reasons(effective_id, change_type, comparison_before, after))
+            reasons.extend(license_reasons(effective_id, change_type, comparison_before, after))
             provenance_blockers, applied_exceptions = provenance_reasons(
                 effective_id,
                 change_type,
@@ -536,6 +660,11 @@ def build_report(
                 readme_credits,
                 provenance_exceptions,
             )
+            provenance_blockers, source_exceptions = reviewed_source_exceptions.apply(
+                root, head_oid, effective_id, change_type, comparison_before, after,
+                provenance_blockers, reviewed_sources, readme_bytes.decode("utf-8", "replace"),
+            )
+            applied_exceptions.extend(source_exceptions)
             reasons.extend(provenance_blockers)
             reasons = sorted(set(reasons))
             all_reasons.extend(reasons)
@@ -555,6 +684,18 @@ def build_report(
                 }
             )
 
+    # Account only for top-level aliases removed together with their canonical
+    # target. Other orphan content remains uncovered and the merge gate rejects it.
+    deleted_ids = {item["old_skill_id"] for item in changes if item["change_type"] == "deleted"}
+    deleted_aliases = []
+    for record in records:
+        if (record.status != "D" or record.old_mode != "120000"
+                or not re.fullmatch(r"skills/[a-z0-9-]+", record.old_path or "")):
+            continue
+        target = blobs.read(record.old_oid).decode("ascii", "replace")
+        if re.fullmatch(r"[a-z0-9-]+", target) and target in deleted_ids:
+            deleted_aliases.append({"target_skill_id": target, "record": record.to_dict()})
+
     changes.sort(key=lambda item: (str(item["new_skill_id"] or item["old_skill_id"]), item["change_type"]))
     reasons = sorted(set(all_reasons))
     return {
@@ -565,6 +706,7 @@ def build_report(
         "head_oid": head_oid,
         "policy_oid": policy_oid,
         "changes": changes,
+        "deleted_aliases": deleted_aliases,
         "blocking": bool(reasons),
         "reasons": reasons,
         "provenance_exceptions_applied": sorted(set(all_applied_exceptions)),

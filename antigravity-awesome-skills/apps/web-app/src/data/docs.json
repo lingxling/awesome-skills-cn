@@ -1,29 +1,188 @@
 [
-  {"slug":"getting-started","title":"Getting started","group":"Start here"},
-  {"slug":"aas-core","title":"AAS Core","group":"Start here"},
-  {"slug":"usage","title":"Usage guide","group":"Start here"},
-  {"slug":"walkthrough","title":"Walkthrough","group":"Start here"},
-  {"slug":"visual-guide","title":"Visual guide","group":"Start here"},
-  {"slug":"skills-library-overview","title":"Library overview","group":"Concepts"},
-  {"slug":"ai-agent-skills","title":"AI agent skills","group":"Concepts"},
-  {"slug":"skills-vs-mcp-tools","title":"Skills and MCP tools","group":"Concepts"},
-  {"slug":"discovery-manifest","title":"Discovery manifest","group":"Concepts"},
-  {"slug":"plugins","title":"Plugins","group":"Workflows and plugins"},
-  {"slug":"bundles","title":"Bundles","group":"Workflows and plugins"},
-  {"slug":"workflows","title":"Workflows","group":"Workflows and plugins"},
-  {"slug":"specialized-plugin-roadmap","title":"Plugin roadmap","group":"Workflows and plugins"},
-  {"slug":"codex-cli-skills","title":"Codex CLI","group":"Integrations"},
-  {"slug":"claude-code-skills","title":"Claude Code","group":"Integrations"},
-  {"slug":"cursor-skills","title":"Cursor","group":"Integrations"},
-  {"slug":"gemini-cli-skills","title":"Gemini CLI","group":"Integrations"},
-  {"slug":"kiro-integration","title":"Kiro","group":"Integrations"},
-  {"slug":"local-config","title":"Local configuration","group":"Integrations"},
-  {"slug":"security-and-antivirus","title":"Security and antivirus","group":"Help and safety"},
-  {"slug":"security-skills","title":"Security skills","group":"Help and safety"},
-  {"slug":"agent-overload-recovery","title":"Agent overload recovery","group":"Help and safety"},
-  {"slug":"windows-truncation-recovery","title":"Windows recovery","group":"Help and safety"},
-  {"slug":"faq","title":"Frequently asked questions","group":"Help and safety"},
-  {"slug":"agentic-awesome-skills-vs-awesome-claude-skills","title":"Comparing skill libraries","group":"Comparisons"},
-  {"slug":"best-claude-code-skills-github","title":"Claude Code skills on GitHub","group":"Comparisons"},
-  {"slug":"best-cursor-skills-github","title":"Cursor skills on GitHub","group":"Comparisons"}
+  {
+    "slug": "getting-started",
+    "title": "Getting started",
+    "group": "Start here",
+    "description": "Set up Agentic Awesome Skills, discover your first skills, and review a project stack with AAS Core. Compare direct installation, bundles, and supported agents."
+  },
+  {
+    "slug": "aas-core",
+    "title": "AAS Core",
+    "group": "Start here",
+    "description": "Configure the AAS Core MCP server for Codex or Claude Code. Use the CLI to search skills, validate a stack and preview a local installation plan."
+  },
+  {
+    "slug": "choosing-agent-skills",
+    "title": "Choosing agent skills for developers",
+    "group": "Start here",
+    "description": "Choose skills for a development project, compare debugging and testing workflows, and build a reviewable skill stack with Codex or Claude Code."
+  },
+  {
+    "slug": "usage",
+    "title": "Usage guide",
+    "group": "Start here",
+    "description": "Learn how to compose an AAS skill stack, invoke skills in your coding agent, write focused prompts, and combine instructions for a practical project workflow."
+  },
+  {
+    "slug": "walkthrough",
+    "title": "Walkthrough",
+    "group": "Start here",
+    "description": "Read the historical AAS v8.2.0 maintenance walkthrough, covering integrated community pull requests, documentation updates, verified fixes, and release steps."
+  },
+  {
+    "slug": "visual-guide",
+    "title": "Visual guide",
+    "group": "Start here",
+    "description": "Explore diagrams of the AAS repository, skill file anatomy, categories, and installation paths. Follow visual examples for finding, using, and creating skills."
+  },
+  {
+    "slug": "skills-library-overview",
+    "title": "Library overview",
+    "group": "Concepts",
+    "description": "Understand how the Agentic Awesome Skills library is organized, including capability areas, risk labels, discovery options, and available distribution formats."
+  },
+  {
+    "slug": "ai-agent-skills",
+    "title": "AI skills for coding agents",
+    "group": "Concepts",
+    "description": "Learn how AI skills work in Codex, Claude Code and Cursor. Write a SKILL.md file and try examples for debugging, regression tests and planning."
+  },
+  {
+    "slug": "skills-vs-mcp-tools",
+    "title": "Skills, system prompts and MCP tools",
+    "group": "Concepts",
+    "description": "Compare skills, system prompts and MCP tools with a code review example. See what the remote AAS Core plugin and local server can read or change."
+  },
+  {
+    "slug": "discovery-manifest",
+    "title": "Discovery manifest",
+    "group": "Concepts",
+    "description": "Read the AAS discovery manifest contract, required fields, and recommended host behavior. See how clients locate catalog data and understand the mirrored files."
+  },
+  {
+    "slug": "nextjs-app-router-code-review",
+    "title": "Next.js App Router code review playbook",
+    "group": "Workflows and plugins",
+    "description": "Review a Next.js App Router pull request with a reusable checklist, a worked cache example, and a prompt for Claude Code or Codex. Report findings with evidence."
+  },
+  {
+    "slug": "marketing-skills",
+    "title": "AI agent skills for marketing",
+    "group": "Workflows and plugins",
+    "description": "Choose a marketing skill for SEO, analytics, landing pages, copy or A/B testing. Work through a signup example with sample data and no account access."
+  },
+  {
+    "slug": "plugins",
+    "title": "Codex plugins and Claude Code packs",
+    "group": "Workflows and plugins",
+    "description": "Use the official AAS Core plugin to compare skills, install the Essentials pack in Codex CLI or choose a Claude Code plugin for your workflow."
+  },
+  {
+    "slug": "bundles",
+    "title": "Bundles",
+    "group": "Workflows and plugins",
+    "description": "Browse AAS starter bundles and specialized plugin packs for development, design, security, and maintenance. Choose a focused set of skills for your next project."
+  },
+  {
+    "slug": "workflows",
+    "title": "Workflows",
+    "group": "Workflows and plugins",
+    "description": "Follow task-oriented AAS workflows for shipping apps, auditing security, building agents, and testing browsers, with skill sequences and recorded worked cases."
+  },
+  {
+    "slug": "specialized-plugin-roadmap",
+    "title": "Plugin roadmap",
+    "group": "Workflows and plugins",
+    "description": "Compare specialized AAS plugins by task, see which skills each pack includes and learn how maintainers check compatibility before adding workflows to a pack."
+  },
+  {
+    "slug": "codex-cli-skills",
+    "title": "Codex skills setup and examples",
+    "group": "Integrations",
+    "description": "Install a Codex skill for one project, run it in the app or CLI and check the result. Use local AAS Core to review a larger selection before installing."
+  },
+  {
+    "slug": "claude-code-skills",
+    "title": "Claude Code",
+    "group": "Integrations",
+    "description": "Connect Claude Code to the local AAS MCP, inspect the configuration, choose skills for a project, and validate the selected stack before reviewing its plan."
+  },
+  {
+    "slug": "cursor-skills",
+    "title": "Cursor",
+    "group": "Integrations",
+    "description": "Set up Agentic Awesome Skills in Cursor, choose starter instructions, and try focused prompts. Compare direct skill installation with project-specific selection."
+  },
+  {
+    "slug": "gemini-cli-skills",
+    "title": "Gemini CLI",
+    "group": "Integrations",
+    "description": "Install and use Agentic Awesome Skills with Gemini CLI. Find starter skills, invocation examples, and focused prompts for your development tasks and projects."
+  },
+  {
+    "slug": "kiro-integration",
+    "title": "Kiro",
+    "group": "Integrations",
+    "description": "Integrate Agentic Awesome Skills with Kiro, from installation and skill invocation to specification-driven workflows, steering files, and focused starter bundles."
+  },
+  {
+    "slug": "local-config",
+    "title": "Local configuration",
+    "group": "Integrations",
+    "description": "Explore a documented AAS local configuration snapshot, including prioritized skills, directory organization, and recommendations for a focused development setup."
+  },
+  {
+    "slug": "security-and-antivirus",
+    "title": "Security and antivirus",
+    "group": "Help and safety",
+    "description": "Inspect skill files and permissions, verify a release commit, preview the destination and respond to antivirus warnings before activating a skill."
+  },
+  {
+    "slug": "security-skills",
+    "title": "Security skills",
+    "group": "Help and safety",
+    "description": "Browse security-related AAS skills with their descriptions and source links. Inspect individual instructions, scope, and requirements before choosing a workflow."
+  },
+  {
+    "slug": "agent-overload-recovery",
+    "title": "Agent overload recovery",
+    "group": "Help and safety",
+    "description": "Recover from agent overload caused by large skill directories. Follow Linux, macOS, and Windows guidance, then use focused selections to reduce future overload."
+  },
+  {
+    "slug": "windows-truncation-recovery",
+    "title": "Windows recovery",
+    "group": "Help and safety",
+    "description": "Recover from Windows agent truncation crash loops with cautious manual steps, backup guidance, and an optional batch helper. Review prevention recommendations."
+  },
+  {
+    "slug": "faq",
+    "title": "Frequently asked questions",
+    "group": "Help and safety",
+    "description": "Learn how to install and use Agentic Awesome Skills, check compatibility with your coding agent, resolve common setup problems and contribute a skill."
+  },
+  {
+    "slug": "aas-vs-skills-sh",
+    "title": "Agentic Awesome Skills vs skills.sh",
+    "group": "Comparisons",
+    "description": "Compare Agentic Awesome Skills and skills.sh for discovery, installation and review. See how a project stack differs from a skills CLI lockfile."
+  },
+  {
+    "slug": "agentic-awesome-skills-vs-awesome-claude-skills",
+    "title": "AAS vs VoltAgent Claude Code Skills",
+    "group": "Comparisons",
+    "description": "Compare the AAS release catalog with VoltAgent Claude Code Skills. Check the publisher, revision and permissions when a skill appears in both places."
+  },
+  {
+    "slug": "best-claude-code-skills-github",
+    "title": "Claude Code skills on GitHub",
+    "group": "Comparisons",
+    "description": "Evaluate Claude Code skill repositories on GitHub, compare discovery and distribution options, and find practical starting points for selecting project skills."
+  },
+  {
+    "slug": "best-cursor-skills-github",
+    "title": "Cursor skills on GitHub",
+    "group": "Comparisons",
+    "description": "Evaluate Cursor skill repositories on GitHub, compare installation and discovery options, and choose reusable instructions suited to your development workflow."
+  }
 ]

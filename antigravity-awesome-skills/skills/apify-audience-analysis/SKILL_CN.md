@@ -3,7 +3,10 @@ name: apify-audience-analysis
 description: 了解 Facebook、Instagram、YouTube 和 TikTok 上的受众人口统计数据、偏好、行为模式和参与质量。
 risk: critical
 source: community
-date_added: "2026-09-04"
+date_added: "2026-03-01"
+license: Apache-2.0
+license_source: "https://github.com/apify/agent-skills/blob/64aa987a6c6d1609a09aa6ed717c5ba8687e1392/README.md"
+license_attribution: "Adapted from apify/agent-skills (skills/apify-audience-analysis/SKILL.md). See LICENSE for terms."
 ---
 
 # 受众分析

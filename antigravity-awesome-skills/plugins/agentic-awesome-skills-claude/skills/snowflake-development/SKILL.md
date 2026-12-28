@@ -5,6 +5,9 @@ category: data-engineering
 risk: safe
 source: community
 date_added: "2026-03-24"
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/666abd8ec7ffaa1daedf1f479048b43b070fcb47/LICENSE-CONTENT"
+license_attribution: "Guide submitted by jamescha-earley in PR #395. This scope excludes the separate project or service. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # Snowflake Development
@@ -52,7 +55,7 @@ END;
 
 - VARIANT, OBJECT, ARRAY for JSON/Avro/Parquet/ORC.
 - Access nested fields: `src:customer.name::STRING`. Always cast: `src:price::NUMBER(10,2)`.
-- VARIANT null vs SQL NULL: JSON `null` is stored as `"null"`. Use `STRIP_NULL_VALUE = TRUE` on load.
+- VARIANT null vs SQL NULL: JSON null is a distinct VARIANT null value, not the string `"null"` or SQL NULL. Use `IS_NULL_VALUE` to distinguish it. The JSON load option is `STRIP_NULL_VALUES = TRUE`; removing null-valued elements changes data semantics and must be intentional.
 - Flatten arrays: `SELECT f.value:name::STRING FROM my_table, LATERAL FLATTEN(input => src:items) f;`
 
 ### MERGE for Upserts
@@ -235,3 +238,5 @@ Snowflake-specific configs (combine with any materialization):
 - Use this skill only when the task clearly matches the scope described above.
 - Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
 - Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+`CREATE OR REPLACE` can replace existing objects and their data/configuration; it is not a harmless repeatable migration. Review the exact target, preserve grants/backups as needed and use a planned migration. Function support, deprecation and dynamic-table restrictions depend on the current account/version; verify the cited function in official Snowflake documentation rather than treating broad deprecated-function lists as authority.

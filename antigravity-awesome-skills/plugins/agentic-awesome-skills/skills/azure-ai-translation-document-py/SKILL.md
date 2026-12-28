@@ -4,6 +4,9 @@ description: Azure AI Document Translation SDK for batch translation of document
 risk: critical
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE"
+license_attribution: "Adapted for AAS from microsoft/skills (.github/skills/azure-ai-translation-document-py/SKILL.md)."
 ---
 
 # Azure AI Document Translation SDK for Python
@@ -53,6 +56,10 @@ client = DocumentTranslationClient(
     credential=DefaultAzureCredential()
 )
 ```
+
+## Disclosure and cost boundary
+
+Translation sends documents to Azure and writes output to the selected containers. Confirm authorized document subset, destination, region, retention and budget. Keep SAS URLs out of logs, use short-lived least-privilege access and handle each document’s failure separately; overall job completion does not imply all documents succeeded. SDK/single-document methods and language/format support are version-dependent: inspect current package docs before running fragments.
 
 ## Basic Document Translation
 
@@ -146,7 +153,7 @@ operation_id = poller.id
 document_statuses = client.list_document_statuses(operation_id)
 
 for doc in document_statuses:
-    print(f"Document: {doc.source_document_url}")
+    print(f"Document ID: {doc.id}")  # Avoid logging SAS-bearing source URLs.
     print(f"  Status: {doc.status}")
     print(f"  Translated to: {doc.translated_to}")
     if doc.error:
@@ -249,7 +256,7 @@ async def translate_documents():
 7. **Check supported formats** before submitting documents
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Python guide to submit document translation jobs and inspect batch results.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

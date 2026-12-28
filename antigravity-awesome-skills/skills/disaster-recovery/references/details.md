@@ -49,7 +49,7 @@ dr_test_types:
         - Check monitoring and alerting in DR region
         - Confirm external integrations work
       4_failback:
-        - Restore primary region
+        - Keep old writer fenced; restore primary into a controlled resynchronization state
         - Re-establish replication
         - Execute failback to primary
         - Verify data consistency post-failback
@@ -62,34 +62,43 @@ dr_test_types:
 
 dr_test_checklist:
   before_test:
-    - [ ] Test plan documented and approved
-    - [ ] Maintenance window scheduled and communicated
-    - [ ] All DR runbooks reviewed and updated
-    - [ ] DR environment health verified
-    - [ ] Monitoring configured in DR region
-    - [ ] Communication channel established
-    - [ ] Rollback plan confirmed
+    - "[ ] Test plan documented and approved"
+    - "[ ] Maintenance window scheduled and communicated"
+    - "[ ] All DR runbooks reviewed and updated"
+    - "[ ] DR environment health verified"
+    - "[ ] Monitoring configured in DR region"
+    - "[ ] Communication channel established"
+    - "[ ] Rollback plan confirmed"
 
   during_test:
-    - [ ] Timestamps recorded for each step
-    - [ ] Screenshots captured for evidence
-    - [ ] Issues logged in real-time
-    - [ ] Data consistency verified
-    - [ ] External integrations tested
-    - [ ] Health checks passing in DR
+    - "[ ] Timestamps recorded for each step"
+    - "[ ] Screenshots captured for evidence"
+    - "[ ] Issues logged in real-time"
+    - "[ ] Data consistency verified"
+    - "[ ] External integrations tested"
+    - "[ ] Health checks passing in DR"
 
   after_test:
-    - [ ] Failback completed successfully
-    - [ ] Primary region replication re-established
-    - [ ] Data consistency verified post-failback
-    - [ ] Test report written with metrics
-    - [ ] Action items created and assigned
-    - [ ] Runbooks updated based on findings
-    - [ ] Results presented to management
+    - "[ ] Failback completed successfully"
+    - "[ ] Primary region replication re-established"
+    - "[ ] Data consistency verified post-failback"
+    - "[ ] Test report written with metrics"
+    - "[ ] Action items created and assigned"
+    - "[ ] Runbooks updated based on findings"
+    - "[ ] Results presented to management"
 ```
 
 
 ## Terraform DR Infrastructure
+
+This is an incomplete cross-region example: provider versions, primary resources,
+DR subnet/security groups, KMS policies and aws_lb.dr's DR provider placement are
+not defined. Do not apply to existing infrastructure without a reviewed plan.
+Set a unique final_snapshot_identifier with skip_final_snapshot=false before any
+approved destruction. Use a primary-specific DNS health name with a matching TLS
+certificate/SNI, not a raw ALB name or the failover service name. Health/replication
+checks and a write-fencing strategy are required in addition to these resources.
+
 
 ```hcl
 # DR region infrastructure
@@ -116,7 +125,7 @@ resource "aws_db_instance" "dr_replica" {
 }
 
 resource "aws_route53_health_check" "primary" {
-  fqdn              = "primary-alb.us-east-1.elb.amazonaws.com"
+  fqdn              = "primary-health.example.com"
   port               = 443
   type               = "HTTPS"
   resource_path      = "/health"
@@ -172,35 +181,35 @@ resource "aws_route53_record" "failover_secondary" {
 ```yaml
 dr_compliance_checklist:
   planning:
-    - [ ] RTO and RPO targets defined per service tier
-    - [ ] DR strategy selected based on targets and budget
-    - [ ] DR architecture documented with diagrams
-    - [ ] Failover and failback runbooks written
-    - [ ] Communication plan for DR events documented
-    - [ ] DR roles and responsibilities assigned
+    - "[ ] RTO and RPO targets defined per service tier"
+    - "[ ] DR strategy selected based on targets and budget"
+    - "[ ] DR architecture documented with diagrams"
+    - "[ ] Failover and failback runbooks written"
+    - "[ ] Communication plan for DR events documented"
+    - "[ ] DR roles and responsibilities assigned"
 
   implementation:
-    - [ ] Cross-region database replication configured
-    - [ ] Storage replication configured (S3, EBS snapshots)
-    - [ ] DNS failover routing configured
-    - [ ] DR region infrastructure provisioned (IaC)
-    - [ ] Monitoring and alerting configured in DR region
-    - [ ] Secrets and credentials available in DR region
+    - "[ ] Cross-region database replication configured"
+    - "[ ] Storage replication configured (S3, EBS snapshots)"
+    - "[ ] DNS failover routing configured"
+    - "[ ] DR region infrastructure provisioned (IaC)"
+    - "[ ] Monitoring and alerting configured in DR region"
+    - "[ ] Secrets and credentials available in DR region"
 
   testing:
-    - [ ] Tabletop exercises conducted quarterly
-    - [ ] Component failover tests conducted monthly
-    - [ ] Full failover test conducted annually
-    - [ ] Actual RTO/RPO measured and compared to targets
-    - [ ] Test results documented and reviewed
-    - [ ] Runbooks updated based on test findings
+    - "[ ] Tabletop exercises conducted quarterly"
+    - "[ ] Component failover tests conducted monthly"
+    - "[ ] Full failover test conducted annually"
+    - "[ ] Actual RTO/RPO measured and compared to targets"
+    - "[ ] Test results documented and reviewed"
+    - "[ ] Runbooks updated based on test findings"
 
   operational:
-    - [ ] Replication lag monitored with alerting
-    - [ ] DR environment health checked regularly
-    - [ ] Backup integrity verified monthly
-    - [ ] DR runbooks reviewed and updated quarterly
-    - [ ] DR test evidence archived for compliance audits
+    - "[ ] Replication lag monitored with alerting"
+    - "[ ] DR environment health checked regularly"
+    - "[ ] Backup integrity verified monthly"
+    - "[ ] DR runbooks reviewed and updated quarterly"
+    - "[ ] DR test evidence archived for compliance audits"
 ```
 
 

@@ -4,6 +4,9 @@ description: "包含 98 条规则的设计规范，用于构建 AI agent 能安�
 risk: safe
 source: https://github.com/ChaosRealmsAI/agent-cli-spec
 date_added: "2026-03-15"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/f66c3e9e13135272f7a0a8def53f0ac712131576/LICENSE"
+license_attribution: "Guide submitted by ChaosRealmsAI in PR #317. This scope excludes the separate project or service. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # Agent-Friendly CLI Spec v0.1

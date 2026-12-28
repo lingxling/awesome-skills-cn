@@ -1,15 +1,18 @@
 ---
 name: postgres-best-practices
 description: Postgres performance optimization and best practices from Supabase. Use this skill when writing, reviewing, or optimizing Postgres queries, schema designs, or database configurations.
+license: MIT
 metadata:
-  aas-risk: safe
+  aas-risk: critical
   aas-source: community
   aas-date-added: '2026-02-27'
+  aas-license-source: https://github.com/sickn33/agentic-awesome-skills/blob/29b45dd2347140b1737f6ed681751be93734387c/skills/postgres-best-practices/SKILL.md
+  aas-license-attribution: Applies to the guide. External software has its own terms.
 ---
 
 # Supabase Postgres Best Practices
 
-Comprehensive performance optimization guide for Postgres, maintained by Supabase. Contains rules across 8 categories, prioritized by impact to guide automated query optimization and schema design.
+Community-bundled Postgres guide attributed to Supabase; upstream maintenance and example performance numbers are not independently certified. Contains rules across 8 categories, prioritized by impact to guide automated query optimization and schema design.
 
 ## When to Use
 Reference these guidelines when:
@@ -39,7 +42,7 @@ Read individual rule files for detailed explanations and SQL examples:
 
 ```
 rules/query-missing-indexes.md
-rules/schema-partial-indexes.md
+rules/query-partial-indexes.md
 rules/_sections.md
 ```
 
@@ -56,7 +59,7 @@ Each rule file contains:
 For the complete guide with all rules expanded: `AGENTS.md`
 
 ### When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when reviewing PostgreSQL query plans, indexes or schema choices for a specific workload.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

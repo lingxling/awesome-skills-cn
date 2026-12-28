@@ -4,6 +4,9 @@ description: "Build image analysis applications with Azure AI Vision SDK for Jav
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE"
+license_attribution: "Adapted for AAS from microsoft/skills (.github/skills/azure-ai-vision-imageanalysis-java/SKILL.md)."
 ---
 
 # Azure AI Vision Image Analysis SDK for Java
@@ -136,7 +139,7 @@ ImageAnalysisResult result = client.analyzeFromUrl(
     Arrays.asList(VisualFeatures.OBJECTS),
     null);
 
-for (DetectedObject obj : result.getObjects()) {
+for (DetectedObject obj : result.getObjects().getValues()) {
     System.out.printf("Object: %s (confidence: %.4f)%n",
         obj.getTags().get(0).getName(),
         obj.getTags().get(0).getConfidence());
@@ -155,7 +158,7 @@ ImageAnalysisResult result = client.analyzeFromUrl(
     Arrays.asList(VisualFeatures.TAGS),
     null);
 
-for (DetectedTag tag : result.getTags()) {
+for (DetectedTag tag : result.getTags().getValues()) {
     System.out.printf("Tag: %s (confidence: %.4f)%n",
         tag.getName(),
         tag.getConfidence());
@@ -170,7 +173,7 @@ ImageAnalysisResult result = client.analyzeFromUrl(
     Arrays.asList(VisualFeatures.PEOPLE),
     null);
 
-for (DetectedPerson person : result.getPeople()) {
+for (DetectedPerson person : result.getPeople().getValues()) {
     ImageBoundingBox box = person.getBoundingBox();
     System.out.printf("Person at x=%d, y=%d (confidence: %.4f)%n",
         box.getX(), box.getY(), person.getConfidence());
@@ -185,7 +188,7 @@ ImageAnalysisResult result = client.analyzeFromUrl(
     Arrays.asList(VisualFeatures.SMART_CROPS),
     new ImageAnalysisOptions().setSmartCropsAspectRatios(Arrays.asList(1.0, 1.5)));
 
-for (CropRegion crop : result.getSmartCrops()) {
+for (CropRegion crop : result.getSmartCrops().getValues()) {
     System.out.printf("Crop region: aspect=%.2f, x=%d, y=%d, w=%d, h=%d%n",
         crop.getAspectRatio(),
         crop.getBoundingBox().getX(),
@@ -203,7 +206,7 @@ ImageAnalysisResult result = client.analyzeFromUrl(
     Arrays.asList(VisualFeatures.DENSE_CAPTIONS),
     new ImageAnalysisOptions().setGenderNeutralCaption(true));
 
-for (DenseCaption caption : result.getDenseCaptions()) {
+for (DenseCaption caption : result.getDenseCaptions().getValues()) {
     System.out.printf("Caption: \"%s\" (confidence: %.4f)%n",
         caption.getText(),
         caption.getConfidence());
@@ -231,8 +234,8 @@ ImageAnalysisResult result = client.analyzeFromUrl(
 
 // Access all results
 System.out.println("Caption: " + result.getCaption().getText());
-System.out.println("Tags: " + result.getTags().size());
-System.out.println("Objects: " + result.getObjects().size());
+System.out.println("Tags: " + result.getTags().getValues().size());
+System.out.println("Objects: " + result.getObjects().getValues().size());
 System.out.println("Text blocks: " + result.getRead().getBlocks().size());
 ```
 
@@ -291,9 +294,11 @@ Caption and Dense Captions require GPU-supported regions. Check [supported regio
 - "detect people image"
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Java guide to extract text, captions or other image analysis results from authorized images.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.
 - Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
 - Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+Feature result wrappers may be absent when not requested; null-check each requested result and check a detected object has tags before indexing `get(0)`. Verify model/feature availability and signatures for the pinned SDK. Scores/captions/OCR are uncertain model outputs, not identity or factual proof. Authorize cloud transfer of private images and protect output text. See [ImageAnalysisResult API](https://learn.microsoft.com/en-us/java/api/com.azure.ai.vision.imageanalysis.models.imageanalysisresult?view=azure-java-stable).

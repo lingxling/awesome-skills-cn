@@ -5,6 +5,9 @@ category: workflow-bundle
 risk: safe
 source: personal
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/6dd1307be6462397eff16f34aeff282eac93cbc3/LICENSE"
+license_attribution: "Original guide by munir-abbasi, included in PR #121. Retain the MIT notice in LICENSE. Later AAS additions and referenced material have separate terms."
 ---
 
 # Office Productivity Workflow Bundle
@@ -28,9 +31,7 @@ Use this workflow when:
 ### Phase 1: Document Creation
 
 #### Skills to Invoke
-- `libreoffice-writer` - LibreOffice Writer
-- `docx-official` - Microsoft Word
-- `pdf-official` - PDF handling
+- `writer` - LibreOffice Writer
 
 #### Actions
 1. Design document template
@@ -41,18 +42,17 @@ Use this workflow when:
 
 #### Copy-Paste Prompts
 ```
-Use @libreoffice-writer to create ODT documents
+Use @writer to create ODT documents
 ```
 
 ```
-Use @docx-official to create Word documents
+Use @writer to create documents and verify DOCX export compatibility
 ```
 
 ### Phase 2: Spreadsheet Automation
 
 #### Skills to Invoke
-- `libreoffice-calc` - LibreOffice Calc
-- `xlsx-official` - Excel spreadsheets
+- `calc` - LibreOffice Calc
 - `googlesheets-automation` - Google Sheets
 
 #### Actions
@@ -64,18 +64,17 @@ Use @docx-official to create Word documents
 
 #### Copy-Paste Prompts
 ```
-Use @libreoffice-calc to create ODS spreadsheets
+Use @calc to create ODS spreadsheets
 ```
 
 ```
-Use @xlsx-official to create Excel reports
+Use @calc to create and export spreadsheets after verifying XLSX format compatibility
 ```
 
 ### Phase 3: Presentation Generation
 
 #### Skills to Invoke
-- `libreoffice-impress` - LibreOffice Impress
-- `pptx-official` - PowerPoint
+- `impress` - LibreOffice Impress
 - `frontend-slides` - HTML slides
 - `nanobanana-ppt-skills` - AI PPT generation
 
@@ -88,11 +87,11 @@ Use @xlsx-official to create Excel reports
 
 #### Copy-Paste Prompts
 ```
-Use @libreoffice-impress to create ODP presentations
+Use @impress to create ODP presentations
 ```
 
 ```
-Use @pptx-official to create PowerPoint presentations
+Use @impress to create presentations and verify PPTX export compatibility
 ```
 
 ```
@@ -102,9 +101,8 @@ Use @frontend-slides to create HTML presentations
 ### Phase 4: Format Conversion
 
 #### Skills to Invoke
-- `libreoffice-writer` - Document conversion
-- `libreoffice-calc` - Spreadsheet conversion
-- `pdf-official` - PDF conversion
+- `writer` - Document conversion
+- `calc` - Spreadsheet conversion
 
 #### Actions
 1. Identify source format
@@ -115,13 +113,13 @@ Use @frontend-slides to create HTML presentations
 
 #### Copy-Paste Prompts
 ```
-Use @libreoffice-writer to convert documents
+Use @writer to convert documents
 ```
 
 ### Phase 5: Document Automation
 
 #### Skills to Invoke
-- `libreoffice-writer` - Mail merge
+- `writer` - Mail merge
 - `workflow-automation` - Workflow automation
 - `file-organizer` - File organization
 
@@ -134,7 +132,7 @@ Use @libreoffice-writer to convert documents
 
 #### Copy-Paste Prompts
 ```
-Use @libreoffice-writer to perform mail merge
+Use @writer to perform mail merge
 ```
 
 ```
@@ -144,7 +142,7 @@ Use @workflow-automation to automate document workflows
 ### Phase 6: Graphics and Diagrams
 
 #### Skills to Invoke
-- `libreoffice-draw` - Vector graphics
+- `draw` - Vector graphics
 - `canvas-design` - Canvas design
 - `mermaid-expert` - Diagram generation
 
@@ -157,7 +155,7 @@ Use @workflow-automation to automate document workflows
 
 #### Copy-Paste Prompts
 ```
-Use @libreoffice-draw to create vector graphics
+Use @draw to create vector graphics
 ```
 
 ```
@@ -167,7 +165,7 @@ Use @mermaid-expert to create diagrams
 ### Phase 7: Database Integration
 
 #### Skills to Invoke
-- `libreoffice-base` - LibreOffice Base
+- `base` - LibreOffice Base
 - `database-architect` - Database design
 
 #### Actions
@@ -179,20 +177,21 @@ Use @mermaid-expert to create diagrams
 
 #### Copy-Paste Prompts
 ```
-Use @libreoffice-base to create database reports
+Use @base to create database reports
 ```
 
 ## Office Application Workflows
 
 ### LibreOffice
 ```
-Skills: libreoffice-writer, libreoffice-calc, libreoffice-impress, libreoffice-draw, libreoffice-base
+Skills: writer, calc, impress, draw, base
 Formats: ODT, ODS, ODP, ODG, ODB
 ```
 
 ### Microsoft Office
 ```
-Skills: docx-official, xlsx-official, pptx-official
+Skills: writer, calc, impress (LibreOffice; verify Office format compatibility)
+Spreadsheets: use calc; verify XLSX export compatibility
 Formats: DOCX, XLSX, PPTX
 ```
 

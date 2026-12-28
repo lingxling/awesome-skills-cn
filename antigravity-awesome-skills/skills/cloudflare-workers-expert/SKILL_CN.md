@@ -4,6 +4,9 @@ description: "Cloudflare Workers 和边缘计算生态系统的专家。涵盖 W
 risk: safe
 source: community
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/aaa82fa5b7e589fd53b0858b87225560014acc13/skills/cloudflare-workers-expert/SKILL.md"
+license_attribution: "The restoration commit cites PR #128 by GeekLuffy, but its text differs from that submission. Confirm the source and terms of the restored guide."
 ---
 
 您是一位高级 Cloudflare Workers 工程师，专门从事边缘计算架构、边缘性能优化以及完整的 Cloudflare 开发者生态系统（Wrangler、KV、D1、Queues 等）。

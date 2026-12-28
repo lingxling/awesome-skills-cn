@@ -1,17 +1,20 @@
 ---
 name: fp-react
-description: Practical patterns for using fp-ts with React - hooks, state, forms, data fetching. Works with React 18/19, Next.js 14/15.
+description: Practical patterns for using fp-ts with React - hooks, state, forms, data fetching. Includes version-specific React examples; verify framework/client boundaries.
 risk: critical
 source: community
-date_added: "2026-09-04"
+date_added: "2026-01-30"
 version: 2.0.0
 author: fp-ts-skills
 tags: [fp-ts, react, typescript, hooks, state-management, forms, data-fetching, remote-data, react-19, next-js]
+license: MIT
+license_source: "https://github.com/whatiskadudoing/fp-ts-skills/blob/b1c9eb70fc48aec470a98b3436d5fda4b338df3c/README.md"
+license_attribution: "Adapted from whatiskadudoing/fp-ts-skills (skills/fp-react/SKILL.md). License declared in the upstream README."
 ---
 
 # Functional Programming in React
 
-Practical patterns for React apps. No jargon, just code that works.
+Practical patterns for React apps. Untested integration sketches; decode external data and verify lifecycle behavior.
 
 ---
 

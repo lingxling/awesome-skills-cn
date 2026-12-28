@@ -3,7 +3,10 @@ name: brand-guidelines
 description: Write copy following Sentry brand guidelines. Use when writing UI text, error messages, empty states, onboarding flows, 404 pages, documentation, marketing copy, or any user-facing content. Covers both Plain Speech (default) and Sentry Voice tones.
 risk: none
 source: community
-date_added: "2026-09-04"
+date_added: "2026-01-14"
+license: Apache-2.0
+license_source: "https://github.com/getsentry/skills/blob/d79895a764e63f88815589c9cccc32773f45ee3e/LICENSE"
+license_attribution: "Adapted for AAS from getsentry/skills. Original: https://github.com/getsentry/skills/blob/d79895a764e63f88815589c9cccc32773f45ee3e/plugins/sentry-skills/skills/brand-guidelines/SKILL.md."
 ---
 
 # Brand Guidelines
@@ -116,8 +119,8 @@ Sentry Voice adds personality in appropriate moments. It's empathetic, self-awar
 | Type | Use | Example |
 |------|-----|---------|
 | Hyphen (-) | Compound words, ranges | "real-time", "1-10" |
-| En-dash (--) | Ranges, relationships | "2023--2024", "parent--child" |
-| Em-dash (---) | Interruption, emphasis | "Errors---even small ones---matter" |
+| En dash (–) | Ranges, relationships | "2023–2024", "parent–child" |
+| Em dash (—) | Interruption, emphasis | "Errors—even small ones—matter" |
 
 In most UI contexts, use hyphens. Reserve en-dashes for date ranges and em-dashes for longer prose.
 
@@ -166,7 +169,7 @@ Avoid these common mistakes:
 - **Robot speak:** "Item has been successfully deleted" -> "Deleted"
 - **Passive voice:** "Changes were saved" -> "Changes saved"
 - **Unnecessary words:** "In order to" -> "To"
-- **Hedging:** "This might cause..." -> "This will cause..."
+- **Empty hedging:** Remove filler only when evidence supports certainty. Preserve "might" when the consequence is uncertain; never change a possibility into a guarantee.
 - **Double negatives:** "Not unlike..." -> "Similar to..."
 - **Marketing speak in UI:** "Supercharge your workflow" -> "Speed up your workflow"
 

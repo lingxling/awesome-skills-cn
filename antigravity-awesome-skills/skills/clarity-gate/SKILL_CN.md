@@ -3,7 +3,7 @@
 name: clarity-gate
 risk: critical
 source: community
-date_added: "2026-09-04"
+date_added: "2026-01-30"
 version: 2.1.3
 description: >
   RAG 系统中知识论质量的预摄入验证。

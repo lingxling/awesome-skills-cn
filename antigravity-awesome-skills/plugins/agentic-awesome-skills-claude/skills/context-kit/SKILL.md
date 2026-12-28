@@ -10,7 +10,18 @@ date_added: "2026-07-04"
 author: JDDavenport
 tags: [personal-context, claude-code, memory, knowledge-management, agent-workflows]
 tools: [claude, codex, cursor, gemini]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/fdd0ea94c3dc59d5866935be605696944b152a06/LICENSE-CONTENT"
+license_attribution: "Guide submitted by JDDavenport in PR #776. Applies to original written content. Code and third-party material have separate terms."
 ---
+## Supporting material availability
+
+This catalog copy contains the inline guidance below, but does not include the following supporting paths. They are external prerequisites, not bundled files:
+
+- `<support-root>/scripts/install.sh`
+
+Obtain the required material from the [declared upstream source](https://github.com/JDDavenport/context-kit), or from a user-provided installation of that source. Resolve each path relative to that installation, inspect its contents, and verify any applicable license and execution prerequisites. Do not run a command or claim a referenced procedure was followed until its required file exists. Do not fabricate the missing scripts or treat an unrelated file with the same name as equivalent. Independent steps fully documented here can proceed within the user’s authorized scope; report any dependent step as unavailable.
+
 
 # Context Kit
 

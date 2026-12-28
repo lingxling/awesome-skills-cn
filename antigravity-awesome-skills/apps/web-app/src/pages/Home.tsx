@@ -1,34 +1,28 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link, useLocation, useSearchParams } from 'react-router';
 import { VirtuosoGrid } from 'react-virtuoso';
-import { categoryFacet, matchCatalogSkill, searchMode, type SearchMode } from '../utils/catalogSearch';
+import {
+  categoryCounts, categoryFacet, createCatalogSearch, filterCatalogScope,
+  MAX_QUERY_LENGTH, MAX_REQUIRED_LENGTH, searchMode, type SearchMode,
+} from '../utils/catalogSearch';
+import { CatalogNavigation } from '../components/CatalogNavigation';
+import { CategoryRail } from '../components/CategoryRail';
+import { TechnologyFilter } from '../components/TechnologyFilter';
+import { categoryGroups, categoryLabel, technologyId, technologyLabel } from '../utils/catalogCategories';
+import { GuidedDiscovery } from '../components/GuidedDiscovery';
+import { SkillCollections } from '../components/SkillCollections';
+import './CatalogExperience.css';
 import { SkillCard } from '../components/SkillCard';
 import { ShortlistReview } from '../components/ShortlistReview';
 import OutcomeExplorer from '../components/OutcomeExplorer';
 import WorkflowExplorer from '../components/WorkflowExplorer';
 import { Icon } from '../components/ui/Icon';
 import { useSkills } from '../context/SkillContext';
-import { seoLandingPages } from '../data/seoLandingPages';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { useSkillShortlist } from '../hooks/useSkillShortlist';
-import type { CategoryStats, SyncMessage } from '../types';
+import type { Skill, SyncMessage } from '../types';
+import { seoLandingPages } from '../data/seoLandingPages';
 import { buildHomeMeta, getHomeFaqItems, toIndexableRoutePath } from '../utils/seo';
-
-const conceptCards = [
-  { title: 'AAS Core preview', body: 'The local boundary that validates an agent-selected skill stack and immutable plan preview.' },
-  { title: 'Local MCP', body: 'The agent-facing tools for neutral catalog retrieval, inspection, composition, and stack comparison.' },
-  { title: 'Catalog', body: 'The complete evidence-backed source the coding agent searches before selecting exact skills.' },
-  { title: 'Workbench', body: 'A browser-local review surface for stack manifests and immutable plans.' },
-  { title: 'Plugins', body: 'Focused distributions for users who prefer a packaged domain surface.' },
-] as const;
-
-const integrationGuides = [
-  { name: 'Claude Code', href: `${import.meta.env.BASE_URL}docs/claude-code-skills/` },
-  { name: 'Cursor', href: `${import.meta.env.BASE_URL}docs/cursor-skills/` },
-  { name: 'Codex CLI', href: `${import.meta.env.BASE_URL}docs/codex-cli-skills/` },
-  { name: 'Gemini CLI', href: `${import.meta.env.BASE_URL}docs/gemini-cli-skills/` },
-  { name: 'Antigravity', href: 'https://github.com/sickn33/agentic-awesome-skills#choose-your-tool' },
-] as const;
 
 const syncFeatureEnabled = (
   (import.meta as ImportMeta & { env: Record<string, string | undefined> }).env.VITE_ENABLE_SKILLS_SYNC === 'true'
@@ -37,15 +31,16 @@ const syncFeatureEnabled = (
 const RISK_FILTERS = new Set(['all', 'safe', 'none', 'unknown', 'critical', 'offensive']);
 const SOURCE_FILTERS = new Set(['all', 'official', 'community', 'self']);
 const SCOPE_FILTERS = new Set(['all', 'shortlist']);
+const VIEW_OPTIONS = new Set(['skills', 'workflows', 'collections']);
 const SORT_OPTIONS = new Set(['default', 'stars', 'newest', 'az']);
-
-function labelCategory(category: string): string {
-  if (category === 'all') return 'All categories';
-  return category.replace(/-/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
-}
 
 function getInitialFilter(searchParams: URLSearchParams, key: string, fallback: string): string {
   return searchParams.get(key)?.trim() || fallback;
+}
+
+function getTechnologies(params: URLSearchParams, known: ReadonlySet<string> | null): string[] {
+  const ids = params.getAll('technology').map(technologyId);
+  return [...new Set(ids.filter((id) => id && (!known || known.has(id))))];
 }
 
 function getAllowedFilter(searchParams: URLSearchParams, key: string, allowed: ReadonlySet<string>, fallback: string): string {
@@ -53,9 +48,13 @@ function getAllowedFilter(searchParams: URLSearchParams, key: string, allowed: R
   return allowed.has(value) ? value : fallback;
 }
 
-function getCategoryFilter(searchParams: URLSearchParams, categories: string[], hasCatalog: boolean): string {
+function getCategoryFilter(searchParams: URLSearchParams, categories: string[], skills: Skill[]): string {
   const value = categoryFacet(getInitialFilter(searchParams, 'category', 'all'));
-  return !hasCatalog || value === 'all' || categories.includes(value) ? value : 'all';
+  return !skills.length || categories.includes(value) || skills.some((s) => s.former_category === value) ? value : 'all';
+}
+
+function inCategory(skill: Skill, value: string) {
+  return categoryFacet(skill.category) === value || skill.former_category === value;
 }
 
 /** Keep a ref pointing at the latest committed value without writing during render. */
@@ -78,19 +77,23 @@ const searchShortcutHint = isMacLike ? '⌘K' : 'Ctrl K';
 
 export function Home(): React.ReactElement {
   const { skills, stars, loading, error, refreshSkills } = useSkills();
-  const { categories, categoryStats } = useMemo(() => {
-    const stats: CategoryStats = Object.create(null);
-    skills.forEach((skill) => { const category = categoryFacet(skill.category); stats[category] = (stats[category] || 0) + 1; });
-    const ordered = Object.keys(stats)
-      .filter((category) => category !== 'uncategorized')
-      .sort((a, b) => stats[b] - stats[a]);
-    if (stats.uncategorized) ordered.push('uncategorized');
-    return { categories: ['all', ...ordered], categoryStats: stats };
-  }, [skills]);
+  const allCategoryStats = useMemo(() => categoryCounts(skills), [skills]);
+  const categories = useMemo(() => {
+    const ordered = Object.keys(allCategoryStats)
+      .filter((category) => category !== 'uncategorized' && category !== 'all')
+      .sort((a, b) => allCategoryStats[b] - allCategoryStats[a]);
+    if (allCategoryStats.uncategorized) ordered.push('uncategorized');
+    return ['all', ...ordered];
+  }, [allCategoryStats]);
   const [searchParams, setSearchParams] = useSearchParams();
+  const [view, setView] = useState(() => getAllowedFilter(searchParams, 'view', VIEW_OPTIONS, 'skills'));
   const [search, setSearch] = useState(() => getInitialFilter(searchParams, 'q', ''));
   const [debouncedSearch, setDebouncedSearch] = useState(() => getInitialFilter(searchParams, 'q', ''));
-  const [categoryFilter, setCategoryFilter] = useState(() => getCategoryFilter(searchParams, categories, skills.length > 0));
+  const [categoryFilter, setCategoryFilter] = useState(() => getCategoryFilter(searchParams, categories, skills));
+  // Keep the deep link intact until the selected catalog has loaded.
+  const knownTechnologies = useMemo(() => skills.length
+    ? new Set(skills.flatMap((skill) => skill.technologies ?? [])) : null, [skills]);
+  const [technologies, setTechnologies] = useState(() => getTechnologies(searchParams, knownTechnologies));
   const [matchMode, setMatchMode] = useState<SearchMode>(() => searchMode(searchParams.get('match')));
   const [requiredTerms, setRequiredTerms] = useState(() => getInitialFilter(searchParams, 'required', ''));
   const [riskFilter, setRiskFilter] = useState(() => getAllowedFilter(searchParams, 'risk', RISK_FILTERS, 'all'));
@@ -98,14 +101,27 @@ export function Home(): React.ReactElement {
   const [scopeFilter, setScopeFilter] = useState(() => getAllowedFilter(searchParams, 'scope', SCOPE_FILTERS, 'all'));
   const [sortBy, setSortBy] = useState(() => getAllowedFilter(searchParams, 'sort', SORT_OPTIONS, 'default'));
   const [discoveryGoal, setDiscoveryGoal] = useState('');
+  const [advancedOpen, setAdvancedOpen] = useState(() => matchMode !== 'all' || Boolean(requiredTerms) || riskFilter !== 'all' || sourceFilter !== 'all');
+  const [workflowFocus, setWorkflowFocus] = useState('');
+  const { hash } = useLocation();
+  const [activePanel, setActivePanel] = useState<'guided-discovery' | 'shortlist-review' | 'skill-collections' | null>(
+    hash === '#shortlist-review' && scopeFilter === 'shortlist' ? 'shortlist-review' : null,
+  );
   const [syncing, setSyncing] = useState(false);
   const [syncMsg, setSyncMsg] = useState<SyncMessage | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
-  const { ids: shortlistIds, toggle: toggleShortlist, clear: clearShortlist } = useSkillShortlist();
+  const [searchFocusRequest, setSearchFocusRequest] = useState(0);
+  const {
+    ids: shortlistIds, toggle: toggleShortlist, clear: clearShortlist,
+    addMany: addToShortlist, removeMany, saveError,
+  } = useSkillShortlist();
   // Set right before writing the URL ourselves so the URL->state listener below
   // can tell its own writes apart from browser navigation (back/forward) and
   // restore filters from the URL instead of letting them get overwritten back.
   const skipNextUrlSyncRef = useRef(false);
+  // History may already contain our write while React Router still exposes the
+  // previous params. Compare against the in-flight target on rapid changes.
+  const pendingUrlSyncRef = useRef<string | null>(null);
   // Latest committed URL. The state->URL effect compares against this ref
   // instead of subscribing to searchParams, so it never re-fires on
   // back/forward navigation and overwrites the restored URL with stale state.
@@ -115,13 +131,13 @@ export function Home(): React.ReactElement {
   // state->URL effect from re-running on every navigation.
   const setSearchParamsRef = useLatest(setSearchParams);
 
-  usePageMeta(buildHomeMeta(skills.length));
+  const publishedCount = typeof __CATALOG_COUNT__ === 'number' ? __CATALOG_COUNT__ : 0;
+  usePageMeta(buildHomeMeta(skills.length || publishedCount));
 
-  const faqItems = getHomeFaqItems(skills.length);
-  const catalogCountLabel = skills.length > 0 ? skills.length.toLocaleString('en-US') : '1,900+';
+  const catalogCountLabel = skills.length > 0 ? skills.length.toLocaleString('en-US') : '';
 
   useEffect(() => {
-    const timeoutId = window.setTimeout(() => setDebouncedSearch(search), 300);
+    const timeoutId = window.setTimeout(() => setDebouncedSearch(search), 100);
     return () => window.clearTimeout(timeoutId);
   }, [search]);
 
@@ -129,84 +145,160 @@ export function Home(): React.ReactElement {
     const handleSearchShortcut = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
-        searchInputRef.current?.focus();
+        setView('skills');
+        setSearchFocusRequest((request) => request + 1);
       }
     };
     window.addEventListener('keydown', handleSearchShortcut);
     return () => window.removeEventListener('keydown', handleSearchShortcut);
   }, []);
 
+  useEffect(() => {
+    // Wait for the Skills view to become visible before focusing its input.
+    if (searchFocusRequest > 0) searchInputRef.current?.focus();
+  }, [searchFocusRequest]);
+
   // State -> URL: keep the address bar shareable/bookmarkable as the user
   // changes filters. Uses replace so typing in search does not pollute history.
   useEffect(() => {
     const next = new URLSearchParams();
+    if (view !== 'skills') next.set('view', view);
     if (search) next.set('q', search);
     if (matchMode !== 'all') next.set('match', matchMode);
     if (requiredTerms) next.set('required', requiredTerms);
     if (categoryFilter !== 'all') next.set('category', categoryFilter);
+    for (const id of technologies) next.append('technology', id);
     if (riskFilter !== 'all') next.set('risk', riskFilter);
     if (sourceFilter !== 'all') next.set('source', sourceFilter);
     if (scopeFilter !== 'all') next.set('scope', scopeFilter);
     if (sortBy !== 'default') next.set('sort', sortBy);
-    if (next.toString() !== searchParamsRef.current.toString()) {
+    if (next.toString() !== (pendingUrlSyncRef.current ?? searchParamsRef.current.toString())) {
+      pendingUrlSyncRef.current = next.toString();
       skipNextUrlSyncRef.current = true;
       setSearchParamsRef.current(next, { replace: true });
     }
-  }, [categoryFilter, matchMode, requiredTerms, riskFilter, scopeFilter, search, searchParamsRef, setSearchParamsRef, sortBy, sourceFilter]);
+  }, [categoryFilter, technologies, matchMode, requiredTerms, riskFilter, scopeFilter, search, searchParamsRef, setSearchParamsRef, sortBy, sourceFilter, view]);
 
   // URL -> State: restore filters after browser back/forward navigation or a
   // manual address-bar edit. Without this, the state->URL effect would
   // immediately overwrite the restored URL with the stale in-memory filters.
   useEffect(() => {
+    pendingUrlSyncRef.current = null;
     if (skipNextUrlSyncRef.current) {
       skipNextUrlSyncRef.current = false;
       return;
     }
+    setView(getAllowedFilter(searchParams, 'view', VIEW_OPTIONS, 'skills'));
     const nextSearch = getInitialFilter(searchParams, 'q', '');
     setSearch(nextSearch);
-    setDebouncedSearch(nextSearch); // avoid a 300ms unfiltered flash on load/nav
-    setCategoryFilter(getCategoryFilter(searchParams, categories, skills.length > 0));
+    setDebouncedSearch(nextSearch); // avoid an unfiltered flash on load/nav
+    setCategoryFilter(getCategoryFilter(searchParams, categories, skills));
+    setTechnologies(getTechnologies(searchParams, knownTechnologies));
     setMatchMode(searchMode(searchParams.get('match')));
     setRequiredTerms(getInitialFilter(searchParams, 'required', ''));
     setRiskFilter(getAllowedFilter(searchParams, 'risk', RISK_FILTERS, 'all'));
     setSourceFilter(getAllowedFilter(searchParams, 'source', SOURCE_FILTERS, 'all'));
     setScopeFilter(getAllowedFilter(searchParams, 'scope', SCOPE_FILTERS, 'all'));
     setSortBy(getAllowedFilter(searchParams, 'sort', SORT_OPTIONS, 'default'));
-  }, [categories, searchParams, skills.length]);
+  }, [categories, knownTechnologies, searchParams, skills]);
 
-  const searchMatches = useMemo(() => new Map(skills.map((skill) => [skill.id, matchCatalogSkill(skill, debouncedSearch, matchMode, requiredTerms)])), [skills, debouncedSearch, matchMode, requiredTerms]);
+  const searchCatalog = useMemo(() => createCatalogSearch(skills), [skills]);
+  const searchMatches = useMemo(() => searchCatalog(debouncedSearch, matchMode, requiredTerms),
+    [searchCatalog, debouncedSearch, matchMode, requiredTerms]);
 
+  const selectedIds = useMemo(() => new Set(shortlistIds), [shortlistIds]);
+  const scope = useMemo(() => ({
+    risk: riskFilter,
+    source: sourceFilter,
+    technologies,
+    shortlist: scopeFilter === 'shortlist' ? selectedIds : null,
+  }), [riskFilter, sourceFilter, technologies, scopeFilter, selectedIds]);
+  const scopedSkills = useMemo(() => filterCatalogScope(searchMatches.skills, scope), [searchMatches, scope]);
+  const categoryStats = useMemo(() => scopedSkills === skills ? allCategoryStats : categoryCounts(scopedSkills),
+    [allCategoryStats, scopedSkills, skills]);
+  const quickCategories = categories.filter((category) =>
+    category === 'all' || category === categoryFilter || !scopedSkills.length || categoryStats[category] > 0
+  ).slice(0, 6);
   const filteredSkills = useMemo(() => {
-    let result = [...skills];
-    result = result.filter((skill) => searchMatches.get(skill.id)?.matches);
-    if (categoryFilter !== 'all') result = result.filter((skill) => categoryFacet(skill.category) === categoryFilter);
-    if (riskFilter !== 'all') result = result.filter((skill) => (skill.risk || 'unknown') === riskFilter);
-    if (sourceFilter !== 'all') result = result.filter((skill) => (skill.source_type || 'community') === sourceFilter);
-    if (scopeFilter === 'shortlist') result = result.filter((skill) => shortlistIds.includes(skill.id));
+    const result = categoryFilter === 'all'
+      ? [...scopedSkills]
+      : scopedSkills.filter((skill) => inCategory(skill, categoryFilter));
     if (sortBy === 'stars') result.sort((a, b) => (stars[b.id] || 0) - (stars[a.id] || 0));
     if (sortBy === 'newest') result.sort((a, b) => (b.date_added || '').localeCompare(a.date_added || ''));
     if (sortBy === 'az') result.sort((a, b) => a.name.localeCompare(b.name));
     return result;
-  }, [categoryFilter, searchMatches, riskFilter, scopeFilter, shortlistIds, skills, sortBy, sourceFilter, stars]);
+  }, [categoryFilter, scopedSkills, sortBy, stars]);
 
-  const catalogHealth = useMemo(() => {
-    const latest = skills.reduce<string | null>((current, skill) => !current || (skill.date_added || '') > current ? skill.date_added || null : current, null);
-    const documented = skills.filter((skill) => skill.tags && skill.tags.length > 0).length;
-    return { latest, documented };
-  }, [skills]);
+  // Only offer intersections that keep at least one result. A skill can use
+  // several technologies, and still contributes to just one primary category.
+  const technologyOptions = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const skill of filteredSkills) {
+      for (const id of skill.technologies || []) {
+        if (!technologies.includes(id)) counts.set(id, (counts.get(id) || 0) + 1);
+      }
+    }
+    return [...counts].sort(([a, left], [b, right]) =>
+      right - left || technologyLabel(a).localeCompare(technologyLabel(b), 'en'));
+  }, [filteredSkills, technologies]);
 
-  const shortlistSkills = useMemo(() => skills.filter((skill) => shortlistIds.includes(skill.id)), [shortlistIds, skills]);
+  // Offer only changes that lead to results. Never broaden a search implicitly.
+  const anyWordCount = useMemo(() => {
+    if (filteredSkills.length || matchMode !== 'all' || !/\S\s+\S/u.test(debouncedSearch)) return 0;
+    const matches = searchCatalog(debouncedSearch, 'any', requiredTerms);
+    const candidates = filterCatalogScope(matches.skills, scope);
+    return categoryFilter === 'all' ? candidates.length : candidates.filter((skill) => inCategory(skill, categoryFilter)).length;
+  }, [categoryFilter, debouncedSearch, filteredSkills.length, matchMode, requiredTerms, scope, searchCatalog]);
+
+  const shortlistSkills = useMemo(() => skills.filter((skill) => selectedIds.has(skill.id)), [selectedIds, skills]);
+  const missingIds = useMemo(() => {
+    if (loading || error || shortlistSkills.length === shortlistIds.length) return [];
+    const available = new Set(shortlistSkills.map((skill) => skill.id));
+    return shortlistIds.filter((id) => !available.has(id));
+  }, [loading, error, shortlistSkills, shortlistIds]);
+
+  const showReview = () => {
+    const panel = document.getElementById('shortlist-review') as HTMLDetailsElement | null;
+    if (!panel) return;
+    panel.open = true;
+    panel.querySelector('summary')?.focus({ preventScroll: true });
+    panel.scrollIntoView?.({ block: 'start' });
+  };
+  useEffect(() => {
+    if (activePanel === 'shortlist-review' && view === 'skills' && !loading) showReview();
+  }, [activePanel, view, loading]);
 
   const clearFilters = () => {
     setSearch('');
     setRequiredTerms('');
     setMatchMode('all');
     setCategoryFilter('all');
+    setTechnologies([]);
     setRiskFilter('all');
     setSourceFilter('all');
     setScopeFilter('all');
     setSortBy('default');
   };
+
+  const activeFilters: { key: string; label: string; remove: () => void }[] = [];
+  if (search) activeFilters.push({ key: 'q', label: `Search: ${search}`, remove: () => setSearch('') });
+  if (matchMode !== 'all') activeFilters.push({ key: 'match', label: `Match: ${matchMode === 'any' ? 'Any word' : 'Approximate'}`, remove: () => setMatchMode('all') });
+  if (requiredTerms) activeFilters.push({ key: 'required', label: `Required: ${requiredTerms}`, remove: () => setRequiredTerms('') });
+  if (categoryFilter !== 'all') activeFilters.push({ key: 'category', label: `Category: ${categoryLabel(categoryFilter)}`, remove: () => setCategoryFilter('all') });
+  for (const id of technologies) activeFilters.push({
+    key: `technology-${id}`, label: `Technology: ${technologyLabel(id)}`,
+    remove: () => setTechnologies(technologies.filter((value) => value !== id)),
+  });
+  if (riskFilter !== 'all') activeFilters.push({ key: 'risk', label: `Risk: ${riskFilter}`, remove: () => setRiskFilter('all') });
+  if (sourceFilter !== 'all') activeFilters.push({ key: 'source', label: `Source: ${sourceFilter}`, remove: () => setSourceFilter('all') });
+  if (scopeFilter !== 'all') activeFilters.push({ key: 'scope', label: 'My shortlist', remove: () => setScopeFilter('all') });
+  if (sortBy !== 'default') activeFilters.push({ key: 'sort', label: `Sort: ${{ stars: 'Community saves', newest: 'Newest', az: 'A to Z' }[sortBy]}`, remove: () => setSortBy('default') });
+  const resultsPending = loading || search !== debouncedSearch;
+  const lengthError = search.length > MAX_QUERY_LENGTH
+    ? `Shorten your search to ${MAX_QUERY_LENGTH} characters.`
+    : requiredTerms.length > MAX_REQUIRED_LENGTH
+      ? `Shorten required terms to ${MAX_REQUIRED_LENGTH} characters.`
+      : null;
 
   const handleSync = async () => {
     setSyncing(true);
@@ -231,23 +323,9 @@ export function Home(): React.ReactElement {
   };
 
   return (
-    <div className="catalog-layout">
-      <aside className="catalog-rail" aria-label="Skill categories">
-        <p className="catalog-rail__label">Browse</p>
-        <nav>
-          {categories.map((category) => (
-            <button
-              key={category}
-              type="button"
-              className={categoryFilter === category ? 'is-active' : ''}
-              aria-pressed={categoryFilter === category}
-              onClick={() => setCategoryFilter(category)}
-            >
-              <span>{labelCategory(category)}</span>
-              <span>{category === 'all' ? skills.length : categoryStats[category] || 0}</span>
-            </button>
-          ))}
-        </nav>
+    <div className={`catalog-layout ${view !== 'skills' ? 'catalog-layout--wide' : ''}`}>
+      <aside hidden={view !== 'skills'} className="catalog-rail" aria-label="Skill categories">
+        <CategoryRail categories={categories} stats={categoryStats} total={scopedSkills.length} selected={categoryFilter} onSelect={setCategoryFilter} />
         <Link to={toIndexableRoutePath('/workbench')} className="catalog-rail__workbench">
           <Icon name="fileCode" size={17} />
           AAS Core Workbench
@@ -255,10 +333,13 @@ export function Home(): React.ReactElement {
       </aside>
 
       <div className="catalog-content">
+          <CatalogNavigation active={view as 'skills' | 'workflows' | 'collections'} onSelect={(next) => { setView(next); setActivePanel(null); }} />
+        {saveError && <p className="catalog-notice" role="alert">{saveError}</p>}
+        <div hidden={view !== 'skills'}>
         <section className="catalog-hero">
-          <h1>AAS Core: agent-first skill stacks for Codex, Claude Code, and compatible clients</h1>
-          <p><strong>Search. Choose. Validate. Preview.</strong></p>
-          <p>Let your coding agent choose exact IDs, preserve its project profile in <code>aas-stack.json</code>, and preview an immutable plan without target writes, backed by {catalogCountLabel} cataloged skills.</p>
+          <h1>Find the skills for your next project.</h1>
+          <p>Explore {catalogCountLabel ? `${catalogCountLabel} ` : ''}reusable playbooks. <span><Link className="underline underline-offset-4" to="/docs/choosing-agent-skills/">Compare a few candidates</Link> or let your agent choose with <Link className="underline underline-offset-4" to="/aas-core/">AAS Core</Link>.</span></p>
+
 
           <label className="catalog-search">
             <span className="sr-only">Search skills</span>
@@ -266,8 +347,10 @@ export function Home(): React.ReactElement {
             <input
               type="search"
               aria-label="Search skills"
+              aria-controls="catalog-results"
+              aria-describedby="catalog-search-status"
               placeholder="Search skills, tools, or workflows"
-              maxLength={256}
+              maxLength={MAX_QUERY_LENGTH}
               value={search}
               ref={searchInputRef}
               onChange={(event) => setSearch(event.target.value)}
@@ -275,7 +358,9 @@ export function Home(): React.ReactElement {
             <kbd>{searchShortcutHint}</kbd>
           </label>
 
-          <div className="catalog-search-options">
+          <details className="catalog-advanced platform-panel" open={advancedOpen} onToggle={(event) => setAdvancedOpen(event.currentTarget.open)}>
+            <summary>Advanced filters <span>{[matchMode !== 'all', Boolean(requiredTerms), riskFilter !== 'all', sourceFilter !== 'all'].filter(Boolean).length} active</span></summary>
+            <div className="platform-panel__body">          <div className="catalog-search-options">
             <label>Match
               <select aria-label="Search matching" value={matchMode} onChange={(event) => setMatchMode(searchMode(event.target.value))}>
                 <option value="all">All words</option>
@@ -284,37 +369,12 @@ export function Home(): React.ReactElement {
               </select>
             </label>
             <label>Must also include
-              <input aria-label="Required search terms" type="text" value={requiredTerms} maxLength={1024} placeholder="e.g. postgres" onChange={(event) => setRequiredTerms(event.target.value)} />
+              <input aria-label="Required search terms" type="text" value={requiredTerms} maxLength={MAX_REQUIRED_LENGTH} placeholder="e.g. postgres" onChange={(event) => setRequiredTerms(event.target.value)} />
             </label>
           </div>
-          <p className="catalog-note">{matchMode === 'fuzzy' ? 'Approximate matching allows gaps between letters. Required terms still match whole words.' : 'Match whole words and known aliases across names, descriptions, categories, and tags.'} Results keep catalog order unless you choose another sort.</p>
+          <p className="catalog-note">{matchMode === 'fuzzy' ? 'Approximate matching allows gaps between letters. Required terms still match whole words.' : 'Match whole words and known aliases across names, descriptions, categories, technologies and tags.'} Results keep catalog order unless you choose another sort.</p>
 
-          <div className="catalog-mobile-categories" aria-label="Quick category filters">
-            {categories.slice(0, 6).map((category) => (
-              <button
-                key={category}
-                type="button"
-                className={categoryFilter === category ? 'is-active' : ''}
-                onClick={() => setCategoryFilter(category)}
-              >
-                {labelCategory(category)}
-              </button>
-            ))}
-          </div>
-
-          <div className="catalog-toolbar">
-            <div>
-              <label>
-                <span className="sr-only">Filter by category</span>
-                <select aria-label="Filter by category" value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)}>
-                  {categories.map((category) => (
-                    <option key={category} value={category}>
-                      {labelCategory(category)}{category === 'all' ? '' : ` (${categoryStats[category] || 0})`}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
+<div className="catalog-toolbar">              <label>
                 <span className="sr-only">Filter by risk</span>
                 <select aria-label="Filter by risk" value={riskFilter} onChange={(event) => setRiskFilter(event.target.value)}>
                   <option value="all">All risk levels</option>
@@ -334,11 +394,52 @@ export function Home(): React.ReactElement {
                   <option value="self">Self</option>
                 </select>
               </label>
+</div></div>
+          </details>
+
+          <div className="catalog-mobile-categories" aria-label="Quick category filters">
+            {quickCategories.map((category) => (
+              <button
+                key={category}
+                type="button"
+                className={categoryFilter === category ? 'is-active' : ''}
+                aria-pressed={categoryFilter === category}
+                onClick={() => setCategoryFilter(category)}
+              >
+                {categoryLabel(category)}
+              </button>
+            ))}
+          </div>
+
+          <div className="catalog-toolbar">
+            <div>
+              <label>
+                <span className="sr-only">Filter by category</span>
+                <select aria-label="Filter by category" value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)}>
+                  {!categories.includes(categoryFilter) && (
+                    <option value={categoryFilter}>Previous category · {categoryLabel(categoryFilter)} ({filteredSkills.length})</option>
+                  )}
+                  <option value="all">{categoryLabel('all')}</option>
+                  {categoryGroups(categories).map((group) => (
+                    <optgroup key={group.name} label={group.name}>
+                      {group.categories.map((category) => (
+                        <option key={category} value={category}>
+                          {categoryLabel(category)} ({categoryStats[category] || 0})
+                        </option>
+                      ))}
+                    </optgroup>
+                  ))}
+                </select>
+              </label>
+              {(technologyOptions.length > 0 || technologies.length > 0) && (
+                <TechnologyFilter options={technologyOptions} adding={technologies.length > 0}
+                  onSelect={(id) => setTechnologies([...technologies, id])} />
+              )}
               <label>
                 <span className="sr-only">Filter by shortlist</span>
                 <select aria-label="Filter by shortlist" value={scopeFilter} onChange={(event) => setScopeFilter(event.target.value)}>
                   <option value="all">Full catalog</option>
-                  <option value="shortlist">My shortlist ({shortlistIds.length})</option>
+                  <option value="shortlist">My shortlist ({shortlistSkills.length})</option>
                 </select>
               </label>
               <label>
@@ -351,31 +452,56 @@ export function Home(): React.ReactElement {
                 </select>
               </label>
             </div>
-            <Link to={toIndexableRoutePath('/workbench')}>Review an AAS Core stack <Icon name="arrowRight" size={16} /></Link>
+
           </div>
+          {activeFilters.length > 0 && <div className="catalog-active-filters" role="group" aria-label="Active filters">
+            {activeFilters.map((filter) => <button key={filter.key} type="button" aria-label={`Remove ${filter.label}`} title={filter.label} onClick={filter.remove}>
+              <span>{filter.label}</span><span aria-hidden="true">×</span>
+            </button>)}
+            <button type="button" className="catalog-active-filters__clear" onClick={clearFilters}>Clear all filters</button>
+          </div>}
+          <p id="catalog-search-status" className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+            {loading ? 'Loading skills…' : error && skills.length === 0 ? 'Unable to load skills.' : resultsPending ? 'Updating results…' : lengthError || `${filteredSkills.length.toLocaleString('en-US')} ${filteredSkills.length === 1 ? 'skill' : 'skills'} found.`}
+          </p>
         </section>
 
-        <OutcomeExplorer catalog={skills} onGoalChange={setDiscoveryGoal} />
-        <WorkflowExplorer catalog={skills} shortlistIds={shortlistIds} onToggleShortlist={toggleShortlist} />
-        <ShortlistReview suggestedGoal={discoveryGoal} skills={shortlistSkills} onRemove={toggleShortlist} onClear={clearShortlist} />
+        {(shortlistIds.length > 0 || activePanel === 'shortlist-review') && <div className="catalog-selection-bar" aria-label="Current selection">
+          <span>{shortlistSkills.length} selected{missingIds.length > 0 && ` · ${missingIds.length} unavailable`}</span>
+          <button type="button" aria-expanded={activePanel === 'shortlist-review'} aria-controls="shortlist-review" onClick={() => activePanel === 'shortlist-review' ? showReview() : setActivePanel('shortlist-review')}>Review shortlist</button>
+          <button type="button" onClick={() => setView('collections')}>Save as collection</button>
+        </div>}
+        {activePanel && <button className="catalog-close-panel" type="button" onClick={() => { const trigger = document.querySelector<HTMLButtonElement>(`button[aria-controls="${activePanel}"]`); setActivePanel(null); trigger?.focus(); }}>Close panel</button>}
+        <div hidden={activePanel !== 'shortlist-review'}>
+          <details className="platform-panel" id="shortlist-review">
+            <summary>Review your shortlist <span>{shortlistSkills.length} selected</span></summary>
+            <div className="platform-panel__body">
+              {missingIds.length > 0 && (
+                <div className="catalog-notice">
+                  <p>These saved IDs are unavailable in this catalog. Comparison and sharing include only available skills.</p>
+                  <p className="collection-ids">{missingIds.join(', ')}</p>
+                  <button type="button" onClick={() => removeMany(missingIds)}>Remove unavailable IDs</button>
+                </div>
+              )}
+              <ShortlistReview suggestedGoal={discoveryGoal} skills={shortlistSkills}
+                onRemove={toggleShortlist} onClear={clearShortlist} />
+            </div>
+          </details>
+        </div>
 
-        <section className="catalog-results" aria-labelledby="catalog-results-title">
+        <section id="catalog-results" className="catalog-results" aria-labelledby="catalog-results-title" aria-busy={resultsPending}>
           <header>
             <div>
-              <h2 id="catalog-results-title">{filteredSkills.length.toLocaleString('en-US')} skills</h2>
-              <p>Inspect evidence, select exact IDs, and preview before writing.</p>
+              <h2 id="catalog-results-title">{filteredSkills.length.toLocaleString('en-US')} {filteredSkills.length === 1 ? 'skill' : 'skills'}</h2>
+              <p>Read the instructions and requirements before choosing.</p>
             </div>
             {syncFeatureEnabled ? (
               <button type="button" onClick={() => void handleSync()} disabled={syncing}>
                 <Icon name="refresh" size={16} className={syncing ? 'animate-spin' : ''} />
                 {syncing ? 'Syncing…' : 'Sync skills'}
               </button>
-            ) : <span className="catalog-mode">Public catalog mode</span>}
+            ) : null}
           </header>
 
-          {!syncFeatureEnabled && (
-            <p className="catalog-note">Catalog sync is a maintainer-only workflow; this public view shows the last published catalog.</p>
-          )}
           {syncMsg && <p className={`catalog-message catalog-message--${syncMsg.type}`}>{syncMsg.text}</p>}
 
           {loading ? (
@@ -392,9 +518,23 @@ export function Home(): React.ReactElement {
           ) : filteredSkills.length === 0 ? (
             <div className="catalog-empty">
               <Icon name="search" size={28} />
-              <h3>No skills found</h3>
-              <p>Try a broader search or another category.</p>
-              <button type="button" onClick={clearFilters}>Clear filters</button>
+              <h3>{lengthError ? 'Search too long' : 'No skills found'}</h3>
+              <p>{lengthError || (scopedSkills.length || anyWordCount
+                ? 'Change one filter and keep the others.'
+                : 'Try a broader search or another category.')}</p>
+              <div className="catalog-recovery">
+                {!resultsPending && scopedSkills.length > 0 && (
+                  <button type="button" onClick={() => setCategoryFilter('all')}>
+                    Search all categories ({scopedSkills.length})
+                  </button>
+                )}
+                {!resultsPending && anyWordCount > 0 && (
+                  <button type="button" onClick={() => setMatchMode('any')}>
+                    Match any word ({anyWordCount})
+                  </button>
+                )}
+                <button type="button" onClick={clearFilters}>Clear filters</button>
+              </div>
             </div>
           ) : (
             <VirtuosoGrid
@@ -403,51 +543,36 @@ export function Home(): React.ReactElement {
               listClassName="catalog-result-list"
               itemContent={(index) => {
                 const skill = filteredSkills[index];
-                return <SkillCard key={skill.id} skill={skill} starCount={stars[skill.id] || 0} matchExplanation={searchMatches.get(skill.id)?.explanation} shortlisted={shortlistIds.includes(skill.id)} onToggleShortlist={toggleShortlist} />;
+                return <SkillCard key={skill.id} skill={skill} starCount={stars[skill.id] || 0} matchExplanation={searchMatches.explanation(skill)} shortlisted={selectedIds.has(skill.id)} onToggleShortlist={toggleShortlist} />;
               }}
             />
           )}
         </section>
 
-        <section className="catalog-health" aria-labelledby="catalog-health-title">
-          <div><p>Catalog health</p><h2 id="catalog-health-title">A quick view of the library you are choosing from.</h2></div>
-          <dl>
-            <div><dt>Cataloged skills</dt><dd>{skills.length.toLocaleString('en-US')}</dd></div>
-            <div><dt>Categories</dt><dd>{Math.max(categories.length - 1, 0)}</dd></div>
-            <div><dt>Tagged for discovery</dt><dd>{skills.length ? Math.round((catalogHealth.documented / skills.length) * 100) : 0}%</dd></div>
-            <div><dt>Latest addition</dt><dd>{catalogHealth.latest || 'Not recorded'}</dd></div>
-          </dl>
-          <p>Search and shortlist stay in this browser. Check each skill's setup, source, and instructions before using it.</p>
-        </section>
-
-        <section className="catalog-support" aria-label="Catalog guides">
-          <div className="catalog-support__intro">
-            <h2>How AAS Core uses the catalog</h2>
-            <p>The coding agent chooses from catalog evidence; the local MCP validates the selection, the CLI persists and plans it, and Workbench reviews the resulting artifacts.</p>
-          </div>
-          <div className="catalog-support__concepts">
-            {conceptCards.map((card) => (
-              <article key={card.title}><h3>{card.title}</h3><p>{card.body}</p></article>
-            ))}
-          </div>
-          <div className="catalog-support__columns">
-            <div>
-              <h2>Runtime guides</h2>
-              <nav>{integrationGuides.map((guide) => <a key={guide.name} href={guide.href} target="_blank" rel="noreferrer">{guide.name}<Icon name="arrowRight" size={14} /></a>)}</nav>
-            </div>
-            <div>
-              <h2>Search topics</h2>
-              <nav>{seoLandingPages.map((page) => <Link key={page.slug} to={toIndexableRoutePath(`/topics/${page.slug}`)}>{page.h1}<Icon name="arrowRight" size={14} /></Link>)}</nav>
-            </div>
-          </div>
-          <div className="catalog-faq">
-            <h2>Quick FAQ</h2>
-            {faqItems.map((item) => (
-              <details key={item.question}><summary>{item.question}</summary><p>{item.answer}</p></details>
-            ))}
-          </div>
-        </section>
+        </div>
+        <div hidden={view !== 'workflows'}>
+          <header className="catalog-view-header"><h1>Start from a workflow.</h1><p>Explore ordered paths, inspect their candidates, and let your agent make the selection.</p></header>
+          <GuidedDiscovery onWorkflow={(id) => { setWorkflowFocus(id); requestAnimationFrame(() => document.getElementById('catalog-workflows')?.scrollIntoView({ block: 'start' })); }} />
+          <div id="catalog-workflows"><WorkflowExplorer key={workflowFocus} initialQuery={workflowFocus} catalog={skills} shortlistIds={shortlistIds} onToggleShortlist={toggleShortlist} /></div>
+          <details className="platform-panel"><summary>Explore by outcome</summary><div className="platform-panel__body"><OutcomeExplorer catalog={skills} onGoalChange={setDiscoveryGoal} /></div></details>
+        </div>
+        <div hidden={view !== 'collections'} className="catalog-collection-view">
+          <header className="catalog-view-header"><h1>Your saved collections.</h1><p>Named skill selections saved on this device. Import or export a backup to move them.</p></header>
+          <SkillCollections shortlistIds={shortlistIds} availableIds={skills.map((skill) => skill.id)} onAdd={addToShortlist} standalone />
+        </div>
       </div>
+      <nav className="platform-panel platform-panel__body catalog-discovery" aria-label="Catalog hubs">
+        <h2>Browse skills and setup guides</h2>
+        <p>Explore every skill in the directory, or start with a guide for your coding agent.</p>
+        <ul>
+          <li><Link to="/directory/">Browse all skills A–Z</Link></li>
+          <li><Link to="/research/">See catalog statistics and methods</Link></li>
+          <li><Link to="/workbench/">Review an AAS stack and plan</Link></li>
+          <li><Link to="/plugins/">Compare specialized plugin packs</Link></li>
+          {seoLandingPages.map((page) => <li key={page.slug}><Link to={`/topics/${encodeURIComponent(page.slug)}/`}>{page.h1}</Link></li>)}
+        </ul>
+      </nav>
+      <section className="platform-panel platform-panel__body" aria-label="Catalog questions">{getHomeFaqItems(skills.length).map((item) => <div key={item.question}><h2>{item.question}</h2><p>{item.answer}</p></div>)}</section>
     </div>
   );
 }

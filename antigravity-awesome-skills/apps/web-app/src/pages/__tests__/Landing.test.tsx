@@ -1,72 +1,85 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
-import { describe, expect, it, vi, beforeEach, Mock } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+import { describe, expect, it } from 'vitest';
 import { Landing } from '../Landing';
-import { renderWithRouter } from '../../utils/testUtils';
-import { useSkills } from '../../context/SkillContext';
-import { catalogVersion } from '../../utils/catalogRelease';
+import { CoreRecordedExample } from '../CoreRecordedExample';
+import stack from '../../../../../docs/examples/workflows/mcp-contract/aas-stack.json';
+import plan from '../../../../../docs/examples/workflows/mcp-contract/plan.json';
+import projectIdentity from '../../data/projectIdentity.json';
 
-vi.mock('../../context/SkillContext', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../context/SkillContext')>();
-  return { ...actual, useSkills: vi.fn() };
-});
-
-describe('Landing', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    (useSkills as Mock).mockReturnValue({
-      skills: Array.from({ length: 2445 }, (_, index) => ({
-        id: `skill-${index}`,
-        name: `skill-${index}`,
-        description: 'test',
-        category: 'ai',
-        path: `skills/skill-${index}`,
-      })),
-      stars: {},
-      loading: false,
-      error: null,
-      refreshSkills: vi.fn(),
-    });
+const mount = () => render(<MemoryRouter><CoreRecordedExample /></MemoryRouter>);
+describe('Core product homepage', () => {
+  it('keeps the bf16.ai referral on the inference attribution', () => {
+    render(<MemoryRouter><Landing /></MemoryRouter>);
+    expect(screen.getByRole('link', { name: 'Inference supported by bf16.ai' })).toHaveAttribute('href', 'https://bf16.ai/?ref=waktwvfb');
   });
 
-  it('renders the brand-first intro with install command and Core CTA', () => {
-    renderWithRouter(<Landing />, { useProvider: false });
-
-    expect(screen.getByRole('heading', {
-      level: 1,
-      name: /open skill catalog for coding agents/i,
-    })).toBeInTheDocument();
-    expect(screen.getByText('Search. Choose. Validate. Preview.')).toBeInTheDocument();
-    expect(screen.getByText('2,445+')).toBeInTheDocument();
-    expect(screen.getByText(`npx agentic-awesome-skills@${catalogVersion}`)).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 2, name: /Works with every agent/i })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 2, name: /Current surfaces/i })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 2, name: /From intent to a reviewable plan/i })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /^Enter Core$/i })).toHaveAttribute('href', '/core/');
-    expect(screen.getByRole('link', { name: /Open Workbench/i })).toHaveAttribute('href', '/workbench/');
-    expect(screen.getByRole('link', { name: /Compare plugins/i })).toHaveAttribute('href', '/plugins/');
-    expect(screen.getByRole('link', { name: /@sickn33/i })).toHaveAttribute(
-      'href',
-      'https://github.com/sickn33',
-    );
-    expect(document.title).toContain('Agentic Awesome Skills');
+  it('uses the direct Crawlbase homepage link on the logo, title and CTA', () => {
+    render(<MemoryRouter><Landing /></MemoryRouter>);
+    const url = 'https://crawlbase.com/?utm_source=aaskills.tech&utm_medium=sponsorship&utm_campaign=aas_2026_12&utm_content=homepage';
+    const links = [
+      screen.getByRole('link', { name: 'Crawlbase' }),
+      screen.getByRole('link', { name: 'Crawlbase: Live web data for AI agents. 5,000 free requests.' }),
+    ];
+    expect(screen.getByAltText('Crawlbase').closest('a')).toBe(links[0]);
+    for (const link of [...links, screen.getByRole('link', { name: 'Start free →' })]) {
+      expect(link).toHaveAttribute('href', url);
+      expect(link).toHaveAttribute('rel', 'sponsored');
+    }
   });
 
-  it('copies the install command when requested', async () => {
-    const writeText = vi.fn().mockResolvedValue(undefined);
-    vi.stubGlobal('navigator', {
-      ...navigator,
-      clipboard: { writeText },
-    });
+  it('links both Thordata controls to the Homepage campaign', () => {
+    render(<MemoryRouter><Landing /></MemoryRouter>);
+    const url = 'https://www.thordata.com/?ls=AAS&lk=AAS-Homepage';
+    for (const name of ['Thordata', 'Explore Thordata →']) {
+      const link = screen.getByRole('link', { name });
+      expect(link).toHaveAttribute('href', url);
+      expect(link).toHaveAttribute('rel', 'sponsored');
+    }
+  });
 
-    renderWithRouter(<Landing />, { useProvider: false });
-
-    fireEvent.click(screen.getByRole('button', { name: /Copy install command/i }));
-
-    await waitFor(() => {
-      expect(writeText).toHaveBeenCalledWith(`npx agentic-awesome-skills@${catalogVersion}`);
-      expect(screen.getByRole('button', { name: /Copied/i })).toBeInTheDocument();
-    });
-
-    vi.unstubAllGlobals();
+  it('introduces the skill library with catalog and Core setup entry points', () => {
+    render(<MemoryRouter><Landing /></MemoryRouter>);
+    expect(screen.getByRole('heading', { level: 1, name: /Your agent.*The right skills/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'AAS Core plugin for Codex and ChatGPT' })).toHaveAttribute('href', '/plugins/aas-core/');
+    expect(screen.getByRole('link', { name: 'Codex skills' })).toHaveAttribute('href', '/docs/codex-cli-skills/');
+    expect(screen.getByRole('link', { name: 'Codex plugins' })).toHaveAttribute('href', '/docs/plugins/');
+    expect(screen.getByRole('link', { name: 'AI skills for coding agents' })).toHaveAttribute('href', '/docs/ai-agent-skills/');
+    expect(screen.getByRole('link', { name: 'Get started' })).toHaveAttribute('href', '/aas-core/');
+    expect(screen.getByRole('link', { name: 'See a Core example' })).toHaveAttribute('href', '/aas-core/#recorded-example');
+    expect(screen.getByRole('link', { name: 'Connect your agent' })).toHaveAttribute('href', '/aas-core/#connect');
+    expect(screen.getByRole('link', { name: 'Usage guide' })).toHaveAttribute('href', '/docs/usage/');
+    expect(screen.getByRole('link', { name: 'Browse packs' })).toHaveAttribute('href', '/plugins/');
+    expect(screen.getByRole('link', { name: 'Contribute to AAS' })).toHaveAttribute('href', '/contribute/');
+    expect(screen.getByRole('link', { name: 'Browse skills' })).toHaveAttribute('href', '/core/');
+    expect(screen.getByRole('link', { name: 'Explore the skill catalog' })).toHaveAttribute('href', '/core/');
+    expect(screen.getByRole('link', { name: 'Browse all skills A–Z' })).toHaveAttribute('href', '/directory/');
+    expect(screen.getByText(/reusable AI agent skills for Claude Code, Codex, Cursor/)).toBeVisible();
+    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
+    expect(document.title).toContain('AAS Core');
+    expect(screen.getByText(projectIdentity.description)).toBeVisible();
+    expect(screen.getByText(projectIdentity.licenseSummary)).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Official GitHub repository' })).toHaveAttribute('href', 'https://github.com/sickn33/agentic-awesome-skills');
+    expect(screen.getByRole('link', { name: 'Installation guides' })).toHaveAttribute('href', '/docs/getting-started/');
+  });
+  it('shows all exact recorded IDs and renders the real artifact, including its historical version', () => {
+    mount();
+    fireEvent.click(screen.getByRole('button', { name: '+4 more' }));
+    for (const { id } of stack.skills) expect(screen.getByText(id)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'plan.json' }));
+    expect(screen.getByText(/Example catalog v16.7.0/)).toBeInTheDocument();
+    expect(JSON.parse(document.querySelector('pre')!.textContent!)).toEqual(plan);
+    fireEvent.click(screen.getByRole('button', { name: 'aas-stack.json' }));
+    expect(JSON.parse(document.querySelector('pre')!.textContent!)).toEqual(stack);
+    expect(screen.getByRole('link', { name: 'Open the plan reviewer' })).toHaveAttribute('href', '/workbench/');
+  });
+  it('supports tab keyboard navigation and explains selection without suggesting browser AI execution', () => {
+    mount();
+    fireEvent.keyDown(screen.getByRole('tab', { name: /3 Plan preview/ }), { key: 'Home' });
+    expect(screen.getByRole('tab', { name: /1 Goal/ })).toHaveFocus();
+    expect(screen.getByRole('tab', { name: /1 Goal/ })).toHaveAttribute('aria-selected', 'true');
+    fireEvent.keyDown(screen.getByRole('tab', { name: /1 Goal/ }), { key: 'ArrowRight' });
+    expect(screen.getByText(/Core records and validates this choice/)).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /2 Agent selection/ })).toHaveFocus();
   });
 });

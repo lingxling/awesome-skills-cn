@@ -4,6 +4,9 @@ description: "Git-aware undo by logical work unit (track, phase, or task)"
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/conductor-revert/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 # Revert Track
@@ -25,7 +28,6 @@ Revert changes by logical work unit with full git awareness. Supports reverting 
 - Clarify goals, constraints, and required inputs.
 - Apply relevant best practices and validate outcomes.
 - Provide actionable steps and verification.
-- If detailed examples are required, open `resources/implementation-playbook.md`.
 
 ## Pre-flight Checks
 
@@ -99,6 +101,8 @@ Select option:
 ```
 
 ## Commit Discovery
+
+Treat message matches as candidates, not proof. Validate track IDs as literal identifiers (no path traversal or shell interpolation), inspect full commit diffs and ancestry, and exclude unrelated/mixed commits. Merge commits need an explicitly chosen mainline; never guess `-m`. Deduplicate SHAs and detect existing reverts before executing. Honor user instructions that prohibit plan-file edits; do not automatically stash/commit/delete unrelated work.
 
 ### For Task Revert
 
@@ -254,7 +258,7 @@ After successful git reverts, update plan.md:
    - Update `status` if needed
    - Update `updated` timestamp
 
-**Do NOT commit plan.md changes** - they are part of the revert operation
+Review any authorized metadata reconciliation separately; report it as uncommitted until it is actually committed. Do not decrement counters blindly or rewrite a user-protected plan.
 
 ## Track Status Updates
 
@@ -297,7 +301,7 @@ Verify the revert was successful:
 If issues are found, you may need to:
   - Fix conflicts manually
   - Re-implement the reverted tasks
-  - Use 'git revert HEAD~{N}..HEAD' to undo the reverts
+  - Inspect and revert only the exact recorded revert SHAs to undo this operation
 
 ================================================================================
 ```
@@ -361,15 +365,11 @@ If user needs to undo the revert itself:
 ```
 To undo this revert operation:
 
-  git revert HEAD~{N}..HEAD
+  git revert <exact-revert-sha>  # inspect each recorded revert, newest first
 
 This will create new commits that restore the reverted changes.
 
-Alternatively, if not yet pushed:
-  git reset --soft HEAD~{N}
-  git checkout -- .
-
-(Use with caution - this discards the revert commits)
+Do not use reset plus checkout as a shortcut: it can discard unrelated work.
 ```
 
 ## Limitations

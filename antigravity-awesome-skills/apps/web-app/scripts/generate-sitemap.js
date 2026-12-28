@@ -1,7 +1,9 @@
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { getDocsMetadata, readReproducibleLastmod } from './docs-metadata.js';
+import { getDocsMetadata } from './docs-metadata.js';
+import distribution from '../../../tools/scripts/distribution_snapshot.cjs';
 
 const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
@@ -14,18 +16,6 @@ const NORMALIZED_BASE_PATH = BASE_PATH && BASE_PATH !== '/' ? BASE_PATH : '';
 const DEFAULT_SITE_URL = 'https://aaskills.tech';
 
 const SITE_URL = (process.env.SEO_SITE_URL || process.env.WEBSITE_BASE_URL || DEFAULT_SITE_URL).replace(/\/$/, '');
-// Keep this curated: broad enough to form a crawlable catalog, well below the
-// full library so thin/low-signal detail pages are not mass-submitted.
-export const DEFAULT_TOP_SKILL_COUNT = 180;
-const TOP_SKILL_COUNT = Number.parseInt(process.env.TOP_SKILL_COUNT || String(DEFAULT_TOP_SKILL_COUNT), 10);
-// Derived from repository history rather than the wall clock: a wall-clock date
-// makes every canonical-sync PR drift when the preview job runs on a later day.
-const DEFAULT_LASTMOD = readReproducibleLastmod();
-
-function getTopSkillCount() {
-  return Number.isFinite(TOP_SKILL_COUNT) ? Math.max(TOP_SKILL_COUNT, 0) : DEFAULT_TOP_SKILL_COUNT;
-}
-
 function escapeXml(text) {
   return String(text)
     .replace(/&/g, '&amp;')
@@ -56,7 +46,9 @@ function toIndexableRoutePath(pathName) {
   return withLeadingSlash.endsWith('/') ? withLeadingSlash : `${withLeadingSlash}/`;
 }
 
-export function selectTopSkillEntries(skills, topCount = TOP_SKILL_COUNT) {
+export const skillIdCollator = new Intl.Collator(undefined, { sensitivity: 'base' });
+
+export function selectTopSkillEntries(skills, topCount = skills?.length) {
   const max = Math.max(Number.parseInt(topCount, 10) || 0, 0);
   if (!Array.isArray(skills) || max === 0) {
     return [];
@@ -74,7 +66,7 @@ export function selectTopSkillEntries(skills, topCount = TOP_SKILL_COUNT) {
       if (a.stars !== b.stars) return b.stars - a.stars;
       if (a.date !== b.date) return b.date - a.date;
 
-      const nameCompare = String(a.id).localeCompare(String(b.id), undefined, { sensitivity: 'base' });
+      const nameCompare = skillIdCollator.compare(String(a.id), String(b.id));
       if (nameCompare !== 0) return nameCompare;
 
       return a.index - b.index;
@@ -116,14 +108,18 @@ export function getSeoLandingPaths() {
     .map((slug) => toIndexableRoutePath(`/topics/${encodeURIComponent(slug)}`));
 }
 
-export function generateSitemapXml({ baseUrl, paths, lastmod = DEFAULT_LASTMOD, modifiedByPath = {} }) {
+// Only emit verified page-specific dates. A repository or build date does not
+// establish when every page last changed; lastmod is optional in the protocol.
+export function generateSitemapXml({ baseUrl, paths, lastmod = null, modifiedByPath = {} }) {
   const normalizedBase = String(baseUrl).replace(/\/$/, '');
   const uniquePaths = [...new Set(paths.map(toIndexableRoutePath))];
 
   const urlsXml = uniquePaths
     .map((pathName) => {
       const href = `${normalizedBase}${pathName}`;
-      return `  <url>\n    <loc>${escapeXml(href)}</loc>\n    <lastmod>${escapeXml(modifiedByPath[pathName] || lastmod)}</lastmod>\n    <changefreq>${pathName === '/' ? 'daily' : 'weekly'}</changefreq>\n    <priority>${pathName === '/' ? '1.0' : '0.7'}</priority>\n  </url>`;
+      const modified = Object.hasOwn(modifiedByPath, pathName) ? modifiedByPath[pathName] : lastmod;
+      const date = modified ? `\n    <lastmod>${escapeXml(modified)}</lastmod>` : '';
+      return `  <url>\n    <loc>${escapeXml(href)}</loc>${date}\n    <changefreq>${pathName === '/' ? 'daily' : 'weekly'}</changefreq>\n    <priority>${pathName === '/' ? '1.0' : '0.7'}</priority>\n  </url>`;
     })
     .join('\n');
 
@@ -139,17 +135,69 @@ function readSkillsCatalog() {
   return JSON.parse(raw);
 }
 
-export function buildSitemap(skills, topCount = TOP_SKILL_COUNT, baseUrl = SITE_URL) {
+// A later edit can be a license-only frontmatter change, invisible on the page.
+// Keep dates for unmodified introductions only. Name-status needs no historical
+// blob downloads in the production blob:none checkout.
+export function readSkillDates(skills, cwd = path.join(ROOT_DIR, '../..')) {
+  const sources = new Map(skills
+    .filter(skill => skill.id && /^skills\/(?:[A-Za-z0-9._-]+\/)*[A-Za-z0-9._-]+$/.test(skill.path)
+      && skill.path.split('/').at(-1) === skill.id)
+    .map(skill => [skill.id, skill.path + '/SKILL.md']));
+  if (!sources.size) return {};
+  const git = (...args) => execFileSync('git', args, {
+    cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 16 * 1024 * 1024,
+  });
+  const spec = ':(glob)skills/**/SKILL.md';
+  try {
+    if (git('rev-parse', '--is-shallow-repository').trim() !== 'false') return {};
+    const dirty = git('diff', '--name-only', '--no-renames', '-z', 'HEAD', '--', spec);
+    for (const filename of dirty.split('\0')) sources.delete(filename.split('/').at(-2));
+    const history = git('log', '--first-parent', '--diff-merges=first-parent', '--no-renames', '--format=%x00%cs',
+      '--name-status', '-z', 'HEAD', '--', spec).split('\0');
+    const dates = {};
+    let day;
+    for (let i = 0; i < history.length - 1; i += 2) {
+      const field = history[i].trim();
+      const value = history[i + 1];
+      if (!field) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return {};
+        day = value;
+      } else {
+        const id = value.split('/').at(-2);
+        const route = '/skill/' + normalizeSkillId(id) + '/';
+        // A move to another directory with the same public ID is ambiguous.
+        if (field === 'A' && sources.get(id) === value) dates[route] = day;
+        else delete dates[route];
+        sources.delete(id);
+      }
+    }
+    return dates;
+  } catch {
+    // Source archives have no Git history. Do not substitute date_added or today.
+    console.warn('Sitemap omits skill dates because Git history could not be read.');
+    return {};
+  }
+}
+
+export function buildSitemap(skills, topCount = skills?.length, baseUrl = SITE_URL) {
   const topSkillPaths = selectTopSkillEntries(skills, topCount);
   const landingPaths = getSeoLandingPaths();
   return generateSitemapXml({
     baseUrl,
-    modifiedByPath: Object.fromEntries(Object.entries(getDocsMetadata()).map(([slug, meta]) => [toIndexableRoutePath(`/docs/${slug}/`), meta.modified.slice(0, 10)])),
+    modifiedByPath: {
+      ...readSkillDates(skills),
+      ...Object.fromEntries(Object.entries(getDocsMetadata()).map(([slug, meta]) => [
+        toIndexableRoutePath(`/docs/${slug}/`), meta.modified?.slice(0, 10) ?? null,
+      ])),
+    },
     paths: [
       '/',
       toIndexableRoutePath('/core'),
+      toIndexableRoutePath('/directory'),
       toIndexableRoutePath('/workbench'),
+      toIndexableRoutePath('/research'),
       toIndexableRoutePath('/plugins'),
+      ...JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'src/data/informationPages.json'), 'utf8')).map((page) => page.path),
       '/docs/',
       ...JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'src/data/docs.json'), 'utf8')).map((doc) => `/docs/${doc.slug}/`),
       ...landingPaths,
@@ -158,9 +206,33 @@ export function buildSitemap(skills, topCount = TOP_SKILL_COUNT, baseUrl = SITE_
   });
 }
 
+// A shallow deployment cannot reconstruct page dates. A sealed release has
+// already computed them using the complete history in the preparation clone.
+export function releaseSitemap(generated, root, env) {
+  if (env.VERCEL !== '1' || env.VERCEL_ENV !== 'production' || env.VERCEL_GIT_COMMIT_REF !== 'main'
+      || env.VERCEL_GIT_REPO_OWNER + '/' + env.VERCEL_GIT_REPO_SLUG !== 'sickn33/agentic-awesome-skills'
+      || !/^[a-f0-9]{40}$/.test(env.VERCEL_GIT_COMMIT_SHA) || generated.includes('<lastmod>')) return generated;
+  const git = (...args) => execFileSync('git', args, {
+    cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'],
+  }).trim();
+  try {
+    if (git('rev-parse', '--is-shallow-repository') !== 'true'
+        || git('rev-parse', 'HEAD') !== env.VERCEL_GIT_COMMIT_SHA) return generated;
+    distribution.verify(root);
+    const sealed = fs.readFileSync(path.join(root, 'apps/web-app/public/sitemap.xml'), 'utf8');
+    const withoutDates = sealed.replace(/\n    <lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g, '');
+    if (withoutDates === generated) return sealed;
+  } catch {
+    // An unsealed site patch has no release authority, even at the same version.
+    console.warn('Sitemap dates unavailable for this checkout. Keeping only proven dates.');
+  }
+  return generated;
+}
+
 function writeSitemap() {
   const skills = readSkillsCatalog();
-  const xml = buildSitemap(skills, getTopSkillCount(), SITE_URL);
+  const xml = releaseSitemap(buildSitemap(skills), path.resolve(ROOT_DIR, '../..'), process.env);
+  console.log(`Sitemap has ${xml.match(/<lastmod>/g)?.length ?? 0} source dates for ${xml.match(/<loc>/g)?.length ?? 0} pages.`);
   fs.writeFileSync(OUTPUT_PATH, xml, 'utf-8');
   console.log(`sitemap.xml generated at ${OUTPUT_PATH}`);
 }

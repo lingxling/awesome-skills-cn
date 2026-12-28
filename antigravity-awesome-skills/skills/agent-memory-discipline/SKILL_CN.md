@@ -2,7 +2,7 @@
 name: agent-memory-discipline
 description: "规定智能体何时应在行动前从长期记忆中回忆，何时应在行动后保存决策、修正和失败记录的规则。适用于任何记忆后端。"
 category: memory
-risk: safe
+risk: critical
 source: community
 source_repo: mnemoverse/agent-memory-discipline
 source_type: community

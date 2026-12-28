@@ -4,6 +4,9 @@ description: "Automate Google Sheets operations (read, write, format, filter, ma
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: Apache-2.0
+license_source: "https://github.com/composiohq/awesome-claude-skills/blob/594368e801abaae38ced27706fb6d8387b08f98f/README.md"
+license_attribution: "Adapted for AAS from the Composio guide submitted by sohamganatra in PR #64. Matching publication: https://github.com/composiohq/awesome-claude-skills/blob/594368e801abaae38ced27706fb6d8387b08f98f/googlesheets-automation/SKILL.md. See LICENSE."
 ---
 
 # Google Sheets Automation via Rube MCP
@@ -196,8 +199,12 @@ Google Sheets enforces strict rate limits:
 | Spreadsheet info | `GOOGLESHEETS_GET_SPREADSHEET_INFO` | `spreadsheet_id` |
 | Update tab props | `GOOGLESHEETS_UPDATE_SHEET_PROPERTIES` | `spreadsheetId`, properties |
 
+## Data and write boundaries
+
+Connect the intended Google account and grant only the required spreadsheet scopes; an MCP endpoint alone does not authorize access. Confirm the spreadsheet ID, tab and exact range before writes. UI filters do not make values reads return only visible rows: read the data and apply the intended predicate explicitly. Use RAW for untrusted literal text; USER_ENTERED can interpret formulas. Check upsert keys for duplicates and concurrent writers, and reconcile the range after an uncertain append rather than retrying blindly. Verify quota limits for the actual project/user and method before scheduling bulk work.
+
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Google Sheets connection in Rube MCP to read a range or update cells in a named spreadsheet and tab. Confirm the account and scope before making changes.
 
 ## Example
 

@@ -32,7 +32,7 @@ describe('TopicLanding', () => {
     });
 
     expect(screen.getByRole('heading', { level: 1, name: /Antigravity CLI skills/i })).toBeInTheDocument();
-    expect(screen.getByText(/Search intent covered/i)).toBeInTheDocument();
+    expect(screen.getByText(/Topics in this guide/i)).toBeInTheDocument();
     expect(screen.getByText(/Related topic guides/i)).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /Recommended skills for this workflow/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /@Antigravity Agent Manager/i })).toHaveAttribute(
@@ -65,7 +65,9 @@ describe('TopicLanding', () => {
     expect(screen.getByText(/Topic guide not found/i)).toBeInTheDocument();
 
     await waitFor(() => {
-      expect(document.title).toContain('Topic guide loading');
+      expect(document.title).toContain('Topic guide not found');
+      expect(document.querySelector('meta[name="robots"]')).toHaveAttribute('content', 'noindex, follow');
+      expect(document.querySelector('script[data-seo-jsonld="true"]')).toBeNull();
     });
   });
 });

@@ -4,7 +4,10 @@ description: 分析健康目标数据、识别目标模式、评估目标进度,
 allowed-tools: Read, Grep, Glob, Write
 risk: critical
 source: community
-date_added: "2026-09-04"
+date_added: "2026-03-06"
+license: MIT
+license_source: "https://github.com/huifer/wellally-health/blob/27c2603b4973980ee46a435ff3f242966d9f205e/LICENSE"
+license_attribution: "Adapted for AAS from huifer/wellally-health (.claude/skills/goal-analyzer/SKILL.md)."
 ---
 
 # 健康目标分析器技能

@@ -4,6 +4,9 @@ description: "Mobile game development principles. Touch input, battery, performa
 risk: safe
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/vudovn/ag-kit/blob/d64d2fcf56908aaf76ed86e124c7616397ea72f5/LICENSE"
+license_attribution: "Adapted for AAS from vudovn/ag-kit (.agent/skills/game-development/mobile-games/SKILL.md)."
 ---
 
 # Mobile Game Development
@@ -39,10 +42,10 @@ date_added: "2026-02-27"
 
 ### Best Practices
 
-- Minimum touch target: 44x44 points
+- Follow the platform accessibility target size (for example, iOS points and Android dp are different units)
 - Visual feedback on touch
 - Avoid precise timing requirements
-- Support both portrait and landscape
+- Support the orientations chosen for the product; test rotation and safe areas where enabled
 
 ---
 
@@ -73,15 +76,15 @@ date_added: "2026-02-27"
 |-------------|------|
 | Privacy labels | Required |
 | Account deletion | If account creation exists |
-| Screenshots | For all device sizes |
+| Screenshots | Required submission sizes for supported devices |
 
 ### Android (Google Play)
 
 | Requirement | Note |
 |-------------|------|
-| Target API | Current year's SDK |
+| Target API | Current Play target-level deadline for this application |
 | 64-bit | Required |
-| App bundles | Recommended |
+| App bundles | Check mandatory format and exceptions for the submission |
 
 ---
 
@@ -110,7 +113,7 @@ date_added: "2026-02-27"
 > **Remember:** Mobile is the most constrained platform. Respect battery and attention.
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when adapting gameplay to touch controls, mobile interruptions, battery and thermal constraints, or preparing a store submission.
 
 ## Example
 
@@ -122,3 +125,7 @@ This skill is applicable to execute the workflow or actions described in the ove
 - Use this skill only when the task clearly matches the scope described above.
 - Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
 - Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+## Verification
+
+Treat tables as design starting points, not guarantees. Prototype the selected mechanic, test accessibility and recovery paths, and measure frame timing, memory and behavior on target hardware before claiming completion. Store submission and licensing requirements must be checked against current official platform documentation.

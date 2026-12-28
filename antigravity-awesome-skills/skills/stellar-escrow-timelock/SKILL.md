@@ -10,6 +10,9 @@ author: Ranjeet2063
 tags: [stellar, escrow, timelock, soroban, multisig, settlement]
 tools: []
 source_repo: Ranjeet2063/agentic-awesome-skills
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/fa2d4a9e26768e38e093a4b3caff0fb68ca385bd/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #1752. Code and third-party material have separate terms."
 ---
 
 # Stellar Escrow and Timelock Architecture
@@ -32,11 +35,15 @@ Provides a standardized, auditable framework and data model for **Stellar Escrow
 2. Select appropriate boundary enforcement values from validated enum select sets.
 3. Export standardized artifacts (CSV table, SQL DDL, JSON Schema) to integrate into validation CI pipelines.
 
+## Verification procedure
+
+First choose the actual mechanism: classic claimable-balance predicates, preauthorized transactions/multisig or a deployed Soroban contract have different release/refund behavior. Record network, full asset issuer/contract ID, escrow identity and exact amount units. Define who may deposit/release/refund/arbitrate in each state and which ledger timestamp/bounds apply. Test before/at/after unlock, competing release/refund, double settlement, missing signer and asset trustline/authorization failures. A 14-day clawback field creates no protocol grace period; issuer clawback rights depend on actual asset flags/implementation. Verify deposited funds and final settlement transaction evidence separately; this register neither locks funds nor grants signing authority.
+
 ## Field Reference
 
 | # | Field Name | Type | SQL Type | JSON Schema Type | Notion Property Type | Example Value |
 |---|------------|------|----------|------------------|----------------------|---------------|
-| 1 | Escrow Agreement ID | `id` | `SERIAL PRIMARY KEY` | `integer` | Text | `ESC-001` |
+| 1 | Escrow Agreement ID | `id` | `VARCHAR(64) PRIMARY KEY` | `string` | Text | `ESC-001` |
 | 2 | Depositor Account | `text` | `VARCHAR(56)` | `string` | Text | `GDEP...` |
 | 3 | Beneficiary Account | `text` | `VARCHAR(56)` | `string` | Text | `GBEN...` |
 | 4 | Arbitrator Account | `text` | `VARCHAR(56)` | `string` | Text | `GARB...` |

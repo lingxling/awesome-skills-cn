@@ -8,10 +8,12 @@ source_type: official
 source: huggingface
 date_added: '2026-09-21'
 risk: unknown
+license: Apache-2.0
+license_source: "https://github.com/huggingface/skills/blob/abc20ae526d8b4c0e4dff89f904adce28a4a0eb6/LICENSE"
+license_attribution: "Adapted for AAS from huggingface/skills (skills/huggingface-datasets/SKILL.md)."
 ---
 ## When to Use
-- Use when this upstream workflow matches the user's stated goal.
-- Use when the task requires the procedures documented in this skill.
+- Use when you need to inspect dataset splits, filter rows or page through records with the Hugging Face Dataset Viewer API.
 
 # Hugging Face Dataset Viewer
 
@@ -109,20 +111,19 @@ The Hub supports raw agent session traces from Claude Code, Codex, and Pi Agent.
 - Codex: `~/.codex/sessions`
 - Pi: `~/.pi/agent/sessions`
 
-Default to private dataset repos because traces can contain prompts, file paths, tool outputs, secrets, or PII. Preserve the raw `.jsonl` files and nest them by project/cwd instead of uploading every session at the dataset root.
+Session traces contain private prompts/files/tool outputs and possibly secrets or third-party information. Read-only exploration does not authorize upload. For an explicit trace-export request, select only named sessions, prepare a redacted export and verify actual destination visibility/retention before transmission. Creating with --private/--exist-ok does not prove an already-existing repo is private. Preserve raw originals locally.
 
 ```bash
 hf repos create <namespace>/<repo> --type dataset --private --exist-ok
-hf upload <namespace>/<repo> ~/.codex/sessions codex/<project-or-cwd> --type dataset
+hf upload <namespace>/<repo> /absolute/reviewed-redacted-export codex/<selected-project> --type dataset
 ```
 
 
 ## Examples
 
-```text
-User: Apply this skill to my current task.
-Assistant: Follow the workflow in this skill, cite limitations, and ask before risky steps.
-```
+> I need the first ten rows of a validation split to inspect the label format.
+
+Check the available dataset configurations and splits first. Request only the required page and report field names, label types and missing values without copying personal data.
 
 ## Limitations
 

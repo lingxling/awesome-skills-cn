@@ -35,8 +35,8 @@ client.beta.sessions.events.send(
 
 Constraints:
 
-- **Model-gated: Claude Fable 5.1, Claude Mythos 5.1, Claude Fable 5, Claude Mythos 5, Claude Opus 5.5, Claude Opus 5, Claude Opus 4.8, and Claude Sonnet 5.5 (not Claude Sonnet 5).** Only the agent's **primary** model is checked - `system.message` lands on the primary thread only, so subagent models are not considered. On an unsupported primary model the event is rejected with a `model_does_not_support_mid_conversation_system` validation error.
-- **While the session is idle with `stop_reason: requires_action`** (blocked on `user.custom_tool_result` / `user.tool_confirmation`), a `system.message` is accepted **only when it trails a tool result event in the same request**. Sent on its own - or alongside a `user.message` - it is rejected until the pending tool events are resolved.
+- **Model-gated: Claude Fable 5.2, Claude Mythos 5.2, Claude Fable 5.1, Claude Mythos 5.1, Claude Fable 5, Claude Mythos 5, Claude Opus 4.8 and later, Claude Sonnet 5.5 and later, and Claude Haiku 5.5 (not Claude Sonnet 5).** Only the agent's **primary** model is checked - `system.message` lands on the primary thread only, so subagent models are not considered. On an unsupported primary model the event is rejected with a `model_does_not_support_mid_conversation_system` validation error.
+- **While the session is idle with `stop_reason: requires_action`** (blocked on `user.custom_tool_result` / `user.tool_confirmation`), a `system.message` is accepted **only when it trails a tool result event in the same request**. Sent on its own - or alongside a `user.message` - it is rejected until the pending tool events are resolved. With async tools (`shared/managed-agents-async-tools.md`), it can also follow a `user.message` in the same request.
 - `content` accepts 1-1000 text items.
 
 ### Receiving Events
@@ -67,9 +67,9 @@ Event types use dot notation, grouped by namespace:
 | `agent.tool_result` | Result from a built-in tool |
 | `agent.mcp_tool_use` | Agent used an MCP tool. Carries `evaluated_permission` and usually `evaluation`, same as `agent.tool_use` |
 | `agent.mcp_tool_result` | Result from an MCP tool |
-| `agent.custom_tool_use` | Agent invoked a custom tool - session goes idle, you respond with `user.custom_tool_result` |
+| `agent.custom_tool_use` | Agent invoked a custom tool. Read its `evaluated_permission` to see whether to run the call and send `user.custom_tool_result` (`shared/managed-agents-tools.md` § Custom Tools) |
 | `agent.thread_context_compacted` | Conversation context was compacted |
-| `session.status_idle` | Agent has finished the current task, and is awaiting input. It's either waiting for input to continue working via a `user.message`, blocked awaiting a `user.custom_tool_result` or `user.tool_confirmation`, or paused because the session budget cap was reached. The `stop_reason` attached contains more information about why the Agent has stopped working. |
+| `session.status_idle` | Agent has finished the current task, and is awaiting input. It's either waiting for input to continue working via a `user.message`, blocked awaiting a `user.custom_tool_result` or `user.tool_confirmation`, or paused because the session budget cap was reached. The `stop_reason` attached contains more information about why the Agent has stopped working. With async tools, a call can wait on you with no idle (`shared/managed-agents-async-tools.md`). |
 | `session.status_running` | Session has starting running, and the Agent is actively doing work. |
 | `session.status_rescheduled` | Session is (re)scheduling after a retryable error has occurred, ready to be picked up by the orchestration system. |
 | `session.status_terminated` | Session ended and is irreversibly unusable - **on completion or on error**, not error-only. |
@@ -79,11 +79,12 @@ Event types use dot notation, grouped by namespace:
 | `span.model_request_start` | Model inference started |
 | `span.model_request_end` | Model inference completed |
 | `span.outcome_evaluation_start` / `_ongoing` / `_end` | Grader progress for outcome-oriented sessions - see `shared/managed-agents-outcomes.md` |
-| `session.thread_created` | Subagent thread spawned (multiagent), or an advisor consultation started (thread name `anthropic.advisor`) - see `shared/managed-agents-multiagent.md` |
+| `session.thread_created` | Subagent thread spawned (multiagent), an advisor consultation started (thread name `anthropic.advisor`), or a workflow run created a thread (`workflow_run_id` is the run's id, and `null` on any other thread) - see `shared/managed-agents-multiagent.md` |
 | `session.thread_status_running` / `_idle` / `_rescheduled` / `_terminated` | Thread status transitions - mostly seen in multiagent sessions, but a single-agent session's primary thread also emits `_idle` when pausing at a session budget (§ Reaching a session budget). `_idle` carries `stop_reason`. |
 | `agent.thread_message_sent` / `_received` | Cross-thread message, carries `to_session_thread_id` / `from_session_thread_id` (multiagent) |
+| `workflow_run.created` / `.status_running` / `.status_idle` / `.status_ended` / `.phase_started` / `.phase_ended` / `.error` | A workflow run was created, is running or idle, or ended (with `result`), or one of its phases started or ended, or the server reports an error of a run or a start it refused - see `shared/managed-agents-multiagent.md` § Dynamic workflows |
 
-The stream also echoes back user-sent events (`user.message`, `user.interrupt`, `user.tool_confirmation`, `user.tool_result`, `user.custom_tool_result`, `user.define_outcome`) - except a `user.interrupt` sent while the session is paused at its budget, which is accepted and ignored and never appears (§ Reaching a session budget).
+The stream also echoes back user-sent events (`user.message`, `user.interrupt`, `user.tool_confirmation`, `user.tool_result`, `user.custom_tool_result`, `user.define_outcome`) - except a `user.interrupt` sent while the session is paused at its budget, which is accepted and ignored and never appears (§ Reaching a session budget), and a `user.tool_confirmation` for a call that closed first.
 
 Stream-only delta preview events (`event_start`, `event_delta`) are the one exception to the `{domain}.{action}` naming convention - see § Live previews below; they never appear in `GET /v1/sessions/{id}/events`.
 
@@ -139,18 +140,16 @@ Practical patterns for driving a session via the events surface.
 
 ### Stream-first ordering
 
-**Open the stream before sending events.** The stream only delivers events that occur *after* it's opened - it does not replay current state or historical events. If you send a message first and open the stream second, early events (including fast status transitions) arrive buffered in a single batch and you lose the ability to react to them in real time.
+**Open the stream before sending events.** The stream only delivers events that occur *after* it's opened - it does not replay current state or historical events. If you send a message first and open the stream second, events emitted before it opens (including fast status transitions) never arrive on that stream; list the session's events to read them.
 
 ```ts
-// Correct - stream and send concurrently
-const [response] = await Promise.all([
-  streamEvents(sessionId),   // opens SSE connection
-  sendMessage(sessionId, text),
-]);
-
-// Wrong - events before stream opens arrive as a single buffered batch
+// Correct - open the stream, then send
+const stream = await openStream(sessionId);  // opens SSE connection
 await sendMessage(sessionId, text);
-const response = await streamEvents(sessionId);
+
+// Wrong - events emitted before the stream opens never arrive on it
+await sendMessage(sessionId, text);
+const stream = await openStream(sessionId);
 ```
 
 **For full history,** use `GET /v1/sessions/{id}/events` (paginated list) - the stream only gives you live events from connection onward.
@@ -173,7 +172,9 @@ def connect_with_consolidation(client, session_id):
 
     # 3. Yield history first, then stream - dedupe by event.id
     seen = set()
-    for ev in history.data:
+    for ev in history:
+        if not ev.processed_at:
+            continue  # still queued: the stream sends it once it's processed
         seen.add(ev.id)
         yield ev
     for ev in stream:
@@ -182,19 +183,22 @@ def connect_with_consolidation(client, session_id):
             yield ev
 ```
 
+Don't start a call from the history that has a result or that your own record shows you started, and answer the rest; with async tools, see `shared/managed-agents-async-tools.md` -> Reconnecting.
+
 ### Message queuing
 
 **You don't have to wait for a response before sending the next message.** User events are queued server-side and processed in order. This is useful for chat bridges where the user sends rapid follow-ups:
 
 ```ts
+const stream = await openStream(sessionId);
 // All three go into one session; agent processes them in order
 await sendMessage(sessionId, "Summarize the README");
 await sendMessage(sessionId, "Actually also check the CONTRIBUTING guide");
 await sendMessage(sessionId, "And compare the two");
-// Stream once - agent responds to all three as a coherent turn
+// Read that stream - agent responds to all three as a coherent turn
 ```
 
-Events can be sent up to the Session at any time. There is no need to wait on a specific session status to enqueue new events via `client.beta.sessions.events.send()`. One exception: a session paused at its budget (`stop_reason: budget_reached`) accepts only settle events - a `user.message` there is a 400. See § Reaching a session budget.
+Events can be sent up to the Session at any time. There is no need to wait on a specific session status to enqueue new events via `client.beta.sessions.events.send()`. Two exceptions: while a call is waiting on you (`stop_reason: requires_action`) or the session is paused at its budget (`budget_reached`), only settle events are accepted - a `user.message` there is a 400 (with async tools, a session waiting on you usually accepts it: `shared/managed-agents-async-tools.md`). See § Reaching a session budget.
 
 ### Interrupt
 
@@ -212,7 +216,7 @@ The agent stops mid-task. It does not see the interrupt as a message - it just h
 
 **Against an already-`idle` session an interrupt is normally a no-op.** The exception is a session on a self-hosted environment whose worker failed the claimed work item (a memory-store mount error, for instance): it sits `idle` with `stop_reason: requires_action` and no error event, and `user.interrupt` re-queues the work for the next worker claim (`shared/managed-agents-self-hosted-sandboxes.md` § Memory stores -> Troubleshooting).
 
-**In a multiagent session, omitting `session_thread_id` interrupts every non-archived thread, including the primary** - it is not primary-only. Pass `session_thread_id` to stop one thread. See `shared/managed-agents-multiagent.md`.
+**In a multiagent session, omitting `session_thread_id` interrupts every non-archived thread, including the primary** - it is not primary-only; with dynamic workflows, `shared/managed-agents-multiagent.md` § Dynamic workflows -> Interrupting with runs open says what it does to runs. Pass `session_thread_id` to stop one thread. See `shared/managed-agents-multiagent.md`.
 
 > **Note**: Interrupt events may have empty IDs in the current implementation. When troubleshooting, use the `processed_at` timestamp along with surrounding event IDs. (Not applicable to an interrupt sent at the budget cap - that event is never persisted, so there is nothing to locate.)
 
@@ -224,9 +228,9 @@ A session created with a budget (see `shared/managed-agents-core.md` § Session 
 2. `session.usage` - a snapshot of the session's cumulative usage and tracked list cost.
 3. `session.status_idle` with `stop_reason: budget_reached`. The `session.usage` event always immediately precedes this idle.
 
-While at the cap the session accepts **only settle events** (`user.tool_confirmation`, `user.tool_result`, `user.custom_tool_result`, `user.interrupt`); anything that starts new work, including `user.message`, is a 400 naming that list. A `user.interrupt` sent while the session is paused at its budget (all threads paused at the cap) is accepted and ignored: it does not appear in the event list and changes nothing. Raise or remove the budget to continue. When one thread waits on a tool ask and another is paused at the cap, the session-level `stop_reason` is `requires_action`, not `budget_reached` - settling the ask doesn't trigger a model request, so respond as usual.
+While at the cap the session accepts **only settle events** (`user.tool_confirmation`, `user.tool_result`, `user.custom_tool_result`, `user.interrupt`); anything that starts new work, including `user.message`, is a 400 naming that list. A `user.interrupt` sent while the session is paused at its budget (all threads paused at the cap) is accepted and ignored: it does not appear in the event list and changes nothing. Raise or remove the budget to continue. When one thread waits on a tool ask and another is paused at the cap, the session-level `stop_reason` is `requires_action`, not `budget_reached` - settling the ask doesn't trigger a model request, so respond as usual. With a workflow run open, see `shared/managed-agents-multiagent.md` § Dynamic workflows: an interrupt at the cap ends no run (the budget has already paused them), and each run the budget pauses gets `workflow_run.status_idle`, then `workflow_run.status_running` when it resumes.
 
-**No event resumes a session paused at its cap.** Update the session's budget instead: change it to a value above the consumed list cost (higher or lower than the old cap), or remove it with `"budget": null`. An accepted update resumes the paused work automatically.
+**No event you send resumes a session paused at its cap.** Update the session's budget instead: change it to a value above the consumed list cost (higher or lower than the old cap), or remove it with `"budget": null`. An accepted update resumes the paused work automatically.
 
 **`session.usage`** carries the session's cumulative token totals, `list_cost` (`{amount, currency}`, rounded to the nearest cent), `active_seconds` (concurrent-thread overlap counted once - the figure runtime cost is priced on), `server_tool_use` counts (`web_search_requests`, and `web_fetch_requests` - informational, currently always 0 since web fetch is not metered), and an echo of the session's `budget` when one is set. It appears in the events list and the session stream - a stream reader sees the final cost of the work that hit the cap without an extra fetch; child threads' own streams do not carry it. The same totals live on the session object's `usage` field, and each thread's own `usage` carries per-thread `list_cost` and `active_seconds` - but per-thread costs do **not** sum to the session total: the session figure additionally includes session running time and each figure is rounded independently, so the session figure is the authoritative one. To enforce a spend limit, set a budget rather than polling usage and interrupting the session yourself - the platform's gate runs before each model request.
 
@@ -277,14 +281,10 @@ some events carry useful metadata beyond the status change itself:
 }
 ```
 
-### Archive
+### Archive and delete
 
-When done with a session, archive it to free resources:
+Leave sessions in place after a run: they're the user's debugging record in the Console session viewer. Archive (`client.beta.sessions.archive(sessionId)`: read-only, no unarchive) or delete (`client.beta.sessions.delete(sessionId)`: permanent) only when the user explicitly asks.
 
-```ts
-await client.beta.sessions.archive(sessionId);
-```
-
-> Archiving a **session** is routine cleanup - sessions are per-run and disposable. **Do not generalize this to agents or environments**: those are persistent, reusable resources, and archiving them is permanent (no unarchive; new sessions cannot reference them). See `shared/managed-agents-overview.md` -> Common Pitfalls.
+> Archiving an agent or environment is permanent too, and new sessions can't reference it. See `shared/managed-agents-overview.md` -> Common Pitfalls.
 
 

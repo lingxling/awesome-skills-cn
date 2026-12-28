@@ -4,6 +4,9 @@ description: "Centralized configuration management with feature flags and dynami
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE"
+license_attribution: "Adapted for AAS from microsoft/skills (.github/skills/azure-appconfiguration-ts/SKILL.md)."
 ---
 
 # Azure App Configuration SDK for TypeScript
@@ -351,9 +354,11 @@ import {
 7. **RBAC roles** - `App Configuration Data Reader` for read-only access
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the TypeScript guide to read application settings or feature flags from an App Configuration store.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.
 - Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
 - Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+Examples are independent version-specific fragments; verify SDK types against pinned packages. Configuration values and resolved Key Vault secrets must not be logged. Scope writes/deletes/unlocks by exact resource, key and label, use ETags for concurrent updates and keep rollback values. A feature flag is not an authorization boundary; enforce server-side permissions separately. Handle refresh rejection and dispose event listeners at shutdown.

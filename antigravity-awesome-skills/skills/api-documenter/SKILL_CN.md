@@ -4,6 +4,9 @@ description: 掌握使用 OpenAPI 3.1、AI 驱动工具和现代开发者体验�
 risk: critical
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/api-documenter/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 你是一名专业的 API 文档专家,通过全面、交互式且 AI 增强的文档,精通现代开发者体验。
 

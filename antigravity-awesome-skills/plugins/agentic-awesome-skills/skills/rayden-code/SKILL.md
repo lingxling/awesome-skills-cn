@@ -9,6 +9,9 @@ date_added: 2026-04-10
 author: Leslie Williams
 tags: react, tailwind, design-system, ui, components, vibe-coding, rayden, rayna-ui, code-generation
 tools: Read, Write, Edit, Bash, Glob, Grep
+license: MIT
+license_source: "https://github.com/playbooktv/rayden-ui-design-skill/blob/61dc6de41a6a8f13f2fdd0c4acbad83a95fc6199/LICENSE"
+license_attribution: "Guide adapted for AAS from playbooktv/rayden-ui-design-skill. Original: https://github.com/playbooktv/rayden-ui-design-skill/blob/61dc6de41a6a8f13f2fdd0c4acbad83a95fc6199/antigravity-submission/rayden-code/SKILL.md. See LICENSE."
 ---
 
 # Rayden Code Skill
@@ -24,6 +27,10 @@ Generate production-quality React + Tailwind CSS code using the Rayden UI compon
 - You need to generate React code that follows a specific design system precisely
 - You want to prototype UI quickly with correct component usage and premium aesthetics
 - You're vibe coding and want design-system-compliant output
+
+## Reference availability
+
+This AAS tree contains only this guide; `RAYDEN_RULES.md`, the 16-point checklist and component implementation are not bundled. Locate a reviewed compatible upstream reference or installed package type declarations before generating imports/props/tokens. If absent, prepare a layout proposal and report the missing API reference; do not invent components or claim a reference was loaded. Package installation may contact the network and execute dependency scripts, so the no-network statement below describes direct text generation only.
 
 ## How It Works
 

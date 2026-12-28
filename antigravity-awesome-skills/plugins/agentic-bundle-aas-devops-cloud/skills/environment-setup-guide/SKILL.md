@@ -1,16 +1,18 @@
 ---
 name: environment-setup-guide
 description: Guide developers through setting up development environments with proper tools, dependencies, and configurations
+license: MIT
 metadata:
   aas-risk: critical
   aas-source: community
   aas-date-added: '2026-02-27'
+  aas-license-source: https://github.com/sickn33/agentic-awesome-skills/blob/4ee8a0361fe9a5291040544b1d28e11e88d54fb8/LICENSE
+  aas-license-attribution: 'Guide submitted by Mohammad-Faiz-Cloud-Engineer in PR #15. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms.'
 ---
 
 # Environment Setup Guide
 
 ## Overview
-
 Help developers set up complete development environments from scratch. This skill provides step-by-step guidance for installing tools, configuring dependencies, setting up environment variables, and verifying the setup works correctly.
 
 ## When to Use This Skill
@@ -22,10 +24,11 @@ Help developers set up complete development environments from scratch. This skil
 - Use when documenting setup instructions for a project
 - Use when creating development environment documentation
 
+Versions below are historical examples, not current supported-version recommendations. Use the project lockfiles, runtime constraints and official support matrix before installing; do not assume a newer major is compatible. Dependency installs may execute lifecycle scripts. Protect and gitignore secret environment files. Docker group membership grants root-equivalent host control; use rootless Docker where appropriate. The Compose stack is local development only: use unique credentials, bind published ports to loopback and add readiness checks rather than assuming `depends_on` means the database is ready.
+
 ## How It Works
 
 ### Step 1: Identify Requirements
-
 I'll help you determine what needs to be installed:
 - Programming language and version (Node.js, Python, Go, etc.)
 - Package managers (npm, pip, cargo, etc.)
@@ -269,6 +272,7 @@ brew install --cask docker
 \`\`\`bash
 # Install Docker
 curl -fsSL https://get.docker.com -o get-docker.sh
+cat get-docker.sh  # inspect the complete installer before execution
 sudo sh get-docker.sh
 
 # Add user to docker group
@@ -283,10 +287,10 @@ Download Docker Desktop from docker.com
 
 \`\`\`bash
 docker --version        # Should show Docker version 24.x.x
-docker-compose --version # Should show Docker Compose version 2.x.x
+docker compose --version # Should show Docker Compose version 2.x.x
 \`\`\`
 
-### Step 3: Create docker-compose.yml
+### Step 3: Create docker compose.yml
 
 \`\`\`yaml
 version: '3.8'
@@ -295,7 +299,7 @@ services:
   app:
     build: .
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     environment:
       - NODE_ENV=development
       - DATABASE_URL=postgresql://postgres:password@db:5432/mydb
@@ -312,7 +316,7 @@ services:
       - POSTGRES_PASSWORD=password
       - POSTGRES_DB=mydb
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
@@ -324,13 +328,13 @@ volumes:
 
 \`\`\`bash
 # Build and start containers
-docker-compose up -d
+docker compose up -d
 
 # View logs
-docker-compose logs -f
+docker compose logs -f
 
 # Stop services
-docker-compose down
+docker compose down
 \`\`\`
 
 ### Step 5: Verify Services
@@ -340,7 +344,7 @@ docker-compose down
 docker ps
 
 # Test database connection
-docker-compose exec db psql -U postgres -d mydb
+docker compose exec db psql -U postgres -d mydb
 \`\`\`
 ```
 
@@ -409,7 +413,7 @@ echo 'export PATH=~/.npm-global/bin:$PATH' >> ~/.bashrc
 lsof -i :3000
 
 # Kill process
-kill -9 <PID>
+kill -TERM <verified-owned-PID>
 
 # Or use different port
 PORT=3001 npm start
@@ -435,6 +439,8 @@ Create a `setup.sh` script to automate setup:
 
 ```bash
 #!/bin/bash
+set -euo pipefail
+umask 077
 
 echo "🚀 Setting up development environment..."
 
@@ -455,6 +461,7 @@ if [ ! -f .env ]; then
     echo "⚠️  Please edit .env with your configuration"
 fi
 
+ # Confirm a disposable/local database target before running this project-specific migration.
 # Run database migrations
 echo "🗄️  Running database migrations..."
 npm run migrate

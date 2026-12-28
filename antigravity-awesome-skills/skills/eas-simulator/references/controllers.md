@@ -2,7 +2,7 @@
 
 `eas-cli` has no device verbs — it manages the *session*. Automation commands come from the interface selected by `simulator:start --type`:
 
-- `agent-device` (Callstack, MIT) — used throughout this skill; runs on demand via `npx agent-device@latest`, nothing installed globally.
+- `agent-device` (Callstack, MIT) — used throughout this skill; use the approved local executable. Stop if it is unavailable.
 - `appium` — exposes `APPIUM_URL` and `APPIUM_CAPS` for an Appium client.
 - `argent` (Software Mansion) — a capable alternative controller; check its license for your use.
 - `web-preview-only` — browser preview with no programmatic control.
@@ -14,22 +14,22 @@ All four types include a web preview. Before setting `--max-idle-time-minutes`, 
 Start with `--type appium`, then run the user's Appium client through `simulator:exec`; the wrapper loads `APPIUM_URL` and JSON-encoded `APPIUM_CAPS` from `.env.eas-simulator`:
 
 ```bash
-npx --yes eas-cli@latest simulator:start --platform ios --type appium --non-interactive \
+eas simulator:start --platform ios --type appium --non-interactive \
   --name "Appium checkout run"
-npx --yes eas-cli@latest simulator:exec <appium-client> [args...]
+eas simulator:exec <appium-client> [args...]
 ```
 
 Use the maximum duration as the lifetime bound; Appium commands do not reset the idle timer.
 
-## agent-device verbs (run via `npx --yes eas-cli@latest simulator:exec npx agent-device@latest <verb>`)
+## agent-device verbs (run via `eas simulator:exec agent-device <verb>`)
 
-agent-device is a thin **client** talking to a **daemon** (the daemon runs on the VM in a session). `npx --yes eas-cli@latest simulator:exec` sets `AGENT_DEVICE_DAEMON_BASE_URL` + `AGENT_DEVICE_DAEMON_AUTH_TOKEN` from `.env.eas-simulator`, which switches the client into remote mode. Selectors and `@e`-refs come from the latest `snapshot`.
+agent-device is a thin **client** talking to a **daemon** (the daemon runs on the VM in a session). `eas simulator:exec` sets `AGENT_DEVICE_DAEMON_BASE_URL` + `AGENT_DEVICE_DAEMON_AUTH_TOKEN` from `.env.eas-simulator`, which switches the client into remote mode. Selectors and `@e`-refs come from the latest `snapshot`.
 
 The CLI help is written for agents and is the source of truth — run these for the full verb set and agentic loop guidance:
 
 ```bash
-npx --yes eas-cli@latest simulator:exec npx agent-device@latest --help
-npx --yes eas-cli@latest simulator:exec npx agent-device@latest help workflow
+eas simulator:exec agent-device --help
+eas simulator:exec agent-device help workflow
 ```
 
 EAS-specific notes:
@@ -44,7 +44,7 @@ EAS-specific notes:
 If downloading a recording through agent-device or argent fails, fetch the recording from **EAS session artifacts**. A controller download failure does not mean the recording was lost. Keep the original EAS session id and query its artifacts:
 
 ```bash
-npx --yes eas-cli@latest simulator:get --id <session-id> --json
+eas simulator:get --id <session-id> --json
 # Select the recording in artifacts[] by filename/name and metadata; use its downloadUrl:
 curl --fail --location --max-time 600 --output ./capture.mp4 '<downloadUrl>'
 ```
@@ -55,9 +55,9 @@ Source: EAS CLI [simulator:get](https://github.com/expo/eas-cli/blob/main/packag
 
 ## argent (alternative)
 
-`npx --yes eas-cli@latest simulator:start --type argent` provisions an argent remote session. The connection config it returns is different (`ARGENT_TOOLS_URL` / `ARGENT_AUTH_TOKEN`).
+`eas simulator:start --type argent` provisions an argent remote session. The connection config it returns is different (`ARGENT_TOOLS_URL` / `ARGENT_AUTH_TOKEN`).
 
-**Invoking argent — run its tools directly.** Drive argent with `npx --yes eas-cli@latest simulator:exec argent run <tool> --udid <udid> …`. `simulator:exec` is `strict = false` and hands the command its args verbatim (it `spawnAsync(command, args)` with the session env loaded), so argent's `--flags` pass straight through — no `sh -c` wrapper and no `--args` JSON blob needed. (You can also drive argent via its MCP server, which passes structured params.) argent's gesture tools take **normalized 0.0–1.0** coordinates, not pixels — check its help for the exact input shape.
+**Invoking argent — run its tools directly.** Drive argent with `eas simulator:exec argent run <tool> --udid <udid> …`. `simulator:exec` is `strict = false` and hands the command its args verbatim (it `spawnAsync(command, args)` with the session env loaded), so argent's `--flags` pass straight through — no `sh -c` wrapper and no `--args` JSON blob needed. (You can also drive argent via its MCP server, which passes structured params.) argent's gesture tools take **normalized 0.0–1.0** coordinates, not pixels — check its help for the exact input shape.
 
 **Installing apps in an argent session.** `--type argent` provisions only an argent daemon on the VM — there is no agent-device daemon, so agent-device install verbs don't apply. Install a local build with argent's own `reinstall-app` (tar-upload):
 
@@ -75,13 +75,13 @@ To drive the connect yourself on a bare argent session (no launch flags), argent
 
 ```bash
 # load the dev client from Metro via its deep link
-npx --yes eas-cli@latest simulator:exec argent run open-url --udid <udid> --url "<scheme>://expo-development-client/?url=<metro-url>"
+eas simulator:exec argent run open-url --udid <udid> --url "<scheme>://expo-development-client/?url=<metro-url>"
 # open-url raises the "Open in '<app>'?" system dialog — argent has NO alert-accept, so screenshot to
 # locate "Open", then coordinate-tap it (its describe may not see the dialog — see "System dialogs" below)
-npx --yes eas-cli@latest simulator:exec argent run screenshot --udid <udid>
-npx --yes eas-cli@latest simulator:exec argent run gesture-tap --udid <udid> --x <0..1> --y <0..1>
+eas simulator:exec argent run screenshot --udid <udid>
+eas simulator:exec argent run gesture-tap --udid <udid> --x <0..1> --y <0..1>
 # then attach to Metro's debugger / reload the bundle
-npx --yes eas-cli@latest simulator:exec argent run debugger-connect --udid <udid>
+eas simulator:exec argent run debugger-connect --udid <udid>
 ```
 
 Where argent is weaker than agent-device Mode C — so it's **capable, not as fast**:
@@ -89,7 +89,7 @@ Where argent is weaker than agent-device Mode C — so it's **capable, not as fa
 - **No Metro bind on launch.** No `--metro-host` / `--bundle-url` seed; point the client at Metro with the `open-url` deep link above, then `debugger-connect` / `debugger-reload-metro`.
 - **Whole-string text entry:** use `keyboard --text "<string>"` — it types the entire string in one call. Never type character by character.
 
-**System dialogs on argent (e.g. the first-time deep-link "Open in '<app>'?").** argent's UI queries (`describe` / `await-ui-element`) may not see system dialogs / native modals — a screenshot shows the dialog, but element lookups time out. When that happens, argent surfaces a hint with the fix (today that's a `boot-device --force` to switch its AX backend); follow the hint, then locate and tap "Open". There's no single press-with-timeout — you wait for the element, then tap it. Use argent's own command help for the exact tools and flags.
+**System dialogs on argent (e.g. the first-time deep-link "Open in '<app>'?").** argent's UI queries (`describe` / `await-ui-element`) may not see system dialogs / native modals — a screenshot shows the dialog, but element lookups time out. When that happens, argent surfaces a hint with the fix (today that's a `boot-device --force` to switch its AX backend); inspect whether the suggested reset targets the owned disposable session before applying it, then locate and tap "Open". There's no single press-with-timeout — you wait for the element, then tap it. Use argent's own command help for the exact tools and flags.
 
 **Recording video on argent (`screen-recording-start`/`stop`).** The gotcha to know: argent **trims static stretches by default**, which drops the very frames you're measuring — turn that off when you care about cadence or timing (see argent's help for the flag). Recordings also carry a burned-in "Argent" watermark that can't be disabled on a hosted session — fine for diagnosis, mind it before sharing publicly. The stop call returns a video already downloaded locally; extract frames with `ffmpeg` (may need installing) to inspect motion frame by frame. The capture samples at ~30fps, so it shows visible jank but can't prove or disprove sub-frame hitches on 60/120Hz content.
 
@@ -106,7 +106,8 @@ npm install -g @swmansion/argent
 Then run `argent init --yes` to register the Argent MCP server. Link the session credentials with `argent link` — the recommended path:
 
 ```bash
-argent link '<ARGENT_TOOLS_URL>' --token '<ARGENT_AUTH_TOKEN>' --yes
+# Prefer simulator:exec env forwarding below; do not paste session tokens into shell history.
+# If linking is necessary, use the installed CLI's documented private-input mechanism.
 ```
 
 Reload the agent after linking so its `argent mcp` process picks up the remote session.
@@ -128,7 +129,7 @@ Reload the agent after linking so its `argent mcp` process picks up the remote s
 }
 ```
 
-MCP config file location: `.cursor/mcp.json` (Cursor), `.claude/mcp.json` (Claude Code), `mcp.json` in the Codex project root. It carries a session token — **add it to `.gitignore`**.
+MCP configuration is host-specific: verify the current documented format/location. Codex uses its supported TOML configuration or connector flow rather than assuming a root `mcp.json`; Claude Code commonly uses `.mcp.json`. Prefer environment/secret references over embedding session tokens. Any credential file must be private and ignored; preserve existing server entries.
 
 **Known issues:**
 - `argent init --help` launches an interactive wizard regardless of the flag — use `--yes` to skip it, or read the package source for non-interactive flags.

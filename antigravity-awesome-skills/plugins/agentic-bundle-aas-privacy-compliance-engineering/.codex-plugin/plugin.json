@@ -1,6 +1,6 @@
 {
   "name": "aasb-aas-privacy-compliance-engineering",
-  "version": "18.15.0",
+  "version": "23.6.0",
   "description": "Install the \"AAS Privacy & Compliance Engineering\" workflow plugin from Agentic Awesome Skills.",
   "author": {
     "name": "sickn33 and contributors",
@@ -20,7 +20,7 @@
   "interface": {
     "displayName": "AAS Privacy & Compliance Engineering",
     "shortDescription": "Engineer privacy and compliance controls with GDPR, PCI, control checks, evidence gaps, and security review.",
-    "longDescription": "Engineer privacy and compliance controls with GDPR, PCI, control checks, evidence gaps, and security review. Map data flows to engineering controls and evidence gaps for a scoped privacy or compliance review. Recommended for: SaaS teams, AI app teams, Compliance-sensitive engineering teams. Not for: Legal advice or formal compliance certification, Offensive testing: use Security Engineer with explicit authorization. Covers Privacy By Design, Gdpr Data Handling, and 3 more skills.",
+    "longDescription": "Engineer privacy and compliance controls with GDPR, PCI, control checks, evidence gaps, and security review. Map data flows to controls, owners and unresolved policy decisions, and draft empty evidence registers for a scoped privacy review. Recommended for: SaaS teams, AI app teams, Compliance-sensitive engineering teams. Not for: Legal advice or formal compliance certification, Offensive testing: use Security Engineer with explicit authorization. Covers Privacy By Design, Gdpr Data Handling, and 4 more skills.",
     "developerName": "sickn33 and contributors",
     "category": "Specialized Product Plugins - Next Wave",
     "capabilities": [
@@ -34,7 +34,8 @@
     "defaultPrompt": [
       "Review the supplied data flows, deployment context and applicable requirements. Map each engineering control to implementation evidence and gaps, then propose data-minimization, retention and access changes. Identify where legal or qualified assessor review is still required; do not claim certification.",
       "Use this plugin to map compliance-sensitive data flows and identify engineering changes before launch.",
-      "Use this plugin to check whether this implementation satisfies the expected privacy and compliance controls."
+      "Use this plugin to check whether this implementation satisfies the expected privacy and compliance controls.",
+      "Review this project for the added coverage: Draft empty control registers with owners and unresolved policy decisions. Use only the relevant skills and existing stack. Report observed checks and limitations; prepare drafts before external or production actions."
     ]
   }
 }

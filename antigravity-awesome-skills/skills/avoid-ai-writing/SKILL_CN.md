@@ -4,6 +4,9 @@ description: "审计和重写内容，移除 21 类 AI 写作模式，并包含 
 risk: none
 source: https://github.com/conorbronsdon/avoid-ai-writing
 date_added: "2026-03-06"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/9f704fe7240c7f21037b3155493d3e0f21f50bc4/LICENSE"
+license_attribution: "Guide submitted by conorbronsdon in PR #212. This scope excludes the separate project or service. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # 避免 AI 写作——审计和重写

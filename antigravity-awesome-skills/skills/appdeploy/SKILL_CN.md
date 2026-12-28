@@ -1,9 +1,12 @@
 ---
 name: appdeploy
 description: "部署带有后端 API、数据库和文件存储的 Web 应用。当用户要求部署或发布网站或 Web 应用并希望获得公开 URL 时使用。通过 curl 调用 HTTP API。"
-risk: safe
+risk: critical
 source: "AppDeploy (MIT)"
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/appdeploy-ai/skills/blob/4cafdb973f6d60c20213bee948676fa2b467b867/LICENSE.txt"
+license_attribution: "Adapted from appdeploy-ai/skills for AAS. See LICENSE for the upstream notice."
 ---
 
 # AppDeploy 技能

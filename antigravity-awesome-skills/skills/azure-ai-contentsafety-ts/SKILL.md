@@ -4,6 +4,9 @@ description: "Analyze text and images for harmful content with customizable bloc
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE"
+license_attribution: "Adapted for AAS from microsoft/skills (.github/skills/azure-ai-contentsafety-ts/SKILL.md)."
 ---
 
 # Azure AI Content Safety REST SDK for TypeScript
@@ -246,12 +249,19 @@ async function moderateContent(
     throw result.body;
   }
 
-  const flaggedCategories = result.body.categoriesAnalysis
-    .filter(c => (c.severity ?? 0) > maxAllowedSeverity)
+  const analyses = result.body.categoriesAnalysis;
+  const expected = ["Hate", "SelfHarm", "Sexual", "Violence"];
+  if (!Array.isArray(analyses) || expected.some(category =>
+    !analyses.some(c => c.category === category && Number.isInteger(c.severity) && c.severity! >= 0 && c.severity! <= 7))) {
+    throw new Error("Incomplete moderation assessment");
+  }
+
+  const flaggedCategories = analyses
+    .filter(c => c.severity! > maxAllowedSeverity)
     .map(c => c.category!);
 
   const maxSeverity = Math.max(
-    ...result.body.categoriesAnalysis.map(c => c.severity ?? 0)
+    ...analyses.map(c => c.severity!)
   );
 
   const blocklistMatches = (result.body.blocklistsMatch ?? [])
@@ -302,9 +312,11 @@ import ContentSafetyClient, {
 5. **Handle edge cases** - Empty text, very long text, unsupported image formats
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the TypeScript guide to classify supplied text or images with a Content Safety resource.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.
 - Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
 - Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+A zero severity is a model result, not proof of safety; calibrate thresholds and escalation for the application. Missing analyses and service failures remain unassessed. Authorize cloud transmission of private content and do not expose raw error bodies or blocklisted text in public logs.

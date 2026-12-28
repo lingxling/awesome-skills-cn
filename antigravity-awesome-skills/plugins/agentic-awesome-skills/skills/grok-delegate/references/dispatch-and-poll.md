@@ -1,3 +1,5 @@
+> Documentation-only import: no relay runtime is bundled. Behavior and flags below describe upstream and require verification against a pinned, separately reviewed version. Artifact logs can contain secrets; keep them private and redact before sharing.
+
 # Dispatch and poll
 
 `scripts/relay.mjs` is the dispatch layer. It wraps `grok -p` (headless mode), runs the brief under
@@ -21,12 +23,10 @@ auth failure or missing beta access shows up as a failed run, not as `grok_unava
 ## Dispatching
 
 ```bash
-node "<skill-dir>/scripts/relay.mjs" --brief brief.txt --cd /path/to/repo
+node "<reviewed-runtime>/scripts/relay.mjs" --brief brief.txt --cd /path/to/repo
 ```
 
-(`<skill-dir>` is wherever this skill is installed — the folder containing its `SKILL.md`. On Claude
-Code it's the printed "Base directory for this skill"; on other orchestrators substitute that install
-path. See [`SKILL.md`](../SKILL.md) if you need to locate it.)
+(`<reviewed-runtime>` is the directory of the separately reviewed upstream runtime. The AAS documentation does not include this helper.)
 
 Options:
 

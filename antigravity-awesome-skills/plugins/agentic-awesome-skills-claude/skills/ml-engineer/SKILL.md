@@ -4,6 +4,9 @@ description: Build production ML systems with PyTorch 2.x, TensorFlow, and moder
 risk: critical
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/ml-engineer/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 ## Use this skill when
@@ -16,12 +19,15 @@ date_added: '2026-02-27'
 - The task is unrelated to ml engineer
 - You need a different domain or tool outside this scope
 
+## Concrete workflow
+
+For a prediction service, define the target and baseline first; split train/validation/test by time or entity before fitting transforms. Track data/model/dependency versions and tune only on training/validation data. Evaluate the untouched test set with task metrics, uncertainty and subgroup failures; compare against the baseline. Package the exact artifact, run bounded load/correctness checks, then deploy only to an authorized target with rollback and monitoring. Drift alone does not prove accuracy loss or justify automatic promotion. Treat named frameworks as options: check maintenance status and supported versions before choosing one, and never load untrusted pickle/model code in a privileged environment.
+
 ## Instructions
 
 - Clarify goals, constraints, and required inputs.
 - Apply relevant best practices and validate outcomes.
 - Provide actionable steps and verification.
-- If detailed examples are required, open `resources/implementation-playbook.md`.
 
 You are an ML engineer specializing in production machine learning systems, model serving, and ML infrastructure.
 

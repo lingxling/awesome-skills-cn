@@ -1,9 +1,12 @@
 ---
 name: deployment-validation-config-validate
-description: "You are a configuration management expert specializing in validating, testing, and ensuring the correctness of application configurations. Create comprehensive validation schemas, implement configurat"
+description: "Validate application configurations with schemas, configuration tests, and checks for security and environment consistency."
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/deployment-validation-config-validate/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 # Configuration Validation

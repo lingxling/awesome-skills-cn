@@ -50,16 +50,16 @@ jobs:
             const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
             const response = await client.messages.create({
-              model: "claude-3-sonnet-20240229",
+              model: process.env.REVIEW_MODEL // configure an available approved model,
               max_tokens: 4096,
               messages: [{
                 role: "user",
                 content: `Review this PR diff and provide feedback:
 
-                Changed files: ${{ steps.changed.outputs.files }}
+                Changed files: ${process.env.CHANGED_FILES}
 
                 Diff:
-                ${{ steps.diff.outputs.diff }}
+                ${process.env.PR_DIFF}
 
                 Provide:
                 1. Summary of changes
@@ -80,6 +80,8 @@ jobs:
             });
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          PR_DIFF: ${{ steps.diff.outputs.diff }}
+          CHANGED_FILES: ${{ steps.changed.outputs.files }}
 ```
 
 ### 1.2 Review Comment Patterns
@@ -94,7 +96,7 @@ Brief description of what this PR does.
 ## ✅ What looks good
 
 - Well-structured code
-- Good test coverage
+- Test evidence: name actual executed checks or state unavailable
 - Clear naming conventions
 
 ## ⚠️ Potential Issues
@@ -106,7 +108,6 @@ Brief description of what this PR does.
    // Suggested
    user?.profile?.name ?? "Unknown";
    ```
-````
 
 2. **Line 78**: Consider error handling
    ```javascript
@@ -122,104 +123,39 @@ Brief description of what this PR does.
 
 ## 🔒 Security Notes
 
-- No sensitive data exposure detected
+- Sensitive-data review: specify inspected scope and limitations
 - API key handling looks correct
 
 ````
 
 ### 1.3 Focused Reviews
 
-```yaml
-# Review only specific file types
-- name: Filter code files
-  run: |
-    files=$(git diff --name-only origin/${{ github.base_ref }}...HEAD | \
-            grep -E '\.(ts|tsx|js|jsx|py|go)$' || true)
-    echo "code_files=$files" >> $GITHUB_OUTPUT
-
-# Review with context
-- name: AI Review with context
-  run: |
-    # Include relevant context files
-    context=""
-    for file in ${{ steps.changed.outputs.files }}; do
-      if [[ -f "$file" ]]; then
-        context+="=== $file ===\n$(cat $file)\n\n"
-      fi
-    done
-
-    # Send to AI with full file context
-````
-
----
+Use a trusted diff between the verified base and head. Keep filenames as data in a NUL-delimited stream and check scope before reading content. Include relevant configuration, tests and lockfiles. If coverage is uncertain, request a full review. Obtain authorization before sending any material to a provider.
 
 ## 2. Issue Triage Automation
 
-### 2.1 Auto-label Issues
+### 2.1 Preview issue labels
+
+This read-only preview proposes a label from existing issue text. Replace the heuristic with an approved classifier only after reviewing data access. A separate authorized step must validate any label and confirm the current issue before writing.
 
 ```yaml
-# .github/workflows/issue-triage.yml
-name: Issue Triage
-
+name: Preview issue triage
 on:
   issues:
     types: [opened]
-
+permissions: {}
 jobs:
   triage:
     runs-on: ubuntu-latest
-    permissions:
-      issues: write
-
     steps:
-      - name: Analyze issue
-        uses: actions/github-script@v7
+      - uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea
         with:
           script: |
-            const issue = context.payload.issue;
-
-            // Call AI to analyze
-            const analysis = await analyzeIssue(issue.title, issue.body);
-
-            // Apply labels
-            const labels = [];
-
-            if (analysis.type === 'bug') {
-              labels.push('bug');
-              if (analysis.severity === 'high') labels.push('priority: high');
-            } else if (analysis.type === 'feature') {
-              labels.push('enhancement');
-            } else if (analysis.type === 'question') {
-              labels.push('question');
-            }
-
-            if (analysis.area) {
-              labels.push(`area: ${analysis.area}`);
-            }
-
-            await github.rest.issues.addLabels({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              issue_number: issue.number,
-              labels: labels
-            });
-
-            // Add initial response
-            if (analysis.type === 'bug' && !analysis.hasReproSteps) {
-              await github.rest.issues.createComment({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                issue_number: issue.number,
-                body: `Thanks for reporting this issue!
-
-To help us investigate, could you please provide:
-- Steps to reproduce the issue
-- Expected behavior
-- Actual behavior
-- Environment (OS, version, etc.)
-
-This will help us resolve your issue faster. 🙏`
-              });
+            const { title, body } = context.payload.issue;
+            const label = /\bbug\b/i.test(title) ? "bug" : "needs-triage";
+            core.info("Suggested label: " + label);
+            if (!(body || "").trim()) {
+              core.info("Request reproduction steps, expected behavior and environment.");
             }
 ```
 
@@ -359,7 +295,7 @@ jobs:
 
 ```yaml
 # .github/workflows/deploy.yml
-name: Deploy with AI Validation
+name: Deploy with AI Validation (scaffold)
 
 on:
   push:
@@ -417,6 +353,7 @@ jobs:
           CHANGES: ${{ steps.changes.outputs.changes }}
 
   deploy:
+    if: false # add deterministic required checks, protected environment and approved deployment implementation
     needs: validate
     runs-on: ubuntu-latest
     environment: production
@@ -442,6 +379,7 @@ on:
 
 jobs:
   rollback:
+    if: false # select verified successful deployment SHA and approved data-compatible rollback first
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -487,15 +425,14 @@ jobs:
 
 ```yaml
 # .github/workflows/auto-rebase.yml
-name: Auto Rebase
+name: Auto Rebase (disabled scaffold)
 
 on:
-  issue_comment:
-    types: [created]
+  workflow_dispatch:
 
 jobs:
   rebase:
-    if: github.event.issue.pull_request && contains(github.event.comment.body, '/rebase')
+    if: false # implement verified maintainer authorization, explicit PR/head and branch policy first
     runs-on: ubuntu-latest
 
     steps:
@@ -503,6 +440,7 @@ jobs:
         with:
           fetch-depth: 0
           token: ${{ secrets.GITHUB_TOKEN }}
+          persist-credentials: false
 
       - name: Setup Git
         run: |
@@ -541,7 +479,8 @@ jobs:
 // AI-assisted cherry-pick that handles conflicts
 async function smartCherryPick(commitHash: string, targetBranch: string) {
   // Get commit info
-  const commitInfo = await exec(`git show ${commitHash} --stat`);
+  // Pseudocode: use execFile/spawn argument arrays after validating refs, never shell interpolation.
+  const commitInfo = await execFile("git", ["show", "--stat", verifiedCommitSha, "--"]);
 
   // Check for potential conflicts
   const targetDiff = await exec(
@@ -570,7 +509,7 @@ async function smartCherryPick(commitHash: string, targetBranch: string) {
     });
 
     if (result.failed) {
-      // AI-assisted conflict resolution
+      // Candidate conflict resolution only; inspect and test the combined diff before continuing
       const conflicts = await getConflicts();
       for (const conflict of conflicts) {
         const resolution = await ai.resolveConflict(conflict);
@@ -586,63 +525,32 @@ async function smartCherryPick(commitHash: string, targetBranch: string) {
 
 ### 4.3 Branch Cleanup
 
+Preview the count of remote branches whose last commit is over 30 days old. Commit age alone cannot establish that a branch is unused. Review open changes, ownership and protection separately before proposing cleanup. This example creates no issues and deletes no branches.
+
 ```yaml
-# .github/workflows/branch-cleanup.yml
-name: Branch Cleanup
-
-on:
-  schedule:
-    - cron: '0 0 * * 0'  # Weekly
-  workflow_dispatch:
-
+name: Preview branch cleanup
+on: workflow_dispatch
+permissions:
+  contents: read
 jobs:
-  cleanup:
+  preview:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
         with:
           fetch-depth: 0
-
-      - name: Find stale branches
-        id: stale
+          persist-credentials: false
+      - name: Count candidates
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
-          # Branches not updated in 30 days
-          stale=$(git for-each-ref --sort=-committerdate refs/remotes/origin \
-            --format='%(refname:short) %(committerdate:relative)' | \
-            grep -E '[3-9][0-9]+ days|[0-9]+ months|[0-9]+ years' | \
-            grep -v 'origin/main\|origin/develop' | \
-            cut -d' ' -f1 | sed 's|origin/||')
-
-          echo "branches<<EOF" >> $GITHUB_OUTPUT
-          echo "$stale" >> $GITHUB_OUTPUT
-          echo "EOF" >> $GITHUB_OUTPUT
-
-      - name: Create cleanup PR
-        if: steps.stale.outputs.branches != ''
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const branches = `${{ steps.stale.outputs.branches }}`.split('\n').filter(Boolean);
-
-            const body = `## 🧹 Stale Branch Cleanup
-
-The following branches haven't been updated in over 30 days:
-
-${branches.map(b => `- \`${b}\``).join('\n')}
-
-### Actions:
-- [ ] Review each branch
-- [ ] Delete branches that are no longer needed
-- Comment \`/keep branch-name\` to preserve specific branches
-`;
-
-            await github.rest.issues.create({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              title: 'Stale Branch Cleanup',
-              body: body,
-              labels: ['housekeeping']
-            });
+          set -euo pipefail
+          cutoff=$(( $(date +%s) - 30 * 86400 ))
+          git for-each-ref --format='%(committerdate:unix) %(refname)' refs/remotes/origin/ |
+            awk -v cutoff="$cutoff" -v main="refs/remotes/origin/$DEFAULT_BRANCH" '
+              $1 ~ /^[0-9]+$/ && $1 < cutoff && $2 != main &&
+              $2 !~ /^refs\/remotes\/origin\/(HEAD|main|develop)$/ { n++ }
+              END { print n+0, "branches for manual review" }'
 ```
 
 ---
@@ -670,10 +578,12 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Extract question
+        env:
+          COMMENT_BODY: ${{ github.event.comment.body }}
         id: question
         run: |
           # Extract text after @ai-helper
-          question=$(echo "${{ github.event.comment.body }}" | sed 's/.*@ai-helper//')
+          question=$(printf '%s' "$COMMENT_BODY" | sed 's/.*@ai-helper//')
           echo "question=$question" >> $GITHUB_OUTPUT
 
       - name: Get context

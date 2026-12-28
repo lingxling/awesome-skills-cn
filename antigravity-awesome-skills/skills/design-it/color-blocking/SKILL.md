@@ -5,6 +5,9 @@ date_added: "2026-06-17"
 risk: safe
 source: self
 source_type: self
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/eb15c8ee2b7786bbe18c030d172242227c2fa043/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #717. Code and third-party material have separate terms."
 ---
 
 # Color Blocking
@@ -26,7 +29,7 @@ Use this sub-style when the user's request matches the aesthetic described above
 - **Borders**: Often uses thick black borders (`2px solid #000`) between blocks to emphasize the grid, reminiscent of Mondrian paintings.
 
 ## Web Implementation
-- CSS Grid is the only way to effectively build this.
+- CSS Grid is one option; flex layouts and native stacks also support color blocking. Keep content scrollable and collapse columns on narrow screens.
 - **CSS Example**:
 ```css
 body {
@@ -38,7 +41,7 @@ body {
 .color-block-grid {
   display: grid;
   grid-template-columns: 1fr 2fr 1fr;
-  grid-template-rows: 60vh 40vh;
+  grid-template-rows: minmax(min-content, 3fr) minmax(min-content, 2fr);
   /* Thick black lines between blocks */
   gap: 4px;
   background-color: #000; 

@@ -2,7 +2,7 @@
 name: asset-inventory
 description: 维护 IT 资产清单和配置管理数据库。跟踪硬件、软件和云资源。用于管理 IT 资产时使用。
 category: security
-risk: safe
+risk: critical
 source: https://github.com/BagelHole/DevOps-Security-Agent-Skills
 source_repo: BagelHole/DevOps-Security-Agent-Skills
 source_type: community

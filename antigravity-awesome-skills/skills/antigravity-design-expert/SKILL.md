@@ -4,6 +4,9 @@ description: Core UI/UX engineering skill for building highly interactive, spati
 risk: safe
 source: community
 date_added: "2026-03-07"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/7c4c894a48654ecdc6a43fff17f6e9069ed4c2d2/LICENSE"
+license_attribution: "Guide submitted by ziuus in PR #224. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # Antigravity UI & Motion Design Expert
@@ -35,8 +38,8 @@ When asked to build or generate UI components, default to the following stack un
 
 ## 🎬 Motion & Animation Rules
 
-- **Never snap instantly:** All state changes (hover, focus, active) must have smooth transitions (minimum `0.3s ease-out`).
-- **Scroll Hijacking (Tasteful):** Use GSAP ScrollTrigger to make elements float into view from the Y-axis with slight rotation as the user scrolls.
+- **Responsive feedback:** Keep focus, active, and validation feedback immediately visible. Animate decorative changes only when useful; reduced-motion users receive static states.
+- **Native scrolling:** Preserve scrolling behavior and keyboard navigation. Use GSAP ScrollTrigger to make elements float into view from the Y-axis with slight rotation as the user scrolls.
 - **Staggered Entrances:** When a grid of cards loads, they should not appear all at once. Stagger their entrance animations by `0.1s` so they drop in like dominoes.
 - **Parallax:** Background elements should move slower than foreground elements on scroll to enhance the 3D illusion.
 
@@ -44,7 +47,7 @@ When asked to build or generate UI components, default to the following stack un
 
 - Always write modular, reusable components.
 - Ensure all animations are disabled for users with `prefers-reduced-motion: reduce`.
-- Prioritize performance: Use `will-change: transform` for animated elements to offload rendering to the GPU. Do not animate expensive properties like `box-shadow` or `filter` continuously.
+- Prioritize performance: Apply `will-change: transform` only around measured animations and remove it afterward; it does not guarantee GPU rendering. Do not animate expensive properties like `box-shadow` or `filter` continuously.
 
 ## Example
 

@@ -14,6 +14,15 @@ const BING_VERIFICATION_TOKEN = 'CAC904EB0D2DD1B22B5F2BC540CAD654';
 const DEFAULT_CURRENT_BASE = 'https://aaskills.tech/';
 const DEFAULT_LEGACY_BASE = 'https://sickn33.github.io/antigravity-awesome-skills/';
 const DEFAULT_EXPECTED_ROUTES = 188;
+const LEGACY_SITEMAP_SKILL_COUNT = 180;
+// These first-party pages were introduced after the legacy catalog moved.
+// Keep this list exact so an unexpected route still fails the curated lock.
+const NEW_INFORMATION_ROUTES = new Set([
+  'directory', 'research', 'topics/frontend-design-skills', 'topics/seo-skills',
+  'topics/superpowers-antigravity', 'topics/scientific-research-skills',
+  'teams', 'trust', 'sponsors', 'contribute', 'changelog', 'aas-core', 'plugins/aas-core',
+  'plugins/aas-core/privacy', 'plugins/aas-core/terms', 'plugins/aas-core/support',
+]);
 const SAFE_SEGMENT = /^[A-Za-z0-9._~-]+$/;
 
 function isSafeSegment(value) {
@@ -253,9 +262,17 @@ function generateBridge(options) {
     }
     return { currentUrl, relativeRoute };
   });
-  // First-party docs belong to the current site and must not be copied into the separate legacy bridge.
+  // Release snapshots can contain either the former shortlist or the complete
+  // ranked catalog. Keep the legacy sitemap shortlist for both input formats.
+  const skillRoutes = sitemapRoutes.filter(({ relativeRoute }) => relativeRoute.startsWith('skill/'));
+  if (skillRoutes.length > LEGACY_SITEMAP_SKILL_COUNT && skillRoutes.length !== skillIds.length) {
+    throw new Error('Expanded sitemap must include every current skill');
+  }
+  const legacySkillRoutes = new Set(skillRoutes.slice(0, LEGACY_SITEMAP_SKILL_COUNT));
+  // First-party docs and new informational pages have no legacy routes to migrate.
   const bridgeSitemapRoutes = sitemapRoutes.filter(
-    ({ relativeRoute }) => relativeRoute !== 'docs' && !relativeRoute.startsWith('docs/'),
+    (route) => route.relativeRoute.startsWith('skill/') ? legacySkillRoutes.has(route) :
+      route.relativeRoute !== 'docs' && !route.relativeRoute.startsWith('docs/') && !NEW_INFORMATION_ROUTES.has(route.relativeRoute),
   );
   if (bridgeSitemapRoutes.length !== expectedRoutes) {
     throw new Error(`sitemap route count ${bridgeSitemapRoutes.length} does not match locked expectation ${expectedRoutes}`);
@@ -366,23 +383,21 @@ function parseArgs(argv) {
   return options;
 }
 
-function main() {
+async function main() {
   const options = parseArgs(process.argv.slice(2));
   if (options.help) {
     process.stdout.write('Usage: node tools/scripts/generate-pages-redirect-bridge.js --output NEW_DIR [--sitemap FILE] [--skills-index FILE] [--google-verification FILE] [--expected-routes N] [--expected-skills N]\n');
     return;
   }
-  const manifest = generateBridge(options);
+  const manifest = await require("./published_bridge_inputs.cjs").withPublishedInputs(options, generateBridge);
   process.stdout.write(`Generated ${manifest.route_count} redirect pages in ${path.resolve(options.outputDirectory)}\n`);
 }
 
 if (require.main === module) {
-  try {
-    main();
-  } catch (error) {
+  main().catch((error) => {
     process.stderr.write(`redirect bridge generation failed: ${error.message}\n`);
     process.exitCode = 1;
-  }
+  });
 }
 
 module.exports = {

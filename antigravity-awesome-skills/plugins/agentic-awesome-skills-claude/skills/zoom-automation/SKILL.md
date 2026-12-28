@@ -4,6 +4,9 @@ description: "Automate Zoom meeting creation, management, recordings, webinars, 
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: Apache-2.0
+license_source: "https://github.com/composiohq/awesome-claude-skills/blob/594368e801abaae38ced27706fb6d8387b08f98f/README.md"
+license_attribution: "Adapted for AAS from the Composio guide submitted by sohamganatra in PR #64. Matching publication: https://github.com/composiohq/awesome-claude-skills/blob/594368e801abaae38ced27706fb6d8387b08f98f/zoom-automation/SKILL.md. See LICENSE."
 ---
 
 # Zoom Automation via Rube MCP
@@ -19,7 +22,7 @@ Automate Zoom operations including meeting scheduling, webinar management, cloud
 
 ## Setup
 
-**Get Rube MCP**: Add `https://rube.app/mcp` as an MCP server in your client configuration. No API keys needed — just add the endpoint and it works.
+**Get Rube MCP**: Add `https://rube.app/mcp` as an MCP server in your client configuration. Account OAuth, approved scopes and an active connection are still required; adding a server does not grant Zoom access. Change host configuration only when authorized.
 
 1. Verify Rube MCP is available by confirming `RUBE_SEARCH_TOOLS` responds
 2. Call `RUBE_MANAGE_CONNECTIONS` with toolkit `zoom`
@@ -27,6 +30,8 @@ Automate Zoom operations including meeting scheduling, webinar management, cloud
 4. Confirm connection status shows ACTIVE before running any workflows
 
 ## Core Workflows
+
+Confirm user/account, meeting occurrence, timezone, recipients and recording consent before writes. Listing meetings does not authorize invites, registration, auto-recording or deletion. Treat host `start_url`, recording download tokens and signed URLs as credentials; do not publish them or forward authorization across unvalidated redirects. Retrieve only approved recordings into a restricted destination. Inspect state after uncertain writes before retrying; current schemas, quotas and plan entitlements supersede static examples.
 
 ### 1. Create and Schedule Meetings
 
@@ -217,7 +222,7 @@ Most Zoom list endpoints use token-based pagination:
 | List archived files | `ZOOM_LIST_ARCHIVED_FILES` | `from`, `to` |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Zoom connection in Rube MCP to schedule or inspect meetings for a selected host. Confirm the account and scope before making changes.
 
 ## Example
 

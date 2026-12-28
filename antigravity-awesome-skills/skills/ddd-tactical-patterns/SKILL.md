@@ -3,8 +3,11 @@ name: ddd-tactical-patterns
 description: "Apply DDD tactical patterns in code using entities, value objects, aggregates, repositories, and domain events with explicit invariants."
 risk: safe
 source: self
-tags: "[ddd, tactical, aggregates, value-objects, domain-events]"
+tags: [ddd, tactical, aggregates, value-objects, domain-events]
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/06ed188143e36eedde2d711f2fc0860a8e3a4ae7/LICENSE"
+license_attribution: "Original guide by rcigor in PR #98 under the MIT terms in effect on acceptance. Retain LICENSE. Later AAS prose and third-party material have separate terms."
 ---
 
 # DDD Tactical Patterns
@@ -39,7 +42,7 @@ class Order {
   private status: "draft" | "submitted" = "draft";
 
   submit(itemsCount: number): void {
-    if (itemsCount === 0) throw new Error("Order cannot be submitted empty");
+    if (!Number.isInteger(itemsCount) || itemsCount <= 0) throw new Error("Order cannot be submitted empty");
     if (this.status !== "draft") throw new Error("Order already submitted");
     this.status = "submitted";
   }

@@ -4,6 +4,8 @@ description: "如需访问 Anthropic 的官方品牌身份和样式资源，请�
 risk: none
 source: community
 date_added: "2026-02-27"
+license: Apache-2.0
+license_source: "LICENSE.txt"
 ---
 
 ## 兼容性和维护

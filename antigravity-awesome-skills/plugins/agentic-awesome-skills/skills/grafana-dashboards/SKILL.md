@@ -4,6 +4,9 @@ description: "Create and manage production-ready Grafana dashboards for comprehe
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/grafana-dashboards/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 # Grafana Dashboards
@@ -60,6 +63,8 @@ Design effective Grafana dashboards for monitoring applications, infrastructure,
 ## Dashboard Structure
 
 ### API Monitoring Dashboard
+
+The following JSON uses legacy graph panels and embedded alert fields. It illustrates query intent, not a portable current provisioning artifact. Export supported panel JSON from the target Grafana version; configure alert rules separately through its supported alerting interface. Test missing/zero traffic and verify datasource UIDs before deployment.
 
 ```json
 {

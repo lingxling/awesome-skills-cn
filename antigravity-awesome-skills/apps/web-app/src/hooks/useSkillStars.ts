@@ -10,33 +10,38 @@ interface UserStars {
 
 interface UseSkillStarsReturn {
   hasSaved: boolean;
-  handleSaveClick: () => Promise<void>;
+  handleSaveClick: () => Promise<boolean>;
   isSaving: boolean;
+  saveFailed: boolean;
 }
 
 /**
  * Safely parse localStorage data with error handling
  */
-function parseStoredStars(storageKey: string): UserStars {
+function parseStoredStars(storageKey: string): UserStars | null {
   try {
     const stored = localStorage.getItem(storageKey);
-    if (!stored) return {};
+    if (stored === null) return {};
     const parsed: unknown = JSON.parse(stored);
-    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return {};
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return null;
 
     return Object.fromEntries(
       Object.entries(parsed).filter((entry): entry is [string, boolean] => typeof entry[1] === 'boolean')
     );
   } catch (error) {
     console.warn(`Failed to parse ${storageKey} from localStorage:`, error);
-    return {};
+    return null;
   }
 }
 
-function getUserStarsFromStorage(): UserStars {
+function getUserStarsFromStorage(): UserStars | null {
+  const legacy = parseStoredStars(LEGACY_STORAGE_KEY);
+  const current = parseStoredStars(STORAGE_KEY);
+  // An unreadable record is not empty storage; never persist an incomplete merge.
+  if (legacy === null || current === null) return null;
   return {
-    ...parseStoredStars(LEGACY_STORAGE_KEY),
-    ...parseStoredStars(STORAGE_KEY),
+    ...legacy,
+    ...current,
   };
 }
 
@@ -58,9 +63,10 @@ function saveUserStarsToStorage(stars: UserStars): boolean {
  * Hook to manage local skill saves in the browser.
  */
 export function useSkillStars(skillId: string | undefined): UseSkillStarsReturn {
-  const [userStars, setUserStars] = useState<UserStars>(() => getUserStarsFromStorage());
+  const [userStars, setUserStars] = useState<UserStars>(() => getUserStarsFromStorage() ?? {});
   const [isSaving, setIsSaving] = useState<boolean>(false);
-  const hasSaved = Boolean(skillId && userStars[skillId]);
+  const [failedId, setFailedId] = useState<string>();
+  const hasSaved = Boolean(skillId && userStars[skillId] === true);
 
   useEffect(() => {
     const sync = (event: Event) => {
@@ -68,7 +74,8 @@ export function useSkillStars(skillId: string | undefined): UseSkillStarsReturn 
         const key = (event as StorageEvent).key;
         if (key && key !== STORAGE_KEY && key !== LEGACY_STORAGE_KEY) return;
       }
-      setUserStars(getUserStarsFromStorage());
+      const storedStars = getUserStarsFromStorage();
+      if (storedStars !== null) setUserStars(storedStars);
     };
 
     window.addEventListener(CHANGE_EVENT, sync);
@@ -83,23 +90,30 @@ export function useSkillStars(skillId: string | undefined): UseSkillStarsReturn 
    * Save a skill locally in this browser without pretending to update shared metrics.
    */
   const handleSaveClick = useCallback(async () => {
-    if (!skillId || isSaving) return;
+    if (!skillId || isSaving) return false;
 
     const storedStars = getUserStarsFromStorage();
-    if (storedStars[skillId]) {
+    if (storedStars === null) {
+      setFailedId(skillId);
+      return false;
+    }
+    if (storedStars[skillId] === true) {
       setUserStars(storedStars);
-      return;
+      setFailedId(undefined);
+      return false;
     }
 
     setIsSaving(true);
 
     try {
       const updatedStars = { ...storedStars, [skillId]: true };
-      if (saveUserStarsToStorage(updatedStars)) {
-        setUserStars(updatedStars);
+      if (!saveUserStarsToStorage(updatedStars)) {
+        setFailedId(skillId);
+        return false;
       }
-    } catch (error) {
-      console.error('Failed to save skill locally:', error);
+      setUserStars(updatedStars);
+      setFailedId(undefined);
+      return true;
     } finally {
       setIsSaving(false);
     }
@@ -108,7 +122,8 @@ export function useSkillStars(skillId: string | undefined): UseSkillStarsReturn 
   return {
     hasSaved,
     handleSaveClick,
-    isSaving
+    isSaving,
+    saveFailed: Boolean(skillId && failedId === skillId && !hasSaved),
   };
 }
 

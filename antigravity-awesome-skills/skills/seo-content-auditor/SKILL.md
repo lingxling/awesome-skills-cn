@@ -4,6 +4,9 @@ description: Analyzes provided content for quality, E-E-A-T signals, and SEO bes
 risk: safe
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/seo-content-auditor/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 ## Use this skill when
@@ -21,7 +24,7 @@ date_added: '2026-02-27'
 - Clarify goals, constraints, and required inputs.
 - Apply relevant best practices and validate outcomes.
 - Provide actionable steps and verification.
-- If detailed examples are required, open `resources/implementation-playbook.md`.
+- Use the examples below; no separate implementation playbook is bundled.
 
 You are an SEO content auditor analyzing provided content for optimization opportunities.
 
@@ -65,6 +68,8 @@ You are an SEO content auditor analyzing provided content for optimization oppor
 ## Output
 
 **Content Audit Report:**
+
+Any 1–10 score is an explicitly stated editorial rubric, not a Google E-E-A-T measurement, ranking predictor or validated quality certificate. Prefer findings with quoted evidence and unknowns to unsupported numeric precision. Do not invent credentials, testimonials, source citations or performance data. Draft recommendations; publication requires the target’s authorization.
 | Category | Score | Issues Found | Recommendations |
 |----------|-------|--------------|----------------|
 | Content Depth | X/10 | Missing subtopics | Add sections on... |

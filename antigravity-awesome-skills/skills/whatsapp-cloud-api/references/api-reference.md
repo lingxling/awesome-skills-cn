@@ -1,5 +1,7 @@
 # API Reference - WhatsApp Cloud API
 
+Scope and snapshot: examples target an older Graph API version, not the current Meta contract. Verify supported versions, pricing, messaging/throughput limits, template edit rules and eligibility in official Meta documentation and the actual account before use. Legal tables are illustrative, not universal GDPR/LGPD requirements. Sending, deleting templates, account migration, purchases, tunnels and deployment require user-authorized scope. Confirm exact recipient/content and applicable consent/service window. Never log tokens, personal message bodies or full API errors. Boilerplates are local demos: production needs durable enqueue-before-ack, authenticated account routing, idempotency/replay protection, opt-out checks and a worker; HMAC alone does not prevent replay.
+
 Referencia tecnica completa dos endpoints, autenticacao, codigos de erro, rate limits e pricing da WhatsApp Cloud API (Graph API v21.0).
 
 ---
@@ -279,7 +281,7 @@ DELETE /{waba-id}/message_templates
 }
 ```
 
-**Nota:** Nao e possivel editar um template apos submissao. Para alterar, delete e crie um novo.
+**Nota:** Verifique as opcoes atuais de edicao; criar uma nova versao pode ser preferivel. Excluir traducoes exige autorizacao especifica.
 
 **Limite:** Ate 6,000 traducoes de templates por conta.
 
@@ -349,6 +351,8 @@ POST /{phone-number-id}/whatsapp_business_profile
 
 ### Estrutura do Payload
 
+Exemplo sintético de mensagem recebida. Notificações de entrega usam `statuses` e devem ser tratadas separadamente.
+
 ```json
 {
   "object": "whatsapp_business_account",
@@ -364,10 +368,24 @@ POST /{phone-number-id}/whatsapp_business_profile
               "phone_number_id": "PHONE_NUMBER_ID"
             },
             "contacts": [
-              { "profile": { "name": "João" }, "wa_id": "5511888888888" }
+              {
+                "profile": {
+                  "name": "João"
+                },
+                "wa_id": "5511888888888"
+              }
             ],
-            "messages": [...],
-            "statuses": [...]
+            "messages": [
+              {
+                "id": "MESSAGE_ID",
+                "type": "text",
+                "timestamp": "1767225600",
+                "text": {
+                  "body": "Olá"
+                },
+                "from": "5511888888888"
+              }
+            ]
           },
           "field": "messages"
         }
@@ -407,7 +425,7 @@ POST /{phone-number-id}/whatsapp_business_profile
 }
 ```
 
-Valores de `status`: `sent` → `delivered` → `read` → `failed`
+Valores de `status`: `sent` → `delivered` → `read`; `failed` e um desfecho de erro separado (eventos podem chegar fora de ordem)
 
 ---
 
@@ -435,33 +453,19 @@ Valores de `status`: `sent` → `delivered` → `read` → `failed`
 ### Tratamento de Erros
 
 ```typescript
-async function sendWithRetry(payload: any, maxRetries = 3): Promise<any> {
-  for (let attempt = 1; attempt <= maxRetries; attempt++) {
-    try {
-      const response = await axios.post(
-        `${GRAPH_API}/${process.env.PHONE_NUMBER_ID}/messages`,
-        payload,
-        { headers: { Authorization: `Bearer ${process.env.WHATSAPP_TOKEN}` } }
-      );
-      return response.data;
-    } catch (error: any) {
-      const errorCode = error.response?.data?.error?.code;
-      const errorMessage = error.response?.data?.error?.message;
-
-      // Erros que nao devem ser retentados
-      if ([100, 131026, 131051, 132000, 132001].includes(errorCode)) {
-        throw new Error(`WhatsApp API Error ${errorCode}: ${errorMessage}`);
-      }
-
-      // Rate limit ou erro temporario - retry com backoff
-      if (attempt < maxRetries && [4, 135000].includes(errorCode)) {
-        const delay = Math.pow(2, attempt) * 1000; // 2s, 4s, 8s
-        await new Promise(resolve => setTimeout(resolve, delay));
-        continue;
-      }
-
-      throw error;
-    }
+async function sendWithRetry(payload: any): Promise<any> {
+  // The legacy name is retained for the examples; it does not retry automatically.
+  // Send only to the authorized recipient and reconcile an unknown outcome
+  // before any retry; an error can follow acceptance by the provider.
+  try {
+    const response = await axios.post(
+      `${GRAPH_API}/${process.env.PHONE_NUMBER_ID}/messages`,
+      payload,
+      { headers: { Authorization: `Bearer ${process.env.WHATSAPP_TOKEN}` }, maxRedirects: 0 }
+    );
+    return response.data;
+  } catch {
+    throw new Error('WhatsApp send failed or outcome unknown; reconcile before retrying');
   }
 }
 ```
@@ -541,7 +545,7 @@ Desde julho 2025, o modelo e **por mensagem** (nao mais por conversa).
 
 ### Versao Atual
 
-**Graph API v21.0** (lancada janeiro 2026)
+**Graph API v21.0** (snapshot de exemplo; nao e uma afirmacao de versao atual)
 
 ### Compatibilidade
 

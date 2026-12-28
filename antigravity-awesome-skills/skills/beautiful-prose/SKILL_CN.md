@@ -3,7 +3,10 @@ name: beautiful-prose
 description: 一个硬派的写作风格合同，用于永恒、有力的英文散文，没有现代 AI 语调。当用户要求必须干净、精确、具体且没有 AI 节奏、填充物或治疗语气的散文或重写时使用。
 risk: none
 source: community
-date_added: "2026-09-04"
+date_added: "2026-01-30"
+license: NOASSERTION
+license_source: "https://github.com/shadowpr0/beautiful_prose/blob/bf44efb7f9706f8f563af3b6913a3784c7c52a12/SKILL.md"
+license_attribution: "The replacement retains material from shadowpr0/beautiful_prose. Obtain terms covering this text before reuse."
 ---
 
 # 美好散文 (Claude 技能)

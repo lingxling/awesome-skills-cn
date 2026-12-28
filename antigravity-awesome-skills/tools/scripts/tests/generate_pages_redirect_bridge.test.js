@@ -57,6 +57,22 @@ try {
     `${current}plugins/`,
     `${current}topics/github-ai-skills-repository/`,
     `${current}skill/brainstorming/`,
+    `${current}aas-core/`,
+    `${current}teams/`,
+    `${current}trust/`,
+    `${current}sponsors/`,
+    `${current}contribute/`,
+    `${current}changelog/`,
+    `${current}plugins/aas-core/`,
+    `${current}plugins/aas-core/privacy/`,
+    `${current}plugins/aas-core/terms/`,
+    `${current}plugins/aas-core/support/`,
+    `${current}research/`,
+    `${current}directory/`,
+    `${current}topics/frontend-design-skills/`,
+    `${current}topics/seo-skills/`,
+    `${current}topics/superpowers-antigravity/`,
+    `${current}topics/scientific-research-skills/`,
     `${current}docs/`,
     `${current}docs/getting-started/`,
   ];
@@ -76,6 +92,8 @@ try {
   assert.strictEqual(manifest.webmaster_verification.bing.meta_name, 'msvalidate.01');
   assert.strictEqual(manifest.webmaster_verification.bing.token, 'CAC904EB0D2DD1B22B5F2BC540CAD654');
   assert.strictEqual(manifest.redirects.length, 5);
+  assert(!manifest.redirects.some(({ to }) => /\/topics\/(frontend-design-skills|seo-skills|superpowers-antigravity|scientific-research-skills)\/$/.test(to)),
+    'guides introduced on aaskills.tech have no legacy routes');
   assert.strictEqual(new Set(manifest.redirects.map((redirect) => redirect.from)).size, 5);
   assert.strictEqual(new Set(manifest.redirects.map((redirect) => redirect.output_file)).size, 5);
 
@@ -112,6 +130,15 @@ try {
   const legacySitemapSource = fs.readFileSync(path.join(outputOne, 'antigravity-awesome-skills/sitemap.xml'), 'utf8');
   assert.strictEqual((legacySitemapSource.match(/<loc>/g) || []).length, 4, 'legacy sitemap stays on the curated source sitemap');
   assert(!legacySitemapSource.includes('/skill/catalog-only/'), 'catalog-only redirects must not expand crawler discovery');
+  assert(!manifest.redirects.some(({ to }) => /\/(teams|trust|sponsors|contribute|changelog|aas-core)\/$/.test(to)), 'new informational pages have no legacy routes');
+  assert(!legacySitemapSource.includes('/teams/') && !legacySitemapSource.includes('/trust/'));
+  assert(!manifest.redirects.some(({ to }) => to.includes('/plugins/aas-core/')),
+    'new plugin informational pages must not expand legacy redirects');
+  assert(!legacySitemapSource.includes('/plugins/aas-core/'));
+  fs.writeFileSync(sitemapPath, sitemap([...locations, `${current}plugins/unexpected/`]), 'utf8');
+  assert.throws(() => generateBridge(bridgeOptions(path.join(fixtureRoot, '.codex', 'unexpected-route'))),
+    /does not match locked expectation/, 'unknown routes must still trip the curated route-count gate');
+  fs.writeFileSync(sitemapPath, sitemap(locations), 'utf8');
   assert(!legacySitemapSource.includes('/docs/'), 'first-party docs must stay out of the legacy bridge');
 
   const outputTwo = path.join(fixtureRoot, '.codex', 'bridge-two');
@@ -249,6 +276,19 @@ try {
   const missingOutput = spawnSync(process.execPath, [scriptPath, '--sitemap', sitemapPath], { encoding: 'utf8' });
   assert.strictEqual(missingOutput.status, 1);
   assert.match(missingOutput.stderr, /--output is required/);
+
+  const expandedIds = Array.from({ length: 182 }, (_, index) => `active-${index}`);
+  writeSkills(skillsIndexPath, expandedIds);
+  const expandedUrls = [current, ...expandedIds.map(id => `${current}skill/${id}/`)];
+  const expandedOptions = bridgeOptions(path.join(fixtureRoot, '.codex', 'expanded'), {
+    expectedRoutes: 181, expectedSkills: expandedIds.length,
+  });
+  fs.writeFileSync(sitemapPath, sitemap(expandedUrls.slice(0, -1)));
+  assert.throws(() => generateBridge(expandedOptions), /must include every current skill/);
+  fs.writeFileSync(sitemapPath, sitemap(expandedUrls));
+  const expanded = generateBridge(expandedOptions);
+  assert.strictEqual(expanded.legacy_sitemap_route_count, 181);
+  assert.strictEqual(expanded.route_count, 183);
 
   const productionOutputRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'pages-redirect-production-'));
   try {

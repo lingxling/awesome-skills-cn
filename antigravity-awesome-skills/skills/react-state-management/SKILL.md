@@ -4,6 +4,9 @@ description: "Master modern React state management with Redux Toolkit, Zustand, 
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/react-state-management/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 # React State Management
@@ -20,7 +23,6 @@ Comprehensive guide to modern React state management patterns, from local compon
 - Clarify goals, constraints, and required inputs.
 - Apply relevant best practices and validate outcomes.
 - Provide actionable steps and verification.
-- If detailed examples are required, open `resources/implementation-playbook.md`.
 
 ## Use this skill when
 
@@ -79,7 +81,7 @@ export const useStore = create<AppState>()(
           theme: state.theme === 'light' ? 'dark' : 'light'
         })),
       }),
-      { name: 'app-storage' }
+      { name: 'app-storage', partialize: (state) => ({ theme: state.theme }) }
     )
   )
 )
@@ -248,6 +250,8 @@ export const useCart = () => useStore((state) => state.cart)
 
 ### Pattern 3: Jotai for Atomic State
 
+Place Suspense outside the component that calls the async atom hook (for example, wrap `<Profile />` in `<Suspense>` at its parent); a boundary returned after a suspending hook cannot catch that suspension.
+
 ```typescript
 // atoms/userAtoms.ts
 import { atom } from 'jotai'
@@ -390,6 +394,8 @@ function Dashboard() {
 }
 ```
 
+These are partial client-side fragments. Do not persist credentials/private user records in localStorage or expose them through devtools. Create request-isolated stores/caches for SSR and clear tenant/user data on sign-out. Include authorization context in server query keys; frontend isAuthenticated flags do not authorize APIs. Validate fetched JSON at runtime. Optimistic snapshots can overwrite concurrent mutations: serialize conflicting writes or reconcile from the server; invalidate affected lists as well as detail queries.
+
 ## Best Practices
 
 ### Do's
@@ -426,7 +432,7 @@ function todosReducer(state = [], action) {
 // After (Redux Toolkit)
 const todosSlice = createSlice({
   name: 'todos',
-  initialState: [],
+  initialState: [] as { text: string; completed: boolean }[],
   reducers: {
     addTodo: (state, action: PayloadAction<string>) => {
       // Immer allows "mutations"

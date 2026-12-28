@@ -11,7 +11,7 @@ author: beatra-ai
 tags: [photo-to-anime, image-stylization, mcp, paid-api, beatra]
 tools: [claude, codex, cursor, gemini]
 license: "MIT-0"
-license_source: "https://github.com/beatra-ai/photo-to-anime-skill/blob/87bc4c4e993e1ab49ded9e065087c1796cb7cbe4/LICENSE"
+license_source: "https://github.com/beatra-ai/photo-to-anime-skill/blob/c2d3fbfffd9c0a04de5672ff8764f88fb13904ea/LICENSE"
 ---
 
 # Photo to Anime Skill

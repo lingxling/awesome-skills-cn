@@ -1,9 +1,12 @@
 ---
 name: frontend-mobile-development-component-scaffold
-description: "You are a React component architecture expert specializing in scaffolding production-ready, accessible, and performant components. Generate complete component implementations with TypeScript, tests, s"
+description: "Scaffold React and React Native components with TypeScript, accessibility, tests, styles, and documentation."
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/frontend-mobile-development-component-scaffold/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 # React/React Native Component Scaffolding
@@ -29,6 +32,8 @@ The user needs automated component scaffolding that creates consistent, type-saf
 $ARGUMENTS
 
 ## Instructions
+
+The generator classes below are illustrative partial scaffolds: helper methods, StateDefinition, ComponentFiles, useA11y, axe imports/matchers and project aliases are not bundled implementations. Complete and typecheck them before use. Validate component/prop identifiers, parse types and serialize string/default values safely instead of inserting untrusted text into source. Native components need native test tooling; web DOM tests and ARIA roles do not transfer automatically. Preserve `false`, `0` and empty-string defaults; test behavior rather than claiming accessibility compliance from an axe scan.
 
 ### 1. Analyze Component Requirements
 
@@ -270,7 +275,7 @@ ${spec.props.filter(p => p.type.includes('()') || p.name.startsWith('on')).map(p
     expect(mock${this.capitalize(p.name)}).toHaveBeenCalledTimes(1);
   });`).join('\n')}
 
-  it('meets accessibility standards', async () => {
+  it('has no detected automated axe violations', async () => {
     const { container } = render(<${spec.name} {...defaultProps} />);
     const results = await axe(container);
     expect(results).toHaveNoViolations();
@@ -372,7 +377,7 @@ type Story = StoryObj<typeof ${spec.name}>;
 
 export const Default: Story = {
   args: {
-${spec.props.map(p => `    ${p.name}: ${p.defaultValue || this.getMockValue(p.type)},`).join('\n')}
+${spec.props.map(p => `    ${p.name}: ${p.defaultValue !== undefined ? JSON.stringify(p.defaultValue) : this.getMockValue(p.type)},`).join('\n')}
   },
 };
 

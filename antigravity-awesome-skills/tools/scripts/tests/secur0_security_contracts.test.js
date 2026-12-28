@@ -14,7 +14,9 @@ assert.match(catalog, /JSON\.parse\(catalogBytes\)/);
 assert.doesNotMatch(catalog, /JSON\.parse\(fs\.readFileSync\(catalogPath/);
 
 const gguf = read("skills/hugging-face-model-trainer/scripts/convert_to_gguf.py");
-assert.match(gguf, /TemporaryDirectory\(prefix="aas-gguf-"\)/);
+assert.match(gguf, /out\.mkdir\(mode=0o700, exist_ok=False\)/);
+assert.match(gguf, /output parents may not be symlinks/);
+assert.match(gguf, /open\("x", encoding="utf-8"\)/);
 assert.doesNotMatch(gguf, /["']\/tmp\/(?:llama\.cpp|merged_model|gguf_output)/);
 
 const downloader = read("skills/2slides-ppt-generator/scripts/download_slides_pages_voices.py");
@@ -23,14 +25,17 @@ assert.match(downloader, /server_hostname=parsed\.hostname/);
 assert.match(downloader, /Download redirects are refused/);
 assert.doesNotMatch(downloader, /requests\.get\(download_url/);
 
-const pptx = read("skills/pptx-official/scripts/html2pptx.js");
-assert.match(pptx, /function resolveTrustedAsset/);
-assert.match(pptx, /Slide asset escapes the HTML directory/);
-assert.match(pptx, /constrainSlideAssets\(slideData, assetRoot\)/);
+// Restricted upstream implementation was removed, not moved into fixtures.
+for (const removed of ["docx-official", "pptx-official"]) {
+  assert.ok(!fs.existsSync(path.join(root, "skills", removed)), `${removed} must remain absent`);
+}
 
 const vercel = read("skills/deploy-to-vercel/resources/deploy.sh");
-assert.match(vercel, /\.vercelignore is present/);
-assert.ok(vercel.indexOf(".vercelignore is present") < vercel.indexOf("tar -C \"$PROJECT_PATH\""));
+const ignoreGuard = vercel.indexOf('os.path.lexists(root / ".vercelignore")');
+const snapshot = vercel.indexOf('tarfile.open(archive, "x:gz"');
+assert.ok(ignoreGuard >= 0 && snapshot > ignoreGuard, "Refuse unknown ignore rules before snapshotting");
+assert.doesNotMatch(vercel, /tar -C|\.extractall\(/);
+assert.match(vercel, /"\$CONFIRM" != "\$REVIEW_ID"/);
 
 const loki = read("skills/loki-mode/autonomy/run.sh");
 assert.match(loki, /ENABLE_DASHBOARD=\$\{LOKI_DASHBOARD:-false\}/);
@@ -45,7 +50,24 @@ for (const file of fs.readdirSync(path.join(root, "skills")).filter((name) => na
   const source = fs.readFileSync(exporter, "utf8");
   assert.match(source, /function csvCell\(value\)/, `${file} must neutralize spreadsheet cells`);
   assert.match(source, /fieldnames\.map\(csvCell\)/, `${file} must encode CSV headers`);
+  assert.match(source, /'input-file': \{ type: 'string', short: 'i' \}/, `${file} must require an input file`);
+  assert.match(source, /readFileSync\(values\['input-file'\], 'utf8'\)/, `${file} must read JSON from the input file`);
+  assert.doesNotMatch(source, /JSON\.parse\(values\.input\)/, `${file} must not parse inline JSON`);
 }
+
+for (const file of fs.readdirSync(path.join(root, "skills")).filter((name) => name.startsWith("apify-"))) {
+  const skill = path.join(root, "skills", file, "SKILL.md");
+  if (!fs.existsSync(skill)) continue;
+  const source = fs.readFileSync(skill, "utf8");
+  assert.doesNotMatch(source, /--input\s+'/, `${file} must not paste JSON into a shell command`);
+  if (fs.existsSync(path.join(root, "skills", file, "reference", "scripts", "run_actor.js"))) {
+    assert.match(source, /--input-file input\.json/, `${file} examples must use --input-file`);
+  }
+}
+
+assert.match(read("skills/cypress-skill/SKILL.md"), /npx lambdatest-cypress-cli run/);
+assert.doesNotMatch(read("skills/cypress-skill/SKILL.md"), /npx lambdatest-cypress run/);
+assert.doesNotMatch(read("skills/open-dynamic-workflows/SKILL.md"), /npx odw-daemon/);
 
 const supabase = read("supabase/migrations/202607300001_lock_skill_stars_read_only.sql");
 assert.match(supabase, /enable row level security/);

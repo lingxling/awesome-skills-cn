@@ -6,11 +6,11 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const repoRoot = path.resolve(__dirname, "../../..");
-const packageJson = JSON.parse(fs.readFileSync(path.join(repoRoot, "package.json"), "utf8"));
 
 const publicRoots = [
   "README.md",
   "docs/users",
+  "tools/templates/editorial-bundles.md.tmpl",
   "docs/vietnamese",
   "docs_zh-CN",
   "docs/integrations",
@@ -18,6 +18,8 @@ const publicRoots = [
   "apps/web-app/index.html",
   "apps/web-app/public/llms.txt",
   "apps/web-app/public/site.webmanifest",
+  "apps/web-app/scripts/prerender-routes.js",
+  "apps/web-app/src/data/informationPages.json",
   "apps/web-app/src/data/seoLandingPages.json",
   "apps/web-app/src/pages/Home.tsx",
   "apps/web-app/src/pages/SkillDetail.tsx",
@@ -41,9 +43,16 @@ function collectPublicFiles(relativePath) {
 }
 
 const publicFiles = publicRoots.flatMap(collectPublicFiles);
+const npmDistribution = /(?:\bnpx\s+(?:--\S+\s+)*|--package(?:=|\s+)|npmjs\.com\/package\/)["']?(?:aas_core|(?:agentic|antigravity)-awesome-skills)\b/i;
+const unavailableSetup = /fresh managed (?:AAS )?Core MCP installation is unavailable|use an existing AAS Core installation|nuova installazione del Core indisponibile/i;
 
 for (const relativePath of publicFiles) {
   const content = fs.readFileSync(path.join(repoRoot, relativePath), "utf8");
+  if (!relativePath.includes("/superpowers/") && !/release-notes-|final-validation-report/.test(relativePath)) {
+    assert.doesNotMatch(content, npmDistribution,
+      `${relativePath} must use GitHub for current AAS installation guidance`);
+    assert.doesNotMatch(content, unavailableSetup, `${relativePath} must offer fresh AAS Core setup`);
+  }
   assert.doesNotMatch(
     content,
     /\brecommend_stack\b/,
@@ -82,8 +91,33 @@ const coreGuide = fs.readFileSync(path.join(repoRoot, "docs/users/aas-core.md"),
 const usageGuide = fs.readFileSync(path.join(repoRoot, "docs/users/usage.md"), "utf8");
 const readme = fs.readFileSync(path.join(repoRoot, "README.md"), "utf8");
 const validityBoundary = /Structural and identity validity does not certify semantic fit, compatibility, setup correctness, operational safety, or safety to apply\./;
-assert.match(coreGuide, new RegExp(`--package=agentic-awesome-skills@${packageJson.version.replaceAll(".", "\\.")}`));
-assert.doesNotMatch(coreGuide, /--package=agentic-awesome-skills@(?:X\.Y\.Z|latest)\b/);
+const localCli = 'node "$AAS_SOURCE/tools/bin/aas.js"';
+const checkoutAnchor = "#prepare-the-github-release-checkout";
+const setupGuide = fs.readFileSync(path.join(repoRoot, "docs/users/getting-started.md"), "utf8");
+const { version } = require(path.join(repoRoot, "package.json"));
+assert.ok(setupGuide.includes('git clone --depth 1 --branch main https://github.com/sickn33/agentic-awesome-skills.git "$AAS_SOURCE"'));
+assert.ok(setupGuide.includes('git -C "$AAS_SOURCE" rev-parse HEAD'));
+assert.ok(setupGuide.includes('npm --prefix "$AAS_SOURCE" ci --omit=dev --ignore-scripts'));
+for (const slug of ["aas-core", "codex-cli-skills", "claude-code-skills"]) {
+  const guide = fs.readFileSync(path.join(repoRoot, "docs/users", slug + ".md"), "utf8");
+  assert.ok(guide.includes('mkdir -p "$(dirname "$AAS_CONFIG")" "$(dirname "$AAS_CACHE")"'),
+    slug + " must support a home without a cache parent");
+  assert.ok(guide.includes(checkoutAnchor), `${slug} must link to the checkout prerequisites`);
+  assert.ok(guide.includes(`${localCli} mcp configure`), `${slug} must configure MCP from the checkout`);
+  assert.match(guide, /npm publication of `aas_core` is permanently disabled/);
+  for (const command of ["validate", "plan", "install-preview"]) {
+    assert.ok(guide.includes(`${localCli} stack ${command}`), `${slug} must run stack ${command} from the checkout`);
+  }
+}
+for (const [slug, host] of [["codex-cli-skills", "codex"], ["claude-code-skills", "claude"]]) {
+  const guide = fs.readFileSync(path.join(repoRoot, "docs/users", slug + ".md"), "utf8");
+  const configurationCommands = guide.match(/node "\$AAS_SOURCE\/tools\/bin\/aas\.js" mcp configure(?:[^\n]*\\\n)*[^\n]*/g) || [];
+  assert.equal(configurationCommands.length, 2, `${slug} must show both preview and approval`);
+  const [preview, approve] = configurationCommands;
+  assert.ok(preview.includes(`--host ${host} --scope user --version ${version}`));
+  assert.equal(approve.replace(/ \\\n  --approve "\$AAS_APPROVAL"$/, ""), preview);
+  assert.deepEqual([...guide.matchAll(/^## ([1-6])\. /gm)].map((match) => match[1]), ["1", "2", "3", "4", "5", "6"]);
+}
 assert.match(coreGuide, validityBoundary);
 assert.match(readme, validityBoundary);
 assert.doesNotMatch(coreGuide, /selectable, and usable/i);

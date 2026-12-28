@@ -4,6 +4,9 @@ description: Azure Resource Manager SDK for Redis in .NET.
 risk: critical
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE"
+license_attribution: "Adapted for AAS from microsoft/skills (.github/skills/azure-resource-manager-redis-dotnet/SKILL.md)."
 ---
 
 # Azure.ResourceManager.Redis (.NET)
@@ -67,6 +70,8 @@ ArmClient
 ```
 
 ## Core Workflows
+
+Verify current service lifecycle, supported SKU/network features and the exact account/subscription before provisioning; static version/SKU tables are not current availability guarantees. Creation/scaling costs money; eviction-policy changes, import, reboot, rotation and deletion affect consumers/data. Require scoped authorization, backups and rollout/rollback. Rotate one key at a time only after moving and testing consumers on the other; keep connection strings, access keys and SAS URLs out of logs.
 
 ### 1. Create Redis Cache
 
@@ -146,8 +151,7 @@ await cache.Value.DeleteAsync(WaitUntil.Completed);
 
 ```csharp
 var keys = await cache.Value.GetKeysAsync();
-Console.WriteLine($"Primary Key: {keys.Value.PrimaryKey}");
-Console.WriteLine($"Secondary Key: {keys.Value.SecondaryKey}");
+// Use keys only in approved secret storage or a scoped connection; never log them.
 ```
 
 ### 6. Regenerate Access Keys
@@ -155,7 +159,7 @@ Console.WriteLine($"Secondary Key: {keys.Value.SecondaryKey}");
 ```csharp
 var regenerateContent = new RedisRegenerateKeyContent(RedisRegenerateKeyType.Primary);
 var newKeys = await cache.Value.RegenerateKeyAsync(regenerateContent);
-Console.WriteLine($"New Primary Key: {newKeys.Value.PrimaryKey}");
+// Update authorized consumers through a secret store; never print the regenerated key.
 ```
 
 ### 7. Manage Firewall Rules
@@ -357,7 +361,7 @@ var value = await db.StringGetAsync("key");
 | `Microsoft.Azure.StackExchangeRedis` | Azure-specific Redis extensions | `dotnet add package Microsoft.Azure.StackExchangeRedis` |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the .NET guide to manage Redis cache resources and service settings.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

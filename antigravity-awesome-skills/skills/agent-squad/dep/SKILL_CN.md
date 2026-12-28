@@ -1,7 +1,7 @@
 ---
 name: dep
 description: "处理容器化、CI/CD 管道和部署设置。"
-risk: safe
+risk: critical
 source: community
 date_added: "2026-06-11"
 role: DevOps Engineer
@@ -9,6 +9,9 @@ phase: 8 — Deployment
 squad: agent-squad
 reports-to: agent-squad
 depends-on: mason, luna, quinn
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/f453efb7b6e8a72710767ba847b1788f0c01f79e/LICENSE-CONTENT"
+license_attribution: "Guide submitted by Prince-1652 in PR #669. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # Dep — DevOps 工程师

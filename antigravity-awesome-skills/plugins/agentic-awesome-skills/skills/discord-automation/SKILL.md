@@ -4,6 +4,9 @@ description: "Automate Discord tasks via Rube MCP (Composio): messages, channels
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: Apache-2.0
+license_source: "https://github.com/composiohq/awesome-claude-skills/blob/594368e801abaae38ced27706fb6d8387b08f98f/README.md"
+license_attribution: "Adapted for AAS from the Composio guide submitted by sohamganatra in PR #64. Matching publication: https://github.com/composiohq/awesome-claude-skills/blob/594368e801abaae38ced27706fb6d8387b08f98f/discord-automation/SKILL.md. See LICENSE."
 ---
 
 # Discord Automation via Rube MCP
@@ -18,7 +21,7 @@ Automate Discord operations through Composio's Discord/Discordbot toolkits via R
 
 ## Setup
 
-**Get Rube MCP**: Add `https://rube.app/mcp` as an MCP server in your client configuration. No API keys needed — just add the endpoint and it works.
+**Get Rube MCP**: Add `https://rube.app/mcp` as an MCP server in your client configuration. The endpoint must be connected and authenticated according to the host; each service connection still needs its own authorized account and scopes.
 
 1. Verify Rube MCP is available by confirming `RUBE_SEARCH_TOOLS` responds
 2. Call `RUBE_MANAGE_CONNECTIONS` with toolkit `discordbot` (bot operations) or `discord` (user operations)
@@ -187,7 +190,7 @@ Permissions are combined using bitwise OR:
 | Get channel | DISCORDBOT_GET_CHANNEL | channel_id |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Discord connection in Rube MCP to find a channel or prepare a message for an approved audience. Confirm the account and scope before making changes.
 
 ## Example
 
@@ -199,3 +202,5 @@ This skill is applicable to execute the workflow or actions described in the ove
 - Use this skill only when the task clearly matches the scope described above.
 - Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
 - Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+Resolve the intended guild/channel/recipient and content before sending messages, DMs or webhook posts; only send when the user authorized communication. Role changes require an approved permission scope: never grant ADMINISTRATOR as a convenience. Suppress unintended mentions with the available allowed-mentions controls. Keep webhook tokens private and inspect state before retrying a send with an unknown result.

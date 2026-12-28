@@ -10,6 +10,9 @@ author: WHOISABHISHEKADHIKARI
 tags: [sme, business, operations, database, csv, notion, sql, analyze]
 tools: []
 source_repo: WHOISABHISHEKADHIKARI/sme-ops-system-builder
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/1bd58ddfe21f8a2f716146e23c5f02e7172561a9/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #1697. Code and third-party material have separate terms."
 ---
 
 # Stakeholder & Investor Reports
@@ -288,7 +291,7 @@ Each investor report is rebuilt from scratch and the numbers differ from the las
 
 ## Related Skills
 
-- ](https://github.com/sickn33/agentic-awesome-skills/blob/main/CATALOG.md) - find the relevant module, then read its skill.
+- [Module Catalog](https://github.com/sickn33/agentic-awesome-skills/blob/main/CATALOG.md) - find the relevant module, then read its skill.
 - @people-directory - the employee master record most modules link to.
 - @notification-reminder-hub - turns due dates in this module into reminders.
 

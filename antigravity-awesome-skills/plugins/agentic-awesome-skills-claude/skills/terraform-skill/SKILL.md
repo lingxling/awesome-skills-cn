@@ -4,6 +4,9 @@ description: "Terraform infrastructure as code best practices"
 risk: safe
 source: "https://github.com/antonbabenko/terraform-skill"
 date_added: "2026-02-27"
+license: Apache-2.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/dde0467e420523ac7225ebe25a85f95ee5f88d8a/skills/terraform-skill/SKILL.md"
+license_attribution: "Adapted for AAS from antonbabenko/terraform-skill. See the original skill declaration."
 ---
 # Terraform Skill for Claude
 
@@ -75,6 +78,8 @@ resource "aws_subnet" "private" {
 
 ## Security & Compliance
 
+Use sensitive inputs through an approved secret channel where needed; sensitive = true redacts normal display but does not encrypt state or plan files. Secure backend access, locking, encryption and plan artifacts. Do not read Secrets Manager data into Terraform and assume the value cannot enter state. Use supported ephemeral/write-only arguments only where the selected Terraform/provider version implements them.
+
 ### Essential Security Checks
 
 ```bash
@@ -86,7 +91,7 @@ checkov -d .
 ### Common Issues to Avoid
 
 ❌ **Don't:**
-- Store secrets in variables
+- Hardcode secrets or assume sensitive variables keep values out of state
 - Use default VPC
 - Skip encryption
 - Open security groups to 0.0.0.0/0

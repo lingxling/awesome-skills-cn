@@ -1,8 +1,8 @@
 # 安全与密码
 
-[← 返回主列表](../README.md#table-of-contents)
+[← 返回主列表](../README_CN.md#目录)
 
-**54 个技能**
+**56 个技能**
 
 - [1password](https://clawskills.sh/skills/steipete-1password) - 设置和使用 1Password CLI (op)。
 - [1claw](https://clawskills.sh/skills/kmjones1979-1claw) - 基于 HSM 的代理密钥库；安全存储、轮换、共享。
@@ -58,3 +58,5 @@
 - [xpr-agent-operator](https://clawskills.sh/skills/paulgnz-xpr-agent-operator) - 在 XPR Network 的无信任注册表上操作自主 AI 代理。
 - [xproof](https://clawskills.sh/skills/jasonxkensei-xproof) - 在 MultiversX 区块链上认证代理输出。
 - [thumbgate](https://clawhub.ai/igorganapolsky/thumbgate) - 在已知有害的代理工具调用执行前将其拦截。
+- [clawvet](https://clawhub.ai/MohibShaikh/clawvet) - 通过离线抽象语法树（AST）分析检查技能安全性，把关安装流程。
+- [skill-firewall](https://clawhub.ai/thiennhant95/skill-firewall) - 用 30 条规则静态扫描智能体技能，检测恶意内容并输出 SARIF 报告。

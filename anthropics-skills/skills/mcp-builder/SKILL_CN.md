@@ -63,8 +63,17 @@ license: 完整条款见LICENSE.txt
 
 **对于TypeScript（推荐）：**
 
-- **TypeScript SDK：** 使用WebFetch加载 https://raw.githubusercontent.com/modelcontextprotocol/typescript-sdk/main/README.md
-- **⚡ TypeScript指南** - TypeScript模式和示例
+TypeScript SDK 有两个主要版本，编写代码前先选定版本：
+- **v2**（`@modelcontextprotocol/server`）：当前稳定版本。新服务器请使用此版本。
+- **v1**（`@modelcontextprotocol/sdk`）：仅接收错误和安全修复。仅当项目的 `package.json` 已依赖 `@modelcontextprotocol/sdk` 时继续使用；也可以通过 `npx @modelcontextprotocol/codemod@latest v1-to-v2 .` 迁移该项目。
+
+如果项目已使用 v1，只需向用户说明一次：v2（`@modelcontextprotocol/server`）是当前稳定版本，v1 仅接收错误和安全修复，并且可用 `npx @modelcontextprotocol/codemod@latest v1-to-v2 .` 迁移。然后继续使用 v1，除非用户要求迁移。
+
+不要在一个项目中混用两个版本：v1 代码示例（从 `@modelcontextprotocol/sdk/...` 导入）不适用于 v2。
+
+- **TypeScript SDK（v2）：** 使用 WebFetch 加载 https://raw.githubusercontent.com/modelcontextprotocol/typescript-sdk/main/README.md；完整文档索引：https://ts.sdk.modelcontextprotocol.io/v2/llms.txt
+- **⚡ TypeScript 指南（v2）** - TypeScript 模式和示例
+- 仅适用于 v1 项目：https://raw.githubusercontent.com/modelcontextprotocol/typescript-sdk/v1.x/README.md 和 [TypeScript 指南（v1）](./reference/node_mcp_server.md)
 
 **对于Python：**
 
@@ -87,7 +96,7 @@ license: 完整条款见LICENSE.txt
 
 查看特定语言的指南以进行项目设置：
 
-- **⚡ TypeScript指南** - 项目结构、package.json、tsconfig.json
+- **⚡ TypeScript 指南（v2）** - 项目结构、package.json、tsconfig.json（现有 v1 项目请参阅 [v1 指南](./reference/node_mcp_server.md)）
 - **🐍 Python指南** - 模块组织、依赖项
 
 #### 2.2 实现核心基础设施
@@ -151,6 +160,7 @@ license: 完整条款见LICENSE.txt
 **TypeScript：**
 
 - 运行npm run build以验证编译
+- v2项目：按照[v2指南](./reference/node_mcp_server_v2.md#verify-your-server)中的说明，对构建后的服务器运行自检脚本
 - 使用MCP Inspector测试：npx @modelcontextprotocol/inspector
 
 **Python：**
@@ -226,7 +236,9 @@ license: 完整条款见LICENSE.txt
 
 **Python SDK：** 从 https://raw.githubusercontent.com/modelcontextprotocol/python-sdk/main/README.md 获取
 
-**TypeScript SDK：** 从 https://raw.githubusercontent.com/modelcontextprotocol/typescript-sdk/main/README.md 获取
+**TypeScript SDK（v2）：** 从 https://raw.githubusercontent.com/modelcontextprotocol/typescript-sdk/main/README.md 获取；完整文档索引见 https://ts.sdk.modelcontextprotocol.io/v2/llms.txt
+
+**TypeScript SDK（v1，仅限现有 v1 项目）：** 从 https://raw.githubusercontent.com/modelcontextprotocol/typescript-sdk/v1.x/README.md 获取
 
 #### 特定语言实现指南（在阶段2期间加载）
 
@@ -238,13 +250,9 @@ license: 完整条款见LICENSE.txt
 - 完整的工作示例
 - 质量检查清单
 
-**⚡ TypeScript实现指南** - 完整的TypeScript指南，包括：
+**⚡ TypeScript 实现指南（SDK v2）** - `@modelcontextprotocol/server` 的完整指南，包括项目设置和服务器工厂、Zod 4 工具设计/输出格式/分页/错误处理、stdio 与 Streamable HTTP 及 bearer 身份验证的完整示例、资源/提示/通知、自检脚本、进阶示例链接、v1 → v2 对照表与迁移步骤、质量检查清单。
 
-- 项目结构
-- Zod模式模式
-- 使用server.registerTool进行工具注册
-- 完整的工作示例
-- 质量检查清单
+**⚡ TypeScript 实现指南（SDK v1）** - 面向现有 `@modelcontextprotocol/sdk` 项目的对应指南。
 
 #### 评估指南（在阶段4期间加载）
 

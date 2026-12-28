@@ -3,9 +3,12 @@ name: container-security-hardening
 description: >
   使用安全基础镜像、非 root 用户、CVE 扫描、SBOM/签名、seccomp/AppArmor 和 Kubernetes pod 安全控制加固 Docker/容器镜像和运行时部署。用于 Dockerfile 安全审查、容器 CVE、镜像扫描、distroless 镜像或生产环境加固。
 category: security
-risk: safe
+risk: critical
 source: community
 date_added: "2026-05-30"
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/8faa4bc5ef9381022543b6eca16c37056e07906f/LICENSE-CONTENT"
+license_attribution: "Guide submitted by sahilaghara1911 in PR #632. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # 容器安全加固技能

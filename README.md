@@ -7,12 +7,12 @@
 本项目集成了以下 SKILL 项目：
 
 - [**Anthropic Skills**](https://github.com/anthropics/skills) ([中文学习版](anthropics-skills/)) [![GitHub Stars](https://badgen.net/github/stars/anthropics/skills)](https://github.com/anthropics/skills) - Anthropic 官方技能仓库，包含文档处理（DOCX、PDF、PPTX、XLSX）、品牌指南、内部沟通等（19个技能，已全部翻译）
-- [**Awesome OpenClaw Skills**](https://github.com/VoltAgent/awesome-openclaw-skills) ([中文学习版](awesome-openclaw-skills/)) [![GitHub Stars](https://badgen.net/github/stars/VoltAgent/awesome-openclaw-skills)](https://github.com/VoltAgent/awesome-openclaw-skills) - OpenClaw 技能集合，涵盖 AI/LLM、浏览器自动化、开发工具、数据分析等领域（5202个技能，已全部翻译）
-- [**Antigravity Awesome Skills**](https://github.com/sickn33/antigravity-awesome-skills) ([中文学习版](antigravity-awesome-skills/)) [![GitHub Stars](https://badgen.net/github/stars/sickn33/antigravity-awesome-skills)](https://github.com/sickn33/antigravity-awesome-skills) - 2552+ 通用代理技能集合（2552个技能）
+- [**Awesome OpenClaw Skills**](https://github.com/VoltAgent/awesome-openclaw-skills) ([中文学习版](awesome-openclaw-skills/)) [![GitHub Stars](https://badgen.net/github/stars/VoltAgent/awesome-openclaw-skills)](https://github.com/VoltAgent/awesome-openclaw-skills) - OpenClaw 技能集合，涵盖 AI/LLM、浏览器自动化、开发工具、数据分析等领域（5238个技能，已全部翻译）
+- [**Antigravity Awesome Skills**](https://github.com/sickn33/antigravity-awesome-skills) ([中文学习版](antigravity-awesome-skills/)) [![GitHub Stars](https://badgen.net/github/stars/sickn33/antigravity-awesome-skills)](https://github.com/sickn33/antigravity-awesome-skills) - 通用智能体技能集合（4009 个技能，已有 448 份中文译文）
 - [**Claude Scientific Skills**](https://github.com/K-Dense-AI/claude-scientific-skills) ([中文学习版](claude-scientific-skills/)) [![GitHub Stars](https://badgen.net/github/stars/K-Dense-AI/claude-scientific-skills)](https://github.com/K-Dense-AI/claude-scientific-skills) - 科学研究技能集合，涵盖生物信息学、化学、医学、机器学习等领域（177个技能，已全部翻译）
-- [**Composio Awesome Claude Skills**](https://github.com/ComposioHQ/awesome-claude-skills) ([中文学习版](composiohq-awesome-claude-skills/)) [![GitHub Stars](https://badgen.net/github/stars/ComposioHQ/awesome-claude-skills)](https://github.com/ComposioHQ/awesome-claude-skills) - Claude 技能集合，包含文档处理、开发工具、数据分析、业务营销等（800+个技能，已全部翻译）
-- [**Hugging Face Skills**](https://github.com/huggingface/skills) ([中文学习版](huggingface-skills/)) [![GitHub Stars](https://badgen.net/github/stars/huggingface/skills)](https://github.com/huggingface/skills) - Hugging Face AI/ML 任务技能（25个技能，已全部翻译）
-- [**Obsidian Skills**](https://github.com/kepano/obsidian-skills) ([中文学习版](obsidian-skills/)) [![GitHub Stars](https://badgen.net/github/stars/kepano/obsidian-skills)](https://github.com/kepano/obsidian-skills) - Obsidian 笔记应用技能集合，包含 Markdown 编辑、Bases 数据库、JSON Canvas、CLI 交互等（6个技能，已全部翻译）
+- [**Composio Awesome Claude Skills**](https://github.com/ComposioHQ/awesome-claude-skills) ([中文学习版](composiohq-awesome-claude-skills/)) [![GitHub Stars](https://badgen.net/github/stars/ComposioHQ/awesome-claude-skills)](https://github.com/ComposioHQ/awesome-claude-skills) - Claude 技能集合，包含文档处理、开发工具、数据分析、业务营销等（864 个技能，已全部翻译）
+- [**Hugging Face Skills**](https://github.com/huggingface/skills) ([中文学习版](huggingface-skills/)) [![GitHub Stars](https://badgen.net/github/stars/huggingface/skills)](https://github.com/huggingface/skills) - Hugging Face AI/ML 任务技能（18个技能，已全部翻译）
+- [**Obsidian Skills**](https://github.com/kepano/obsidian-skills) ([中文学习版](obsidian-skills/)) [![GitHub Stars](https://badgen.net/github/stars/kepano/obsidian-skills)](https://github.com/kepano/obsidian-skills) - Obsidian 笔记应用技能集合，包含 Markdown 编辑、Bases 数据库、JSON Canvas、CLI 交互等（7个技能，已全部翻译）
 - [**OpenAI Skills**](https://github.com/openai/skills) ([中文学习版](openai-skills/)) [![GitHub Stars](https://badgen.net/github/stars/openai/skills)](https://github.com/openai/skills) - OpenAI Codex 技能目录（44个技能，已全部翻译）
 - [**UI/UX Pro Max Skill**](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) ([中文学习版](ui-ux-pro-max-skill/)) [![GitHub Stars](https://badgen.net/github/stars/nextlevelbuilder/ui-ux-pro-max-skill)](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) - 专业的 UI/UX 设计技能（7个技能，已全部翻译）
 - [**Vercel Labs Agent Skills**](https://github.com/vercel-labs/agent-skills) ([中文学习版](vercel-labs-agent-skills/)) [![GitHub Stars](https://badgen.net/github/stars/vercel-labs/agent-skills)](https://github.com/vercel-labs/agent-skills) - Vercel Labs 官方技能仓库，包含 React 最佳实践、Web 设计指南、React Native 技能等（9个技能，已全部翻译）
@@ -103,10 +103,10 @@ awesome-skills-cn/
 │       └── xlsx/
 │           └── SKILL_CN.md    # Excel 处理
 ├── antigravity-awesome-skills/  # antigravity-awesome-skills 项目
-│   └── skills/               # (共 2552 个技能，详见项目目录)
+│   └── skills/               # (共 4009 个技能，详见项目目录)
 ├── awesome-openclaw-skills/  # awesome-openclaw-skills 项目
-│   └── categories/               # (共 5202 个技能，详见项目目录)
-│   └── categories_cn/            # (5202个技能中文翻译，详见项目目录)
+│   ├── categories/               # (共 5238 个技能，详见项目目录)
+│   └── categories_cn/            # (5238个技能中文翻译，详见项目目录)
 ├── claude-scientific-skills/   # claude-scientific-skills 项目
 │   └── skills/     # (共 177 个技能，详见项目目录)
 │       ├── adaptyv/
@@ -196,18 +196,10 @@ awesome-skills-cn/
 │   └── skills/
 │       ├── hf-cli/
 │       │   └── SKILL_CN.md    # Hugging Face Hub CLI
-│       ├── huggingface-community-evals/
-│       │   └── SKILL_CN.md    # Hugging Face 社区评估
 │       ├── huggingface-datasets/
 │       │   └── SKILL_CN.md    # 数据集创建和管理
 │       ├── huggingface-gradio/
 │       │   └── SKILL_CN.md    # Gradio Web UI 构建
-│       ├── huggingface-jobs/
-│       │   └── SKILL_CN.md    # Hugging Face Jobs 计算任务
-│       ├── huggingface-llm-trainer/
-│       │   └── SKILL_CN.md    # LLM 模型训练和微调
-│       ├── huggingface-paper-publisher/
-│       │   └── SKILL_CN.md    # 研究论文发布
 │       ├── huggingface-papers/
 │       │   └── SKILL_CN.md    # 论文管理
 │       ├── huggingface-trackio/
@@ -218,7 +210,7 @@ awesome-skills-cn/
 │           └── SKILL_CN.md    # Transformers.js 机器学习
 ├── obsidian-skills/            # obsidian-skills 项目
 │   ├── README_CN.md            # 项目说明文档中文翻译
-│   └── skills/
+│   └── plugins/obsidian/skills/
 │       ├── defuddle/
 │       │   └── SKILL_CN.md    # 从网页提取干净的 Markdown 内容
 │       ├── json-canvas/
@@ -227,6 +219,8 @@ awesome-skills-cn/
 │       │   └── SKILL_CN.md    # 创建和编辑 Obsidian Bases 数据库
 │       ├── obsidian-cli/
 │       │   └── SKILL_CN.md    # 通过 Obsidian CLI 与 Obsidian vault 交互
+│       ├── obsidian-headless/
+│       │   └── SKILL_CN.md    # 无桌面应用时同步和发布笔记库
 │       └── obsidian-markdown/
 │           └── SKILL_CN.md    # 创建和编辑 Obsidian Flavored Markdown 文档
 ├── openai-skills/              # openai/skills 项目
@@ -354,20 +348,22 @@ awesome-skills-cn/
 
 ## 翻译进度
 
+截至 2026-12-28，按各项目主技能目录中已有的 `SKILL_CN.md` 统计译文覆盖率。OpenClaw 按分类列表条目计数，Composio 包含 832 个自动化技能和 32 个其他技能。模板、插件镜像和内部自动化流程不重复计入。README 只统计各项目根目录的 `README_CN.md`。部分上游原文已更新，已有译文仍需复核。
+
 | 来源仓库 | SKILL 数量 | README 翻译 | SKILL 翻译 | 状态 |
 |---------|-----------|------------|-----------|------|
 | anthropics-skills | 19 | ✓ | 19/19 | 已完成 |
-| antigravity-awesome-skills | 2652 | - | 398/2652 | 进行中 |
-| awesome-openclaw-skills | 5202 | ✓ | 5202/5202 | 已完成 |
+| antigravity-awesome-skills | 4009 | - | 448/4009 | 进行中 |
+| awesome-openclaw-skills | 5238 | ✓ | 5238/5238 | 已完成 |
 | claude-scientific-skills | 177 | ✓ | 177/177 | 已完成 |
-| composio-skills | 832 | ✓ | 832/832 | 已完成 |
-| huggingface-skills | 25 | ✓ | 25/25 | 已完成 |
-| obsidian-skills | 6 | ✓ | 6/6 | 已完成 |
+| composiohq-awesome-claude-skills | 864 | ✓ | 864/864 | 已完成 |
+| huggingface-skills | 18 | ✓ | 18/18 | 已完成 |
+| obsidian-skills | 7 | ✓ | 7/7 | 已完成 |
 | openai-skills | 44 | ✓ | 44/44 | 已完成 |
 | ui-ux-pro-max-skill | 7 | ✓ | 7/7 | 已完成 |
 | vercel-labs-agent-skills | 9 | ✓ | 9/9 | 已完成 |
 | vercel-labs-skills | 1 | ✓ | 1/1 | 已完成 |
-| **总计** | **8974** | **75** | **6720/8974** | **进行中** |
+| **总计** | **10393** | **10/11** | **6832/10393** | **进行中** |
 
 
 ### anthropics-skills (19个)
@@ -392,54 +388,59 @@ awesome-skills-cn/
 - [x] [webapp-testing](anthropics-skills/skills/webapp-testing/SKILL_CN.md) - Web 应用测试
 - [x] [xlsx](anthropics-skills/skills/xlsx/SKILL_CN.md) - Excel 处理
 
-### antigravity-awesome-skills (2652个)
+### antigravity-awesome-skills (4009个)
 
 - [x] [00-andruia-consultant](antigravity-awesome-skills/skills/00-andruia-consultant/SKILL_CN.md)
 - [x] [10-andruia-skill-smith](antigravity-awesome-skills/skills/10-andruia-skill-smith/SKILL_CN.md)
 - [x] [20-andruia-niche-intelligence](antigravity-awesome-skills/skills/20-andruia-niche-intelligence/SKILL_CN.md)
 - [x] [3d-web-experience](antigravity-awesome-skills/skills/3d-web-experience/SKILL_CN.md)
 - [x] [ab-test-setup](antigravity-awesome-skills/skills/ab-test-setup/SKILL_CN.md)
-- [ ] ...（已翻译 398/2652 个技能，详见项目目录）
+- [x] [blender-cartoon-style](antigravity-awesome-skills/skills/blender-cartoon-style/SKILL_CN.md) - Blender 卡通风格
+- [x] [blender-genre-rpg](antigravity-awesome-skills/skills/blender-genre-rpg/SKILL_CN.md) - 角色扮演游戏美术
+- [x] [code-review-excellence](antigravity-awesome-skills/skills/code-review-excellence/SKILL_CN.md) - 代码审查
+- [x] [codebase-onboarding](antigravity-awesome-skills/skills/codebase-onboarding/SKILL_CN.md) - 熟悉代码库
 
-### awesome-openclaw-skills (5180个)
+本批新增 44 份 Blender 译文和 7 份代码相关译文。当前 [技能目录](antigravity-awesome-skills/skills/) 中已有 448/4009 份译文。
+
+### awesome-openclaw-skills (5238个)
 
 - [x] [README_CN.md](awesome-openclaw-skills/README_CN.md) - 项目说明文档中文翻译
-- [x] [ai-and-llms](awesome-openclaw-skills/categories_cn/ai-and-llms.md) (160个技能)
-- [x] [apple-apps-and-services](awesome-openclaw-skills/categories_cn/apple-apps-and-services.md) (43个技能)
+- [x] [ai-and-llms](awesome-openclaw-skills/categories_cn/ai-and-llms.md) (164个技能)
+- [x] [apple-apps-and-services](awesome-openclaw-skills/categories_cn/apple-apps-and-services.md) (44个技能)
 - [x] [browser-and-automation](awesome-openclaw-skills/categories_cn/browser-and-automation.md) (311个技能)
 - [x] [calendar-and-scheduling](awesome-openclaw-skills/categories_cn/calendar-and-scheduling.md) (66个技能)
 - [x] [clawdbot-tools](awesome-openclaw-skills/categories_cn/clawdbot-tools.md) (35个技能)
 - [x] [cli-utilities](awesome-openclaw-skills/categories_cn/cli-utilities.md) (170个技能)
-- [x] [coding-agents-and-ides](awesome-openclaw-skills/categories_cn/coding-agents-and-ides.md) (1162个技能)
-- [x] [communication](awesome-openclaw-skills/categories_cn/communication.md) (147个技能)
+- [x] [coding-agents-and-ides](awesome-openclaw-skills/categories_cn/coding-agents-and-ides.md) (1165个技能)
+- [x] [communication](awesome-openclaw-skills/categories_cn/communication.md) (148个技能)
 - [x] [data-and-analytics](awesome-openclaw-skills/categories_cn/data-and-analytics.md) (36个技能)
-- [x] [devops-and-cloud](awesome-openclaw-skills/categories_cn/devops-and-cloud.md) (376个技能)
+- [x] [devops-and-cloud](awesome-openclaw-skills/categories_cn/devops-and-cloud.md) (378个技能)
 - [x] [gaming](awesome-openclaw-skills/categories_cn/gaming.md) (26个技能)
-- [x] [git-and-github](awesome-openclaw-skills/categories_cn/git-and-github.md) (156个技能)
+- [x] [git-and-github](awesome-openclaw-skills/categories_cn/git-and-github.md) (155个技能)
 - [x] [health-and-fitness](awesome-openclaw-skills/categories_cn/health-and-fitness.md) (84个技能)
-- [x] [image-and-video-generation](awesome-openclaw-skills/categories_cn/image-and-video-generation.md) (171个技能)
+- [x] [image-and-video-generation](awesome-openclaw-skills/categories_cn/image-and-video-generation.md) (175个技能)
 - [x] [ios-and-macos-development](awesome-openclaw-skills/categories_cn/ios-and-macos-development.md) (29个技能)
-- [x] [marketing-and-sales](awesome-openclaw-skills/categories_cn/marketing-and-sales.md) (107个技能)
+- [x] [marketing-and-sales](awesome-openclaw-skills/categories_cn/marketing-and-sales.md) (112个技能)
 - [x] [media-and-streaming](awesome-openclaw-skills/categories_cn/media-and-streaming.md) (84个技能)
-- [x] [moltbook](awesome-openclaw-skills/categories_cn/moltbook.md) (35个技能)
+- [x] [moltbook](awesome-openclaw-skills/categories_cn/moltbook.md) (36个技能)
 - [x] [notes-and-pkm](awesome-openclaw-skills/categories_cn/notes-and-pkm.md) (70个技能)
 - [x] [pdf-and-documents](awesome-openclaw-skills/categories_cn/pdf-and-documents.md) (103个技能)
 - [x] [personal-development](awesome-openclaw-skills/categories_cn/personal-development.md) (50个技能)
-- [x] [productivity-and-tasks](awesome-openclaw-skills/categories_cn/productivity-and-tasks.md) (210个技能)
-- [x] [search-and-research](awesome-openclaw-skills/categories_cn/search-and-research.md) (343个技能)
-- [x] [security-and-passwords](awesome-openclaw-skills/categories_cn/security-and-passwords.md) (54个技能)
+- [x] [productivity-and-tasks](awesome-openclaw-skills/categories_cn/productivity-and-tasks.md) (211个技能)
+- [x] [search-and-research](awesome-openclaw-skills/categories_cn/search-and-research.md) (346个技能)
+- [x] [security-and-passwords](awesome-openclaw-skills/categories_cn/security-and-passwords.md) (56个技能)
 - [x] [self-hosted-and-automation](awesome-openclaw-skills/categories_cn/self-hosted-and-automation.md) (32个技能)
-- [x] [shopping-and-e-commerce](awesome-openclaw-skills/categories_cn/shopping-and-e-commerce.md) (46个技能)
+- [x] [shopping-and-e-commerce](awesome-openclaw-skills/categories_cn/shopping-and-e-commerce.md) (48个技能)
 - [x] [smart-home-and-iot](awesome-openclaw-skills/categories_cn/smart-home-and-iot.md) (40个技能)
-- [x] [speech-and-transcription](awesome-openclaw-skills/categories_cn/speech-and-transcription.md) (44个技能)
+- [x] [speech-and-transcription](awesome-openclaw-skills/categories_cn/speech-and-transcription.md) (48个技能)
 - [x] [transportation](awesome-openclaw-skills/categories_cn/transportation.md) (109个技能)
-- [x] [web-and-frontend-development](awesome-openclaw-skills/categories_cn/web-and-frontend-development.md) (903个技能)
+- [x] [web-and-frontend-development](awesome-openclaw-skills/categories_cn/web-and-frontend-development.md) (907个技能)
 
 ### claude-scientific-skills (177个)
 
 - [x] [adaptyv](claude-scientific-skills/skills/adaptyv/SKILL_CN.md) - Adaptyv 蛋白质设计平台
-- [x] [alphafold-database](claude-scientific-skills/skills/alphafold-database/SKILL_CN.md) - AlphaFold 蛋白质结构数据库
-- [x] [cbioportal-database](claude-scientific-skills/skills/cbioportal-database/SKILL_CN.md) - cBioPortal 癌症基因组数据库
+- [x] [astropy](claude-scientific-skills/skills/astropy/SKILL_CN.md) - 天文数据处理
+- [x] [matplotlib](claude-scientific-skills/skills/matplotlib/SKILL_CN.md) - 科学绘图
 - [x] [deepchem](claude-scientific-skills/skills/deepchem/SKILL_CN.md) - DeepChem 分子机器学习
 - [x] [neuropixels-analysis](claude-scientific-skills/skills/neuropixels-analysis/SKILL_CN.md) - Neuropixels神经记录分析
 - ... (共177个技能，详见项目目录)
@@ -450,7 +451,7 @@ awesome-skills-cn/
 - [x] [canvas-design](composiohq-awesome-claude-skills/canvas-design/SKILL_CN.md) - 视觉艺术和设计创作
 - [x] ... (共 864 个技能，详见项目目录)
 
-### huggingface-skills (25个)
+### huggingface-skills (18个)
 
 - [x] [hf-cli](huggingface-skills/skills/hf-cli/SKILL_CN.md) - Hugging Face Hub CLI
 - [x] [hf-cloud-aws-context-discovery](huggingface-skills/skills/hf-cloud-aws-context-discovery/SKILL_CN.md)
@@ -460,17 +461,10 @@ awesome-skills-cn/
 - [x] [hf-cloud-sagemaker-production-defaults](huggingface-skills/skills/hf-cloud-sagemaker-production-defaults/SKILL_CN.md)
 - [x] [hf-cloud-serving-image-selection](huggingface-skills/skills/hf-cloud-serving-image-selection/SKILL_CN.md)
 - [x] [hf-mem](huggingface-skills/skills/hf-mem/SKILL_CN.md)
-- [x] [huggingface-best](huggingface-skills/skills/huggingface-best/SKILL_CN.md)
-- [x] [huggingface-community-evals](huggingface-skills/skills/huggingface-community-evals/SKILL_CN.md) - Hugging Face 社区评估
 - [x] [huggingface-datasets](huggingface-skills/skills/huggingface-datasets/SKILL_CN.md) - 数据集创建和管理
 - [x] [huggingface-gradio](huggingface-skills/skills/huggingface-gradio/SKILL_CN.md) - Gradio Web UI 构建
-- [x] [huggingface-llm-trainer](huggingface-skills/skills/huggingface-llm-trainer/SKILL_CN.md) - LLM 模型训练和微调
-- [x] [huggingface-local-models](huggingface-skills/skills/huggingface-local-models/SKILL_CN.md)
-- [x] [huggingface-lora-space-builder](huggingface-skills/skills/huggingface-lora-space-builder/SKILL_CN.md)
-- [x] [huggingface-paper-publisher](huggingface-skills/skills/huggingface-paper-publisher/SKILL_CN.md) - 研究论文发布
 - [x] [huggingface-papers](huggingface-skills/skills/huggingface-papers/SKILL_CN.md) - 论文管理
 - [x] [huggingface-spaces](huggingface-skills/skills/huggingface-spaces/SKILL_CN.md)
-- [x] [huggingface-tool-builder](huggingface-skills/skills/huggingface-tool-builder/SKILL_CN.md)
 - [x] [huggingface-trackio](huggingface-skills/skills/huggingface-trackio/SKILL_CN.md) - ML 实验跟踪
 - [x] [huggingface-vision-trainer](huggingface-skills/skills/huggingface-vision-trainer/SKILL_CN.md) - 视觉模型训练
 - [x] [huggingface-zerogpu](huggingface-skills/skills/huggingface-zerogpu/SKILL_CN.md)
@@ -478,13 +472,14 @@ awesome-skills-cn/
 - [x] [transformers-js](huggingface-skills/skills/transformers-js/SKILL_CN.md) - Transformers.js 机器学习
 - [x] [trl-training](huggingface-skills/skills/trl-training/SKILL_CN.md)
 
-### obsidian-skills (6个)
-- [x] [defuddle](obsidian-skills/skills/defuddle/SKILL_CN.md) - 从网页提取干净的 Markdown 内容
-- [x] [json-canvas](obsidian-skills/skills/json-canvas/SKILL_CN.md) - 创建和编辑 JSON Canvas 文件
-- [x] [knap](obsidian-skills/skills/knap/SKILL_CN.md)
-- [x] [obsidian-bases](obsidian-skills/skills/obsidian-bases/SKILL_CN.md) - 创建和编辑 Obsidian Bases 数据库
-- [x] [obsidian-cli](obsidian-skills/skills/obsidian-cli/SKILL_CN.md) - 通过 Obsidian CLI 与 Obsidian vault 交互
-- [x] [obsidian-markdown](obsidian-skills/skills/obsidian-markdown/SKILL_CN.md) - 创建和编辑 Obsidian Flavored Markdown 文档
+### obsidian-skills (7个)
+- [x] [defuddle](obsidian-skills/plugins/obsidian/skills/defuddle/SKILL_CN.md) - 从网页提取干净的 Markdown 内容
+- [x] [json-canvas](obsidian-skills/plugins/obsidian/skills/json-canvas/SKILL_CN.md) - 创建和编辑 JSON Canvas 文件
+- [x] [knap](obsidian-skills/plugins/obsidian/skills/knap/SKILL_CN.md)
+- [x] [obsidian-bases](obsidian-skills/plugins/obsidian/skills/obsidian-bases/SKILL_CN.md) - 创建和编辑 Obsidian Bases 数据库
+- [x] [obsidian-cli](obsidian-skills/plugins/obsidian/skills/obsidian-cli/SKILL_CN.md) - 通过 Obsidian CLI 与 Obsidian vault 交互
+- [x] [obsidian-headless](obsidian-skills/plugins/obsidian/skills/obsidian-headless/SKILL_CN.md) - 在无桌面环境中同步和发布笔记库
+- [x] [obsidian-markdown](obsidian-skills/plugins/obsidian/skills/obsidian-markdown/SKILL_CN.md) - 创建和编辑 Obsidian Flavored Markdown 文档
 
 ### openai-skills (44个)
 
@@ -561,13 +556,13 @@ awesome-skills-cn/
 
 ## 许可证
 
-本项目采用 MIT 许可证。详见 [LICENSE](LICENSE) 文件。
+本项目的许可证见 [LICENSE](LICENSE)。收录的第三方内容请同时查阅对应项目和技能目录中的许可证、署名及来源说明。
 
 ## 致谢
 
 感谢以下原始 SKILL 仓库：
 
-- [Antigravity Awesome Skills](https://github.com/sickn33/antigravity-awesome-skills) - 968+ 通用代理技能集合
+- [Antigravity Awesome Skills](https://github.com/sickn33/antigravity-awesome-skills) - 通用智能体技能集合
 - [Anthropic Skills](https://github.com/anthropics/skills) - Anthropic 官方技能仓库，包含文档处理（DOCX、PDF、PPTX、XLSX）、品牌指南、内部沟通等
 - [Awesome OpenClaw Skills](https://github.com/VoltAgent/awesome-openclaw-skills) - OpenClaw 技能集合，涵盖 AI/LLM、浏览器自动化、开发工具、数据分析等领域
 - [Claude Scientific Skills](https://github.com/K-Dense-AI/claude-scientific-skills) - 科学研究技能集合，涵盖生物信息学、化学、医学、机器学习等领域

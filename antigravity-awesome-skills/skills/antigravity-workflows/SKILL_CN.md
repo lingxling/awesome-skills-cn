@@ -4,6 +4,9 @@ description: "当被要求交付 SaaS MVP、审计应用程序安全、构建 AI
 risk: none
 source: self
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/c44f0f6505b839097df76daf86a08bd482bdd41c/LICENSE"
+license_attribution: "Guide contributed by AAS maintainers in c44f0f6505b8. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # Antigravity 工作流程

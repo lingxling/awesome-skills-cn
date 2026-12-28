@@ -1,8 +1,8 @@
 # 编码代理与IDE
 
-[← 返回主列表](../README.md#table-of-contents)
+[← 返回主列表](../README_CN.md#目录)
 
-**1202 个技能**
+**1165 个技能**
 
 
 - [0g-compute](https://clawskills.sh/skills/in-liberty420-0g-compute) - 使用来自 0G 计算网络的廉价、TEE 验证的 AI 模型作为 OpenClaw 提供商。
@@ -312,6 +312,8 @@
 - [deapi](https://clawskills.sh/skills/zrewolwerowanykaloryfer-deapi) - 市场上最便宜的 AI 媒体 API。
 - [deen-time](https://clawskills.sh/skills/fermions75-deen-time) - 获取全球任何位置的每日伊斯兰祈祷（Salah）时间、Iftar 和 Suhoor 时间表。
 - [deepseek](https://clawskills.sh/skills/barisoezcan1905-deepseek) - 将 DeepSeek API 与 OpenClaw 代理集成。
+- [deja-reflect](https://clawhub.ai/vshulcz/deja-reflect) - 回顾会话中的决策和反复失败的命令，用 `deja remember` 保存长期适用的项目规则。
+- [deja-search](https://clawhub.ai/vshulcz/deja-search) - 在本地搜索 44 种编程智能体运行环境中的历史会话。
 - [delegation](https://clawskills.sh/skills/michaelmonetized-delegation) - 用于将复杂项目委托给 AI 编码代理的架构优先工作流。
 - [dellight-cio-intelligence](https://clawskills.sh/skills/arthurelgindell-dellight-cio-intelligence) - AI 初创公司的首席情报官运营。
 - [dellight-intelligence-ops](https://clawskills.sh/skills/arthurelgindell-dellight-intelligence-ops) - AI 初创公司的首席情报官运营。
@@ -1167,3 +1169,4 @@
 - [zoom-calendar](https://clawskills.sh/skills/shaharsha-zoom-calendar) - 创建 Zoom 会议并将其添加到 Google 日历事件中，附带正确的 conferenceData（图标、视频入口、备注）。
 - [zown-gemini-governor](https://clawskills.sh/skills/gtovd-zown-gemini-governor) - 一个高保真的令牌管理与模型稳定化技能。
 - [zyla-api-hub-skill](https://clawskills.sh/skills/alebrega-zyla-api-hub-skill) - Zyla API Hub 技能——将你的 OpenClaw AI agent 变成一个真正的现实世界操作者。
+- [ponder](https://clawhub.ai/quinnod345/ponder) - 为编程智能体提供多轮推敲和代码审查，以覆盖率作为进入下一阶段的条件。

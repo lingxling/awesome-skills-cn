@@ -4,6 +4,9 @@ description: "Automate GitLab project management, issues, merge requests, pipeli
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: Apache-2.0
+license_source: "https://github.com/composiohq/awesome-claude-skills/blob/594368e801abaae38ced27706fb6d8387b08f98f/README.md"
+license_attribution: "Adapted for AAS from the Composio guide submitted by sohamganatra in PR #64. Matching publication: https://github.com/composiohq/awesome-claude-skills/blob/594368e801abaae38ced27706fb6d8387b08f98f/gitlab-automation/SKILL.md. See LICENSE."
 ---
 
 # GitLab Automation via Rube MCP
@@ -18,12 +21,14 @@ Automate GitLab operations including project management, issue tracking, merge r
 
 ## Setup
 
-**Get Rube MCP**: Add `https://rube.app/mcp` as an MCP server in your client configuration. No API keys needed — just add the endpoint and it works.
+**Get Rube MCP**: Add `https://rube.app/mcp` as an MCP server in your client configuration. The endpoint alone does not authorize GitLab access. Authenticate the MCP client and connect the intended GitLab account through the returned supported authorization flow.
 
 1. Verify Rube MCP is available by confirming `RUBE_SEARCH_TOOLS` responds
 2. Call `RUBE_MANAGE_CONNECTIONS` with toolkit `gitlab`
 3. If connection is not ACTIVE, follow the returned auth link to complete GitLab OAuth
 4. Confirm connection status shows ACTIVE before running any workflows
+
+Confirm the GitLab instance, account and project before acting. Listing does not authorize issue/project/branch creation, user changes or merge actions; use the user-approved target and operation. Preserve protections, preview destructive changes, and reconcile an uncertain write outcome before retrying. Never send tokens or private repository contents to unrelated services.
 
 ## Core Workflows
 
@@ -254,7 +259,7 @@ When using project paths as identifiers:
 | List project users | `GITLAB_LIST_PROJECT_USERS` | `id`, `search` |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the GitLab connection in Rube MCP to manage project issues and merge requests. Confirm the account and scope before making changes.
 
 ## Example
 

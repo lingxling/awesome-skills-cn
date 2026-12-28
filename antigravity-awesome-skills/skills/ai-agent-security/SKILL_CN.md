@@ -2,7 +2,7 @@
 name: ai-agent-security
 description: 通过纵深防御控制措施，保护 AI 代理免受提示注入、工具滥用和数据泄露的侵害。
 category: security
-risk: safe
+risk: critical
 source: https://github.com/BagelHole/DevOps-Security-Agent-Skills
 source_repo: BagelHole/DevOps-Security-Agent-Skills
 source_type: community

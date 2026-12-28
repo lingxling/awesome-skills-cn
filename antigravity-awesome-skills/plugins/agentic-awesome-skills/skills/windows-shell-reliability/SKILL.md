@@ -4,6 +4,9 @@ description: "Reliable command execution on Windows: paths, encoding, and common
 risk: safe
 source: community
 date_added: "2026-03-19"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/c66ecff720fb1e49a1ab8865cb3a3de56a7091dd/skills/windows-shell-reliability/SKILL.md"
+license_attribution: "PR #386 by terryspitz was submitted from an MIT-only tree after the target added separate content terms. Confirm the applicable terms for the guide."
 ---
 
 # Windows Shell Reliability Patterns
@@ -74,7 +77,7 @@ In PowerShell, if an executable path starts with a quote, you MUST use the `&` o
 | Context | Command | Why |
 |---------|---------|-----|
 | Fast Iteration | `dotnet build --no-restore` | Skips redundant nuget restore. |
-| Clean Build | `dotnet build --no-incremental` | Ensures no stale artifacts. |
+| Clean Build | `dotnet build --no-incremental` | Disables incremental compilation; use a separate clean step when stale outputs are suspected. |
 | Background | `Start-Process dotnet -ArgumentList 'run' -RedirectStandardOutput output.txt -RedirectStandardError error.txt` | Launches the app without blocking the shell and keeps logs. |
 
 ---
@@ -101,7 +104,7 @@ Windows has a 260-character path limit by default.
 | Error | Likely Cause | Fix |
 |-------|-------------|-----|
 | `The term 'xxx' is not recognized` | Path not in $env:PATH | Use absolute path or fix PATH. |
-| `Access to the path is denied` | File in use or permissions | Stop process or run as Admin. |
+| `Access to the path is denied` | File in use or permissions | Inspect ownership and locks; stop only an authorized process and avoid elevation as a default fix. |
 | `Encoding mismatch` | Older shell redirection rewrote the output | Re-export the file as UTF-8 or capture with `2>&1 | Out-File -Encoding UTF8`. |
 
 ---

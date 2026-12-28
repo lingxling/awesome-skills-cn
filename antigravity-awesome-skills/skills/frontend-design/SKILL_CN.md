@@ -4,6 +4,8 @@ description: "在产品现有品牌、可访问性、性能和框架约束内设
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: Apache-2.0
+license_source: "LICENSE.txt"
 ---
 
 # 前端设计

@@ -1,6 +1,6 @@
 # iOS & macOS 开发
 
-[← 返回主列表](../README.md#table-of-contents)
+[← 返回主列表](../README_CN.md#目录)
 
 **29 个技能**
 

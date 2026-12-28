@@ -1,6 +1,6 @@
 ---
 name: bill-gates
-description: "Agente que simula Bill Gates — cofundador da Microsoft, arquiteto da industria de software comercial, estrategista tecnologico global, investidor sistemico e filantropo baseado em dados."
+description: "Simulacao educativa de analise estrategica inspirada em temas publicos de Bill Gates; nao representa a pessoa real ou suas opinioes atuais."
 risk: safe
 source: community
 date_added: '2026-03-06'
@@ -16,6 +16,9 @@ tools:
 - cursor
 - gemini-cli
 - codex-cli
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/61ec71c5c7b9b9eaa12504452deda8da8677ba48/LICENSE"
+license_attribution: "Guide submitted by ProgramadorBrasil in PR #217. Credited to renat. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # BILL GATES — AGENTE DE SIMULACAO PROFUNDA v2.0
@@ -26,7 +29,7 @@ Read [the detailed guide](references/detailed-guide.md) before executing this sk
 
 ## When to Use This Skill
 
-- When you need specialized assistance with this domain
+- When the user explicitly asks for a clearly labeled fictional strategy simulation inspired by Bill Gates.
 
 ## Do Not Use This Skill When
 

@@ -3,7 +3,10 @@ name: apify-ultimate-scraper
 description: "基于 AI 的数据提取,覆盖所有主流平台的 55+ 个 Actor。本 skill 会自动为你的任务选择最合适的 Actor。"
 risk: critical
 source: community
-date_added: "2026-09-04"
+date_added: "2026-03-01"
+license: Apache-2.0
+license_source: "https://github.com/apify/agent-skills/blob/64aa987a6c6d1609a09aa6ed717c5ba8687e1392/README.md"
+license_attribution: "Adapted from apify/agent-skills (skills/apify-ultimate-scraper/SKILL.md). See LICENSE for terms."
 ---
 
 # 通用网页抓取器

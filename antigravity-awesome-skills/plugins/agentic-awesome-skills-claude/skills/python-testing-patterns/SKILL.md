@@ -4,6 +4,9 @@ description: "Implement comprehensive testing strategies with pytest, fixtures, 
 risk: safe
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/python-testing-patterns/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 # Python Testing Patterns
@@ -38,6 +41,7 @@ Comprehensive guide to implementing robust testing strategies in Python using py
 ## Resources
 
 - `resources/implementation-playbook.md` for detailed patterns and examples.
+- For invariant-driven fuzzing, Hypothesis strategies, shrinking, and deterministic CI seeds, see [Property-Based Testing](https://github.com/sickn33/agentic-awesome-skills/blob/main/skills/property-based-testing/SKILL.md).
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

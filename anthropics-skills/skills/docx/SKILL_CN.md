@@ -1,7 +1,7 @@
 ---
 name: docx
 description: "当用户想要创建、读取、编辑或操作 Word 文档（.docx 文件）或 Word 模板（.dotx 文件）时使用此技能。触发条件包括：任何提及 'Word doc'、'word document'、'.docx'、'.dotx'，或请求生成带有目录、标题、页码或信头等格式的专业文档。在从 .docx 或 .dotx 文件中提取或重组内容、在文档中插入或替换图片、在 Word 文件中执行查找和替换、处理修订（tracked changes）或批注，或将内容转换为精美的 Word 文档时，也应使用此技能。如果用户要求以 Word 或 .docx 文件形式提供'报告'、'备忘录'、'信函'、'模板'或类似交付物，请使用此技能。不要用于 PDF、电子表格、Google Docs 或与文档生成无关的一般编码任务。"
-license: 专有许可。完整条款见 LICENSE.txt
+license: 完整条款见 LICENSE.txt
 ---
 
 # DOCX 创建、编辑和分析
@@ -11,7 +11,7 @@ license: 专有许可。完整条款见 LICENSE.txt
 | 任务 | 方法 |
 |---|---|
 | **创建**新文档 | 编写一个 `docx`（npm）脚本——参见下面的注意事项 |
-| **编辑**现有文档 | `unzip` → 编辑 `word/document.xml` → `zip`（docx-js 无法打开现有文件） |
+| **编辑**现有文档 | 解包 → 编辑 `word/document.xml` → 压缩（docx-js 无法打开现有文件） |
 | **读取**内容 | `pandoc -t markdown file.docx` |
 
 > 下文中的脚本路径都是相对于此技能目录的。
@@ -28,6 +28,7 @@ license: 专有许可。完整条款见 LICENSE.txt
 - **`ImageRun` 必须提供 `type:`**（`"png"`、`"jpg"` 等）。
 - **`PageBreak` 必须放在 `Paragraph` 内部。**
 - **绝不要使用 `\n`**——改用多个独立的 `Paragraph` 元素。
+- **标题：** 在 `styles.default` 中为每个使用到的级别（`title`、`heading1`、`heading2`……）设置样式：`heading1: { run: { font: "Arial", size: 32, bold: true }, paragraph: { spacing: { before: 240, after: 120 }, keepNext: true } }`。每一级都要单独指定字体（即使文档已有默认字体）、`before` 和 `after`（即使值为 0）以及 `keepNext`；内置样式没有设置这些属性。
 - **目录（TOC）：** 标题必须使用内置的 `HeadingLevel.*`；自定义标题样式需要设置 `outlineLevel`，否则不会出现在目录中。
 - **不要用表格充当水平线**——改用段落的下边框。
 - **点状前导符 / 同一行右对齐：** 在 `TextRun` 中使用 `PositionalTab`（`alignment: PositionalTabAlignment.RIGHT`，`leader: PositionalTabLeader.DOT`），而不是用字面的 `.` 或空格来填充。
@@ -37,6 +38,7 @@ license: 专有许可。完整条款见 LICENSE.txt
 写好 `.docx` 后，将其渲染出来并查看：
 
 ```bash
+zip -d output.docx '*/' >/dev/null || true   # 删除 ZIP 中的目录条目：通过云端协同编辑服务打开时，Word 曾因这些条目拒绝文件
 python scripts/office/soffice.py --headless --convert-to pdf output.docx
 pdftoppm -jpeg -r 100 output.pdf page
 ls page-*.jpg   # 然后读取这些图片
@@ -49,11 +51,10 @@ ls page-*.jpg   # 然后读取这些图片
 旧版 `.doc` 文件必须先转换：`python scripts/office/soffice.py --headless --convert-to docx file.doc`。
 
 ```bash
-unzip -q doc.docx -d unpacked/
-find unpacked -type l -delete   # 删除符号链接条目——来自外部的 docx 不可信
+python3 -c "import sys,zipfile; zipfile.ZipFile(sys.argv[1]).extractall('unpacked')" doc.docx   # 不要用 unzip，它会还原符号链接——来自外部的 docx 不可信
 python scripts/merge_runs.py unpacked/   # 合并碎片化的 run，以便能查找到文本
 # 原地编辑 unpacked/word/document.xml——不要重新格式化或美化输出
-(cd unpacked && rm -f ../out.docx && zip -Xr ../out.docx .)
+(cd unpacked && rm -f ../out.docx && zip -XrDy ../out.docx .)
 python scripts/office/validate.py out.docx --original doc.docx   # XSD 检查；--auto-repair 可修复常见问题
 # 做修订标记（redlining）？添加 --author "<你做修订时使用的名字>"，以检查每一处编辑都被跟踪
 ```

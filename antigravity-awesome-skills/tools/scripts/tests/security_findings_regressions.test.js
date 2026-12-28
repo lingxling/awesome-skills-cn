@@ -50,9 +50,9 @@ case "$method" in
     if [ "$count" -eq 1 ]; then
       printf '%s' '{"ok":true,"result":[]}'
     elif [ "$MOCK_SCENARIO" = private ]; then
-      printf '%s' '{"ok":true,"result":[{"update_id":1,"message":{"chat":{"id":111},"from":{"id":111},"text":"Private yes"}}]}'
+      printf '%s' '{"ok":true,"result":[{"update_id":1,"message":{"chat":{"id":111},"from":{"id":111},"reply_to_message":{"message_id":42},"text":"Private yes"}}]}'
     elif [ "$MOCK_SCENARIO" = group-text ]; then
-      printf '%s' '{"ok":true,"result":[{"update_id":1,"message":{"chat":{"id":-100},"from":{"id":666},"text":"Mallory"}},{"update_id":2,"message":{"chat":{"id":-100},"from":{"id":777},"text":"Approved"}}]}'
+      printf '%s' '{"ok":true,"result":[{"update_id":1,"message":{"chat":{"id":-100},"from":{"id":666},"reply_to_message":{"message_id":42},"text":"Mallory"}},{"update_id":2,"message":{"chat":{"id":-100},"from":{"id":777},"reply_to_message":{"message_id":41},"text":"Unrelated"}},{"update_id":3,"message":{"chat":{"id":-100},"from":{"id":777},"reply_to_message":{"message_id":42},"text":"Approved"}}]}'
     elif [ "$MOCK_SCENARIO" = group-callback ]; then
       printf '%s' '{"ok":true,"result":[{"update_id":1,"callback_query":{"id":"bad","from":{"id":666},"data":"No","message":{"message_id":42,"chat":{"id":-100}}}},{"update_id":2,"callback_query":{"id":"good","from":{"id":777},"data":"Yes","message":{"message_id":42,"chat":{"id":-100}}}}]}'
     else
@@ -343,4 +343,46 @@ test("Unsloth examples require full immutable model and dataset revisions", () =
   assert.match(skill, /\[0-9a-fA-F\]\{40\}/);
   assert.match(skill, /obtain approval before changing[\s\S]*revision/);
   assert.match(skill, /full-commit-pinned local toolchain/);
+});
+
+test("delegate run directories are private and a linked output directory is refused", (t) => {
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), "delegate-output-boundary-"));
+  try {
+    const bin = path.join(temp, "bin");
+    const runs = path.join(temp, "temporary-runs");
+    const outside = path.join(temp, "outside");
+    const link = path.join(temp, "link");
+    for (const dir of [bin, runs, outside]) fs.mkdirSync(dir, { mode: 0o700 });
+    if (!createSymlinkOrSkip(outside, link, "dir")) {
+      t.skip("symlink creation unavailable");
+      return;
+    }
+    const environment = { ...process.env, PATH: bin, TMPDIR: runs, TEMP: runs };
+    for (const [skill, options] of [
+      ["opencode-delegate", ["--model", "provider/model"]],
+      ["warp-delegate", []],
+    ]) {
+      const relay = path.join(repoRoot, "skills", skill, "scripts", "relay.mjs");
+      const run = (args) => spawnSync(process.execPath, [relay, ...options, ...args], {
+        input: "Synthetic offline brief",
+        env: environment,
+        encoding: "utf8",
+        timeout: 5000,
+      });
+      const refused = run(["--out-dir", link]);
+      assert.notEqual(refused.status, 0);
+      assert.match(refused.stderr, /private directory/);
+      assert.deepEqual(fs.readdirSync(outside), []);
+      const noCli = run([]);
+      assert.notEqual(noCli.status, 0);
+      const prefix = skill.split("-")[0] + "-relay-";
+      const directory = fs.readdirSync(runs).find((name) => name.startsWith(prefix));
+      assert.ok(directory, noCli.stderr);
+      const brief = path.join(runs, directory, "brief.txt");
+      assert.equal(fs.readFileSync(brief, "utf8"), "Synthetic offline brief");
+      if (process.platform !== "win32") assert.equal(fs.statSync(brief).mode & 0o077, 0);
+    }
+  } finally {
+    fs.rmSync(temp, { recursive: true, force: true });
+  }
 });

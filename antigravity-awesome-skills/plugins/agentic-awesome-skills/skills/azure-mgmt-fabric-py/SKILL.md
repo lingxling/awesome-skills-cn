@@ -4,6 +4,9 @@ description: Azure Fabric Management SDK for Python. Use for managing Microsoft 
 risk: critical
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE"
+license_attribution: "Adapted for AAS from microsoft/skills (.github/skills/azure-mgmt-fabric-py/SKILL.md)."
 ---
 
 # Azure Fabric Management SDK for Python
@@ -42,7 +45,7 @@ client = FabricMgmtClient(
 
 ```python
 from azure.mgmt.fabric import FabricMgmtClient
-from azure.mgmt.fabric.models import FabricCapacity, FabricCapacityProperties, CapacitySku
+from azure.mgmt.fabric.models import FabricCapacity, FabricCapacityProperties, FabricCapacityAdministration, CapacitySku
 from azure.identity import DefaultAzureCredential
 import os
 
@@ -131,7 +134,7 @@ print(f"Updated SKU: {updated.sku.name}")
 
 ## Suspend Capacity
 
-Pause capacity to stop billing:
+Suspend only an approved capacity after assessing active workloads; verify the actual billing and commitment terms rather than promising all charges stop:
 
 ```python
 client.fabric_capacities.begin_suspend(
@@ -243,7 +246,7 @@ capacity = client.fabric_capacities.begin_create_or_update(...).result()
 poller = client.fabric_capacities.begin_create_or_update(...)
 while not poller.done():
     print(f"Status: {poller.status()}")
-    time.sleep(5)
+    time.sleep(5)  # import time before this optional manual polling fragment
 capacity = poller.result()
 ```
 
@@ -259,7 +262,7 @@ capacity = poller.result()
 8. **Monitor capacity usage** via Azure Monitor metrics
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Python guide to inspect and manage Fabric capacity resources.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

@@ -1,8 +1,8 @@
 # 通信
 
-[← 返回主列表](../README.md#table-of-contents)
+[← 返回主列表](../README_CN.md#目录)
 
-**146 skills**
+**148 个技能**
 
 - [aa](https://clawskills.sh/skills/azvast-aa) - 此技能使代理能够**代表客户自动回复 Gmail 消息**。
 - [agent-mail](https://clawskills.sh/skills/rimelucci-agent-mail) - AI 代理的电子邮件收件箱。
@@ -151,3 +151,4 @@
 - [atomicmail](https://clawhub.ai/atomicmail/atomicmail) - 基于 JMAP 的代理专属 @atomicmail.ai 收件箱。通过工作量证明（PoW）注册，无需 API 密钥。
 - [ai-calls-china-phone](https://clawhub.ai/ustczz/skills/ai-calls-china-phone) - 面向中国大陆的 AI 电话外呼与来电接待。
 - [assistant-mail](https://clawhub.ai/assistantmail/skills/assistant-mail) - 面向小团队运营者、基于白名单/授权同意机制的代理电子邮件。
+- [sending-emails](https://clawhub.ai/mailtrap/sending-emails) - 通过 Mailtrap 发送邮件，管理模板、联系人、域名和入站邮件。

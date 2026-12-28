@@ -193,6 +193,8 @@ Retry-After: 3600
 
 ### Implementation Pattern
 
+This in-process example is not production enforcement: state is unbounded, lost on restart and unshared across workers. Use a bounded atomic shared limiter, trusted proxy/IP handling and monotonic time; preserve Retry-After headers.
+
 ```python
 from fastapi import HTTPException, Request
 from datetime import datetime, timedelta
@@ -329,6 +331,8 @@ Response:
 
 ### Idempotency Keys
 
+Atomically reserve scoped keys with request-body fingerprints, persist results, reject mismatched reuse and coordinate external side effects. A cache lookup alone does not prevent concurrent duplicates.
+
 ```
 POST /api/orders
 Idempotency-Key: unique-key-123
@@ -339,15 +343,17 @@ If duplicate request:
 
 ## CORS Configuration
 
+Allow only the frontend origins, methods and headers needed by the browser client. This example assumes a JSON client without cookies. If cookie authentication is required, review the exact trusted origins and CSRF protections before enabling credentials. Enforce authorization in the API regardless of CORS.
+
 ```python
 from fastapi.middleware.cors import CORSMiddleware
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["https://example.com"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "PATCH", "DELETE"],
+    allow_headers=["Content-Type"],
 )
 ```
 

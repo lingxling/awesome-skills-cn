@@ -4,6 +4,9 @@ description: "Execute tasks from a track's implementation plan following TDD wor
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/conductor-implement/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 # Implement Track
@@ -25,7 +28,10 @@ Execute tasks from a track's implementation plan, following the workflow rules d
 - Clarify goals, constraints, and required inputs.
 - Apply relevant best practices and validate outcomes.
 - Provide actionable steps and verification.
-- If detailed examples are required, open `resources/implementation-playbook.md`.
+
+## Repository boundaries
+
+Respect explicit user/repository workflow constraints over this generic process, including supplied plans that must not be edited and restrictions on commits/checkpoints. Validate a track ID as a single existing directory name; reject path traversal and shell metacharacters. Read status/diff before changes, stage only task-owned paths, and preserve unrelated work. Slash commands require an installed Conductor integration; this file does not install one.
 
 ## Pre-flight Checks
 
@@ -158,7 +164,7 @@ Step 3: Refactoring while keeping tests green
 **Commit changes** (following commit strategy from workflow.md):
 
 ```bash
-git add -A
+git add -- <explicit-task-owned-paths>
 git commit -m "{commit_prefix}: {task description} ({trackId})"
 ```
 

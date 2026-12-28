@@ -4,6 +4,9 @@ description: "You are a data pipeline architecture expert specializing in scalab
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/data-engineering-data-pipeline/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 # Data Pipeline Architecture
@@ -51,7 +54,7 @@ $ARGUMENTS
 - Metadata tracking (_extracted_at, _source)
 
 **Streaming**
-- Kafka consumers with exactly-once semantics
+- Define the exact delivery boundary; Kafka transactions do not automatically make external database/API side effects exactly-once. Use transactional/idempotent sinks and crash/replay tests.
 - Manual offset commits within transactions
 - Windowing for time-based aggregations
 - Error handling and replay capability
@@ -121,6 +124,8 @@ $ARGUMENTS
 - Query optimization: partition pruning, clustering, predicate pushdown
 
 ## Example: Minimal Batch Pipeline
+
+Pseudocode only: BatchDataIngester, DeltaLakeManager and DataQualityFramework are unbundled application classes, not supplied libraries. A watermark plus append can duplicate replayed rows; define stable keys, deduplication, late-update handling and atomic checkpoint advancement before claiming reliable incremental loading. Vacuum/snapshot expiry can destroy recovery history and need a retention plan.
 
 ```python
 # Batch ingestion with validation
@@ -199,7 +204,7 @@ ingester.save_dead_letter_queue('s3://lake/dlq/orders')
 - Automatic retry and alerting on failures
 - Comprehensive monitoring shows health and performance
 - Documentation enables team maintenance
-- Cost optimization reduces infrastructure costs by 30-50%
+- Cost changes are measured against an equivalent workload baseline; no fixed savings guarantee
 - Schema evolution without downtime
 - End-to-end data lineage tracked
 

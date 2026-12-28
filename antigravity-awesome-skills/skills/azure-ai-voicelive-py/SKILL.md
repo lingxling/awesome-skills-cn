@@ -4,7 +4,13 @@ description: "Build real-time voice AI applications with bidirectional WebSocket
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE"
+license_attribution: "Adapted for AAS from microsoft/skills (.github/skills/azure-ai-voicelive-py/SKILL.md)."
 ---
+## Bundled upstream support
+
+Supporting files are included at skill-relative paths. See [UPSTREAM-NOTICE.md](UPSTREAM-NOTICE.md) for their pinned sources, licenses, hashes, and import changes.
 
 # Azure AI Voice Live SDK
 
@@ -23,6 +29,10 @@ AZURE_COGNITIVE_SERVICES_ENDPOINT=https://<region>.api.cognitive.microsoft.com
 # For API key auth (not recommended for production)
 AZURE_COGNITIVE_SERVICES_KEY=<api-key>
 ```
+
+## Runtime and privacy boundaries
+
+These snippets are version-sensitive sketches, not complete audio clients. Verify installed SDK/API version, resource endpoint, model availability and token audience together; reference defaults conflict with some explicit scopes below. Close async credentials explicitly, bound session duration/audio memory and cancel+await capture tasks in finally. Audio/transcripts leave the machine for Azure: obtain recording/upload authorization, minimize retention/logs and keep secrets in configured credentials. Validate tool names/JSON schemas and user authorization server-side; generated function calls are requests, not permission.
 
 ## Authentication
 
@@ -75,6 +85,10 @@ async def main():
             "voice": "alloy"
         })
         
+        # Supply a user turn, then explicitly request a response.
+        await conn.conversation.item.create(item={"type": "message", "role": "user",
+            "content": [{"type": "input_text", "text": "Hello"}]})
+        await conn.response.create()
         # Listen for events
         async for event in conn:
             print(f"Event: {event.type}")
@@ -311,7 +325,7 @@ except ConnectionError as e:
 - **All Models & Types**: See references/models.md
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Python guide to build an interactive voice session that handles audio and realtime events.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

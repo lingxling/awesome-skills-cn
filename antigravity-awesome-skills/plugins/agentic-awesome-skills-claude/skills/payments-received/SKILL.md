@@ -10,6 +10,9 @@ author: WHOISABHISHEKADHIKARI
 tags: [sme, business, operations, database, csv, notion, sql, operate]
 tools: []
 source_repo: WHOISABHISHEKADHIKARI/sme-ops-system-builder
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/953f92a7f4b41bda97b57f954bd885c8028c3dff/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #1695. Code and third-party material have separate terms."
 ---
 
 # Payments Received
@@ -170,7 +173,8 @@ CREATE TABLE payments_received (
       "Amount",
       "Payment Date",
       "Payment Method",
-      "Withholding Tax Deducted"
+      "Withholding Tax Deducted",
+      "Receipt Sent"
   ]
 }
 ```
@@ -300,8 +304,8 @@ Nobody knows which invoices are still unpaid.
 
 ## Related Skills
 
-- ](https://github.com/sickn33/agentic-awesome-skills/blob/main/CATALOG.md) - find the relevant module, then read its skill.
-- ](https://github.com/sickn33/agentic-awesome-skills/blob/main/skills/people-directory/SKILL.md) - the employee master record most modules link to.
+- [Catalog](https://github.com/sickn33/agentic-awesome-skills/blob/main/CATALOG.md) - find the relevant module, then read its skill.
+- [People directory](https://github.com/sickn33/agentic-awesome-skills/blob/main/skills/people-directory/SKILL.md) - the employee master record most modules link to.
 - @notification-reminder-hub - turns due dates in this module into reminders.
 
 ## Reusable Prompt

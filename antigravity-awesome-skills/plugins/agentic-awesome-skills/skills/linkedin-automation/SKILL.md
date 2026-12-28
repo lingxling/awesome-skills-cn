@@ -4,6 +4,9 @@ description: "Automate LinkedIn tasks via Rube MCP (Composio): create posts, man
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: Apache-2.0
+license_source: "https://github.com/composiohq/awesome-claude-skills/blob/594368e801abaae38ced27706fb6d8387b08f98f/README.md"
+license_attribution: "Adapted for AAS from the Composio guide submitted by sohamganatra in PR #64. Matching publication: https://github.com/composiohq/awesome-claude-skills/blob/594368e801abaae38ced27706fb6d8387b08f98f/linkedin-automation/SKILL.md. See LICENSE."
 ---
 
 # LinkedIn Automation via Rube MCP
@@ -18,13 +21,17 @@ Automate LinkedIn operations through Composio's LinkedIn toolkit via Rube MCP.
 
 ## Setup
 
-**Get Rube MCP**: Add `https://rube.app/mcp` as an MCP server in your client configuration. No API keys needed — just add the endpoint and it works.
+**Get Rube MCP**: Add `https://rube.app/mcp` as an MCP server in your client configuration. Verify current MCP authentication and LinkedIn OAuth scopes; an endpoint alone does not establish an authenticated account.
 
 
 1. Verify Rube MCP is available by confirming `RUBE_SEARCH_TOOLS` responds
 2. Call `RUBE_MANAGE_CONNECTIONS` with toolkit `linkedin`
 3. If connection is not ACTIVE, follow the returned auth link to complete LinkedIn OAuth
 4. Confirm connection status shows ACTIVE before running any workflows
+
+## Publication boundary
+
+Read-only profile access does not authorize posting or comments. Resolve the exact person/organization actor, show the content/media/visibility and perform only the user-authorized publication or deletion. Verify returned post identity before reporting success; reconcile timeouts before retrying to avoid duplicate public posts.
 
 ## Core Workflows
 
@@ -176,7 +183,7 @@ Automate LinkedIn operations through Composio's LinkedIn toolkit via Rube MCP.
 | Comment on post | LINKEDIN_CREATE_COMMENT_ON_POST | post_id, text, actor |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the LinkedIn connection in Rube MCP to prepare an approved post for the intended profile or organization. Confirm the account and scope before making changes.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

@@ -4,6 +4,9 @@ description: "Transform raw data into compelling narratives that drive decisions
 risk: safe
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/data-storytelling/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 # Data Storytelling
@@ -20,7 +23,7 @@ Transform raw data into compelling narratives that drive decisions and inspire a
 - Clarify goals, constraints, and required inputs.
 - Apply relevant best practices and validate outcomes.
 - Provide actionable steps and verification.
-- If detailed examples are required, open `resources/implementation-playbook.md`.
+- Use the frameworks and examples below; verify calculations against the supplied source data.
 
 ## Use this skill when
 
@@ -63,6 +66,8 @@ Resolution: Insights and recommendations
 | **Visuals**   | Clarity  | Charts, diagrams, highlights     |
 
 ## Story Frameworks
+
+The numeric stories below are synthetic teaching examples, not observed customer outcomes or benchmarks. Replace their figures with verified input, show assumptions, and distinguish association from causation. Recalculate totals before recommending spending or forecasting impact.
 
 ### Framework 1: The Problem-Solution Story
 
@@ -188,7 +193,7 @@ Should we expand into EMEA or APAC first?
 | Growth      | 30%    | 3          | 5          |
 | Competition | 20%    | 2          | 4          |
 | Ease        | 25%    | 2          | 3          |
-| **Total**   |        | **2.9**    | **4.1**    |
+| **Total**   |        | **3.05**   | **4.05**   |
 
 ## The Recommendation
 

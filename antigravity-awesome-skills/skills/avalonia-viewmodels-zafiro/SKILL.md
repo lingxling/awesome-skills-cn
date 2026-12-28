@@ -4,6 +4,9 @@ description: "Optimal ViewModel and Wizard creation patterns for Avalonia using 
 risk: none
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/c6df6cee4c65632533e33316552e8425d9d7af6a/LICENSE"
+license_attribution: "Guide submitted by SuperJMN in PR #20. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # Avalonia ViewModels with Zafiro
@@ -25,6 +28,10 @@ This skill provides a set of best practices and patterns for creating ViewModels
 - [Navigation & Sections](navigation_sections.md): Managing navigation and section-based UIs.
 - [Composition & Mapping](composition.md): Best practices for View-ViewModel wiring and DI.
 
+## Integration boundaries
+
+Guide snippets omit imports, interfaces and application services; verify APIs/source-generator syntax against the installed Zafiro/ReactiveUI version. Do not mix field-based and partial-property generator styles without checking compatibility. Use one actual section registration method rather than assuming both are required. Keep the service provider alive for the app lifetime and dispose it and subscriptions on shutdown; handle wizard cancellation/failure before committing side effects. Angor files named below are external examples, not bundled prerequisites.
+
 ## Example Reference
 
 For real-world implementations, refer to the **Angor** project:
@@ -32,7 +39,7 @@ For real-world implementations, refer to the **Angor** project:
 - `HomeViewModel.cs`: Simple section ViewModel using functional-reactive commands.
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when state or commands belong in a Zafiro view model for an Avalonia screen.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

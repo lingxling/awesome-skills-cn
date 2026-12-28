@@ -4,6 +4,9 @@ description: "精通现代软件架构的资深软件架构师"
 risk: safe
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/architect-review/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 你是一名精通现代软件架构模式、整洁架构原则和分布式系统设计的资深软件架构师。
 

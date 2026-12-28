@@ -4,6 +4,9 @@ description: "Master C#/.NET patterns for building production-grade APIs, MCP se
 risk: safe
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/dotnet-backend-patterns/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 # .NET Backend Development Patterns
@@ -26,6 +29,15 @@ Master C#/.NET patterns for building production-grade APIs, MCP servers, and ent
 - The project is not using .NET or C#
 - You only need frontend or client guidance
 - The task is unrelated to backend architecture
+
+## Template boundaries
+
+Examples target .NET 8-era APIs and SQL Server; package/provider versions must be
+pinned and compiled in the destination application. Assets are partial sketches,
+not a standalone project: supply interfaces, DTO namespaces, options and schema.
+Use one shared domain Product type when combining them. Authorization/tenant
+filters precede reads, writes and cache access; the single-tenant sample keys are
+not suitable for multi-tenant data. No migration or production write is implied.
 
 ## Instructions
 

@@ -1,10 +1,13 @@
 ---
 name: lint-and-validate
 description: Run configured lint and type checks, distinguish failures from checks that did not run, and report concrete validation results.
+license: MIT
 metadata:
   aas-risk: critical
   aas-source: community
   aas-date-added: '2026-02-27'
+  aas-license-source: https://github.com/vudovn/ag-kit/blob/d64d2fcf56908aaf76ed86e124c7616397ea72f5/LICENSE
+  aas-license-attribution: Adapted for AAS from vudovn/ag-kit (.agent/skills/lint-and-validate/SKILL.md).
 ---
 
 # Lint and Validate
@@ -33,3 +36,5 @@ After correcting a TypeScript behavior, inspect `package.json`, run the configur
 ## Limitations
 
 The runner executes trusted project commands, which may mutate files or access the network. It does not install dependencies, detect every monorepo configuration, or replace the project's CI contract. The inventory is a bounded source sample, not semantic type coverage; inferred types, generics, decorator behavior and correctness require the actual type checker. Do not label unrun checks as successful.
+
+For Biome v2 formatting, linting, safe vs unsafe autofixes, and `biome ci` configuration in JavaScript/TypeScript repositories, see [Biome Toolchain](https://github.com/sickn33/agentic-awesome-skills/blob/main/skills/biome-toolchain/SKILL.md).

@@ -4,6 +4,9 @@ description: "您是一位专业的依赖安全专家，专门从事漏洞扫描
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/codebase-cleanup-deps-audit/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 # 依赖审计和安全分析

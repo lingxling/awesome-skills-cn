@@ -4,6 +4,7 @@ const fs = require("fs");
 const path = require("path");
 const { spawnSync } = require("child_process");
 
+const { validateReleaseChangelog } = require("./release_changelog.cjs");
 const { findProjectRoot } = require("../lib/project-root");
 const {
   extractChangelogSection,
@@ -12,19 +13,74 @@ const {
 } = require("../lib/workflow-contract");
 
 function parseArgs(argv) {
-  const [command, version] = argv;
-  return {
-    command,
-    version: version || null,
-  };
+  const [command, version, ...rest] = argv;
+  const options = {command, version: version || null, stateDir: undefined};
+  if (command === "publish") {
+    if (rest.includes("--publish-npm")) throw new Error("AAS npm publication is permanently disabled.");
+    if (rest.length > 1 || (rest.length === 1 && rest[0] !== "--skip-npm")) {
+      throw new Error("Usage: npm run release:publish -- X.Y.Z");
+    }
+    return options;
+  }
+  for(let i=0;i<rest.length;i+=2) {
+    const key=rest[i],value=rest[i+1];
+    if(!value || value.startsWith('--') || !['--state-dir','--candidate-dir'].includes(key)
+       || (key==='--candidate-dir' && !['prepare','rehearse'].includes(command))) throw Error('Use --state-dir /absolute/private/cycle and optional --candidate-dir /absolute/private/candidate');
+    const field=key==='--state-dir'?'stateDir':'candidateDir';
+    if(options[field]) throw Error('Duplicate '+key);
+    options[field]=value;
+  }
+  return options;
+}
+
+function isRegularFile(filePath) {
+  try {
+    const stat = fs.lstatSync(filePath);
+    return stat.isFile() && !stat.isSymbolicLink();
+  } catch {
+    return false;
+  }
+}
+
+function resolveWindowsNpmCli(runtime = {}) {
+  const execPath = runtime.execPath || process.execPath;
+  const env = runtime.env || process.env;
+  const candidates = [
+    path.join(path.dirname(execPath), "node_modules", "npm", "bin", "npm-cli.js"),
+    env.npm_execpath,
+  ];
+
+  for (const candidate of candidates) {
+    if (typeof candidate !== "string" || !path.isAbsolute(candidate)) continue;
+    if (path.basename(candidate).toLowerCase() !== "npm-cli.js") continue;
+    if (isRegularFile(candidate)) return candidate;
+  }
+
+  throw new Error(
+    "Unable to resolve npm-cli.js without a command shell. Run the release through an npm script or install npm beside node.exe.",
+  );
+}
+
+function resolveCommandInvocation(command, args, runtime = {}) {
+  const platform = runtime.platform || process.platform;
+  const execPath = runtime.execPath || process.execPath;
+  if (platform === "win32" && command === "npm") {
+    return {
+      command: execPath,
+      args: [resolveWindowsNpmCli(runtime), ...args],
+    };
+  }
+  return { command, args: [...args] };
 }
 
 function runCommand(command, args, cwd, options = {}) {
-  const result = spawnSync(command, args, {
+  const invocation = resolveCommandInvocation(command, args, options.runtime);
+  const result = spawnSync(invocation.command, invocation.args, {
     cwd,
     encoding: "utf8",
+    env: options.env || process.env,
     stdio: options.capture ? ["ignore", "pipe", "pipe"] : "inherit",
-    shell: options.shell ?? process.platform === "win32",
+    shell: false,
   });
 
   if (result.error) {
@@ -48,8 +104,8 @@ function ensureOnMain(projectRoot) {
   }
 }
 
-function ensureCleanWorkingTree(projectRoot, message) {
-  const status = runCommand("git", ["status", "--porcelain"], projectRoot, {
+function ensureCleanWorkingTree(projectRoot, message, execute = runCommand) {
+  const status = execute("git", ["status", "--porcelain"], projectRoot, {
     capture: true,
   });
 
@@ -69,12 +125,71 @@ function ensureTagMissing(projectRoot, tagName) {
   }
 }
 
-function githubReleaseExists(projectRoot, tagName) {
-  const result = spawnSync("gh", ["release", "view", tagName], {
-    cwd: projectRoot,
-    stdio: "ignore",
-  });
-  return result.status === 0;
+function githubReleaseExists(projectRoot, tagName, execute) {
+  let release;
+  try {
+    release = JSON.parse(execute("gh", ["release", "view", tagName, "--json", "tagName,isDraft,publishedAt"],
+      projectRoot, { capture: true }));
+  } catch (error) {
+    if (error.message === "release not found") return false;
+    throw error;
+  }
+  if (release.tagName !== tagName || release.isDraft !== false || !release.publishedAt) {
+    throw new Error(`Existing GitHub Release ${tagName} is missing published release evidence.`);
+  }
+  return true;
+}
+
+function distributionCandidateRuns(projectRoot, commit, dependencies = {}) {
+  const execute = dependencies.runCommand || runCommand;
+  const payload = JSON.parse(execute(
+    "gh",
+    [
+      "api",
+      "--method",
+      "GET",
+      "repos/{owner}/{repo}/actions/workflows/distribution-candidate.yml/runs",
+      "-f",
+      `head_sha=${commit}`,
+      "-f",
+      "per_page=100",
+    ],
+    projectRoot,
+    { capture: true },
+  ));
+  if (!Array.isArray(payload.workflow_runs)) {
+    throw new Error("Distribution candidate response is malformed.");
+  }
+  return payload.workflow_runs;
+}
+
+function requireSuccessfulDistributionCandidate(projectRoot, version, commit, dependencies = {}) {
+  const tag = `v${version}`;
+  const execute = dependencies.runCommand || runCommand;
+  const repository = JSON.parse(execute(
+    "gh",
+    ["repo", "view", "--json", "nameWithOwner"],
+    projectRoot,
+    { capture: true },
+  )).nameWithOwner;
+  const successful = distributionCandidateRuns(projectRoot, commit, dependencies).filter((run) => (
+    run.head_sha === commit
+    && run.repository?.full_name === repository
+    && run.head_repository?.full_name === repository
+    && run.path === ".github/workflows/distribution-candidate.yml"
+    && ["push", "workflow_dispatch"].includes(run.event)
+    && run.head_branch === tag
+    && run.status === "completed"
+    && run.conclusion === "success"
+    && Number.isSafeInteger(run.id)
+    && run.id > 0
+    && Number.isSafeInteger(run.run_attempt)
+    && run.run_attempt > 0
+  )).sort((left, right) => right.id - left.id);
+  if (!successful.length) {
+    throw new Error(`Refusing to create GitHub Release ${tag}: no successful immutable distribution candidate exists for ${commit}.`);
+  }
+  return successful[0];
 }
 
 function localTagTarget(projectRoot, tagName) {
@@ -86,8 +201,8 @@ function localTagTarget(projectRoot, tagName) {
   return result.status === 0 ? result.stdout.trim() : null;
 }
 
-function remoteTagTarget(projectRoot, tagName) {
-  const output = runCommand(
+function remoteTagTarget(projectRoot, tagName, execute = runCommand) {
+  const output = execute(
     "git",
     ["ls-remote", "--tags", "origin", `refs/tags/${tagName}`],
     projectRoot,
@@ -118,15 +233,15 @@ function selectMergedReleaseCandidate(pullRequests, version, identity = {}) {
   return matches[0];
 }
 
-function mergedReleaseCandidate(projectRoot, version) {
+function mergedReleaseCandidate(projectRoot, version, execute = runCommand) {
   const branch = `release/v${version}`;
-  const repository = JSON.parse(runCommand(
+  const repository = JSON.parse(execute(
     "gh",
     ["repo", "view", "--json", "nameWithOwner,owner"],
     projectRoot,
     { capture: true },
   ));
-  const payload = runCommand(
+  const payload = execute(
     "gh",
     [
       "pr",
@@ -196,10 +311,12 @@ function readPackageVersion(projectRoot) {
 }
 
 function isPrereleaseVersion(version) {
-  const match = String(version).match(
+  const match = typeof version === "string" ? version.match(
     /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/u,
-  );
-  if (!match) throw new Error(`Invalid semantic version: ${version}`);
+  ) : null;
+  if (!match || match[0] !== version || (match[4] && match[4].split(".").some(part => /^0\d+$/u.test(part)))) {
+    throw new Error(`Invalid semantic version: ${version}`);
+  }
   return Boolean(match[4]);
 }
 
@@ -218,27 +335,47 @@ function writeReleaseNotes(projectRoot, version, sectionContent) {
 }
 
 function runReleaseSuite(projectRoot) {
-  runCommand("npm", ["run", "validate:references"], projectRoot);
-  runCommand("npm", ["run", "sync:release-state"], projectRoot);
-  runCommand("npm", ["run", "plugin-compat:check"], projectRoot);
-  runCommand("npm", ["run", "bundles:check"], projectRoot);
-  runCommand("npm", ["run", "test"], projectRoot);
-  runCommand("npm", ["run", "app:install"], projectRoot);
-  runCommand("npm", ["run", "app:build"], projectRoot);
-  runCommand("npm", ["pack", "--dry-run", "--json"], projectRoot);
+  for (const script of ["sync:release-state", "validate:references", "security:docs", "plugin-compat:check", "bundles:check", "check:aas-v1-catalog"])
+    runCommand("npm", ["run", script], projectRoot);
 }
 
-function runReleasePreflight(projectRoot) {
+// Source main can carry an older catalog. Check the regenerated preview or
+// the exact sealed candidate, including retained candidates and tag retries.
+function verifyReleaseSnapshot(projectRoot, dependencies = {}) {
+  (dependencies.verifySnapshot || require("./distribution_snapshot.cjs").verify)(projectRoot);
+  (dependencies.assertReviewed || require("./core_review.cjs").assertReviewed)(projectRoot);
+}
+
+function runPreparedReleaseTestSuite(projectRoot, options = {}) {
+  const temporary = fs.mkdtempSync(path.join(require("os").tmpdir(), "aas-release-tests-"));
+  try {
+    (options.runReleaseSuite || runReleaseSuite)(projectRoot);
+    (options.pack || require("./distribution_pack.cjs").pack)(projectRoot, temporary);
+    (options.run || runCommand)(process.execPath, ["tools/scripts/release_parallel_checks.cjs"], projectRoot, {
+      env: { ...(options.env || process.env), AAS_TEST_CANDIDATE_TARBALL: path.join(temporary, "package.tgz") },
+    });
+  } finally {
+    fs.rmSync(temporary, { recursive: true, force: true });
+  }
+}
+
+function runReleasePreflight(projectRoot, dependencies = {}) {
   ensureOnMain(projectRoot);
   ensureCleanWorkingTree(projectRoot, "release:preflight requires a clean tracked working tree.");
   const version = readPackageVersion(projectRoot);
-  ensureChangelogSection(projectRoot, version);
-  runReleaseSuite(projectRoot);
-  ensureCleanWorkingTree(
-    projectRoot,
-    "release:preflight left tracked changes. Sync and commit them before releasing.",
-  );
-  console.log(`[release] Preflight passed for version ${version}.`);
+  // Development main intentionally carries the last distribution snapshot.
+  // Validate regeneration in an isolated clone; never tell the maintainer to
+  // commit generated drift to source main or run the same suite before prepare.
+  const prepare = dependencies.prepare || require("./pr_preflight.cjs").prepareTestPreview;
+  const head = runCommand("git", ["rev-parse", "HEAD"], projectRoot, { capture: true }).trim();
+  const preview = prepare(projectRoot, head, undefined, false);
+  try {
+    if (preview.preparation.exitCode || !preview.root) throw new Error(preview.preparation.output);
+    (dependencies.suite || runReleaseSuite)(preview.root);
+    (dependencies.assertReviewed || require("./core_review.cjs").assertReviewed)(preview.root);
+  } finally { preview.cleanup(); }
+  ensureCleanWorkingTree(projectRoot, "Preflight unexpectedly changed the source checkout.");
+  console.log(`[release] Isolated preflight passed for ${version}; generated preview discarded. No publication authorized.`);
 }
 
 function stageReleaseFiles(projectRoot, contract) {
@@ -262,26 +399,92 @@ function stageReleaseFiles(projectRoot, contract) {
     : [];
 
   filesToStage.push(...claudePluginFiles, ...codexPluginFiles);
-  runCommand("git", ["add", ...filesToStage], projectRoot);
+  runCommand("git", ["add", ...filesToStage.filter(file => fs.existsSync(path.join(projectRoot, file)))], projectRoot);
 }
 
-function prepareRelease(projectRoot, version) {
+// Prepare only: settle HEAD-dependent generated metadata before publishing a branch.
+function convergePreparedRelease(projectRoot, contract, options = {}) {
+  const run = options.runCommand || runCommand;
+  // Docs lastmod comes from Git committer dates, not filesystem mtimes.
+  // Freeze the candidate committer timestamp so amendments cannot move the
+  // generated dates (including when preparation crosses midnight).
+  const committerDate = run("git", ["show", "-s", "--format=%cI", "HEAD"], projectRoot, { capture: true });
+  const amendmentEnv = { ...process.env, GIT_COMMITTER_DATE: committerDate };
+  let amendments = 0;
+  for (let pass = 0; pass < 3; pass += 1) {
+    run("npm", ["run", "sync:release-state"], projectRoot);
+    stageReleaseFiles(projectRoot, contract);
+    const changed = run("git", ["diff", "--cached", "--name-only"], projectRoot, { capture: true });
+    if (changed) {
+      if (amendments === 2) {
+        throw new Error("Prepared release has generated or unmanaged drift; refusing to push.");
+      }
+      run("git", ["commit", "--amend", "--no-edit"], projectRoot, { env: amendmentEnv });
+      amendments += 1;
+      continue;
+    }
+    if (amendments > 0) break;
+  }
+  ensureCleanWorkingTree(projectRoot, "Prepared release has generated or unmanaged drift; refusing to push.");
+}
+
+function prepareRelease(projectRoot, version, stateDir, options = {}) {
+  if (options.localOnly && options.candidateDir) throw Error("Local-only rehearsal cannot promote or push a retained candidate");
   if (!version) {
     throw new Error("Usage: npm run release:prepare -- X.Y.Z");
   }
+  isPrereleaseVersion(version);
 
   ensureOnMain(projectRoot);
   ensureCleanWorkingTree(projectRoot, "release:prepare requires a clean tracked working tree.");
-  ensureTagMissing(projectRoot, `v${version}`);
-  ensureChangelogSection(projectRoot, version);
+  const releaseNotes = ensureChangelogSection(projectRoot, version);
+  validateReleaseChangelog(releaseNotes, version);
+  require("./release_resources.cjs").checkSpace();
+  if (options.localOnly !== true) ensureTagMissing(projectRoot, `v${version}`);
+  require("./release_credits.cjs").validateCredits(projectRoot, releaseNotes);
+  const cycleGate = require('./release_cycle_gate.cjs');
+  if (options.localOnly === true && runCommand("git", ["remote"], projectRoot, { capture: true }))
+    throw Error("Local rehearsal must have no remote destinations");
+  const cycleProof = options.localOnly === true && options.cycleProof
+    ? cycleGate.validateProof(options.cycleProof, version, cycleGate.dependencies(projectRoot))
+    : cycleGate.prepareProof(projectRoot, version, stateDir);
   const releaseBranch = `release/v${version}`;
+  if (options.candidateDir) {
+    const merger=require("./merge_batch.cjs");
+    merger.ensureTrustedMain(projectRoot);
+    merger.assertEffectiveMainProtection(projectRoot,"sickn33/agentic-awesome-skills");
+    const source=runCommand('git',['rev-parse','HEAD'],projectRoot,{capture:true});
+    const receipt=require('./release_candidate_receipt.cjs').load(projectRoot,options.candidateDir,source,version,runCommand);
+    const recorded=JSON.parse(runCommand('git',['show',`${receipt.commit}:${cycleGate.FILE}`],projectRoot,{capture:true}));
+    if(JSON.stringify(recorded)!==JSON.stringify(cycleProof)) throw Error('Candidate cycle proof changed; rehearse again');
+    runCommand('git',['switch','-c',releaseBranch,receipt.commit],projectRoot);
+    verifyReleaseSnapshot(projectRoot);
+    ensureCleanWorkingTree(projectRoot,'Promoted candidate is not clean');
+    return pushPreparedRelease(projectRoot,version,releaseBranch);
+  }
   runCommand("git", ["switch", "-c", releaseBranch], projectRoot);
 
+  fs.writeFileSync(path.join(projectRoot, cycleGate.FILE), JSON.stringify(cycleProof, null, 2) + '\n');
   const currentVersion = readPackageVersion(projectRoot);
   if (currentVersion !== version) {
     runCommand("npm", ["version", version, "--no-git-tag-version"], projectRoot);
   } else {
     console.log(`[release] package.json already set to ${version}; keeping current version.`);
+  }
+  const { npmPackageForVersion } = require("../lib/aas-v1/npm-package");
+  const packageName = npmPackageForVersion(version);
+  const packagePath = path.join(projectRoot, "package.json");
+  const packageMetadata = JSON.parse(fs.readFileSync(packagePath, "utf8"));
+  if (packageMetadata.name !== packageName) {
+    packageMetadata.name = packageName;
+    packageMetadata.bin[packageName] = packageMetadata.bin["agentic-awesome-skills"];
+    const lockPath = path.join(projectRoot, "package-lock.json");
+    const lock = JSON.parse(fs.readFileSync(lockPath, "utf8"));
+    lock.name = packageName;
+    lock.packages[""].name = packageName;
+    lock.packages[""].bin[packageName] = packageMetadata.bin[packageName];
+    fs.writeFileSync(packagePath, JSON.stringify(packageMetadata, null, 2) + "\n");
+    fs.writeFileSync(lockPath, JSON.stringify(lock, null, 2) + "\n");
   }
 
   runCommand(
@@ -289,11 +492,11 @@ function prepareRelease(projectRoot, version) {
     ["run", "sync:metadata", "--", "--refresh-volatile"],
     projectRoot,
   );
+  for (const script of ["sync:source-credits", "sync:contributors", "sync:top-contributors"])
+    runCommand("npm", ["run", script], projectRoot);
   // Volatile metadata is an input to catalog timestamps. Refresh it before the
   // canonical release sync so the tagged tree is exactly what publish CI will
   // regenerate and verify.
-  runReleaseSuite(projectRoot);
-
   const refreshedReleaseNotes = ensureChangelogSection(projectRoot, version);
   const notesPath = writeReleaseNotes(projectRoot, version, refreshedReleaseNotes);
   const contract = loadWorkflowContract(projectRoot);
@@ -307,6 +510,25 @@ function prepareRelease(projectRoot, version) {
   }
 
   runCommand("git", ["commit", "-m", `chore: release v${version}`], projectRoot);
+  convergePreparedRelease(projectRoot, contract);
+  require("./distribution_snapshot.cjs").seal(projectRoot);
+  runCommand("git", ["add", "data/distribution-snapshot.json"], projectRoot);
+  const sealedDate = runCommand("git", ["show", "-s", "--format=%cI", "HEAD"], projectRoot, { capture: true });
+  runCommand("git", ["commit", "--amend", "--no-edit"], projectRoot, {
+    env: { ...process.env, GIT_COMMITTER_DATE: sealedDate },
+  });
+  verifyReleaseSnapshot(projectRoot);
+  // Test the final sealed commit, not a predecessor amended after testing.
+  runPreparedReleaseTestSuite(projectRoot);
+  ensureCleanWorkingTree(projectRoot, "Release tests changed the sealed candidate; refusing to push.");
+  require("./distribution_snapshot.cjs").verify(projectRoot);
+  if (options.localOnly === true) {
+    console.log(`[release] Rehearsal passed for v${version}; no push, tag, PR or publication.`);
+    return { version, commit: runCommand("git", ["rev-parse", "HEAD"], projectRoot, { capture: true }) };
+  }
+  return pushPreparedRelease(projectRoot,version,releaseBranch);
+}
+function pushPreparedRelease(projectRoot,version,releaseBranch) {
   runCommand("git", ["push", "-u", "origin", releaseBranch], projectRoot);
   runCommand(
     "gh",
@@ -334,78 +556,102 @@ function prepareRelease(projectRoot, version) {
   );
 
   console.log(`[release] Prepared v${version}.`);
-  console.log(`[release] Notes file: ${notesPath}`);
+
   console.log(`[release] Next step: merge ${releaseBranch}, update local main, then run npm run release:publish -- ${version}`);
 }
 
-function publishRelease(projectRoot, version) {
+function githubReleaseTitle(tag, section) {
+  const heading = section.split(/\r?\n/, 1)[0];
+  const title = /^## \[[^\]]+\] - \d{4}-\d{2}-\d{2} - "([^"]+)"$/.exec(heading)?.[1];
+  return title ? `${tag} "${title}"` : tag;
+}
+
+function requireProtectedSourceValidation(jobs) {
+  const step = "Validate protected source diff with ephemeral snapshots";
+  if (!jobs?.some(job => job.name === "main-validation-and-sync" && job.conclusion === "success"
+    && job.steps?.some(item => item.name === step && item.conclusion === "success"))) {
+    throw new Error(`Exact main CI did not execute ${step}`);
+  }
+}
+
+function requireReleaseSourceChecks(projectRoot, commit, execute) {
+  const gh = (endpoint) => JSON.parse(execute("gh", ["api", "--paginate", "--slurp", `repos/{owner}/{repo}/${endpoint}`], projectRoot, { capture: true }));
+  const { proofForRuns } = require("./maintenance_cycle.cjs");
+  const runs = gh(`actions/runs?head_sha=${commit}&per_page=100`).flatMap(page => page.workflow_runs);
+  const [ci, codeql] = proofForRuns(runs, commit);
+  if ([ci, codeql].some(run => !Number.isSafeInteger(run.id) || run.id <= 0
+    || !Number.isSafeInteger(run.run_attempt) || run.run_attempt <= 0)) {
+    throw new Error("Protected source checks are missing exact run or attempt identity.");
+  }
+  const jobs = gh(`actions/runs/${ci.id}/attempts/${ci.run_attempt}/jobs?per_page=100`).flatMap(page => page.jobs);
+  requireProtectedSourceValidation(jobs);
+}
+
+function publishRelease(projectRoot, version, options = {}, dependencies = {}) {
+  if (options.publishNpm) throw new Error("AAS npm publication is permanently disabled.");
   if (!version) {
     throw new Error("Usage: npm run release:publish -- X.Y.Z");
   }
+  isPrereleaseVersion(version);
 
-  ensureOnMain(projectRoot);
-  ensureCleanWorkingTree(projectRoot, "release:publish requires a clean tracked working tree.");
+  const execute = dependencies.runCommand || runCommand;
+  ensureCleanWorkingTree(projectRoot, "release:publish requires a clean tracked working tree.", execute);
 
   const packageVersion = readPackageVersion(projectRoot);
   if (packageVersion !== version) {
     throw new Error(`package.json version ${packageVersion} does not match requested release ${version}.`);
   }
 
+  (dependencies.verifyCycle || require("./release_cycle_gate.cjs").verifyFile)(projectRoot, version);
   const tagName = `v${version}`;
-  const candidate = mergedReleaseCandidate(projectRoot, version);
+  const candidate = mergedReleaseCandidate(projectRoot, version, execute);
 
-  runCommand("git", ["fetch", "origin", "main"], projectRoot);
-  const remoteMain = runCommand("git", ["rev-parse", "origin/main"], projectRoot, {
+  execute("git", ["fetch", "origin", "main"], projectRoot);
+  const remoteMain = execute("git", ["rev-parse", "origin/main"], projectRoot, {
     capture: true,
   });
-  const headCommit = runCommand("git", ["rev-parse", "HEAD"], projectRoot, {
+  const main = JSON.parse(execute("gh", ["api", "repos/{owner}/{repo}/branches/main"], projectRoot, { capture: true }));
+  if (main.protected !== true || main.commit?.sha !== remoteMain) {
+    throw new Error("Refusing to publish: fetched main does not match the live protected branch.");
+  }
+  const headCommit = execute("git", ["rev-parse", "HEAD"], projectRoot, {
     capture: true,
   });
-  if (remoteMain !== headCommit) {
-    throw new Error("release:publish requires local main to equal protected origin/main.");
+  execute("git", ["merge-base", "--is-ancestor", headCommit, remoteMain], projectRoot);
+  if (candidate.mergeCommit.oid !== headCommit) {
+    throw new Error(`Check out immutable merged release commit ${candidate.mergeCommit.oid} before publishing; main may have advanced.`);
   }
-  validateReleaseSuccessors(projectRoot, candidate.mergeCommit.oid, headCommit);
+  verifyReleaseSnapshot(projectRoot, dependencies);
+  requireReleaseSourceChecks(projectRoot, headCommit, execute);
 
-  const pendingCanonical = JSON.parse(runCommand(
-    "gh",
-    ["pr", "list", "--state", "open", "--head", "automation/canonical-repo-state", "--json", "number"],
-    projectRoot,
-    { capture: true },
-  ) || "[]");
-  if (pendingCanonical.length > 0) {
-    throw new Error("A canonical-sync PR is still open; merge it before tagging the release.");
-  }
+  const section = ensureChangelogSection(projectRoot, version);
 
-  runCommand("npm", ["run", "sync:release-state"], projectRoot);
-  ensureCleanWorkingTree(projectRoot, "release:publish detected canonical release drift.");
-
-  const notesPath = writeReleaseNotes(projectRoot, version, ensureChangelogSection(projectRoot, version));
-
-  const existingLocalTarget = localTagTarget(projectRoot, tagName);
+  const existingLocalTarget = (dependencies.localTagTarget || localTagTarget)(projectRoot, tagName);
   if (existingLocalTarget && existingLocalTarget !== headCommit) {
     throw new Error(`Local ${tagName} points at ${existingLocalTarget}, not protected main ${headCommit}.`);
   }
-  if (!existingLocalTarget) {
-    runCommand("git", ["tag", tagName], projectRoot);
-  }
-
-  const existingRemoteTarget = remoteTagTarget(projectRoot, tagName);
+  const existingRemoteTarget = remoteTagTarget(projectRoot, tagName, execute);
   if (existingRemoteTarget && existingRemoteTarget !== headCommit) {
     throw new Error(`Remote ${tagName} points at ${existingRemoteTarget}, not protected main ${headCommit}.`);
   }
+  if (!existingLocalTarget) {
+    execute("git", ["tag", tagName], projectRoot);
+  }
   if (!existingRemoteTarget) {
-    runCommand("git", ["push", "origin", tagName], projectRoot);
+    execute("git", ["push", "origin", tagName], projectRoot);
   }
 
-  if (githubReleaseExists(projectRoot, tagName)) {
-    console.log(`[release] ${tagName} is already published.`);
+  requireSuccessfulDistributionCandidate(projectRoot, version, headCommit, dependencies);
+  if (githubReleaseExists(projectRoot, tagName, execute)) {
+    console.log(`[release] ${tagName} already has a GitHub Release.`);
     return;
   }
-  const releaseArgs = ["release", "create", tagName, "--title", tagName, "--notes-file", notesPath];
+  const notesPath = writeReleaseNotes(projectRoot, version, section);
+  const releaseArgs = ["release", "create", tagName, "--verify-tag", "--title", githubReleaseTitle(tagName, section), "--notes-file", notesPath];
   if (isPrereleaseVersion(version)) releaseArgs.push("--prerelease");
-  runCommand("gh", releaseArgs, projectRoot);
+  execute("gh", releaseArgs, projectRoot);
 
-  console.log(`[release] Published ${tagName}.`);
+  console.log(`[release] Published GitHub Release ${tagName}.`);
 }
 
 function main() {
@@ -417,20 +663,45 @@ function main() {
     return;
   }
 
+  if (args.command === "rehearse") {
+    require("./release_rehearsal.cjs").rehearse(projectRoot, args.version, args.stateDir, {candidateDir: args.candidateDir});
+    return;
+  }
+
   if (args.command === "prepare") {
-    prepareRelease(projectRoot, args.version);
+    prepareRelease(projectRoot, args.version, args.stateDir, {candidateDir: args.candidateDir});
     return;
   }
 
   if (args.command === "publish") {
-    publishRelease(projectRoot, args.version);
+    publishRelease(projectRoot, args.version, args);
     return;
   }
 
   throw new Error(
-    "Usage: node tools/scripts/release_workflow.js <preflight|prepare|publish> [X.Y.Z]",
+    "Usage: node tools/scripts/release_workflow.js <preflight|rehearse|prepare|publish> [X.Y.Z]",
   );
 }
+
+
+module.exports = {
+  parseArgs,
+  githubReleaseTitle,
+  publishRelease,
+  prepareRelease,
+  runReleasePreflight,
+  runPreparedReleaseTestSuite,
+  convergePreparedRelease,
+  localTagTarget,
+  remoteTagTarget,
+  isPrereleaseVersion,
+  requireSuccessfulDistributionCandidate,
+  requireProtectedSourceValidation,
+  resolveCommandInvocation,
+  runCommand,
+  selectMergedReleaseCandidate,
+  validateReleaseSuccessors,
+};
 
 if (require.main === module) {
   try {
@@ -440,11 +711,3 @@ if (require.main === module) {
     process.exit(1);
   }
 }
-
-module.exports = {
-  localTagTarget,
-  remoteTagTarget,
-  isPrereleaseVersion,
-  selectMergedReleaseCandidate,
-  validateReleaseSuccessors,
-};

@@ -5,6 +5,9 @@ category: workflow-bundle
 risk: safe
 source: personal
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/6dd1307be6462397eff16f34aeff282eac93cbc3/LICENSE"
+license_attribution: "Original guide by munir-abbasi, included in PR #121. Retain the MIT notice in LICENSE. Later AAS additions and referenced material have separate terms."
 ---
 
 # Testing/QA Workflow Bundle
@@ -210,7 +213,10 @@ Use @verification-before-completion to verify changes
         /       /  \    E2E Tests (10%)
       /----     /      \  Integration Tests (20%)
     /--------   /          \ Unit Tests (70%)
-  /------------```
+  /------------
+```
+
+The 70/20/10 pyramid and coverage percentages are illustrative planning heuristics, not universal pass thresholds. Choose tests from actual failure risks and repository policy. Use isolated accounts/data, bound load tests and avoid production side effects; remote browser captures and paid runners need their actual scope. A code-review phase does not grant approval/merge authority.
 
 ## Quality Gates Checklist
 

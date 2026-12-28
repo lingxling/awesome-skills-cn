@@ -4,6 +4,9 @@ description: Azure Monitor Query SDK for Python. Use for querying Log Analytics 
 risk: critical
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE"
+license_attribution: "Adapted for AAS from microsoft/skills (.github/skills/azure-monitor-query-py/SKILL.md)."
 ---
 
 # Azure Monitor Query SDK for Python
@@ -13,7 +16,7 @@ Query logs and metrics from Azure Monitor and Log Analytics workspaces.
 ## Installation
 
 ```bash
-pip install azure-monitor-query
+pip install azure-monitor-query azure-identity
 ```
 
 ## Environment Variables
@@ -29,6 +32,7 @@ AZURE_METRICS_RESOURCE_URI=/subscriptions/<sub>/resourceGroups/<rg>/providers/<p
 ## Authentication
 
 ```python
+import os
 from azure.identity import DefaultAzureCredential
 
 credential = DefaultAzureCredential()
@@ -86,7 +90,7 @@ response = client.query_workspace(workspace_id, query, timespan=timedelta(hours=
 
 if response.tables:
     table = response.tables[0]
-    df = pd.DataFrame(data=table.rows, columns=[col.name for col in table.columns])
+    df = pd.DataFrame(data=table.rows, columns=table.columns)
     print(df.head())
 ```
 
@@ -120,7 +124,9 @@ elif response.status == LogsQueryStatus.FAILURE:
     print(f"Query failed: {response.partial_error}")
 ```
 
-## Metrics Query Client
+## Metrics Query Client (legacy azure-monitor-query 1.x only)
+
+Version 2.0 removed `MetricsQueryClient`; do not run the following legacy fragments with the unpinned current install above. For new work use `azure-monitor-querymetrics` or `azure-mgmt-monitor` with their documented schemas. See [official migration notice](https://learn.microsoft.com/python/api/overview/azure/monitor-query-readme).
 
 ### Query Resource Metrics
 
@@ -192,7 +198,7 @@ for ns in namespaces:
 ## Async Clients
 
 ```python
-from azure.monitor.query.aio import LogsQueryClient, MetricsQueryClient
+from azure.monitor.query.aio import LogsQueryClient
 from azure.identity.aio import DefaultAzureCredential
 
 async def query_logs():
@@ -252,7 +258,7 @@ AppExceptions
 7. **Filter by dimensions** to narrow metric results
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Python guide to retrieve existing Azure Monitor logs or metrics for a scoped time range.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

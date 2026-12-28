@@ -3,9 +3,12 @@ name: analyze-project
 description: Antigravity 会话的取证式根因分析器。对范围变化(scope delta)、返工模式、根本原因、热点问题进行分类,并自动改进提示词/项目健康度。
 risk: critical
 source: community
-date_added: "2026-09-04"
+date_added: "2026-03-14"
 version: "1.0"
 tags: [analysis, diagnostics, meta, root-cause, project-health, session-review]
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/80abf0f4d66a3b2d9017111cfa0b225068529993/LICENSE"
+license_attribution: "Guide submitted by Gizzant in PR #297. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms. Includes revisions in PR #305."
 ---
 
 # /analyze-project —— 根因分析师工作流

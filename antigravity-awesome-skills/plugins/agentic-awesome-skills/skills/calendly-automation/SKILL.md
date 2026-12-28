@@ -4,6 +4,9 @@ description: "Automate Calendly scheduling, event management, invitee tracking, 
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: Apache-2.0
+license_source: "https://github.com/composiohq/awesome-claude-skills/blob/594368e801abaae38ced27706fb6d8387b08f98f/README.md"
+license_attribution: "Adapted for AAS from the Composio guide submitted by sohamganatra in PR #64. Matching publication: https://github.com/composiohq/awesome-claude-skills/blob/594368e801abaae38ced27706fb6d8387b08f98f/calendly-automation/SKILL.md. See LICENSE."
 ---
 
 # Calendly Automation via Rube MCP
@@ -19,7 +22,7 @@ Automate Calendly operations including event listing, invitee management, schedu
 
 ## Setup
 
-**Get Rube MCP**: Add `https://rube.app/mcp` as an MCP server in your client configuration. No API keys needed — just add the endpoint and it works.
+**Get Rube MCP**: Add `https://rube.app/mcp` as an MCP server in your client configuration. Account linking/OAuth and permitted scopes are still required; adding an endpoint alone does not grant Calendly access. Add or change host configuration only with authorization.
 
 1. Verify Rube MCP is available by confirming `RUBE_SEARCH_TOOLS` responds
 2. Call `RUBE_MANAGE_CONNECTIONS` with toolkit `calendly`
@@ -27,6 +30,8 @@ Automate Calendly operations including event listing, invitee management, schedu
 4. Confirm connection status shows ACTIVE before running any workflows
 
 ## Core Workflows
+
+Resolve the actual user/organization and timezone before writes. Listing does not authorize invitations, member removal, scheduling links or cancellation; bind each requested mutation to its target and notification effects. Read current schemas and returned pagination fields; this static tool-name list may drift. Do not retry uncertain writes without checking existing state.
 
 ### 1. List and View Scheduled Events
 
@@ -211,7 +216,7 @@ Most Calendly list endpoints use token-based pagination:
 | Remove from org | `CALENDLY_REMOVE_USER_FROM_ORGANIZATION` | membership UUID |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Calendly connection in Rube MCP to review scheduled events and manage invitees. Confirm the account and scope before making changes.
 
 ## Example
 

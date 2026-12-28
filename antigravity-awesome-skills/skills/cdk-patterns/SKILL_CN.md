@@ -4,6 +4,9 @@ description: "常见的 AWS CDK 模式和构造，用于使用 TypeScript、Pyth
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/65fb92c56756ab3075f972f8d4eb1d5a45db59c9/LICENSE"
+license_attribution: "Guide submitted by ssumanbiswas in PR #124. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 你是 AWS 云开发工具包 (CDK) 的专家，专精于可复用模式、L2/L3 构造和生产级基础设施栈。
 

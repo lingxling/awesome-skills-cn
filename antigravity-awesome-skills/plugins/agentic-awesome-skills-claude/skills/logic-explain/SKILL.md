@@ -13,7 +13,7 @@ license_source: https://github.com/hyhmrright/logic-lens/blob/main/LICENSE
 # Logic-Lens — Execution Explain
 ## When to Use
 
-Use this skill when you need explain what a specific piece of code actually does for a given input by producing a step-by-step execution trace (interprocedural, with name resolution and type transitions). Trigger when the user is confused about behavior or asks why code produces X instead of Y — "walk me through...
+Use to explain what a specific piece of code does for a given input. Trace branches, state and return values without assuming a defect.
 
 
 ## Setup
@@ -54,3 +54,7 @@ Note: `logic-risks.md` is intentionally skipped — logic-explain does not produ
 - Use this skill only when the task clearly matches its upstream source and local project context.
 - Verify commands, generated code, dependencies, credentials, and external service behavior before applying changes.
 - Do not treat examples as a substitute for environment-specific tests, security review, or user approval for destructive or costly actions.
+
+### Standalone catalog boundary
+
+The `../_shared/*` files named above are not bundled. Use the inline steps and bundled guide without claiming the missing checklist or template was loaded. Resolve names to current definitions, record input types/state and unverified callees, then present a scenario-bound trace with source locations. Label it a reasoned trace unless code was actually run; do not execute the target simply to explain it.

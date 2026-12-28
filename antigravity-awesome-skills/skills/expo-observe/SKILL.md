@@ -13,7 +13,7 @@ license_source: https://github.com/expo/skills/blob/main/LICENSE
 # EAS Observe
 ## When to Use
 
-Use this skill when you need use for anything related to EAS Observe — adding `expo-observe` to an Expo project (AppMetricsRoot/ObserveRoot HOC, markInteractive, the useObserve hook, and the Expo Router / React Navigation integrations for per-route metrics), querying via the EAS CLI (`eas observe:metrics-summary`,...
+Use when adding EAS Observe to an Expo app or interpreting its telemetry. Confirm the project and permitted data before collecting or querying events.
 
 
 EAS Observe tracks startup, navigation, and custom-event performance from production Expo apps.
@@ -38,6 +38,8 @@ The three reference files in `./references/` cover the three things people typic
 - Configuration: https://docs.expo.dev/eas/observe/configuration/
 
 ## Limitations
+
+- Enabling telemetry sends device/session/custom-event data to the configured backend. Inspect route URLs/params and event properties for tokens, identifiers and personal data before collection; minimize/redact payloads and obtain required product authorization. Verify project/account and data destination. SDK names and CLI output are version-specific. A successful build or empty query is not proof that instrumentation works; verify an actual controlled event and its environment.
 
 - Use this skill only when the task clearly matches its upstream product or API scope.
 - Verify commands, API behavior, pricing, quotas, credentials, and deployment effects against current official documentation before making changes.

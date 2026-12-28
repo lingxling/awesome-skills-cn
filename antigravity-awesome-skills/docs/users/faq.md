@@ -4,9 +4,15 @@
 
 ---
 
-On unreleased `main`, `aas stack install-preview --manifest <file> --destination <skill-directory>` prepares a direct-installer dry run from the agent-selected IDs. It does not execute installation or choose skills; destination names must satisfy the installer's filename restrictions. See [the manifest handoff](aas-core.md#use-the-reviewed-selection).
+From the release checkout, `node "$AAS_SOURCE/tools/bin/aas.js" stack install-preview --manifest <file> --destination <skill-directory>` prepares a direct-installer dry run from the agent-selected IDs. It does not execute installation or choose skills; destination names must satisfy the installer's filename restrictions. See [the manifest handoff](aas-core.md#use-the-reviewed-selection).
+
+> Follow the [GitHub installation guide](getting-started.md#install-and-update-without-npm). For the installer commands below, first [prepare a source checkout](getting-started.md#use-the-installer-from-a-github-checkout).
 
 ## General Questions
+
+### Are Antigravity Awesome Skills and Agentic Awesome Skills the same project?
+
+Yes. Antigravity Awesome Skills was renamed Agentic Awesome Skills (AAS). Some directories still show both names. Check that the source resolves to [sickn33/agentic-awesome-skills](https://github.com/sickn33/agentic-awesome-skills) and use [aaskills.tech](https://aaskills.tech/) for the current catalog. You only need one installation. For a specific version, compare the [release tag](https://github.com/sickn33/agentic-awesome-skills/releases) and skill files before updating.
 
 ### What is AAS Core?
 
@@ -37,7 +43,7 @@ Skills are specialized instruction files that teach AI assistants how to handle 
 
 ### Do I need to install every skill?
 
-**No.** With AAS Core, ask the agent to inspect the project and choose the exact skills from the complete catalog. On a broad direct install, all skills may be present locally while the host loads only the skills it invokes.
+**No.** With AAS Core, ask the agent to inspect the project and choose the exact skills from the [complete catalog](https://aaskills.tech/core/). On a broad direct install, all skills may be present locally while the host loads only the skills it invokes.
 
 The direct installer keeps its historical full-catalog default for other hosts,
 but Antigravity requires an exact selection, metadata filter, or explicit
@@ -157,25 +163,23 @@ permissions narrow, and require confirmation for consequential actions. See
 
 ### How do I start with AAS Core?
 
-Use the pinned `aas` binary from a release whose notes explicitly state that it includes AAS Core to preview and approve local MCP configuration for Codex or Claude. Release 14.6.0 predates Core; Core-capable packages begin with the 15.x line. Restart the host if needed, then ask the agent to search the full catalog, choose exact IDs, and compose a stack without applying it. The command template and trust boundaries are in [AAS Core](aas-core.md).
-
-The package publishes separate `agentic-awesome-skills`, `aas`, and `aas-mcp` binaries. Use the explicit `aas` binary for Core lifecycle commands; the legacy `agentic-awesome-skills` entrypoint remains the direct installer.
+Prepare the [GitHub release checkout](getting-started.md#prepare-the-github-release-checkout), then follow the [Codex](codex-cli-skills.md) or [Claude Code](claude-code-skills.md) guide to configure the local MCP, verify the connection and preview a stack. AAS Core and its catalog are distributed through GitHub Releases. npm publication of `aas_core` is permanently disabled. If you already know which skill you need, you can [install it directly](getting-started.md#install-one-skill-from-github).
 
 ### Where should I install the skills?
 
 It depends on how you install:
 
-- **Using the installer CLI (`npx agentic-awesome-skills`)**:
+- **Using the installer CLI (`node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --skills brainstorming --dry-run`)**:
   The default target is `~/.agents/skills/` for Antigravity's global library.
-  Because Antigravity may overload when the complete catalog is present, the
-  installer requires `--skills`, a metadata filter, or explicit `--all` consent
-  before cloning or changing that target.
+  On current `main` every destination requires `--skills`, a metadata filter or
+  explicit `--all` consent before cloning. Pin the verified release commit with
+  `--commit <full-sha>` for the final preview and installation.
 - **Using a tool-specific flag**:
   Use `--claude`, `--cursor`, `--gemini`, `--codex`, `--kiro`, or `--antigravity` to target the matching tool path automatically.
 - **Using a manual clone or custom workspace path**:
   `.agent/skills/` is still a good universal workspace convention for Antigravity/custom setups.
 
-If npm returns 404, check the package name, exact release and registry access. Preserve the reviewed release pin rather than switching to a moving GitHub source.
+Use the exact GitHub release tag in the [installation guide](getting-started.md#install-and-update-without-npm).
 
 **Using git clone:**
 
@@ -188,9 +192,9 @@ Keep the review checkout outside active skill directories; v16.7.0 resolves to `
 
 For Antigravity, ask a Codex or Claude agent with the read-only AAS Core MCP
 configured to inspect the project and choose exact IDs, then preview the selected
-set with `npx agentic-awesome-skills --antigravity --skills <ids> --dry-run`.
+set with `node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --antigravity --skills <ids> --dry-run`.
 The agent chooses the IDs; AAS MCP validates them without installing. The complete catalog
-requires the explicit `npx agentic-awesome-skills --antigravity --all` override
+requires the explicit `node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --antigravity --all --dry-run` preview
 because it can exhaust context or trigger a truncation crash loop.
 
 **Tool-specific paths:**
@@ -261,7 +265,7 @@ So it is normal for the **full library** to be larger than the **plugin-safe** p
 **Yes.** Use the same standard install flow as other platforms:
 
 ```bash
-npx agentic-awesome-skills --antigravity --skills brainstorming --dry-run
+node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --antigravity --skills brainstorming --dry-run
 ```
 
 If you have an older clone created around the removed symlink workaround,
@@ -298,26 +302,24 @@ That guide shows how to run `scripts/activate-skills.sh` from a cloned copy of t
 Usually no. For OpenCode and other hosts that read from `.agents/skills`, start with a reduced install instead of copying the full library:
 
 ```bash
-npx agentic-awesome-skills --path .agents/skills --category development,backend --risk safe,none
+node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --path .agents/skills --category development,backend --risk safe,none --dry-run
 ```
 
 You can narrow further with `--tags` or exclude values with a trailing `-`:
 
 ```bash
-npx agentic-awesome-skills --path .agents/skills --tags debugging,typescript-
+node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --path .agents/skills --tags debugging,typescript- --dry-run
 ```
 
 To manage a reproducible exact set and inspect every install, update, or removal without writing:
 
 ```bash
-npx agentic-awesome-skills@14.3.0 --path .agents/skills --release 14.3.0 --skills frontend-design,backend-dev-guidelines --dry-run
+node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --path .agents/skills --skills frontend-design,backend-dev-guidelines --dry-run
 ```
 
-Default and `--release` installs fail closed unless the cloned Git commit matches
-the immutable `gitHead` recorded for that exact npm version. `--tag` intentionally
-accepts mutable Git refs and prints a warning because it skips that identity check.
+Compare the tag and commit with GitHub Releases before approving installation.
 
-Remove `--dry-run` only after reviewing the plan.
+Add `--commit <full-sha>` and preview again. Keep the commit when you remove `--dry-run` after review.
 
 To review a Core stack manifest or immutable plan visually, use the hosted [Skill Workbench](https://aaskills.tech/workbench). It imports the JSON in browser memory and checks the supported artifact structure; it does not assemble a stack, generate install commands, access the filesystem, or install skills.
 
@@ -328,6 +330,18 @@ The filter rules are:
 - `--risk`, `--category`, and `--tags` combine with AND
 - `--skills` accepts exact names, ids, or nested paths; unknown or ambiguous values fail closed
 - exact selection and metadata filters combine with AND
+
+For a release with technology filters, add `--category animation --tags tech-blender`
+to a dry run to preview animation skills for Blender. Use `--tags tech-blender`
+alone to span all categories. The installer reads category and technology
+memberships from the selected release's index. On migrated releases,
+`--category web-development` still selects members of that retired category
+through their `former_category` value. When a legacy index omits categories,
+the installer reads the skill's own category. An index without technology
+memberships still supports exact selection with `--skills`. Preview the IDs
+with `--dry-run` before installing. The installer accepts
+any included tag in a comma-separated list. [Core search](aas-core.md#narrow-a-search-explicitly)
+requires every tag in its array.
 
 This keeps the installed skill set smaller and reduces the chance of context overload in OpenCode-style runtimes.
 
@@ -343,7 +357,7 @@ Practical mitigation:
 1. Start with a reduced install in `.agents/skills`:
 
 ```bash
-npx agentic-awesome-skills --path .agents/skills --category development,backend --risk safe,none
+node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --path .agents/skills --category development,backend --risk safe,none --dry-run
 ```
 
 2. Avoid loading large autonomy/conductor-style skills until the base flow is stable.
@@ -372,12 +386,10 @@ In that case:
 
 ### How do I update skills?
 
-Navigate to your skills directory and pull the latest changes:
-
-```bash
-cd .agent/skills
-git pull origin main
-```
+For installer-managed skills, [verify the new release](getting-started.md#install-and-update-without-npm)
+and preview all IDs you want to keep. Check replacements and removals, then use
+the same tag, full commit SHA and selection for the approved installation.
+Keep a source checkout separate from the active skills directory.
 
 ---
 
@@ -403,11 +415,12 @@ Use them in one of these two ways:
 - install the dedicated Claude Code or Codex bundle plugin if you want a marketplace-scoped subset
 - use the activation scripts if you want only that bundle's skills active in Antigravity
 
-Examples:
+Preview one bundle at a time with the [activation helper](agent-overload-recovery.md) that supports `--dry-run`.
+The `--clear` option archives the entire active directory when applied.
 
 ```bash
-./scripts/activate-skills.sh --clear Essentials
-./scripts/activate-skills.sh --clear "Web Wizard"
+./scripts/activate-skills.sh --dry-run --clear Essentials
+./scripts/activate-skills.sh --dry-run --clear "Web Wizard"
 ```
 
 ### Can I use multiple skills at once?
@@ -528,3 +541,7 @@ Check the provenance metadata and subtree instructions in `skills/<skill-id>/SKI
 - Explore `@skill-creator` to make your own skills
 
 **Still confused?** [Open a discussion](https://github.com/sickn33/agentic-awesome-skills/discussions) and we'll help you out! 🙌
+
+## Why is my old plugin pack no longer listed?
+
+Overlapping packs are consolidated into one destination per job. See the [replacement table](plugin-migration.md). Your installed copy is not deleted automatically: install and verify its replacement before disabling the old pack. Old IDs remain activation lookup aliases, not installable duplicate plugins. Source changes reach installations in the next published release.

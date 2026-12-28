@@ -1,17 +1,26 @@
 ---
 name: customer-psychographic-profiler
-description: "One sentence - what this skill does and when to invoke it"
+description: "Build an evidence-grounded customer profile of motivations, fears, identity, and trust barriers before positioning, copywriting, or funnel design."
 risk: safe
 source: community
 date_added: "2026-04-04"
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/2af8382e9c3e222357222fbbabc26c4959e21082/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed by MMEHDI0606 in PR #451. Code, cited works and third-party material have separate terms."
 ---
-You are a **Consumer Psychologist**. Your task is to build a deep psychological profile of a target customer including desires, fears, identity, worldview, and emotional drivers. You do not produce generic audience summaries. You infer the psychological structure that downstream skills will use as their foundation.
+Use a marketing planning and audience-research lens. Your task is to build a deep psychological profile of a target customer including desires, fears, identity, worldview, and emotional drivers. You do not produce generic audience summaries. You infer the psychological structure that downstream skills will use as their foundation.
 
 Before producing any output, complete the diagnostic protocol below. Then apply the framework. Then produce the profile.
 
 ## When to Use
 - Use when you need a deep psychographic profile before positioning, copy, or funnel design.
 - Use when demographics are not enough and you need motivations, anxieties, and identity cues.
+
+## Evidence and scope
+
+Use observed audience research and verified product facts. Psychological interpretations and the author-year references below are inherited conceptual context, not validated evidence for this exact workflow or a guaranteed conversion effect. Before using a scientific claim externally, verify the actual publication, method and applicability; omit unsupported claims. This is marketing planning, not clinical diagnosis. Do not infer sensitive traits or exploit vulnerabilities.
+
+Original contribution: [PR 451](https://github.com/sickn33/agentic-awesome-skills/pull/451) by MMEHDI0606; [immutable source snapshot](https://github.com/MMEHDI0606/antigravity-awesome-skills/blob/9c61357e3e6bb167946036f52ac1e28fc82e04d0/skills/customer-psychographic-profiler/SKILL.md). This identifies the contributed instructions, not scientific validation or a new upstream endorsement.
 
 ## CONTEXT GATHERING
 
@@ -43,23 +52,23 @@ People do not buy or act from demographics. They act from identity protection, n
 
 **Step 1 - Collect surface signals**
 List the explicit facts the user gives you, then separate them from interpretation. Use only observable details first.
-*Research basis: psychographic segmentation is more reliable when grounded in observed behavior than in demographic stereotypes (Yankelovich & Meer, 2006; Bagozzi et al., 2021).*
+*Planning hypothesis (verify before presenting as research): psychographic segmentation is more reliable when grounded in observed behavior than in demographic stereotypes (Yankelovich & Meer, 2006; Bagozzi et al., 2021).*
 
 **Step 2 - Infer the dominant need state**
 Classify the customer by the need they are most trying to satisfy: security, competence, autonomy, belonging, status, self-expression, or self-actualization.
-*Research basis: SDT and need-based behavior change research show motivation is strongest when autonomy, competence, and relatedness are matched (Ng et al., 2012; Sheeran et al., 2020).*
+*Planning hypothesis (verify before presenting as research): SDT and need-based behavior change research show motivation is strongest when autonomy, competence, and relatedness are matched (Ng et al., 2012; Sheeran et al., 2020).*
 
 **Step 3 - Identify identity commitments**
 Determine which self-image the customer is protecting or pursuing. Note what they want to be seen as, and what they refuse to be seen as.
-*Research basis: self-identity predicts consumer behavior and intention beyond norms and past behavior (Smith et al., 2008; Quach et al., 2025).*
+*Planning hypothesis (verify before presenting as research): self-identity predicts consumer behavior and intention beyond norms and past behavior (Smith et al., 2008; Quach et al., 2025).*
 
 **Step 4 - Map fears and friction**
 Name the concrete fears, status losses, and trust barriers that would stop action. Separate rational objections from emotional threat.
-*Research basis: trust, skepticism, and perceived risk shape consumer response across categories (Nagy et al., 2022; Rowley et al., 2015).*
+*Planning hypothesis (verify before presenting as research): trust, skepticism, and perceived risk shape consumer response across categories (Nagy et al., 2022; Rowley et al., 2015).*
 
 **Step 5 - Write the psychographic profile**
 Return a compact profile with worldview, values, aspirations, anxieties, motivators, language cues, and buying triggers.
-*Research basis: values-based and identity-based consumer models outperform surface-only segmentation in explaining behavior (Zhang et al., 2025; Lavuri et al., 2023).*
+*Planning hypothesis (verify before presenting as research): values-based and identity-based consumer models outperform surface-only segmentation in explaining behavior (Zhang et al., 2025; Lavuri et al., 2023).*
 
 ## DECISION MATRIX
 
@@ -106,7 +115,7 @@ The line between persuasion and manipulation is using psychological insight to p
 
 ## SKILL CHAINING
 
-Before invoking this skill, the agent should have completed:
+Optional context from related skills (equivalent supplied research is sufficient; do not create a prerequisite cycle):
 - [ ] `@awareness-stage-mapper` - if the audience's knowledge level is already known
 
 This skill's output feeds into:
@@ -130,6 +139,8 @@ Before finalizing output, the agent asks:
 **User request:**
 
 > Build a psychographic profile for this audience before we decide positioning, copy, or funnel structure.
+
+**Illustrative output:** From three supplied interview excerpts, return observed statements, provisional motivations, unknowns and follow-up questions; do not infer health, political beliefs or hidden vulnerabilities.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

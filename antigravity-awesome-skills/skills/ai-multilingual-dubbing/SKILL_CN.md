@@ -11,7 +11,7 @@ author: beatra-ai
 tags: [tts, multilingual, voiceover, mcp, paid-api, beatra]
 tools: [claude, codex, cursor, gemini]
 license: "MIT-0"
-license_source: "https://github.com/beatra-ai/multilingual-voiceover-skill/blob/030ec84801fec544bc8be4e1d4ff7333bee7cf0d/LICENSE"
+license_source: "https://github.com/beatra-ai/multilingual-voiceover-skill/blob/bcd5d938b872bb50b421f752e1acba29d07965e5/LICENSE"
 ---
 
 # Multilingual Voiceover Skill

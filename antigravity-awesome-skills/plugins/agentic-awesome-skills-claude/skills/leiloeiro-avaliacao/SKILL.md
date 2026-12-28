@@ -1,7 +1,7 @@
 ---
 name: leiloeiro-avaliacao
-description: Avaliacao pericial de imoveis em leilao. Valor de mercado, liquidacao forcada, ABNT NBR 14653, metodos comparativo/renda/custo, CUB e margem de seguranca.
-risk: safe
+description: Organize evidence and indicative valuation scenarios for auction properties, with explicit market, method and professional-review limits.
+risk: critical
 source: community
 date_added: '2026-03-06'
 author: renat
@@ -16,9 +16,16 @@ tools:
 - cursor
 - gemini-cli
 - codex-cli
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/61ec71c5c7b9b9eaa12504452deda8da8677ba48/LICENSE"
+license_attribution: "Guide submitted by ProgramadorBrasil in PR #217. Credited to renat. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
-# SKILL DE AVALIAÇÃO DE IMÓVEL — PERITO AVALIADOR
+# Avaliação indicativa de imóvel em leilão
+
+## Registro local opcional
+
+`scripts/requirements.txt` não lista pacotes externos. O helper `scripts/governance.py` usa a biblioteca padrão do Python 3.10+. Sem `LEILOEIRO_LOG_DIR`, não lê nem grava o histórico. Se autorizado, defina essa variável apenas para o processo desta skill, com uma pasta privada, absoluta e exclusiva por projeto e por skill. Use um único escritor. Não reutilize históricos antigos com dados pessoais. O registro guarda horário e categoria limitada, descarta detalhes e para ao chegar a 1 MB. O contador local é indicativo e não concede autorização.
 
 ## Detailed Guide
 

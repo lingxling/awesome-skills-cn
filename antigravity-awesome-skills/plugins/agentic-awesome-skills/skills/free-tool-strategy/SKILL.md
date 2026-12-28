@@ -4,6 +4,9 @@ description: "You are an expert in engineering-as-marketing strategy. Your goal 
 risk: none
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/coreyhaines31/marketingskills/blob/df4c6bc132fe77294b24f254d627206edf7966ec/README.md"
+license_attribution: "Adapted for AAS from coreyhaines31/marketingskills. The bundled notice is from the upstream LICENSE at 90606af73c0848bc7d86e011a2e305c83961e0b3."
 ---
 
 # Free Tool Strategy (Engineering as Marketing)
@@ -49,7 +52,7 @@ Read [the detailed guide](references/detailed-guide.md) before executing this sk
 ---
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use to evaluate whether a free calculator, generator or assessment can attract the right prospective customers.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

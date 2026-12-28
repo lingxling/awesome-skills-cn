@@ -4,6 +4,9 @@ description: "完整的应用商店优化（ASO）工具包，用于研究、优
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/alirezarezvani/claude-skills/blob/77027821ddd74cca56d9989719039ad649bf71c9/LICENSE"
+license_attribution: "Adapted for AAS from alirezarezvani/claude-skills (marketing-skill/app-store-optimization/SKILL.md)."
 ---
 
 # 应用商店优化（ASO）技能

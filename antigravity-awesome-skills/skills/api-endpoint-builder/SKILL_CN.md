@@ -2,9 +2,12 @@
 name: api-endpoint-builder
 description: "构建具有验证、错误处理、身份验证和文档的生产级 REST API 端点。遵循安全性和可扩展性的最佳实践。"
 category: development
-risk: safe
+risk: critical
 source: community
 date_added: "2026-03-05"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/5373ac6484f93f9748125a012d0cb7bcefc035d4/LICENSE"
+license_attribution: "Guide submitted by Mohammad-Faiz-Cloud-Engineer in PR #205. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # API 端点构建器

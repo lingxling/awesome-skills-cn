@@ -3,7 +3,10 @@ name: ask-questions-if-underspecified
 description: 在实现前澄清需求。当产生严重疑虑时使用。
 risk: safe
 source: community
-date_added: "2026-09-04"
+date_added: "2026-03-06"
+license: CC-BY-SA-4.0
+license_source: "https://github.com/trailofbits/skills/blob/c6097699e4553f0dda4db615330f4a5097c4ff99/LICENSE"
+license_attribution: "Adapted for AAS from Trail of Bits. Original: https://github.com/trailofbits/skills/blob/c6097699e4553f0dda4db615330f4a5097c4ff99/plugins/ask-questions-if-underspecified/skills/ask-questions-if-underspecified/SKILL.md. See LICENSE for the ShareAlike terms."
 ---
 
 # 如果规范不足则询问问题

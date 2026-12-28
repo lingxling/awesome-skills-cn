@@ -61,7 +61,7 @@ Hugging Face 技能与 Claude Code、Codex、Gemini CLI 和 Cursor 兼容。
 2. 安装 CLI 技能:  
    
 ```
-/plugin install hf-cli@huggingface/skills
+/plugin install hf-cli@huggingface-skills
 ```
 
 3. 要安装其他 Hugging Face 技能,请使用 `hf` CLI:  
@@ -128,18 +128,11 @@ gemini extensions install https://github.com/huggingface/skills.git --consent
 | `hf-cloud-sagemaker-iam-preflight` | 在部署或训练前确保存在可用的 SageMaker 执行角色。 | [SKILL.md](skills/hf-cloud-sagemaker-iam-preflight/SKILL.md) |
 | `hf-cloud-sagemaker-production-defaults` | 创建默认启用自动扩缩容、CloudWatch 告警和标签的 SageMaker 端点(实时、可缩容至零的实时或异步)。 | [SKILL.md](skills/hf-cloud-sagemaker-production-defaults/SKILL.md) |
 | `hf-cloud-serving-image-selection` | 为 SageMaker 模型部署选择合适的服务容器并查找其当前镜像 URI。 | [SKILL.md](skills/hf-cloud-serving-image-selection/SKILL.md) |
-| `hf-mem` | 用于从 Hugging Face Hub 估算加载 Safetensors 或 GGUF 模型权重进行推理所需内存的 Hugging Face CLI。 | [SKILL.md](skills/hf-mem/SKILL.md) |
-| `huggingface-best` | 当用户询问为某个任务寻找最佳、顶级或推荐的模型,想知道该使用哪个 AI 模型,或想按基准分数比较模型时使用。 | [SKILL.md](skills/huggingface-best/SKILL.md) |
-| `huggingface-community-evals` | 在本地硬件上使用 inspect-ai 和 lighteval 为 Hugging Face Hub 模型运行评估。 | [SKILL.md](skills/huggingface-community-evals/SKILL.md) |
+| `hf-mem` | 无需下载模型即可估算权重、KV 缓存和推理开销所需的显存，并判断指定的 GPU 能否运行该模型。 | [SKILL.md](skills/hf-mem/SKILL.md) |
 | `huggingface-datasets` | 用于 Hugging Face Dataset Viewer API 工作流,获取子集/拆分元数据、行分页、文本搜索、应用筛选器、下载 parquet URL,以及读取大小或统计信息。 | [SKILL.md](skills/huggingface-datasets/SKILL.md) |
 | `huggingface-gradio` | 使用 Python 构建 Gradio Web UI 和演示。 | [SKILL.md](skills/huggingface-gradio/SKILL.md) |
-| `huggingface-llm-trainer` | 使用 TRL(Transformer Reinforcement Learning)或 Unsloth 结合 Hugging Face Jobs 基础设施训练或微调语言和视觉模型。 | [SKILL.md](skills/huggingface-llm-trainer/SKILL.md) |
-| `huggingface-local-models` | 用于选择使用 llama.cpp 和 GGUF 在 CPU、Mac Metal、CUDA 或 ROCm 上本地运行的模型。 | [SKILL.md](skills/huggingface-local-models/SKILL.md) |
-| `huggingface-lora-space-builder` | 为用户提供的 LoRA 构建并发布 Hugging Face Spaces 上的 Gradio 演示。 | [SKILL.md](skills/huggingface-lora-space-builder/SKILL.md) |
-| `huggingface-paper-publisher` | 在 Hugging Face Hub 上发布和管理研究论文。 | [SKILL.md](skills/huggingface-paper-publisher/SKILL.md) |
 | `huggingface-papers` | 以 markdown 格式查找和阅读 Hugging Face 论文页面,并使用论文 API 获取结构化元数据,如作者、链接的模型/数据集/Spaces、Github 仓库和项目页面。 | [SKILL.md](skills/huggingface-papers/SKILL.md) |
 | `huggingface-spaces` | 在 Hugging Face Spaces 上构建、部署和维护应用 — Gradio / Docker / Static SDK、ZeroGPU 和专用硬件、模型加载、调试、存储桶、推理提供商、社区资助。 | [SKILL.md](skills/huggingface-spaces/SKILL.md) |
-| `huggingface-tool-builder` | 当用户想要构建工具/脚本,或想借助 Hugging Face API 的数据完成任务时使用此技能。 | [SKILL.md](skills/huggingface-tool-builder/SKILL.md) |
 | `huggingface-trackio` | 使用 Trackio 跟踪和可视化 ML 训练实验。 | [SKILL.md](skills/huggingface-trackio/SKILL.md) |
 | `huggingface-vision-trainer` | 使用 Hugging Face Transformers 在 Hugging Face Jobs 云 GPU 上训练和微调目标检测模型(D-FINE、RT-DETR v2、DETR、YOLOS)、图像分类模型(timm 模型 — MobileNetV3、MobileViT、ResNet、ViT/DINOv3 — 以及任意 Transformers 分类器)和 SAM/SAM2 分割模型。 | [SKILL.md](skills/huggingface-vision-trainer/SKILL.md) |
 | `huggingface-zerogpu` | 使用 Gradio Spaces 和 Hugging Face Spaces ZeroGPU 进行 AI 演示和 GPU 计算。 | [SKILL.md](skills/huggingface-zerogpu/SKILL.md) |
@@ -152,10 +145,10 @@ gemini extensions install https://github.com/huggingface/skills.git --consent
 
 安装技能后,在给编码代理指令时直接提及它:
 
-- "使用 HF LLM trainer 技能来估计 70B 模型运行所需的 GPU 内存。"
-- "使用 HF model evaluation 技能在最新检查点上启动 `run_eval_job.py`。"
-- "使用 HF dataset creator 技能来起草新的少样本分类模板。"
-- "使用 HF paper publisher 技能来索引我的 arXiv 论文并将其链接到我的模型。"
+- “用 `hf-mem` 估算运行 70B 模型所需的显存。”
+- “用 `trl-training` 为 Qwen2.5 编写 SFT 训练脚本。”
+- “用 `huggingface-datasets` 检查数据集的划分并抽查样本。”
+- “用 `huggingface-papers` 阅读一篇 arXiv 论文并查找关联模型。”
 
 您的编码代理在完成任务时自动加载相应的 `SKILL.md` 指令和辅助脚本。
 

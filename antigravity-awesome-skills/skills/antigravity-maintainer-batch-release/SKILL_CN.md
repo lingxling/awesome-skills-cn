@@ -4,6 +4,9 @@ description: "运行受保护的 AAS 维护者批量操作、PR 合并批次、�
 risk: critical
 source: self
 date_added: "2026-07-18"
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/e48ae9651bdec11463113b02f4167844e2612f19/LICENSE-CONTENT"
+license_attribution: "Original guide submitted by sickn33 in PR #914. Applies to original AAS prose. Code and third-party material have separate terms."
 ---
 
 # Antigravity 维护者批量发布

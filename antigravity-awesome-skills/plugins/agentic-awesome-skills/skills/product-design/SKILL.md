@@ -17,6 +17,9 @@ tools:
 - cursor
 - gemini-cli
 - codex-cli
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/61ec71c5c7b9b9eaa12504452deda8da8677ba48/LICENSE"
+license_attribution: "Guide submitted by ProgramadorBrasil in PR #217. Credited to renat. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # PRODUCT DESIGN — Nivel Apple
@@ -27,7 +30,7 @@ Design de produto nivel Apple — sistemas visuais, UX flows, acessibilidade, li
 
 ## When to Use This Skill
 
-- When you need specialized assistance with this domain
+- Use para transformar uma jornada de produto em telas, estados de interação e componentes consistentes.
 
 ## Do Not Use This Skill When
 
@@ -42,7 +45,9 @@ Design de produto nivel Apple — sistemas visuais, UX flows, acessibilidade, li
 
 ---
 
-## Os 10 Principios De Jony Ive / Apple
+## 10 Heuristicas Inspiradas Em Design Apple
+
+Esta lista e uma sintese editorial, nao uma lista oficial atribuida a Jony Ive ou Apple. Tokens Auri abaixo sao exemplos de marca; adaptar a identidade existente, testar contraste real e respeitar reduced motion, teclado e leitores de tela.
 
 1. **Simplicidade radical** — remova tudo que nao e essencial
 2. **Honestidade material** — cada elemento existe por uma razao

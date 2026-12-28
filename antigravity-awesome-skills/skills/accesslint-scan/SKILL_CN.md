@@ -1,9 +1,12 @@
 ---
 name: accesslint-scan
 description: "审计实时页面的无障碍问题、精确定位每个 WCAG 违规、并返回选择器依据的修复工作清单，无编辑。"
-risk: safe
+risk: critical
 source: "https://github.com/AccessLint/skills"
 date_added: "2026-06-02"
+license: MIT
+license_source: "https://github.com/accesslint/skills/blob/284bcaf6c22b5493d57946aabe26ddfd414c5e70/README.md"
+license_attribution: "MIT applies to the upstream guide adapted for AAS from https://github.com/accesslint/skills/blob/284bcaf6c22b5493d57946aabe26ddfd414c5e70/plugins/accesslint/skills/scan/SKILL.md. The README declares MIT. No separate license file was present in that revision. Verify notice requirements before redistribution. Later AAS prose has separate terms."
 ---
 
 审计实时页面并报告什么坏了及在哪里。定位；不要修复。如果 `$ARGUMENTS` 中没有 URL，请要求一个。

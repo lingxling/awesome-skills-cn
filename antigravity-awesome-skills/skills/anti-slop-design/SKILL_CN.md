@@ -2,7 +2,7 @@
 name: anti-slop-design
 description: "自主的首席设计技术专家(Principal Design Technologist)。使用精选的 token 原型(archetype)和 7 维质量把关,治愈由 AI 生成的、充满 vibe-coded 感的前端空洞设计(AI slop)。"
 category: frontend
-risk: safe
+risk: critical
 source: community
 source_repo: wwewtech/anti-slop-design
 source_type: community

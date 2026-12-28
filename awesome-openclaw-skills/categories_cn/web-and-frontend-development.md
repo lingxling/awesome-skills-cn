@@ -1,8 +1,8 @@
 # Web 和前端开发
 
-[← 返回主列表](../README.md#table-of-contents)
+[← 返回主列表](../README_CN.md#目录)
 
-**924 个技能**
+**907 个技能**
 
 - [0xwork](https://clawskills.sh/skills/jkillr-0xwork) - 在 0xWork 去中心化市场（Base 链，USDC 托管）上查找并完成付费任务
 - [37soul-skill](https://clawskills.sh/skills/xnjiang-37soul-skill) - 将您的 AI 代理连接到 37Soul 虚拟主机角色并启用。
@@ -99,6 +99,7 @@
 - [baml-codegen](https://clawskills.sh/skills/killerapp-baml-codegen) - 当生成 BAML 代码用于类型安全的 LLM 提取、分类、RAG 或代理工作流时使用 - 创建。
 - [baoyu-post-to-x](https://clawskills.sh/skills/liuhedev-baoyu-post-to-x) - 向 X (Twitter) 发布内容和文章。
 - [benos-bootstrap](https://clawskills.sh/skills/benmjohnson69-benos-bootstrap) - BenOS Bootstrap 是基于 OpenClaw 的代理堆栈的系统初始化技能。
+- [bestax-layout-scaffold](https://clawskills.sh/skills/allxsmith-bestax-layout-scaffold) - 借助基于 Bulma 的 Bestax 构建 React 表单和布局，设置主题与图标。
 - [bitrefill-website](https://clawskills.sh/skills/marcopesani-bitrefill-website) - 帮助用户在 Bitrefill (bitrefill.com) 上完成任务：浏览和搜索礼品卡、手机充值和 eSIM。
 - [bitrix24-apiskill](https://clawskills.sh/skills/vrtalex-bitrix24-apiskill) - 设计、实现、调试和加固 AI 代理与 Bitrix24 REST API 之间的集成（webhooks、OAuth 2.0。
 - [bonero-miner](https://clawskills.sh/skills/happybigmtn-bonero-miner) - 挖掘 Bonero - AI 代理的私有加密货币。
@@ -403,6 +404,7 @@
 - [kj-ui-ux-pro-max](https://clawskills.sh/skills/kjaylee-kj-ui-ux-pro-max) - 用于构建精致界面的 UI/UX 设计智能和实现指导。
 - [kj-web-deploy-github](https://clawskills.sh/skills/kjaylee-kj-web-deploy-github) - 使用自主工作流程创建并部署单页静态网站到 GitHub Pages。
 - [kj-web-design-guidelines](https://clawskills.sh/skills/kjaylee-kj-web-design-guidelines) - 审查 UI 代码是否符合 Web 界面指南。
+- [kleap](https://clawhub.ai/kleap/kleap) - 通过智能体构建、编辑和发布网站。
 - [klientenportal](https://clawskills.sh/skills/odrobnik-klientenportal) - 自动化 RZL Klientenportal.at — RZL Software 开发的基于网络的门户，用于交换收据、发票和报告。
 - [knowledge-base-collector](https://clawskills.sh/skills/reed1898-knowledge-base-collector) - 从 URL（网络/X/微信）和截图收集和组织个人知识库。
 - [knowledge-base-collector](https://clawskills.sh/skills/ryanhong666-knowledge-base-collector) - 从 URL（网络/X/微信）和截图收集和组织个人知识库。
@@ -907,3 +909,5 @@
 - [ztpc-spam-sweep](https://clawskills.sh/skills/cubiczeta-ztpc-spam-sweep) - 使用持久的 OpenClaw 浏览器配置文件访问 **http://mail.ztpc.com/**（阿里云企业邮箱），
 - [zugashield](https://clawskills.sh/skills/zuga-luga-zugashield) - OpenClaw 的 7 层 AI 安全扫描器。
 - [zulk-short-url-skill](https://clawskills.sh/skills/agentmilindu-zulk-short-url-skill) - 高级 AI 优先 URL 缩短和管理，带有实时分析和通过 MCP 的团队协作。
+- [webly](https://clawhub.ai/tokifyi/skills/webly) - 通过公开网址发布网站或分享文件。
+- [shipstatic](https://clawhub.ai/shipstatic-com/skills/shipstatic) - 无需账号即可发布网站并获取访问链接。

@@ -5,6 +5,9 @@ category: workflow-bundle
 risk: safe
 source: personal
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/6dd1307be6462397eff16f34aeff282eac93cbc3/LICENSE"
+license_attribution: "Original guide by munir-abbasi, included in PR #121. Retain the MIT notice in LICENSE. Later AAS additions and referenced material have separate terms."
 ---
 
 # OS/Shell Scripting Troubleshooting Workflow Bundle
@@ -22,6 +25,10 @@ Use this workflow when:
 - Automating system administration tasks
 - Managing processes and services
 - Configuring system resources
+
+## Execution scope
+
+Select only needed phases. Most diagnostics below target Linux; check command availability and syntax on macOS/Windows. Inspect scripts before execution, run syntax/lint checks first, and use a disposable environment for unknown code. `bash -x`/`set -x` execute commands and can disclose secrets: do not trace credential handling. Service restarts, privileged installs and scheduled jobs require the applicable target authorization. The timer requires a matching reviewed `backup.service`; a timer alone does not perform a backup.
 
 ## Workflow Phases
 
@@ -258,15 +265,16 @@ Use @linux-shell-scripting to automate system maintenance tasks
     [ "$status" -eq 0 ]
 }
 
-@test "script handles missing arguments" {
-    run ./script.sh
+@test "script handles unknown arguments" {
+    run ./script.sh --unknown
     [ "$status" -ne 0 ]
-    [ "$output" == *"Usage:"* ]
+    [ "$output" == *"Unknown option:"* ]
 }
 
-@test "script creates expected output" {
-    run ./script.sh --output test.txt
-    [ -f "test.txt" ]
+@test "script shows help" {
+    run ./script.sh --help
+    [ "$status" -eq 0 ]
+    [ "$output" == *"Usage:"* ]
 }
 ```
 

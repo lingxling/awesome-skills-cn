@@ -16,10 +16,12 @@ source_type: community
 source: community
 date_added: '2026-09-21'
 risk: unknown
+license: MIT
+license_source: "https://github.com/demo112/yunqu-ai-skills/blob/6676d21fc4e06b54cf1f072d828d2f41ce25eee2/LICENSE"
+license_attribution: "Adapted for AAS from demo112/yunqu-ai-skills (02-code-review-sensei/SKILL.md)."
 ---
 ## When to Use
-- Use when this upstream workflow matches the user's stated goal.
-- Use when the task requires the procedures documented in this skill.
+- Use to review a proposed diff for regressions and missing tests, with findings tied to specific lines.
 
 # Code Review Sensei
 
@@ -70,7 +72,7 @@ For every code review, evaluate across 5 dimensions:
 
 ## Review Output Format
 
-```
+````markdown
 ## Code Review: [File/Component Name]
 
 ### Summary
@@ -102,7 +104,7 @@ For every code review, evaluate across 5 dimensions:
 [Nice-to-have improvements]
 
 ### Positive Notes ✅
-[What's done well — always include at least one]
+[Only concrete evidenced strengths; omit rather than invent praise]
 
 ### Metrics
 | Dimension | Score (1-5) | Notes |
@@ -112,7 +114,7 @@ For every code review, evaluate across 5 dimensions:
 | Performance | | |
 | Design | | |
 | Readability | | |
-```
+````
 
 ## Language-Specific Checks
 
@@ -166,10 +168,9 @@ For every code review, evaluate across 5 dimensions:
 
 ## Examples
 
-```text
-User: Apply this skill to my current task.
-Assistant: Follow the workflow in this skill, cite limitations, and ask before risky steps.
-```
+> Review this change that caches account preferences.
+
+Check whether the cache key includes the account identifier. Simulate two accounts requesting different preferences and cite the changed line if the second request receives the first account's value.
 
 ## Limitations
 

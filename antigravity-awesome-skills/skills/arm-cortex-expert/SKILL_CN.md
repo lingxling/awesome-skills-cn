@@ -4,6 +4,9 @@ description: 专注于 ARM Cortex-M 微控制器(Teensy、STM32、nRF52、SAMD)�
 risk: critical
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/arm-cortex-expert/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 # @arm-cortex-expert

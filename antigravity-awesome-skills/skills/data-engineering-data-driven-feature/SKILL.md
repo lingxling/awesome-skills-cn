@@ -4,6 +4,9 @@ description: "Build features guided by data insights, A/B testing, and continuou
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/data-engineering-data-driven-feature/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 # Data-Driven Feature Development
@@ -27,7 +30,8 @@ Build features guided by data insights, A/B testing, and continuous measurement 
 - Clarify goals, constraints, and required inputs.
 - Apply relevant best practices and validate outcomes.
 - Provide actionable steps and verification.
-- If detailed examples are required, open `resources/implementation-playbook.md`.
+
+The Task/agent names and configuration below are illustrative orchestration interfaces, not guaranteed installed tools. Scope analytics to necessary consented events and approved retention; do not record all user input or sensitive session content. Pre-register primary metrics, randomization unit, power/MDE, duration and stopping/multiple-testing rules. Continuous dashboard peeking at ordinary fixed-horizon significance is not a valid stopping rule; use a designed sequential method or the planned horizon. Bayesian analysis is not automatically faster and must specify priors/decision loss. Numerical sample sizes, times, rollout percentages and error targets below are examples, not universal guarantees.
 
 ## Phase 1: Data Analysis and Hypothesis Formation
 
@@ -165,7 +169,7 @@ monitoring:
 
 ## Success Criteria
 
-- **Data Coverage**: 100% of user interactions tracked with proper event schema
+- **Data Coverage**: Necessary, approved events tracked with validated schemas and privacy controls
 - **Experiment Validity**: Proper randomization, sufficient statistical power, no sample ratio mismatch
 - **Statistical Rigor**: Clear significance testing, proper confidence intervals, multiple testing corrections
 - **Business Impact**: Measurable improvement in target metrics without degrading guardrail metrics

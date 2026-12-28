@@ -1,9 +1,12 @@
 #!/usr/bin/env node
 
 const fs = require("fs");
+const { evaluateAdmission, admissionMessage, bodyDigest } = require("../lib/contribution-admission");
+const { resolveLicenseContents } = require("../lib/skill-license");
 const os = require("os");
 const path = require("path");
 const { spawnSync } = require("child_process");
+const { probePython, resolvePythonInterpreter } = require("./run-python.js");
 
 const { findProjectRoot } = require("../lib/project-root");
 const { resolveBlobSizes } = require("../lib/git-blob-sizes");
@@ -15,6 +18,10 @@ const {
 
 const { resolveReviewedSkillRoots, resolveReviewedSupportPaths } = require("../lib/reviewed-fork-skills");
 
+const { openStore } = require("../lib/maintenance-state");
+const {failure, describeFailure, readWithRetry} = require("../lib/maintenance-failures");
+const { fingerprint } = require("../lib/maintenance-review-receipt");
+const crypto = require("node:crypto");
 const DEFAULT_POLL_SECONDS = 20;
 const REQUIRED_CHECKS = [
   ["pr-policy", { label: "pr-policy", aliases: ["pr-policy"], appId: 15368 }],
@@ -43,6 +50,7 @@ const MAX_EVIDENCE_BYTES = 8 * 1024 * 1024;
 const APPROVAL_WORKFLOW_PATHS = new Set([
   ".github/workflows/actionlint.yml",
   ".github/workflows/ci.yml",
+  ".github/workflows/pr-metadata.yml",
   ".github/workflows/codeql.yml",
   ".github/workflows/dependency-review.yml",
   // Runs with `contents: read`, no secrets and SHA-pinned actions; it is the
@@ -63,6 +71,8 @@ function parseArgs(argv) {
     prs: null,
     pollSeconds: DEFAULT_POLL_SECONDS,
     dryRun: false,
+    prepareOnly: false,
+    approvalOnly: false,
     reviewedHeads: [],
   };
 
@@ -74,8 +84,16 @@ function parseArgs(argv) {
     } else if (arg === "--poll-seconds") {
       args.pollSeconds = Number(argv[index + 1]);
       index += 1;
+    } else if (arg === "--prepare-only") {
+      args.prepareOnly = true;
+    } else if (arg === "--approve-only") {
+      args.approvalOnly = true;
     } else if (arg === "--dry-run") {
       args.dryRun = true;
+    } else if (["--state-dir", "--reviewer", "--review-evidence"].includes(arg)) {
+      const key = { "--state-dir": "stateDir", "--reviewer": "reviewer", "--review-evidence": "reviewEvidence" }[arg];
+      if (!argv[index + 1] || argv[index + 1].startsWith("--")) throw new Error(`${arg} requires a value`);
+      args[key] = argv[++index];
     } else if (arg === "--reviewed-head") {
       const reviewedHead = String(argv[index + 1] || "");
       if (!FULL_SHA_PATTERN.test(reviewedHead)) {
@@ -130,6 +148,7 @@ function runCommand(command, args, cwd, options = {}) {
   const result = spawnSync(command, args, {
     cwd,
     encoding: "utf8",
+    timeout: options.timeoutMs ?? 120000,
     input: options.input,
     stdio: options.capture
       ? ["pipe", "pipe", "pipe"]
@@ -154,6 +173,7 @@ function runCommandBuffer(command, args, cwd, options = {}) {
   const result = spawnSync(command, args, {
     cwd,
     encoding: null,
+    timeout: options.timeoutMs ?? 120000,
     input: options.input,
     maxBuffer: options.maxBuffer || 64 * 1024 * 1024,
     stdio: ["pipe", "pipe", "pipe"],
@@ -192,12 +212,37 @@ function normalizeEvidenceRecord(record) {
 }
 
 function isSkillContentRecord(record) {
-  return [record?.old_path, record?.new_path]
+  // A copy leaves its origin unchanged. Only its destination belongs to the
+  // content diff; renames and deletions still bind the old canonical tree.
+  const changedPaths = record?.status === "C" ? [record?.new_path] : [record?.old_path, record?.new_path];
+  return changedPaths
     .filter((filePath) => typeof filePath === "string" && filePath)
     .some((filePath) => (
       filePath.startsWith("skills/")
       || ["canonical_skill", "skill_support"].includes(classifyPathPolicy(filePath).kind)
     ));
+}
+
+function canUseSkillReceipt(records, reviewedHeads, headSha, prNumber) {
+  // Evidence must cover a rename touching either side of skills/. A skill
+  // fingerprint cannot bind the other side when it lives outside skills/.
+  const crossing = records.some(record => record.status === "R"
+    && isSkillContentRecord(record)
+    && (!record.old_path?.startsWith("skills/") || !record.new_path?.startsWith("skills/")));
+  if (crossing && !reviewedHeads.has(headSha)) {
+    throw new Error(`PR #${prNumber} requires --reviewed-head ${headSha} for a cross-boundary rename.`);
+  }
+  return !crossing && records.length > 0 && records.every(isSkillContentRecord);
+}
+
+function reviewedSkillIds(records) {
+  const paths = records.flatMap(record => record.status === "C"
+    ? [record.new_path] : [record.old_path, record.new_path]).filter(Boolean);
+  return [...new Set(paths.map(file => {
+    const match = typeof file === "string" && /^skills\/([a-z0-9][a-z0-9_-]*)\//.exec(file);
+    if (!match) throw new Error("Review receipts require canonical skill paths");
+    return match[1];
+  }))];
 }
 
 function assertValidSnapshot(snapshot, label) {
@@ -261,6 +306,30 @@ function validateChangedSkillEvidence(report, expected) {
     evidenceRecords.push(...change.records.map(normalizeEvidenceRecord));
   }
 
+  const deletedAliases = report.deleted_aliases ?? [];
+  if (!Array.isArray(deletedAliases)) throw new Error("Deleted alias evidence must be an array.");
+  for (const alias of deletedAliases) {
+    const record = alias?.record;
+    const target = alias?.target_skill_id;
+    if (typeof target !== "string" || !/^[a-z0-9-]+$/.test(target)
+        || record?.status !== "D" || record.old_mode !== "120000"
+        || record.new_mode !== "000000" || record.new_path !== null
+        || !/^skills\/[a-z0-9-]+$/.test(record.old_path || "")
+        || !/^0{40}$|^0{64}$/.test(record.new_oid || "")
+        || !report.changes.some(change => change.change_type === "deleted"
+          && change.old_skill_id === target && change.new_skill_id === null
+          && change.records.some(item => item.status === "D"
+            && item.old_path === `skills/${target}/SKILL.md`))) {
+      throw new Error("Invalid deleted canonical-target alias evidence.");
+    }
+    const bytes = Buffer.from(target, "utf8");
+    const algorithm = record.old_oid?.length === 64 ? "sha256" : "sha1";
+    const blobOid = require("node:crypto").createHash(algorithm)
+      .update(Buffer.from(`blob ${bytes.length}\0`)).update(bytes).digest("hex");
+    if (record.old_oid !== blobOid) throw new Error("Deleted alias target does not match its Git blob.");
+    evidenceRecords.push(normalizeEvidenceRecord(record));
+  }
+
   const rawRecords = expected.rawRecords.filter(isSkillContentRecord).map(normalizeEvidenceRecord).sort();
   evidenceRecords.sort();
   if (new Set(evidenceRecords).size !== evidenceRecords.length) {
@@ -276,20 +345,98 @@ function validateChangedSkillEvidence(report, expected) {
 }
 
 function resolveIsolatedPython() {
-  const candidates = [["python3"], ["python"], ["py", "-3"]];
-  for (const candidate of candidates) {
-    const [command, ...baseArgs] = candidate;
-    const probe = spawnSync(command, [...baseArgs, "-I", "-c", "import sys; raise SystemExit(0 if sys.version_info[0] == 3 else 1)"], {
-      encoding: "utf8",
-      shell: false,
-      timeout: 10_000,
-      env: { PATH: process.env.PATH || "", SYSTEMROOT: process.env.SYSTEMROOT || "" },
-    });
-    if (!probe.error && probe.status === 0) {
-      return candidate;
+  // Trusted evidence must ignore interpreter overrides and user site-packages.
+  const environment = { PATH: process.env.PATH || "", SYSTEMROOT: process.env.SYSTEMROOT || "" };
+  const interpreter = resolvePythonInterpreter(environment, (candidate, env) => {
+    const probe = probePython([...candidate, "-I"], env, true);
+    return probe?.hasYaml ? probe : null;
+  });
+  if (!interpreter) {
+    throw new Error("Unable to find an isolated Python 3 interpreter with PyYAML for trusted evidence.");
+  }
+  return [interpreter.command, ...interpreter.baseArgs];
+}
+
+function createTrustedEvaluatorCache() {
+  let entry = null;
+  const stats = { hits: 0, misses: 0, invalidations: 0 };
+
+  function cleanup() {
+    if (entry?.evaluatorDir) {
+      fs.rmSync(entry.evaluatorDir, { recursive: true, force: true });
+    }
+    entry = null;
+  }
+
+  function materialize(projectRoot, evaluatorOid, dependencies = {}) {
+    assertFullSha(evaluatorOid, "Trusted evaluator SHA");
+    if (
+      entry &&
+      entry.projectRoot === projectRoot &&
+      entry.evaluatorOid === evaluatorOid &&
+      fs.existsSync(entry.scriptPath)
+    ) {
+      stats.hits += 1;
+      return {
+        evaluatorDir: entry.evaluatorDir,
+        scriptsDir: entry.scriptsDir,
+        scriptPath: entry.scriptPath,
+        pythonCommand: dependencies.pythonCommand || entry.pythonCommand,
+        reused: true,
+      };
+    }
+
+    if (entry) {
+      stats.invalidations += 1;
+      cleanup();
+    }
+    stats.misses += 1;
+
+    const executeBuffer = dependencies.runCommandBuffer || runCommandBuffer;
+    const spawn = dependencies.spawnSync || spawnSync;
+    const evaluatorDir = fs.mkdtempSync(path.join(os.tmpdir(), "aas-trusted-evaluator-"));
+    try {
+      // security_scanner.py reads this policy at import time. Pin it to the
+      // evaluator commit alongside the scripts, independent of the PR checkout.
+      const archive = executeBuffer(
+        "git",
+        ["archive", "--format=tar", evaluatorOid, "--", "tools/scripts", "tools/config/security-scan.json"],
+        projectRoot,
+        { maxBuffer: 64 * 1024 * 1024 },
+      );
+      const extract = spawn("tar", ["-xf", "-", "-C", evaluatorDir], {
+        input: archive,
+        encoding: "utf8",
+        shell: false,
+        timeout: 30_000,
+        maxBuffer: 1024 * 1024,
+      });
+      if (extract.error || extract.status !== 0) {
+        throw new Error(`Could not materialize trusted evaluator: ${extract.error?.message || extract.stderr || "tar failed"}`);
+      }
+      const scriptsDir = path.join(evaluatorDir, "tools", "scripts");
+      const scriptPath = path.join(scriptsDir, "changed_skill_evidence.py");
+      const pythonCommand = dependencies.pythonCommand || resolveIsolatedPython();
+      entry = { projectRoot, evaluatorOid, evaluatorDir, scriptsDir, scriptPath, pythonCommand };
+      return {
+        evaluatorDir,
+        scriptsDir,
+        scriptPath,
+        pythonCommand,
+        reused: false,
+      };
+    } catch (error) {
+      fs.rmSync(evaluatorDir, { recursive: true, force: true });
+      throw error;
     }
   }
-  throw new Error("Unable to find an isolated Python 3 interpreter for trusted evidence.");
+
+  return {
+    materialize,
+    cleanup,
+    stats: () => ({ ...stats }),
+    currentOid: () => entry?.evaluatorOid || null,
+  };
 }
 
 function recomputeChangedSkillEvidence(
@@ -300,31 +447,16 @@ function recomputeChangedSkillEvidence(
   assertFullSha(evaluatorOid, "Trusted evaluator SHA");
   assertFullSha(mergeBaseOid, "Evidence merge-base SHA");
   assertFullSha(headOid, "Evidence head SHA");
-  const executeBuffer = dependencies.runCommandBuffer || runCommandBuffer;
   const spawn = dependencies.spawnSync || spawnSync;
-  const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "aas-trusted-evidence-"));
+  const ownCache = !dependencies.evaluatorCache;
+  const evaluatorCache = dependencies.evaluatorCache || createTrustedEvaluatorCache();
+  // Per-PR isolated directory: output, HOME, TMPDIR never shared across PRs.
+  const prTemporary = fs.mkdtempSync(path.join(os.tmpdir(), "aas-trusted-evidence-pr-"));
   try {
-    const archive = executeBuffer(
-      "git",
-      ["archive", "--format=tar", evaluatorOid, "--", "tools/scripts"],
-      projectRoot,
-      { maxBuffer: 64 * 1024 * 1024 },
-    );
-    const extract = spawn("tar", ["-xf", "-", "-C", temporary], {
-      input: archive,
-      encoding: "utf8",
-      shell: false,
-      timeout: 30_000,
-      maxBuffer: 1024 * 1024,
-    });
-    if (extract.error || extract.status !== 0) {
-      throw new Error(`Could not materialize trusted evaluator: ${extract.error?.message || extract.stderr || "tar failed"}`);
-    }
-
-    const scriptsDir = path.join(temporary, "tools", "scripts");
-    const scriptPath = path.join(scriptsDir, "changed_skill_evidence.py");
-    const outputPath = path.join(temporary, "changed-skills.json");
-    const [python, ...pythonBaseArgs] = dependencies.pythonCommand || resolveIsolatedPython();
+    const materialized = evaluatorCache.materialize(projectRoot, evaluatorOid, dependencies);
+    const { scriptsDir, scriptPath, pythonCommand } = materialized;
+    const outputPath = path.join(prTemporary, "changed-skills.json");
+    const [python, ...pythonBaseArgs] = pythonCommand;
     const bootstrap = [
       "import runpy,sys",
       "scripts=sys.argv[1]",
@@ -336,10 +468,10 @@ function recomputeChangedSkillEvidence(
     const environment = {
       PATH: process.env.PATH || "",
       SYSTEMROOT: process.env.SYSTEMROOT || "",
-      TMPDIR: temporary,
-      TEMP: temporary,
-      TMP: temporary,
-      HOME: temporary,
+      TMPDIR: prTemporary,
+      TEMP: prTemporary,
+      TMP: prTemporary,
+      HOME: prTemporary,
       LANG: "C.UTF-8",
       LC_ALL: "C.UTF-8",
       PYTHONDONTWRITEBYTECODE: "1",
@@ -394,7 +526,8 @@ function recomputeChangedSkillEvidence(
     }
     return report;
   } finally {
-    fs.rmSync(temporary, { recursive: true, force: true });
+    fs.rmSync(prTemporary, { recursive: true, force: true });
+    if (ownCache) evaluatorCache.cleanup();
   }
 }
 
@@ -437,12 +570,13 @@ function emptyChangePolicy() {
 }
 
 function runGhJson(projectRoot, args, options = {}) {
-  const stdout = runCommand(
+  if(args[0]!=="pr" || args[1]!=="view" || options.input!==undefined) throw new Error("Read-only PR helper cannot perform writes");
+  const stdout = readWithRetry(() => runCommand(
     "gh",
     [...args, "--json", options.jsonFields || ""].filter(Boolean),
     projectRoot,
     { capture: true, input: options.input },
-  );
+  ));
   return JSON.parse(stdout || "null");
 }
 
@@ -454,7 +588,9 @@ function runGhApiJson(projectRoot, args, options = {}) {
   if (options.slurp) {
     ghArgs.push("--slurp");
   }
-  const stdout = runCommand("gh", ghArgs, projectRoot, { capture: true, input: options.input });
+  // This helper is read-only; mutation endpoints use the explicit one-shot path.
+  if (args.some(arg => ["-X", "--method", "-f", "-F", "--field", "--raw-field", "--input"].includes(arg)) || options.input !== undefined) throw new Error("Read-only API helper cannot perform writes");
+  const stdout = readWithRetry(() => runCommand("gh", ghArgs, projectRoot, { capture: true }));
   return JSON.parse(stdout || "null");
 }
 
@@ -516,14 +652,11 @@ function parsePrList(prs) {
     throw new Error("Usage: merge_batch.cjs --prs 450,449,446,451");
   }
 
-  const parsed = prs
-    .split(/[\s,]+/)
-    .map((value) => Number.parseInt(value, 10))
-    .filter((value) => Number.isInteger(value) && value > 0);
-
-  if (!parsed.length) {
-    throw new Error("No valid PR numbers were provided.");
+  const tokens = String(prs).trim().split(/[\s,]+/);
+  if (!tokens.length || tokens.some(value => !/^[1-9][0-9]*$/.test(value) || !Number.isSafeInteger(Number(value)))) {
+    throw new Error("PR numbers must be complete positive safe integers; no partial or invalid IDs.");
   }
+  const parsed = tokens.map(Number);
 
   return [...new Set(parsed)];
 }
@@ -571,6 +704,9 @@ function loadPullRequestDetails(projectRoot, repoSlug, prNumber) {
   const details = runGhJson(projectRoot, ["pr", "view", String(prNumber)], {
     jsonFields: [
       "body",
+      "isDraft",
+      "state",
+      "mergeCommit",
       "autoMergeRequest",
       "author",
       "baseRefName",
@@ -597,6 +733,8 @@ function pullRequestTuple(prDetails) {
     throw new Error(`PR #${number || "<unknown>"} must target main.`);
   }
   return {
+    bodyDigest: bodyDigest(prDetails?.body),
+    draft: Boolean(prDetails?.isDraft),
     baseOid: assertFullSha(prDetails?.baseRefOid, `PR #${number} base SHA`),
     headOid: assertFullSha(prDetails?.headRefOid, `PR #${number} head SHA`),
   };
@@ -645,12 +783,23 @@ function rulesetAppliesToMain(ruleset) {
 function assertUnchangedTuple(prDetails, expected, phase, prNumber) {
   const actual = pullRequestTuple(prDetails);
   if (actual.baseOid !== expected.baseOid || actual.headOid !== expected.headOid) {
-    throw new Error(
+    throw failure("PR_CHANGED",
       `PR #${prNumber} base/head changed ${phase}: expected ${expected.baseOid}/${expected.headOid}, ` +
       `received ${actual.baseOid}/${actual.headOid}. Rerun merge:batch.`,
     );
   }
+  if ((expected.bodyDigest !== undefined && actual.bodyDigest !== expected.bodyDigest)
+      || (expected.draft !== undefined && actual.draft !== expected.draft)) {
+    throw failure("PR_CHANGED", `PR #${prNumber} description or draft state changed ${phase}; refresh admission before merging.`);
+  }
   return actual;
+}
+
+function assertSubmissionReady(records, details) {
+  const admission = evaluateAdmission(records, details.body);
+  if (admission.blocking) throw failure("SUBMISSION_INCOMPLETE", admissionMessage(admission));
+  if (details.isDraft) throw failure("DRAFT_PR", "Draft PRs may receive feedback but cannot merge; ask the author to mark it ready.");
+  return admission;
 }
 
 function validateEffectiveMainProtection(protection, rulesets = []) {
@@ -724,7 +873,7 @@ function assertEffectiveMainProtection(projectRoot, repoSlug, dependencies = {})
   validateEffectiveMainProtection(state?.protection, state?.rulesets);
 }
 
-function getRequiredCheckAliases(prDetails, options = {}) {
+function getRequiredCheckAliases(prDetails, reviewedHeads) {
   const aliases = REQUIRED_CHECKS.map(([, value]) => value);
   if (prDetails.hasSkillChanges) {
     aliases.push({
@@ -732,7 +881,7 @@ function getRequiredCheckAliases(prDetails, options = {}) {
       aliases: SKILL_REVIEW_REQUIRED,
       appId: GITHUB_ACTIONS_APP_ID,
       acceptedConclusions: ["success"],
-      alternatives: options.allowManualReview
+      alternatives: reviewedHeads?.has(prDetails.headRefOid)
         ? [{
             aliases: MANUAL_REVIEW_REQUIRED,
             appId: GITHUB_ACTIONS_APP_ID,
@@ -813,51 +962,24 @@ function summarizeCheckCandidate(latestRuns, aliases, acceptedConclusions, appId
     return { state: "missing", conclusion: null, run: null };
   }
 
-  const successful = candidates.find((run) => (
-    String(run?.status || "").toLowerCase() === "completed" &&
-    acceptedConclusions.includes(String(run?.conclusion || "").toLowerCase())
-  ));
-  if (successful) {
-    return {
-      state: "success",
-      conclusion: String(successful.conclusion || "").toLowerCase(),
-      run: successful,
-    };
-  }
-
-  const pending = candidates.find((run) => String(run?.status || "").toLowerCase() !== "completed");
-  if (pending) {
-    return {
-      state: "pending",
-      conclusion: String(pending.conclusion || "").toLowerCase(),
-      run: pending,
-    };
-  }
-
-  const failed = candidates.find((run) => {
-    const conclusion = String(run?.conclusion || "").toLowerCase();
-    return conclusion && conclusion !== "skipped";
+  // Aliases identify one logical check. An older success never overrides a
+  // newer failure/pending run, even when the workflow renamed the job.
+  const run = candidates.reduce((previous, current) => {
+    const key = item => item.created_at || item.started_at || item.completed_at || "";
+    return key(current) > key(previous) || (key(current) === key(previous) && Number(current.id || 0) > Number(previous.id || 0)) ? current : previous;
   });
-  if (failed) {
-    return {
-      state: "failed",
-      conclusion: String(failed.conclusion || "").toLowerCase(),
-      run: failed,
-    };
-  }
-
-  return {
-    state: "missing",
-    conclusion: "skipped",
-    run: candidates[0],
-  };
+  const conclusion = String(run.conclusion || "").toLowerCase();
+  if (String(run.status || "").toLowerCase() !== "completed") return {state:"pending", conclusion, run};
+  if (acceptedConclusions.includes(conclusion)) return {state:"success", conclusion, run};
+  if (conclusion === "skipped") return {state:"missing", conclusion, run};
+  return {state:"failed", conclusion:conclusion || "unknown", run};
 }
 
 function summarizeRequiredCheckRuns(checkRuns, requiredAliases) {
-  const latestByName = selectLatestCheckRuns(checkRuns);
   const summaries = [];
-
-  const latestRuns = [...latestByName.values()];
+  // Filter by app before selecting the newest alias, so another app cannot
+  // shadow the genuine check with a same-name run.
+  const latestRuns = checkRuns;
   for (const requiredCheck of requiredAliases) {
     const spec = normalizeRequiredCheckSpec(requiredCheck);
     const blocker = summarizeCheckCandidate(latestRuns, spec.blockingAliases, [], spec.appId);
@@ -1050,12 +1172,12 @@ function approveActionRequiredRuns(projectRoot, repoSlug, prDetails, options = {
   fetchObjects(projectRoot, baseOid, headOid, dependencies);
   const mergeBaseOid = getMergeBase(projectRoot, baseOid, headOid, dependencies);
   const records = readRecords(projectRoot, mergeBaseOid, headOid, dependencies);
+  if (options.requireSubmission) assertSubmissionReady(records, prDetails);
   const sameRepository = isSameRepositoryPullRequest(repoSlug, prDetails);
   const reviewedHeads = new Set(options.reviewedHeads || []);
   const repositoryOwner = String(repoSlug || "").split("/")[0].toLowerCase();
-  const ownerAuthorizedSensitiveChange = sameRepository
-    && String(prDetails?.author?.login || "").toLowerCase() === repositoryOwner
-    && reviewedHeads.has(headOid);
+  const ownerIdentity = sameRepository && String(prDetails?.author?.login || "").toLowerCase() === repositoryOwner;
+  const ownerAuthorizedSensitiveChange = ownerIdentity && reviewedHeads.has(headOid);
   const reviewedIdentity = {
     pr: prNumber, baseRepository: repoSlug,
     headRepository: prDetails?.headRepository?.nameWithOwner, head: headOid,
@@ -1070,32 +1192,41 @@ function approveActionRequiredRuns(projectRoot, repoSlug, prDetails, options = {
     const reasons = Array.isArray(preliminaryPolicy?.reasons) && preliminaryPolicy.reasons.length
       ? preliminaryPolicy.reasons.slice(0, 12).join(", ")
       : "unclassified local diff";
-    throw new Error(`PR #${prNumber} local base-to-head diff is not fork-approval-safe: ${reasons}.`);
+    throw failure(ownerIdentity ? "REVIEW_REQUIRED" : "POLICY_BLOCKED", `PR #${prNumber} local base-to-head diff is not fork-approval-safe: ${reasons}.` +
+      (ownerIdentity ? ` Owner review of --reviewed-head ${headOid} is required before this sensitive change can proceed.` : ""));
   }
   const blobSizes = records.length === 0 ? new Map() : getSizes(projectRoot, records, dependencies);
-  const policy = records.length === 0 ? emptyChangePolicy() : classifyRecords(records, { blobSizes, ...policyOptions });
+  const policy = records.length === 0 ? emptyChangePolicy() : classifyRecords(records, { blobSizes, licenseContents: (dependencies.resolveLicenseContents || resolveLicenseContents)(projectRoot, records), ...policyOptions });
   if (!policy?.approvalSafe && !ownerAuthorizedSensitiveChange) {
     const reasons = Array.isArray(policy?.reasons) && policy.reasons.length
       ? policy.reasons.slice(0, 12).join(", ")
       : "unclassified local diff";
-    throw new Error(`PR #${prNumber} local base-to-head diff is not fork-approval-safe: ${reasons}.`);
+    throw failure(ownerIdentity ? "REVIEW_REQUIRED" : "POLICY_BLOCKED", `PR #${prNumber} local base-to-head diff is not fork-approval-safe: ${reasons}.` +
+      (ownerIdentity ? ` Owner review of --reviewed-head ${headOid} is required before this sensitive change can proceed.` : ""));
   }
 
   const evaluatorOid = assertFullSha(
     options.evaluatorOid || dependencies.getEvaluatorOid?.(projectRoot),
     "Trusted evaluator SHA",
   );
-  const evidence = recomputeEvidence(
-    projectRoot,
-    { evaluatorOid, mergeBaseOid, headOid, rawRecords: records },
-    dependencies,
-  );
+  const evidenceInput = { evaluatorOid, mergeBaseOid, headOid, rawRecords: records };
+  const evidenceKey = crypto.createHash("sha256").update(JSON.stringify({ repoSlug, ...evidenceInput })).digest("hex");
+  let evidence = options.stateStore?.readEvidence(evidenceKey);
+  if (!evidence) {
+    evidence = recomputeEvidence(projectRoot, evidenceInput, {
+      ...dependencies,
+      evaluatorCache: options.evaluatorCache || dependencies.evaluatorCache,
+    });
+    options.stateStore?.writeEvidence(evidenceKey, evidence);
+  }
   if (evidence.blocking) {
     const reasons = evidence.reasons.slice(0, 12).join(", ") || "unspecified regression";
     throw new Error(`PR #${prNumber} trusted changed-skill evidence is blocking: ${reasons}.`);
   }
 
-  if (policy.requiresHumanReview && !reviewedHeads.has(headOid)) {
+  // Safe analysis may start before semantic review. Sensitive owner changes
+  // still require the explicit attestation above; this does not authorize merge.
+  if (policy.requiresHumanReview && !reviewedHeads.has(headOid) && !policy.approvalSafe) {
     throw new Error(
       `PR #${prNumber} changes canonical skill content. Re-run with --reviewed-head ${headOid} after reviewing that exact full SHA.`,
     );
@@ -1124,10 +1255,27 @@ function approveActionRequiredRuns(projectRoot, repoSlug, prDetails, options = {
     "before approvals",
     prNumber,
   );
+  const assertApprovalCurrent = () => {
+    const current = getCurrentDetails(projectRoot, repoSlug, prNumber);
+    if (current.number !== prNumber || typeof current.body !== "string" || typeof current.isDraft !== "boolean")
+      throw failure("PR_CHANGED", "Workflow approval PR identity changed or is incomplete");
+    assertPendingPullRequest(current, tuple, prNumber);
+  };
   if (!options.dryRun) {
+    if (validatedRuns.length) options.beforeApproval?.();
     for (const run of validatedRuns) {
-      approveRun(projectRoot, repoSlug, run);
+      if (options.beforeApproval) assertApprovalCurrent();
+      try {
+        approveRun(projectRoot, repoSlug, run);
+      } catch (error) {
+        throw failure("WRITE_UNCERTAIN",
+          `PR #${prNumber} workflow run ${run.id} approval response unavailable: ${error.message}. Read back the run before resuming.`);
+      }
     }
+  }
+  if (options.beforeApproval && validatedRuns.length) {
+    options.beforeApproval();
+    assertApprovalCurrent();
   }
   assertUnchangedTuple(
     getCurrentDetails(projectRoot, repoSlug, prNumber),
@@ -1149,11 +1297,14 @@ function approveActionRequiredRuns(projectRoot, repoSlug, prDetails, options = {
   };
 }
 
-function listCheckRuns(projectRoot, repoSlug, headSha) {
-  const payload = runGhApiJson(projectRoot, [
+function listCheckRuns(projectRoot, repoSlug, headSha, dependencies = {}) {
+  const pages = (dependencies.runGhApiJson || runGhApiJson)(projectRoot, [
     `repos/${repoSlug}/commits/${headSha}/check-runs?per_page=100`,
-  ]);
-  return Array.isArray(payload?.check_runs) ? payload.check_runs : [];
+  ], {paginate:true, slurp:true});
+  if (!Array.isArray(pages) || !pages.length || pages.some(page => !Array.isArray(page?.check_runs))) {
+    throw failure("INVALID_RESPONSE", "Invalid check-runs response; stop and fetch fresh evidence, never assume an empty CI queue.");
+  }
+  return pages.flatMap(page => page.check_runs);
 }
 
 async function waitForRequiredChecks(
@@ -1163,29 +1314,66 @@ async function waitForRequiredChecks(
   requiredAliases,
   pollSeconds,
   maxAttempts = 180,
+  onPending = null,
+  dependencies = {},
 ) {
-  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
-    const checkRuns = listCheckRuns(projectRoot, repoSlug, headSha);
-    const summaries = summarizeRequiredCheckRuns(checkRuns, requiredAliases);
-    const pending = summaries.filter((summary) => summary.state === "pending" || summary.state === "missing");
-    const failed = summaries.filter((summary) => summary.state === "failed");
+  const startedAt = new Date().toISOString();
+  const startMs = Date.now();
+  let attempts = 0;
+  let sleepMs = 0;
+  let scheduledSleepMs = 0;
+  try {
+    for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+      attempts = attempt;
+      const checkRuns = (dependencies.listCheckRuns || listCheckRuns)(projectRoot, repoSlug, headSha);
+      const summaries = summarizeRequiredCheckRuns(checkRuns, requiredAliases);
+      const pending = summaries.filter((summary) => summary.state === "pending" || summary.state === "missing");
+      const failed = summaries.filter((summary) => summary.state === "failed");
 
-    console.log(`[merge-batch] Checks for ${headSha}: ${formatCheckSummary(summaries)}`);
+      console.log(`[merge-batch] Checks for ${headSha}: ${formatCheckSummary(summaries)}`);
 
-    if (failed.length) {
-      throw new Error(
-        `Required checks failed for ${headSha}: ${failed.map((item) => `${item.label} (${item.conclusion || "failed"})`).join(", ")}`,
-      );
+      if (failed.length) {
+        throw failure("CI_FAILED",
+          `Required checks failed for ${headSha}: ${failed.map((item) => `${item.label} (${item.conclusion || "failed"})`).join(", ")}`,
+        );
+      }
+
+      if (!pending.length) {
+        return summaries;
+      }
+
+      if (onPending) await onPending();
+      if (attempt < maxAttempts) {
+        const sleepStart = Date.now();
+        scheduledSleepMs += pollSeconds * 1000;
+        await (dependencies.sleep || (ms => new Promise(resolve => setTimeout(resolve, ms))))(pollSeconds * 1000);
+        sleepMs += Math.max(0, Date.now() - sleepStart);
+      }
     }
 
-    if (!pending.length) {
-      return summaries;
+    throw failure("CI_WAIT_TIMEOUT", `Timed out waiting for required checks on ${headSha}.`);
+  } finally {
+    if (typeof dependencies.onWaitMetrics === "function") {
+      dependencies.onWaitMetrics({
+        headSha,
+        startedAt,
+        completedAt: new Date().toISOString(),
+        elapsedMs: Math.max(0, Date.now() - startMs),
+        sleepMs,
+        scheduledSleepMs,
+        attempts,
+        pollSeconds,
+      });
     }
-
-    await new Promise((resolve) => setTimeout(resolve, pollSeconds * 1000));
   }
+}
 
-  throw new Error(`Timed out waiting for required checks on ${headSha}.`);
+function assertPendingPullRequest(current, expected, prNumber) {
+  assertUnchangedTuple(current, expected, "while waiting for checks", prNumber);
+  if (current.state !== "OPEN") throw new Error(`PR #${prNumber} is no longer open; refresh its state before resuming.`);
+  if (mergeableIsConflict(current)) throw new Error(`PR #${prNumber} has conflicts while waiting; repair before resuming.`);
+  if (String(current.mergeStateStatus).toUpperCase() === "BEHIND")
+    throw new Error(`PR #${prNumber} is BEHIND main while waiting; align the observed head before resuming.`);
 }
 
 function mergePullRequestImmediately(projectRoot, repoSlug, prDetails, dependencies = {}) {
@@ -1197,19 +1385,25 @@ function mergePullRequestImmediately(projectRoot, repoSlug, prDetails, dependenc
     commit_title: buildSquashMergeSubject(prDetails),
     commit_message: buildSquashMergeBody(prDetails),
   });
-  const stdout = execute(
-    "gh",
-    ["api", `repos/${repoSlug}/pulls/${prDetails.number}/merge`, "-X", "PUT", "--input", "-"],
-    projectRoot,
-    { capture: true, input: payload },
-  );
+  let stdout;
+  try {
+    stdout = execute(
+      "gh",
+      ["api", `repos/${repoSlug}/pulls/${prDetails.number}/merge`, "-X", "PUT", "--input", "-"],
+      projectRoot,
+      { capture: true, input: payload },
+    );
+  } catch (error) {
+    throw failure("WRITE_UNCERTAIN", `PR #${prDetails.number} merge response unavailable: ${error.message}. Read back the PR before resuming; the request is never retried automatically.`);
+  }
   let response;
   try {
     response = JSON.parse(stdout || "null");
   } catch (error) {
-    throw new Error(`PR #${prDetails.number} merge endpoint returned invalid JSON: ${error.message}`);
+    throw failure("WRITE_UNCERTAIN", `PR #${prDetails.number} merge endpoint returned invalid JSON: ${error.message}`);
   }
   if (response?.merged !== true || !FULL_SHA_PATTERN.test(String(response?.sha || ""))) {
+    if(response?.merged !== false) throw failure("WRITE_UNCERTAIN", `PR #${prDetails.number} merge endpoint returned incomplete evidence; read current PR state before resuming.`);
     throw new Error(
       `PR #${prDetails.number} was not merged immediately: ${response?.message || "merge endpoint returned merged=false"}.`,
     );
@@ -1234,31 +1428,65 @@ async function mergePullRequest(projectRoot, repoSlug, prNumber, options) {
     throw new Error(`PR #${prNumber} is in conflict state; resolve conflicts on the PR branch before merging.`);
   }
 
+  if (String(prDetails.mergeStateStatus).toUpperCase() === "BEHIND")
+    throw new Error(`PR #${prNumber} is BEHIND main; explicitly align its observed head before waiting for checks.`);
+
   const approval = approveActionRequiredRuns(projectRoot, repoSlug, prDetails, {
     dryRun: options.dryRun,
+    stateStore: options.stateStore,
     evaluatorOid: options.evaluatorOid,
+    evaluatorCache: options.evaluatorCache,
     reviewedHeads: options.reviewedHeads,
     excludedRunIds: [],
     dependencies: options.approvalDependencies,
   });
+  assertSubmissionReady(approval.records, prDetails);
   const headSha = prDetails.headRefOid;
+  const currentReviewedHeads = new Set(options.reviewedHeads || []);
+  const receiptEligible = canUseSkillReceipt(approval.records, currentReviewedHeads, headSha, prNumber);
+  if (options.stateStore && receiptEligible) {
+    const skillIds = reviewedSkillIds(approval.records);
+    const content = fingerprint(projectRoot, headSha, options.evaluatorOid, skillIds);
+    if (currentReviewedHeads.has(headSha) && options.reviewer && options.reviewEvidence) {
+      options.stateStore.saveReview({ fingerprint: content, reviewedHead: headSha, outcome: "approved",
+        reviewer: options.reviewer, evidence: options.reviewEvidence });
+    } else {
+      const reused = options.stateStore.reuseReview(content, headSha);
+      if (reused) {
+        currentReviewedHeads.add(reused.reviewedHead);
+        console.log(`[merge-batch] PR #${prNumber}: authenticated bundle review reused from ${reused.reusedFrom}.`);
+      }
+    }
+  }
+  if (approval.policy.requiresHumanReview && !receiptEligible
+      && !currentReviewedHeads.has(headSha)) {
+    throw new Error(`PR #${prNumber} requires --reviewed-head ${headSha} before merge.`);
+  }
   const approvedRuns = approval.approvedRuns;
+  const approvedRunIds = new Set(approvedRuns.map(run => run.id));
   // The Skill Review workflow covers canonical skill files and their tracked
   // support trees. Exact-head attestation remains the fallback when Tessl is
   // unavailable or does not produce a passing review.
-  prDetails.hasSkillChanges = approval.policy.canonicalSkillChanges.length > 0;
+  prDetails.hasSkillChanges = approval.records.some(isSkillContentRecord);
   if (approvedRuns.length) {
     console.log(
       `[merge-batch] PR #${prNumber}: approved ${approvedRuns.length} fork run(s) waiting on action_required.`,
     );
   }
 
-  const requiredCheckAliases = getRequiredCheckAliases(prDetails, {
-    allowManualReview: approval.policy.requiresHumanReview &&
-      new Set(options.reviewedHeads || []).has(headSha),
-  });
+  const requiredCheckAliases = getRequiredCheckAliases(prDetails, currentReviewedHeads);
+  let waitMetrics = null;
   if (!options.dryRun) {
-    await waitForRequiredChecks(projectRoot, repoSlug, headSha, requiredCheckAliases, options.pollSeconds);
+    await waitForRequiredChecks(projectRoot, repoSlug, headSha, requiredCheckAliases, options.pollSeconds, 180, () => {
+      const current = loadPullRequestDetails(projectRoot, repoSlug, prNumber);
+      assertPendingPullRequest(current, approval.tuple, prNumber);
+      if (!listActionRequiredRuns(projectRoot, repoSlug, headSha).length) return;
+      const additional = approveActionRequiredRuns(projectRoot, repoSlug, loadPullRequestDetails(projectRoot, repoSlug, prNumber), {
+        evaluatorOid: options.evaluatorOid, evaluatorCache: options.evaluatorCache, reviewedHeads: options.reviewedHeads, stateStore: options.stateStore,
+        dependencies: options.approvalDependencies, excludedRunIds: [...approvedRunIds],
+      });
+      for (const run of additional.approvedRuns) approvedRunIds.add(run.id);
+    }, { onWaitMetrics: (metrics) => { waitMetrics = metrics; } });
   }
 
   if (options.dryRun) {
@@ -1271,6 +1499,7 @@ async function mergePullRequest(projectRoot, repoSlug, prNumber, options) {
     };
   }
 
+  if (options.beforeMerge) options.beforeMerge();
   assertUnchangedTuple(
     loadPullRequestDetails(projectRoot, repoSlug, prNumber),
     approval.tuple,
@@ -1289,35 +1518,173 @@ async function mergePullRequest(projectRoot, repoSlug, prNumber, options) {
 
   gitCheckoutMain(projectRoot);
   gitPullMain(projectRoot);
-  const followUp = { changed: false, delegatedToCanonicalSync: true };
-  console.log(`[merge-batch] PR #${prNumber}: canonical artifacts and contributor credits delegated to the protected bot PR lane.`);
+  const followUp = { changed: false, distributionSnapshotDeferred: true };
+  console.log(`[merge-batch] PR #${prNumber}: distribution snapshots will be refreshed by the next protected release PR.`);
 
   return {
     prNumber,
     merged,
     approvedRuns: approvedRuns.map((run) => run.id),
     followUp,
+    waitMetrics,
   };
 }
 
+function continueForkApproval(projectRoot, repoSlug, prNumber, details, options) {
+  const tuple = pullRequestTuple(details);
+  if (details.number !== prNumber || typeof details.isDraft !== "boolean" ||
+      typeof details.body !== "string" || tuple.baseOid !== options.evaluatorOid)
+    throw failure("PR_CHANGED", `PR #${prNumber} no longer matches the protected main approval context`);
+  assertPendingPullRequest(details, options.expectedApproval || tuple, prNumber);
+  if (details.isDraft) throw failure("DRAFT_PR", "Draft PRs cannot enter approval continuation.");
+
+  const approval = approveActionRequiredRuns(projectRoot, repoSlug, details, {
+    ...options,
+    dependencies: options.approvalDependencies,
+    beforeApproval: options.assertApprovalMain,
+    requireSubmission: true,
+  });
+  return {
+    prNumber, headSha: tuple.headOid, prepared: true, merged: false, status: "pending",
+    reviewAttested: (options.reviewedHeads || []).includes(tuple.headOid),
+    approvedRuns: approval.approvedRuns.map(run => run.id),
+  };
+}
+
+function prepareBatch(projectRoot, repoSlug, prNumbers, options, dependencies = {}) {
+  const load = dependencies.load || loadPullRequestDetails;
+  const approve = dependencies.approve || approveActionRequiredRuns;
+  const ownCache = !options.evaluatorCache;
+  const evaluatorCache = options.evaluatorCache || createTrustedEvaluatorCache();
+  try {
+    return prNumbers.map((prNumber) => {
+      let details;
+      try {
+      details = load(projectRoot, repoSlug, prNumber);
+      if(details.state!=="OPEN") throw failure("PR_NOT_OPEN", `PR #${prNumber} is ${details.state || "unknown"}; intake requires an OPEN PR before analysis or review.`);
+      if (mergeableIsConflict(details)) throw new Error(`PR #${prNumber} has conflicts`);
+      if (String(details.mergeStateStatus).toUpperCase() === "BEHIND") throw new Error(`PR #${prNumber} is BEHIND main; align the observed head once before checks`);
+      const approval = approve(projectRoot, repoSlug, details, {
+        dryRun: options.dryRun, evaluatorOid: options.evaluatorOid,
+        evaluatorCache,
+        reviewedHeads: options.reviewedHeads, dependencies: options.approvalDependencies,
+      });
+      assertSubmissionReady(approval.records, details);
+      return { prNumber, merged: false, approvedRuns: approval.approvedRuns.map((run) => run.id),
+        headSha: details.headRefOid, prepared: true, reviewAttested: (options.reviewedHeads || []).includes(details.headRefOid) };
+      } catch (error) {
+        return { prNumber, headSha: details?.headRefOid, merged: false, status: "blocked", reason: error.message, ...describeFailure(error) };
+      }
+    });
+  } finally {
+    if (ownCache) evaluatorCache.cleanup();
+  }
+}
+function assertEvaluatorCompatible(projectRoot, loadedOid, currentOid, execute = runCommand) {
+  if (loadedOid === currentOid) return;
+  const paths = execute("git", ["diff", "--name-only", loadedOid, currentOid, "--"], projectRoot, {capture:true}).trim().split("\n");
+  if (paths.some(file => /^(?:tools\/|\.github\/|AGENTS\.md$|package(?:-lock)?\.json$|skills\/antigravity-maintainer-batch-release\/)/.test(file)))
+    throw new Error("Trusted evaluator contract changed during the batch; restart from refreshed protected main");
+}
 async function runBatch(projectRoot, prNumbers, options = {}) {
-  const repoSlug = readRepositorySlug(projectRoot);
+  const release = options.stateDir ? openStore(options.stateDir, projectRoot).acquireLock('merge') : () => {};
+  try { return await runBatchUnlocked(projectRoot, prNumbers, options); }
+  finally { release(); }
+}
+
+async function runBatchUnlocked(projectRoot, prNumbers, options = {}) {
+  if (options.approvalOnly && (options.prepareOnly || options.dryRun || prNumbers.length !== 1))
+    throw new Error("--approve-only requires one PR and cannot be combined with --prepare-only or --dry-run");
+  // Programmatic callers bypass parseArgs; retain the same bounded polling cadence.
+  options = { ...options, pollSeconds: Number.isFinite(options.pollSeconds) && options.pollSeconds > 0
+    ? options.pollSeconds : DEFAULT_POLL_SECONDS };
+  const dependencies = options.batchDependencies || {};
+  const readRepo = dependencies.readRepositorySlug || readRepositorySlug;
+  const trustedMain = dependencies.ensureTrustedMain || ensureTrustedMain;
+  const protection = dependencies.assertEffectiveMainProtection || assertEffectiveMainProtection;
+  const compatibleEvaluator = dependencies.assertEvaluatorCompatible || assertEvaluatorCompatible;
+  const loadPr = dependencies.loadPullRequestDetails || loadPullRequestDetails;
+  const mergePr = dependencies.mergePullRequest || mergePullRequest;
+  const execute = dependencies.runCommand || runCommand;
+  const repoSlug = readRepo(projectRoot);
   const results = [];
 
-  const evaluatorOid = ensureTrustedMain(projectRoot, options.mainDependencies);
+  const evaluatorOid = trustedMain(projectRoot, options.mainDependencies);
   if (!options.dryRun) {
-    assertEffectiveMainProtection(projectRoot, repoSlug, options.protectionDependencies);
+    protection(projectRoot, repoSlug, options.protectionDependencies);
   }
 
-  for (const prNumber of prNumbers) {
-    const result = await mergePullRequest(projectRoot, repoSlug, prNumber, {
-      ...options,
-      evaluatorOid,
-    });
-    results.push(result);
+  if (options.prepareOnly || options.dryRun) {
+    return prepareBatch(projectRoot, repoSlug, prNumbers, { ...options, evaluatorOid });
   }
-
-  return results;
+  const stateStore = options.stateDir ? openStore(options.stateDir, projectRoot) : null;
+  const batchId = crypto.createHash("sha256").update(JSON.stringify({ repoSlug, prs: [...prNumbers].sort((a,b) => a-b) })).digest("hex");
+  const prior = stateStore?.readBatch(batchId);
+  const state = { schemaVersion: 1, repoSlug, prs: prNumbers,
+    startedAt: prior?.startedAt || new Date().toISOString(), attempts: [...(prior?.attempts || []).slice(-99)], results: [] };
+  const attempt = { startedAt: new Date().toISOString(), evaluatorOid, results: [] };
+  state.attempts.push(attempt);
+  const save = () => stateStore?.writeBatch(batchId, state);
+  save();
+  const coordination = options.coordination;
+  const lease = coordination && prNumbers.length > 1 ? coordination.beginBatch(repoSlug, evaluatorOid, prNumbers) : null;
+  const ownCache = !options.evaluatorCache;
+  const evaluatorCache = options.evaluatorCache || createTrustedEvaluatorCache();
+  let success = false;
+  try {
+    for (const prNumber of prNumbers) {
+      // Re-fetch even when the journal says merged: persisted state never grants
+      // authority. A crash after GitHub accepted a merge is safe to resume.
+      if (lease) coordination.assertBatch(repoSlug, lease);
+      const currentEvaluator = trustedMain(projectRoot, options.mainDependencies);
+      compatibleEvaluator(projectRoot, evaluatorOid, currentEvaluator);
+      let result;
+      let details;
+      try {
+        details = loadPr(projectRoot, repoSlug, prNumber);
+        if (details.baseRefName !== "main") throw new Error(`PR #${prNumber} must target main`);
+        if (details.state === "MERGED") {
+          const mergeSha = assertFullSha(details.mergeCommit?.oid, "Merged PR commit");
+          execute("git", ["merge-base", "--is-ancestor", mergeSha, currentEvaluator], projectRoot);
+          result = { prNumber, merged: true, status: "already-merged", mergeSha };
+        } else {
+          if (details.state !== "OPEN") throw new Error(`PR #${prNumber} is not open`);
+          const gateOptions = {
+            ...options, stateStore, evaluatorOid: currentEvaluator, evaluatorCache,
+            beforeMerge: lease ? () => coordination.assertBatch(repoSlug, lease) : undefined,
+          };
+          if (options.approvalOnly) {
+            result = continueForkApproval(projectRoot, repoSlug, prNumber, details, {
+              ...gateOptions,
+              assertApprovalMain: () => {
+                if (trustedMain(projectRoot, options.mainDependencies) !== currentEvaluator)
+                  throw failure("PR_CHANGED", "Protected main changed during workflow approval");
+                protection(projectRoot, repoSlug, options.protectionDependencies);
+              },
+            });
+          } else {
+            result = await mergePr(projectRoot, repoSlug, prNumber, gateOptions);
+            result.status = "merged";
+          }
+        }
+      } catch (error) {
+        result = { prNumber, headSha: details?.headRefOid, merged: false, status: "blocked", reason: error.message, ...describeFailure(error) };
+        console.error(`[merge-batch] PR #${prNumber}: ${error.message}; continuing independent PRs.`);
+      }
+      results.push(result);
+      attempt.results.push({ ...result, completedAt: new Date().toISOString() });
+      state.results = results;
+      save();
+    }
+    success = results.every(result => result.merged);
+    return results;
+  } finally {
+    if (ownCache) evaluatorCache.cleanup();
+    attempt.completedAt = new Date().toISOString();
+    attempt.success = success;
+    save();
+    if (lease) coordination.finishBatch(repoSlug, lease, success);
+  }
 }
 
 async function main() {
@@ -1331,12 +1698,16 @@ async function main() {
 
   const results = await runBatch(projectRoot, prNumbers, {
     dryRun: args.dryRun,
+    prepareOnly: args.prepareOnly,
+    approvalOnly: args.approvalOnly,
     pollSeconds: args.pollSeconds,
     reviewedHeads: args.reviewedHeads,
+    stateDir: args.stateDir, reviewer: args.reviewer, reviewEvidence: args.reviewEvidence,
   });
 
+  if (results.some(result => result.status === "blocked")) process.exitCode = 1;
   console.log(
-    `[merge-batch] Completed ${results.length} PR(s): ${results.map((result) => `#${result.prNumber}`).join(", ")}`,
+    `[merge-batch] Processed ${results.length} PR(s): ${results.map((result) => `#${result.prNumber}`).join(", ")}`,
   );
 }
 
@@ -1355,6 +1726,8 @@ module.exports = {
   assertEffectiveMainProtection,
   assertFullSha,
   assertUnchangedTuple,
+  assertSubmissionReady,
+  assertPendingPullRequest,
   buildSquashMergeBody,
   buildSquashMergeSubject,
   checkRunMatchesAliases,
@@ -1364,6 +1737,9 @@ module.exports = {
   formatCheckSummary,
   fetchPullRequestObjects,
   getRequiredCheckAliases,
+  isSkillContentRecord,
+  reviewedSkillIds,
+  canUseSkillReceipt,
   gitCheckoutMain,
   gitPullMain,
   listActionRequiredRuns,
@@ -1381,10 +1757,13 @@ module.exports = {
   readRawChangeRecords,
   readRepositorySlug,
   recomputeChangedSkillEvidence,
+  createTrustedEvaluatorCache,
   resolveMergeBase,
   rulesetAppliesToMain,
   runCommand,
   runCommandBuffer,
+  assertEvaluatorCompatible,
+  prepareBatch,
   runBatch,
   selectLatestCheckRuns,
   stripDisallowedCoauthorTrailers,

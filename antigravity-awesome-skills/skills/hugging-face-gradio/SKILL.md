@@ -13,7 +13,9 @@ license_source: https://github.com/huggingface/skills/blob/main/LICENSE
 # Gradio
 ## When to Use
 
-Use this skill when you need build Gradio web UIs and demos in Python. Use when creating or editing Gradio apps, components, event listeners, layouts, or chatbots.
+Use this skill to build Gradio web UIs and demos in Python. Use when creating or editing Gradio apps, components, event listeners, layouts, or chatbots.
+
+<!-- AAS modified the usage guidance on 2026-12-12. -->
 
 
 Gradio is a Python library for building interactive web UIs and ML demos. This skill covers the core API, patterns, and examples.
@@ -34,6 +36,10 @@ Detailed guides on specific topics (read these when relevant):
 - [Custom HTML Components](https://www.gradio.app/guides/custom-HTML-components)
 - [Getting Started with the Python Client](https://www.gradio.app/guides/getting-started-with-the-python-client)
 - [Getting Started with the JS Client](https://www.gradio.app/guides/getting-started-with-the-js-client)
+
+## Version and security boundaries
+
+Signatures below are an imported API snapshot, not valid Python stubs or a universal version contract. Inspect the installed Gradio version and its official docs before using newer parameters/CLI commands. Keep demos on loopback by default; public sharing/listening, remote predictions and uploads require explicit authorization. Validate upload size/type/content and output paths, keep HTML sanitization enabled, and use authentication/rate limits for exposed endpoints. Do not expose arbitrary local directories, secrets or server-side execution tools through a demo.
 
 ## Core Patterns
 
@@ -302,7 +308,7 @@ gradio predict gradio/image_mod /predict '{"image": {"path": "/path/to/image.png
 # {"output": "/tmp/gradio/.../output.png"}
 ```
 
-Both commands accept `--token` for accessing private Spaces.
+Verify authentication options for the installed CLI; avoid passing tokens in argv or logs and prefer supported protected environment/credential storage. Remote prediction uploads data and may incur compute costs.
 
 ## Additional Reference
 

@@ -1,9 +1,12 @@
 ---
 name: acceptance-orchestrator
 description: 当编码任务应该从问题接纳到实施、审查、部署和验收验证端到端驱动，且最少需要人工干预时使用。
-risk: safe
+risk: critical
 source: community
 date_added: "2026-03-12"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/bfdc54c25275aaad2940ccb5aaf953475c3013fb/LICENSE"
+license_attribution: "Guide submitted by shrk7x in PR #277. The submission also credits JX2E. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # 验收协调器

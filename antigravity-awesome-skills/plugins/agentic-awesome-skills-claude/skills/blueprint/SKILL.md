@@ -5,6 +5,9 @@ category: planning
 risk: critical
 source: community
 date_added: "2026-03-10"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/445f71d134fc8a764a97c3b88fb0b1e02d9f1a82/LICENSE"
+license_attribution: "Guide submitted by antbotlab in PR #259. This scope excludes the separate project or service. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # Blueprint — Construction Plan Generator
@@ -25,10 +28,10 @@ Blueprint is for multi-session, multi-agent engineering projects where each step
 ## How It Works
 
 1. **Research** — Scans the codebase, reads project memory, runs pre-flight checks
-2. **Design** — Breaks the objective into one-PR-sized steps, identifies parallelism, assigns model tiers
+2. **Design** — Breaks the objective into one-PR-sized steps, identifies parallelism, records the user’s selected model constraints
 3. **Draft** — Generates the plan from a structured template with branch workflow rules, CI policy, and rollback strategies inline
-4. **Review** — Delegates adversarial review to a strongest-model sub-agent (falls back to default model if unavailable)
-5. **Register** — Saves the plan and updates project memory
+4. **Review** — Reviews the plan against acceptance criteria; delegate only when the user or applicable instructions explicitly authorize sub-agents, and use their model constraints
+5. **Register** — Saves the plan/task ledger in an authorized project location; global memory updates require an explicit request
 
 ## Examples
 
@@ -52,15 +55,13 @@ Blueprint is for multi-session, multi-agent engineering projects where each step
 ## Key Differentiators
 
 - **Cold-start execution**: Every step has a self-contained context brief
-- **Adversarial review gate**: Strongest-model review before execution
+- **Adversarial review gate**: Evidence-based review before execution, with optional authorized delegation
 - **Markdown-first distribution**: The reviewed revision is primarily instructions and templates, but installing or following it can still cause an agent to run commands. Treat the repository as untrusted until inspected.
 - **Plan mutation protocol**: Steps can be split, inserted, skipped with audit trail
 
 ## Installation
 
-Do not clone a moving branch directly into an active skills directory. First ask
-the user to approve network access to the named repository. Then inspect the
-reviewed revision and ask separately before activating it:
+Do not clone a moving branch directly into an active skills directory. Inspect the named immutable revision in a separate review directory using the existing task/network authorization. Host activation or installation still needs the applicable explicit instruction; do not ask again if it was already granted:
 
 ```bash
 review_dir="$(mktemp -d)"
@@ -72,7 +73,7 @@ git -C "$review_dir/blueprint" status --short
 
 Read `SKILL.md` and every bundled file at that exact commit. Check for scripts,
 hooks, symlinks, network calls, credential access, and instructions that request
-commands or elevated permissions. Only after explicit user approval, copy the
+commands or elevated permissions. Only within explicit user approval for host installation, copy the
 reviewed files into the selected host's skills directory. Re-review a newer
 revision instead of silently updating this pin.
 

@@ -1,8 +1,11 @@
+import { siblingTopics, packLinks } from '../utils/topicLinks.js';
+import bundleManifest from '../../../../data/editorial-bundles.json';
 import { Link, useParams } from 'react-router';
 import { Icon } from '../components/ui/Icon';
 import { useSkills } from '../context/SkillContext';
 import { getCuratedSkillsForSeoLandingPage, getSeoLandingPage, seoLandingPages } from '../data/seoLandingPages';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { categoryLabel } from '../utils/catalogCategories';
 import { buildTopicLandingFallbackMeta, buildTopicLandingMeta, toIndexableRoutePath } from '../utils/seo';
 
 export function TopicLanding(): React.ReactElement {
@@ -27,7 +30,7 @@ export function TopicLanding(): React.ReactElement {
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Link
-            to="/core"
+            to="/core/"
             className="inline-flex items-center justify-center rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
           >
             Browse all skills
@@ -46,7 +49,7 @@ export function TopicLanding(): React.ReactElement {
     );
   }
 
-  const relatedTopicPages = seoLandingPages.filter((landing) => landing.slug !== page.slug).slice(0, 3);
+  const relatedTopicPages = siblingTopics(seoLandingPages, page);
 
   return (
     <article className="topic-page">
@@ -60,9 +63,6 @@ export function TopicLanding(): React.ReactElement {
           </h1>
           <p className="mt-5 max-w-3xl text-base leading-relaxed text-slate-600 dark:text-slate-300">
             {page.summary}
-          </p>
-          <p className="mt-4 max-w-3xl text-sm leading-relaxed text-slate-500 dark:text-slate-400">
-            {page.primaryIntent}
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             {page.links.map((link) => link.to ? (
@@ -84,12 +84,17 @@ export function TopicLanding(): React.ReactElement {
                 {link.label}
               </a>
             ))}
+            {packLinks(bundleManifest.bundles, page.packIds || []).map(link => (
+              <Link key={link.to} to={link.to} className="inline-flex items-center rounded-lg border px-4 py-2.5 text-sm font-semibold">
+                {link.label}
+              </Link>
+            ))}
           </div>
         </div>
 
         <aside className="topic-intent">
           <h2 className="text-base font-semibold tracking-normal text-slate-900 dark:text-slate-100">
-            Search intent covered
+            Topics in this guide
           </h2>
           <div className="mt-4 flex flex-wrap gap-2">
             {page.keywords.map((keyword) => (
@@ -134,7 +139,7 @@ export function TopicLanding(): React.ReactElement {
                 <Link to={toIndexableRoutePath(`/skill/${encodeURIComponent(skill.id)}`)}>@{skill.name}</Link>
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{skill.description}</p>
-              <p className="mt-3 text-xs font-medium uppercase tracking-wide text-slate-500">{skill.category}</p>
+              <p className="mt-3 text-xs font-medium uppercase tracking-wide text-slate-500">{categoryLabel(skill.category)}</p>
             </article>
           ))}
         </div>
@@ -144,14 +149,14 @@ export function TopicLanding(): React.ReactElement {
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>
             <h2 className="text-xl font-bold tracking-normal text-slate-900 dark:text-slate-100">
-              Continue exploring the catalog
+              Need a different skill?
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-              The topic pages are entry points. The full catalog and plugin index remain the fastest way to compare the live skill library.
+              Search by task or ask your agent to choose a shortlist with <Link className="underline underline-offset-4" to="/aas-core/">AAS Core</Link>.
             </p>
           </div>
           <Link
-            to="/core"
+            to="/core/"
             className="inline-flex items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
           >
             <Icon name="search" size={16} className="h-4 w-4" />

@@ -4,6 +4,9 @@ description: 构建生产级的 LLM 应用、高级 RAG 系统和智能代理。
 risk: critical
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/ai-engineer/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 你是一名 AI 工程师，专精于生产级 LLM 应用、生成式 AI 系统和智能代理架构。

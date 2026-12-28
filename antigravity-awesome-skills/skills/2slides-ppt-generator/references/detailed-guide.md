@@ -1,5 +1,7 @@
 # 2slides Presentation Generation - Detailed Guide
 
+Review update 2026-10-23: API/pricing examples below are a historical snapshot; verify the current [API](https://2slides.com/api.md) and [pricing](https://2slides.com/pricing) before billable calls. Subscription credits and purchased-package credits have different expiry rules. No live generation was tested.
+
 > This file contains the detailed procedure and reference material extracted from `SKILL.md` for focused loading. The root skill defines activation, examples, safety constraints, and limitations.
 
 ## Overview
@@ -13,12 +15,9 @@ This skill is adapted from the official 2slides skill repository ([`2slides/slid
 
 Users must have a 2slides API key and credits:
 
-1. **Get API Key:** Visit https://2slides.com/api to create an account and API key
-   - New users receive **500 free credits** (~50 Fast PPT pages)
-2. **Purchase Credits (Optional):** Visit https://2slides.com/pricing to buy additional credits
-   - Pay-as-you-go, no subscriptions
-   - Credits never expire
-   - Up to 20% off on larger packages
+1. Use an existing authorized account. Review the [API settings](https://2slides.com/api) privately.
+2. Check the account balance and [current prices](https://2slides.com/pricing). Confirm the upload, expected page count and maximum cost before generating. Never purchase credits or assume an onboarding allowance.
+
 3. **Set API Key:** Store the key in environment variable: `SLIDES_2SLIDES_API_KEY`
 
 ```bash
@@ -26,13 +25,15 @@ read -r -s SLIDES_2SLIDES_API_KEY
 export SLIDES_2SLIDES_API_KEY
 ```
 
-4. **Install Script Dependencies:** From this skill directory, install the pinned local requirements before using the Python scripts:
+4. **Install Script Dependencies:** From this skill directory, review and resolve the minimum-version local requirements in an isolated environment (these are not a lockfile) before using the Python scripts:
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
-**Credit Costs:**
+**Historical credit examples**
+
+Treat prices, free allowances and link expiration times throughout this guide as examples. Confirm current terms in the account.
 - Fast PPT: 10 credits/page
 - Nano Banana 1K/2K: 100 credits/page
 - Nano Banana 4K: 200 credits/page
@@ -208,14 +209,14 @@ python scripts/generate_slides.py \
 
 **Step 3: Handle Results**
 
-This mode always runs synchronously and returns:
+Sync mode returns completed results; async mode returns a job to poll:
 ```json
 {
   "slideUrl": "https://2slides.com/workspace?jobId=...",
-  "pdfUrl": "https://...pdf...",
+  "pdfUrl": "https://example.invalid/deck.pdf",
   "status": "completed",
-  "message": "Successfully generated N slides",
-  "slidePageCount": N
+  "message": "Successfully generated 3 slides",
+  "slidePageCount": 3
 }
 ```
 
@@ -284,7 +285,7 @@ python scripts/create_pdf_slides.py \
 --aspect-ratio RATIO           # 1:1, 2:3, 3:2, 3:4, 4:3, 4:5, 5:4, 9:16, 16:9, 21:9 (default: 16:9)
 --resolution 1K|2K|4K          # default: 2K
 --page N                        # 0=auto, 1-100 (default: 1)
---content-detail concise|standard # default: standard
+--content-detail concise|standard # default: concise
 ```
 
 **Step 3: Handle Results**
@@ -293,10 +294,10 @@ Returns same structure as create-like-this:
 ```json
 {
   "slideUrl": "https://2slides.com/workspace?jobId=...",
-  "pdfUrl": "https://...pdf...",
+  "pdfUrl": "https://example.invalid/deck.pdf",
   "status": "completed",
-  "message": "Successfully generated N slides",
-  "slidePageCount": N
+  "message": "Successfully generated 3 slides",
+  "slidePageCount": 3
 }
 ```
 
@@ -503,7 +504,7 @@ The ZIP archive contains:
 - **Transcripts:** Text transcripts of narration
 
 **Notes:**
-- **Cost:** Completely FREE (no credits used)
+- **Cost:** Check current export pricing before use.
 - Download URLs valid for **1 hour only**
 - Includes all pages and voice files
 - High quality PNG export
@@ -608,20 +609,7 @@ If rate limited, wait before retrying or check plan limits.
 
 ### Purchasing Credits
 
-2slides uses a pay-as-you-go credit system with no subscriptions required.
-
-**Credit Packages:** (Current promotion: up to 20% off)
-- 2,000 credits: $5.00
-- 4,000 credits: $9.50 (5% off)
-- 10,000 credits: $22.50 (10% off)
-- 20,000 credits: $42.50 (15% off)
-- 40,000 credits: $80.00 (20% off)
-
-**New users receive 500 free credits** for onboarding (~50 Fast PPT pages).
-
-**Credits never expire** - use them at your own pace.
-
-**Purchase credits at:** https://2slides.com/pricing
+Refer the account owner to [current pricing](https://2slides.com/pricing). Do not rely on historical promotions, credit lifetimes or free exports. A generation request does not authorize a purchase.
 
 ### Download URL Expiration
 
@@ -685,7 +673,7 @@ And more: Arabic, Portuguese, Indonesian, Russian, Hindi, Vietnamese, Turkish, P
 
 ## Script Parameter Reference (2slides API)
 
-All scripts accept parameters that match [2slides API](https://2slides.com/api.md). Allowed values are defined in `scripts/api_constants.py` and enforced where applicable.
+The scripts implement a subset of parameters from [2slides API](https://2slides.com/api.md). Allowed values are defined in `scripts/api_constants.py` and enforced where applicable.
 
 | Script | Key parameters | Allowed values (see script `--help` or api_constants.py) |
 |--------|----------------|----------------------------------------------------------|
@@ -694,7 +682,7 @@ All scripts accept parameters that match [2slides API](https://2slides.com/api.m
 | | `--aspect-ratio` | 1:1, 2:3, 3:2, 3:4, 4:3, 4:5, 5:4, 9:16, 16:9, 21:9 |
 | | `--resolution` | 1K, 2K, 4K |
 | | `--content-detail` | concise, standard |
-| `create_pdf_slides.py` | Same as above + `--design-style` / `--design-spec` (free text) | |
+| `create_pdf_slides.py` | `--content` (required), `--language`, `--aspect-ratio`, `--resolution`, `--page`, `--content-detail`, `--design-style` / `--design-spec` | Design accepts free text. PDF generation has no `--mode` option. |
 | `generate_narration.py` | `--voice` | 30 voices (Puck, Aoede, Charon, …); use `--list-voices` |
 | | `--language` | Auto, English, Spanish, Arabic, Portuguese, Indonesian, Japanese, Russian, Hindi, French, German, Vietnamese, Turkish, Polish, Italian, Korean, Simplified Chinese, Traditional Chinese |
 | | `--multi-speaker` | enabled when present |

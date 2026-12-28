@@ -1,6 +1,6 @@
 # 媒体与流媒体
 
-[← 返回主列表](../README.md#table-of-contents)
+[← 返回主列表](../README_CN.md#目录)
 
 **84 个技能**
 

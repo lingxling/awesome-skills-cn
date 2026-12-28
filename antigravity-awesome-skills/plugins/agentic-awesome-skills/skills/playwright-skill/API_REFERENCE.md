@@ -1,6 +1,6 @@
-# Playwright Skill - Complete API Reference
+# Playwright Skill - Selected API Patterns
 
-This document contains the comprehensive Playwright API reference and advanced patterns. For quick-start execution patterns, see [SKILL.md](SKILL.md).
+This document contains the selected Playwright API patterns and advanced patterns. For quick-start execution patterns, see [SKILL.md](SKILL.md).
 
 ## Table of Contents
 
@@ -35,10 +35,14 @@ Before using this skill, ensure Playwright is available:
 # Check if Playwright is installed
 npm list playwright 2>/dev/null || echo "Playwright not installed"
 
-# Install (if needed)
-cd ~/.claude/skills/playwright-skill
+# Only after separate approval of the dependency install and Chromium download
+cd "$SKILL_DIR"
 npm run setup
 ```
+
+The following test-runner examples require `@playwright/test` in a separate test project; `axe-playwright` is also needed for that optional accessibility example. This skill’s setup installs only `playwright`. Authentication states and traces require private storage. Treat example imports, baseURL, scripts and project files as prerequisites, not bundled functionality.
+
+Before running generated scripts, create a private unique workspace with `mktemp -d` (mode 0700) instead of fixed `/tmp/playwright-test-*.js` names. `run.js` executes each invocation from its own private 0700 directory, prints that path, and exports `PW_OUTPUT_DIR`/`PW_INVOCATION_DIR`; relative screenshots stay there, while explicit absolute paths or a caller-supplied `PW_OUTPUT_DIR` are preserved. Module resolution still uses this skill’s `node_modules` and relative `./lib/helpers` imports resolve from the skill directory.
 
 ### Basic Configuration
 
@@ -97,7 +101,7 @@ const { chromium } = require('playwright');
 
   // Navigate
   await page.goto('https://example.com', {
-    waitUntil: 'networkidle'  // Wait for network to be idle
+    waitUntil: 'domcontentloaded'  // Then assert the required UI state
   });
 
   // Your automation here
@@ -271,7 +275,7 @@ await page.waitForURL('**/success');
 await page.waitForURL(url => url.pathname === '/dashboard');
 
 // Wait for network
-await page.waitForLoadState('networkidle');
+// Network idle is not a general readiness assertion; wait for the required UI state.
 await page.waitForLoadState('domcontentloaded');
 
 // Wait for function
@@ -420,7 +424,7 @@ PW_HEADER_NAME=X-Automated-By PW_HEADER_VALUE=playwright-skill
 PW_EXTRA_HEADERS='{"X-Automated-By":"playwright-skill","X-Request-ID":"123"}'
 ```
 
-These headers are automatically applied to all requests when using:
+Do not use context-wide headers for secrets when pages can request other origins. These headers apply to all requests when using:
 - `helpers.createContext(browser)` - headers merged automatically
 - `getContextOptionsWithHeaders(options)` - utility injected by run.js wrapper
 
@@ -436,15 +440,15 @@ These headers are automatically applied to all requests when using:
 ### Screenshots
 
 ```javascript
-// Full page screenshot
+// Full page screenshot (private per-invocation output directory; or use an explicit absolute path)
 await page.screenshot({
-  path: 'screenshot.png',
+  path: `${process.env.PW_OUTPUT_DIR}/screenshot.png`,
   fullPage: true
 });
 
 // Element screenshot
 await page.locator('.chart').screenshot({
-  path: 'chart.png'
+  path: `${process.env.PW_OUTPUT_DIR}/chart.png`
 });
 
 // Visual comparison
@@ -472,13 +476,13 @@ const context = await browser.newContext({
 
 ```bash
 # Run with inspector
-npx playwright test --debug
+./node_modules/.bin/playwright test --debug
 
 # Headed mode
-npx playwright test --headed
+./node_modules/.bin/playwright test --headed
 
 # Slow motion
-npx playwright test --headed --slowmo=1000
+./node_modules/.bin/playwright test --headed # Configure launchOptions.slowMo in playwright.config.ts
 ```
 
 ### In-Code Debugging
@@ -562,14 +566,15 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-node@v3
-      - name: Install dependencies
-        run: npm ci
-      - name: Install Playwright Browsers
-        run: npx playwright install --with-deps
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+      # This job assumes an approved, isolated runner and a reviewed lockfile.
+      - name: Install locked dependencies
+        run: npm ci --ignore-scripts
+      - name: Install approved Chromium build
+        run: ./node_modules/.bin/playwright install chromium
       - name: Run tests
-        run: npx playwright test
+        run: ./node_modules/.bin/playwright test
 ```
 
 ## Best Practices
@@ -631,19 +636,19 @@ async function scrollToBottom(page) {
 
 ```bash
 # Run tests
-npx playwright test
+./node_modules/.bin/playwright test
 
 # Run in headed mode
-npx playwright test --headed
+./node_modules/.bin/playwright test --headed
 
 # Debug tests
-npx playwright test --debug
+./node_modules/.bin/playwright test --debug
 
 # Generate code
-npx playwright codegen https://example.com
+./node_modules/.bin/playwright codegen https://example.com
 
 # Show report
-npx playwright show-report
+./node_modules/.bin/playwright show-report
 ```
 
 ## Additional Resources

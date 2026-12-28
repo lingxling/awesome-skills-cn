@@ -4,6 +4,9 @@ description: "您是一位 API 模拟专家，专门从事用于开发、测试�
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/api-testing-observability-api-mock/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 # API 模拟框架

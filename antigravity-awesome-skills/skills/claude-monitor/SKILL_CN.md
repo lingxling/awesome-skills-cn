@@ -1,7 +1,7 @@
 ---
 name: claude-monitor
 description: Claude Code 和本地系统性能监控。诊断运行缓慢问题，测量 CPU/RAM/磁盘，检查 API 延迟并生成系统健康报告。
-risk: safe
+risk: critical
 source: community
 date_added: '2026-03-06'
 author: renat
@@ -16,6 +16,9 @@ tools:
 - cursor
 - gemini-cli
 - codex-cli
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/61ec71c5c7b9b9eaa12504452deda8da8677ba48/LICENSE"
+license_attribution: "Guide submitted by ProgramadorBrasil in PR #217. Credited to renat. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # Claude Monitor — 性能诊断

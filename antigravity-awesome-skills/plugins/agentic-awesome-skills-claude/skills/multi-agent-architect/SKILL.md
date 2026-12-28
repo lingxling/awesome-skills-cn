@@ -3,7 +3,7 @@ name: multi-agent-architect
 description: "Design and optimize production-grade multi-agent systems with LangGraph, LangChain, and DeepAgents for complex AI workflows."
 risk: safe
 source: community
-date_added: "2026-09-04"
+date_added: "2026-05-08"
 metadata:
   category: ai-engineering
   source_repo: pravin-python/antigravity-awesome-skills
@@ -14,6 +14,8 @@ metadata:
   tools: [claude, cursor, gemini]
   license: "MIT"
   license_source: "https://github.com/pravin-python/antigravity-awesome-skills/blob/main/LICENSE"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/0073bb0b8bba49157c2a20bf6461aea3c4ca16b9/skills/multi-agent-architect/SKILL.md"
 ---
 
 
@@ -36,6 +38,8 @@ If this skill adapts material from an external GitHub repository, declare both:
 - Use when debugging or optimizing an existing LangChain/LangGraph agent system
 - Use when architecting supervisor, planner, research, coding, or validation agent roles
 - Use when integrating DeepAgents with hierarchical planning and delegation
+
+Inline code is a partial architecture sketch, not a production-ready or currently verified API integration. `bind_tools` only produces tool-call requests: a connected messages state, ToolNode route and return edge are required to execute them. The shown ToolNode is disconnected and must not be claimed to have researched or written anything. Redis history is not wired to the graph; use an authenticated tenant/session namespace and actual checkpoint/history integration. Protect the optional FastAPI endpoint with authentication, authorization, input/rate/time/token budgets and isolation. Increment and enforce a step budget before model calls; textual critique containing “bug” is not a test or reliable routing criterion.
 
 ## How It Works
 
@@ -106,7 +110,7 @@ def build_graph() -> StateGraph:
     graph.add_conditional_edges(
         "supervisor",
         route_next,
-        {"research": "research", "coder": "coder", "end": END}
+        {"research": "research", "coder": "coder", "validator": "validator", "end": END}
     )
 
     graph.add_edge("research",  "supervisor")
@@ -148,7 +152,7 @@ async def run(user_goal: str, session_id: str):
         step_count=0,
         error=None,
     )
-    return await graph.ainvoke(initial_state)
+    return await graph.ainvoke(initial_state, config={"recursion_limit": 100})
 ```
 
 ### Step 7: Expose via FastAPI (optional)

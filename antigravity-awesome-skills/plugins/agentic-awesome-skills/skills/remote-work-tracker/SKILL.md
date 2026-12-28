@@ -10,6 +10,9 @@ author: WHOISABHISHEKADHIKARI
 tags: [sme, business, operations, database, csv, notion, sql, operate]
 tools: []
 source_repo: WHOISABHISHEKADHIKARI/sme-ops-system-builder
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/b82ccd72a971c4936e19a6f8216bd0b2c17d373f/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #1696. Code and third-party material have separate terms."
 ---
 
 # Remote Work Tracker
@@ -167,7 +170,9 @@ CREATE TABLE remote_work_tracker (
   "required": [
       "Week Start",
       "HQ Days",
-      "Remote Days"
+      "Remote Days",
+      "Core Hours Met",
+      "Approved"
   ]
 }
 ```
@@ -208,6 +213,8 @@ and anything pointing at another table stays `relation`.
 | 10 | Approved | `checkbox` | `BOOLEAN` | `boolean` | Checkbox | `TRUE` |
 | 11 | Notes | `long_text` | `TEXT` | `string` | Text | `February shows two split-location weeks; the travel policy needs a decision either way.` |
 | 12 | Remote ID | `id` | `SERIAL PRIMARY KEY` | `integer` | Text (preserve source ID) | `(blank)` |
+
+HQ/remote days describe the agreed weekly plan, not inferred presence. Record Core Hours Met and Approved only from an explicit verified decision; if unknown, adapt both SQL and JSON to nullable fields rather than silently treating a missing value as false. Do not infer work performance from location.
 
 ## Select Options
 

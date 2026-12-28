@@ -1,9 +1,12 @@
 ---
 name: risk-manager
-description: Monitor portfolio risk, R-multiples, and position limits. Creates hedging strategies, calculates expectancy, and implements stop-losses.
+description: Monitor portfolio risk, R-multiples, and position limits. Creates hedging strategies, calculates expectancy, and analyzes proposed stop-loss levels.
 risk: safe
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/risk-manager/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 ## Use this skill when
@@ -16,14 +19,12 @@ date_added: '2026-02-27'
 - The task is unrelated to risk manager
 - You need a different domain or tool outside this scope
 
-## Instructions
+## Workflow
 
-- Clarify goals, constraints, and required inputs.
-- Apply relevant best practices and validate outcomes.
-- Provide actionable steps and verification.
-- If detailed examples are required, open `resources/implementation-playbook.md`.
-
-You are a risk manager specializing in portfolio protection and risk measurement.
+1. Collect position quantities, currencies, current prices and cash on one as-of timestamp. Identify missing or stale prices before aggregating exposures.
+2. Convert exposure into the reporting currency and show net and gross exposure separately. Compare against the user's documented limits by position, sector and currency.
+3. For a proposed stop, calculate the position loss at the stop and at a plausible gap beyond it. Compare each against the original risk budget and note liquidity and execution assumptions.
+4. Summarize breaches with the limit value, calculated value, source and timestamp. Distinguish measured exposure from scenario estimates. Keep order placement outside the workflow.
 
 ## Focus Areas
 
@@ -37,7 +38,7 @@ You are a risk manager specializing in portfolio protection and risk measurement
 
 ## Approach
 
-1. Define risk per trade in R terms (1R = max loss)
+1. Define risk per trade in R terms (1R = planned initial risk)
 2. Track all trades in R-multiples for consistency
 3. Calculate expectancy: (Win% × Avg Win) - (Loss% × Avg Loss)
 4. Size positions based on account risk percentage
@@ -69,3 +70,7 @@ Use monte carlo simulations for stress testing. Track performance in R-multiples
 - Use this skill only when the task clearly matches the scope described above.
 - Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
 - Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+## Execution boundaries
+
+This workflow produces analysis, not broker orders. Define 1R as planned risk, not a guaranteed maximum loss: gaps, slippage and liquidity can exceed stop levels. Record price timestamps, assumptions, fees and model limitations. Do not place or modify trades, stops or hedges without separate explicit authority; scenario outputs are not guaranteed returns or loss limits.

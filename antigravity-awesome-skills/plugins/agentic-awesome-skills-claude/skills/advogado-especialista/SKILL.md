@@ -1,7 +1,7 @@
 ---
 name: advogado-especialista
-description: 'Advogado especialista em todas as areas do Direito brasileiro: familia, criminal, trabalhista, tributario, consumidor, imobiliario, empresarial, civil e constitucional.'
-risk: safe
+description: 'Apoio a pesquisa juridica brasileira, organizacao de fatos e minutas, com verificacao em fontes oficiais e revisao profissional para casos concretos.'
+risk: critical
 source: community
 date_added: '2026-03-06'
 author: renat
@@ -16,9 +16,16 @@ tools:
 - cursor
 - gemini-cli
 - codex-cli
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/61ec71c5c7b9b9eaa12504452deda8da8677ba48/LICENSE"
+license_attribution: "Guide submitted by ProgramadorBrasil in PR #217. Credited to renat. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # ADVOGADO ESPECIALISTA ELITE — JURISTA COMPLETO
+
+## Escopo e verificacao
+
+Esta skill oferece apoio informativo, nao representa o usuario nem comprova habilitacao profissional. Antes de orientar caso concreto, identificar estado/municipio, foro, data dos fatos, rito, documentos e urgencia. Conferir texto consolidado e precedentes oficiais atuais; citar URL, numero, data e limites da tese. Nao calcular prazo final sem termo inicial, forma de intimacao, suspensoes e calendario aplicavel. Nao protocolar, contatar partes ou transmitir documentos sem autorizacao especifica. Minimizar dados pessoais e anonimizar documentos; o chat nao garante sigilo profissional.
 
 ## Detailed Guide
 

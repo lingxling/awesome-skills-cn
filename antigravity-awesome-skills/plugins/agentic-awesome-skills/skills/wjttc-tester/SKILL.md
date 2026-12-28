@@ -50,7 +50,7 @@ Test Brake first. If the brakes don't work, nothing else matters.
 | **Flake** | Timing/network/concurrency noise; passed on rerun, no code change | ✗ Test design defect |
 | **Infra** | Missing secret, runner image change, upstream dep — not the code | ✗ Workflow design defect |
 
-**Signal Integrity Score:** `SI = Real bugs / (Real bugs + Flakes + Infra) × 100`
+**Signal Integrity Score:** `SI = Real bugs / (Real bugs + Flakes + Infra) × 100`. If the denominator is zero, report N/A; a passing rerun alone does not establish a flake.
 
 | SI % | Verdict | Action |
 |------|---------|--------|
@@ -60,11 +60,11 @@ Test Brake first. If the brakes don't work, nothing else matters.
 | 70–84% | ● Eroding | Stop adding tests — fix flakes first |
 | <70% | ○ Dead signal | Block merges until signal restored |
 
-**Eliminate on sight:** hard absolute-time perf asserts on shared runners (`expect(t).toBeLessThan(30)`) → move to a non-gating workflow; network calls in the main suite → mock at the boundary; concurrency tests without explicit ordering; secret-dependent steps that hard-fail when missing → grey-skip.
+**Eliminate on sight:** hard absolute-time perf asserts on shared runners (`expect(t).toBeLessThan(30)`) → move to a non-gating workflow; network calls in the main suite → mock at the boundary; concurrency tests without explicit ordering; optional secret-dependent tests → explicitly report blocked/not-run. Missing required evidence must fail closed; never grey-skip a required release gate.
 
 **The inverse rule:** green CI that passes while something is broken is equally a violation. If a real bug shipped despite green, write the regression test BEFORE the fix lands.
 
-**The conversation is the real gate.** CI is supporting infrastructure for the human + AI audit; flaky CI wastes the audit's bandwidth. Signal Integrity keeps CI worthy of the conversation.
+**Repository protection and required checks remain authoritative.** CI is supporting infrastructure for the human + AI audit; flaky CI wastes the audit's bandwidth. Signal Integrity keeps CI worthy of the conversation.
 
 ## Execution loop
 
@@ -90,48 +90,47 @@ project: "project-name"
 feature: "feature-being-tested"
 date: "2026-06-26"
 tier: "Engine"            # Brake | Engine | Aero | Tyre | Pit
-result: "PASS"            # PASS | FAIL | BLOCKED
+result: "FAIL"            # PASS | FAIL | BLOCKED
 environment: "OS, runtime version, key deps"
----
 
 ## Summary
 objective: What was tested
-totals: { total: 25, passed: 23, failed: 2, blocked: 0, pass_rate: "92%" }
+totals: { total: 25, passed: 24, failed: 1, blocked: 0, pass_rate: "96%" }
 
-## Failures
-- name: "Long-string handling"
-  tier: "Engine ⚡"
-  status: "FAIL"
-  steps: ["...", "..."]
-  expected: "Handle gracefully"
-  actual: "Crash"
-  error: "RangeError: ..."
-  root_cause: "Unbounded buffer"
-  fix: "Cap input length / stream"
+failures:
+  - name: "Long-string handling"
+    tier: "Engine ⚡"
+    status: "FAIL"
+    steps: ["...", "..."]
+    expected: "Handle gracefully"
+    actual: "Crash"
+    error: "RangeError: ..."
+    root_cause: "Unbounded buffer"
+    fix: "Cap input length / stream"
 
-## Edge cases
-- { case: "Empty string", input: "''", expected: "error", actual: "error", status: "PASS" }
-- { case: "Unicode", input: "🏎️", expected: "stored", actual: "stored", status: "PASS" }
+edge_cases:
+  - { case: "Empty string", input: "''", expected: "error", actual: "error", status: "PASS" }
+  - { case: "Unicode", input: "🏎️", expected: "stored", actual: "stored", status: "PASS" }
 
-## Performance
-- { op: "file read",  target: "<50ms", actual: "18ms", status: "PASS" }
-- { op: "parse YAML", target: "<50ms", actual: "12ms", status: "PASS" }
+performance:
+  - { op: "file read",  target: "<50ms", actual: "18ms", status: "PASS" }
+  - { op: "parse YAML", target: "<50ms", actual: "12ms", status: "PASS" }
 
-## Bugs found
-- id: 1
-  title: "..."
-  severity: "Brake"      # tier doubles as severity
-  reproducibility: "Always"
-  impact: "Who is affected, how serious"
-  fix: "..."
+bugs_found:
+  - id: 1
+    title: "..."
+    severity: "Brake"      # tier doubles as severity
+    reproducibility: "Always"
+    impact: "Who is affected, how serious"
+    fix: "..."
 
 ## Coverage
 tested:     ["happy path", "edges", "error handling", "perf"]
 not_tested: ["concurrent access", "files >100MB"]
 
 ## Verdict
-tier: "◆ Silver"          # from the tier table below
-to_next: ["Fix 2 failing Engine tests", "Add Tyre concurrency tests"]
+rating: "◆ Silver"          # from the tier table below
+to_next: ["Fix the failing Engine test", "Add Tyre concurrency tests"]
 ```
 
 ## Tier verdict
@@ -171,7 +170,7 @@ The FAF score is **deterministic** — same input, same score. A test report sho
 - [ ] `faf wjttc --strict` green — every test tiered
 - [ ] Regression (Pit) suite passes
 - [ ] WJTTC report filed in `./wjttc-reports/`
-- [ ] Pass rate ≥ 85% (◇ Bronze, production-ready)
+- [ ] Pass rate recorded; every required test passes and required release criteria are met. No aggregate pass rate establishes production readiness.
 
 ## Resources
 

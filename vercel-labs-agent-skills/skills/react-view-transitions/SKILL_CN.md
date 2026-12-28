@@ -43,7 +43,7 @@ metadata:
 ## 可用性
 
 - **Next.js：** 不要安装 `react@canary` — App Router 已经在内部捆绑了 React canary。`ViewTransition` 开箱即用。`npm ls react` 可能显示一个看起来稳定的版本；这是预期的。
-- **没有 Next.js：** 安装 `react@canary react-dom@canary`（`ViewTransition` 不在稳定版 React 中）。
+- **没有 Next.js：** 使用稳定版 `react` 和 `react-dom` 19.3 或更高版本（`ViewTransition` 和 `addTransitionType` 在 React 19.3 中成为稳定 API）。更早的稳定版 React 不包含这些 API。
 - 浏览器支持：Chromium 125+（React 需要 `startViewTransition` 的 v2 对象形式）、Firefox 144+、Safari 18.2+。在不支持的浏览器上优雅降级。
 
 ---
@@ -329,4 +329,4 @@ export function DirectionalTransition({ children }: { children: React.ReactNode 
 
 ## 完整编译文档
 
-有关所有参考文件的完整指南：`AGENTS.md`
+有关所有参考文件的完整指南：`REFERENCE.md`

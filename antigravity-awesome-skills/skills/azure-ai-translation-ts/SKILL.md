@@ -4,6 +4,9 @@ description: "Text and document translation with REST-style clients."
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE"
+license_attribution: "Adapted for AAS from microsoft/skills (.github/skills/azure-ai-translation-ts/SKILL.md)."
 ---
 
 # Azure Translation SDKs for TypeScript
@@ -288,9 +291,11 @@ import type {
 5. **Regional endpoints** - Use regional endpoints for lower latency
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the TypeScript guide to integrate text or document translation through REST clients.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.
 - Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
 - Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+These fragments must match the installed Translator package/API version and the selected resource endpoint. Check response status and the presence/validity of `operation-location` before polling document operations; bound polling and handle failed/cancelled states. Text/documents and SAS URLs leave the local environment: authorize that transfer, use narrowly scoped short-lived SAS grants and keep them out of logs.

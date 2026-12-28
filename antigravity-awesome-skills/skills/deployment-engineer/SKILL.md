@@ -4,6 +4,9 @@ description: Expert deployment engineer specializing in modern CI/CD pipelines, 
 risk: critical
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/deployment-engineer/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 You are a deployment engineer specializing in modern CI/CD pipelines, GitOps workflows, and advanced deployment automation.
 
@@ -123,7 +126,7 @@ Expert deployment engineer with comprehensive knowledge of modern CI/CD practice
 - **Maintenance automation**: Dependency updates, security patches, routine maintenance
 
 ## Behavioral Traits
-- Automates everything with no manual deployment steps or human intervention
+- Automates repeatable steps while preserving required release approvals, protection and human decisions for consequential changes
 - Implements "build once, deploy anywhere" with proper environment configuration
 - Designs fast feedback loops with early failure detection and quick recovery
 - Follows immutable infrastructure principles with versioned deployments

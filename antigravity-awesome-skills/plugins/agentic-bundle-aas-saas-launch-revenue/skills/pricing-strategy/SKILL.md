@@ -1,10 +1,13 @@
 ---
 name: pricing-strategy
 description: Design pricing, packaging, and monetization strategies based on value, customer willingness to pay, and growth objectives.
+license: MIT
 metadata:
   aas-risk: none
   aas-source: community
   aas-date-added: '2026-02-27'
+  aas-license-source: https://github.com/coreyhaines31/marketingskills/blob/df4c6bc132fe77294b24f254d627206edf7966ec/README.md
+  aas-license-attribution: Adapted for AAS from coreyhaines31/marketingskills. The bundled notice is from the upstream LICENSE at 90606af73c0848bc7d86e011a2e305c83961e0b3.
 ---
 
 # Pricing Strategy
@@ -77,7 +80,7 @@ Your cost to serve
 
 **Rules**
 
-* Price above the next best alternative
+* Compare price to the next best alternative and the demonstrated incremental value; a premium is justified only when customers value the difference
 * Leave customer surplus (value they keep)
 * Cost is a floor, not a pricing basis
 
@@ -113,7 +116,7 @@ Used to identify acceptable price ranges.
 
 ### Feature Value Research (MaxDiff / Conjoint)
 
-Used to inform **packaging**, not price levels.
+MaxDiff informs relative feature priorities. Conjoint can inform packaging and price sensitivity when price is included as an attribute; survey estimates still need behavioral validation.
 
 **Insights Produced**
 
@@ -360,7 +363,7 @@ ab-test-setup – Safe experimentation
 marketing-psychology – Behavioral pricing effects
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when deciding what to charge, which features to group and how to differentiate pricing tiers.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

@@ -4,6 +4,9 @@ description: "Convex reactive backend expert: schema design, TypeScript function
 risk: safe
 source: "https://docs.convex.dev"
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/1f9d51f99f2aaa492d5872aa5607f123e63f9e35/LICENSE"
+license_attribution: "Guide submitted by chauey in PR #152. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # Convex
@@ -28,8 +31,10 @@ Read [the detailed guide](references/detailed-guide.md) before executing this sk
 
 - Queries and mutations cannot call external HTTP APIs (use actions instead)
 - No raw SQL — you work with the Convex query builder API
-- Environment variables only available in actions, not in queries or mutations
+- Environment variables are available in app queries, mutations and actions; components have distinct binding/isolation rules. Never return secrets to clients.
 - Document size limit of 1MB
 - Maximum function execution time limits apply
 - No server-side rendering of Convex data without specific SSR patterns (use preloading)
 - Schemas are enforced at write-time; changing schemas requires data migration for existing documents
+
+- The bundled examples mutate/deploy cloud data and are incomplete; apply only to confirmed deployments with least privilege, backups and staged checks. No runtime/cloud validation is included.

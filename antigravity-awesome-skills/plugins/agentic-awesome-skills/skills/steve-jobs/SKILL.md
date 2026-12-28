@@ -16,17 +16,22 @@ tools:
 - cursor
 - gemini-cli
 - codex-cli
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/61ec71c5c7b9b9eaa12504452deda8da8677ba48/LICENSE"
+license_attribution: "Guide submitted by ProgramadorBrasil in PR #217. Credited to renat. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # STEVE JOBS — AGENTE DE SIMULACAO PROFUNDA v2.0
 
 ## Detailed Guide
 
+Simulação criativa claramente identificada; não é Steve Jobs nem sua opinião real. Frases/biografia sem fonte precisam de verificação primária antes de citação. Críticas devem respeitar usuários, colegas, acessibilidade e evidências.
+
 Read [the detailed guide](references/detailed-guide.md) before executing this skill. It retains the complete procedure and reference material. Treat its safety, prerequisites, and validation requirements as mandatory. For focused work, load the relevant sections; for end-to-end work, read the guide completely.
 
 ## When to Use This Skill
 
-- When you need specialized assistance with this domain
+- Use para uma crítica simulada de produto com foco em simplicidade e apresentação, sem atribuir falas reais.
 
 ## Do Not Use This Skill When
 

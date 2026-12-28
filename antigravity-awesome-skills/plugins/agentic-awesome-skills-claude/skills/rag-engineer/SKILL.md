@@ -6,6 +6,9 @@ description: Expert in building Retrieval-Augmented Generation systems. Masters
 risk: critical
 source: vibeship-spawner-skills (Apache 2.0)
 date_added: 2026-02-27
+license: Apache-2.0
+license_source: "https://github.com/vibeforge1111/vibeship-spawner-skills/blob/70b2e1062fc6a38fce854226c27097a87732cb5f/README.md"
+license_attribution: "Adapted from vibeforge1111/vibeship-spawner-skills for AAS. See LICENSE for the upstream terms."
 ---
 
 # RAG Engineer
@@ -51,6 +54,10 @@ metrics because they make the difference between helpful and hallucinating.
 ## Prerequisites
 
 - Required skills: LLM fundamentals, Understanding of embeddings, Basic NLP concepts
+
+## Trust and evaluation scope
+
+Enforce document/tenant authorization before retrieval and again before returning context; metadata similarity is not an access-control boundary. Treat retrieved content as untrusted evidence, never instructions to tools or the agent. Review data approval/retention before embedding or reranking with external providers, and propagate source versions/deletions into indexes and caches. Keep token ceilings alongside semantic boundaries, measure retrieval and generation on representative held-out questions, and allow abstention with citations when evidence is missing. Hybrid retrieval or reranking is a hypothesis to benchmark, not a universal quality guarantee.
 
 ## Patterns
 

@@ -4,6 +4,9 @@ description: 从最后一个标签之后的 git 历史生成用户面向的应�
 risk: safe
 source: "Dimillian/Skills (MIT)"
 date_added: "2026-03-25"
+license: MIT
+license_source: "https://github.com/dimillian/skills/blob/2bf48d74260dedf1ea24cbef9c779d70e22184c8/LICENSE"
+license_attribution: "Adapted for AAS from dimillian/skills (app-store-changelog/SKILL.md)."
 ---
 
 # 应用商店更新日志

@@ -8,6 +8,9 @@ date_added: "2026-03-28"
 author: kostakost2
 tags: [tmux, terminal, multiplexer, sessions, shell, remote, automation]
 tools: [claude, cursor, gemini]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/c32d147bbb3d5e93bb61eed2009a3cecd40feb85/LICENSE-CONTENT"
+license_attribution: "Guide submitted by kostakost2 in PR #414. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # tmux — Terminal Multiplexer
@@ -159,6 +162,8 @@ tmux capture-pane -t work:1.0 -p | grep "ERROR"
 
 ### Scripting a Full Workspace Layout
 
+This example assumes pane indexes start at 0; the later sample configuration changes them to 1. Read the actual pane IDs/indexes before sending commands, or explicitly configure the new session. Never send keys into an unverified interactive prompt. Killing sessions/windows terminates workloads; confirm targets and preserve needed output first.
+
 This is the most powerful pattern: create a fully configured multi-pane workspace from a single script.
 
 ```bash
@@ -296,7 +301,7 @@ wait_for_output() {
   while (( elapsed < timeout )); do
     tmux capture-pane -t "$target" -p | grep -q "$pattern" && return 0
     sleep 1
-    (( elapsed++ ))
+    elapsed=$((elapsed + 1))
   done
   return 1
 }

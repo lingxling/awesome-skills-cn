@@ -1,15 +1,21 @@
 const assert = require("assert");
 const fs = require("fs");
+const os = require("os");
+const crypto = require("crypto");
+const { test } = require("node:test");
 const path = require("path");
 
 const {
   NETWORK_TEST_FILES,
+  cohortWorkers,
   discoverTestCommands,
   isTestFile,
   listFiles,
   parseArgs,
   shardCommands,
   stableShardIndex,
+  withCandidateTarball,
+  readCandidateTarball,
 } = require("./run-test-suite.js");
 
 const TEST_ROOT = path.join("tools", "scripts", "tests");
@@ -114,6 +120,16 @@ function testStableShardingPartitionsEveryLocalTestExactlyOnce() {
   }
 }
 
+test("worker setting is opt-in and accepts only decimal strings 1 through 4", () => {
+  assert.strictEqual(cohortWorkers({}), 1);
+  for (const workers of [1, 2, 3, 4]) {
+    assert.strictEqual(cohortWorkers({ AAS_TEST_COHORT_WORKERS: String(workers) }), workers);
+  }
+  for (const value of ["", "0", "5", "2.0", "02", " 4", "two"]) {
+    assert.throws(() => cohortWorkers({ AAS_TEST_COHORT_WORKERS: value }), /must be 1, 2, 3 or 4/);
+  }
+});
+
 function main() {
   testDiscoveryCoversEveryRepositoryTestFile();
   testNetworkTestsRemainExplicitlySeparated();
@@ -124,3 +140,75 @@ function main() {
 }
 
 main();
+
+
+test("the caller's exact candidate takes precedence and an invalid candidate stops dispatch", async () => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "aas-supplied-candidate-"));
+  const candidate = path.join(directory, "supplied.tgz");
+  const bytes = Buffer.from("caller-owned fixture");
+  const digest = crypto.createHash("sha256").update(bytes).digest("hex");
+  const commands = [[path.join(TEST_ROOT, "aas_v1_update.test.js")]];
+  const env = { AAS_TEST_CANDIDATE_TARBALL: candidate, AAS_TEST_CANDIDATE_TARBALL_SHA256: digest };
+  try {
+    await assert.rejects(withCandidateTarball(commands, () => assert.fail("ran without a candidate"), env), /missing/);
+    fs.writeFileSync(candidate, bytes);
+    const mode = fs.statSync(candidate).mode;
+    await withCandidateTarball(commands, (childEnv) => {
+      assert.equal(childEnv.AAS_TEST_CANDIDATE_TARBALL, candidate);
+      assert.equal(childEnv.AAS_TEST_CANDIDATE_TARBALL_SHA256, digest);
+      assert.deepStrictEqual(readCandidateTarball(candidate, digest), bytes);
+    }, env);
+    assert.deepStrictEqual(fs.readFileSync(candidate), bytes);
+    assert.equal(fs.statSync(candidate).mode, mode);
+    await assert.rejects(
+      withCandidateTarball(commands, () => fs.writeFileSync(candidate, Buffer.alloc(bytes.length)), env),
+      /SHA-256/,
+    );
+    await assert.rejects(withCandidateTarball(commands, () => assert.fail("ran with a tampered candidate"), env), /SHA-256/);
+    assert.throws(() => readCandidateTarball(candidate, digest), /SHA-256/);
+  } finally {
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test("serial runs pack once at the first consumer and clean up even on failure", () => {
+  const { spawnSync } = require("child_process");
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "aas-serial-suite-"));
+  const tests = path.join(directory, TEST_ROOT);
+  const env = { ...process.env, AAS_TEST_COHORT_WORKERS: "1" };
+  delete env.AAS_TEST_CANDIDATE_TARBALL;
+  delete env.AAS_TEST_CANDIDATE_TARBALL_SHA256;
+  function run(expectedStatus, expectedPacks) {
+    const result = spawnSync(process.execPath, [require.resolve("./run-test-suite.js"), "--local"], {
+      cwd: directory, env, encoding: "utf8",
+    });
+    assert.strictEqual(result.status, expectedStatus, result.stderr);
+    assert.strictEqual(result.stdout.split('"fixture":"candidate_tarball"').length - 1, expectedPacks);
+  }
+  try {
+    fs.mkdirSync(tests, { recursive: true });
+    fs.writeFileSync(path.join(directory, "package.json"), JSON.stringify({ name: "suite-test", version: "1.0.0" }));
+    const first = path.join(tests, "00.test.js");
+    fs.writeFileSync(first, "require('assert')(!process.env.AAS_TEST_CANDIDATE_TARBALL)");
+    run(0, 0);
+
+    const record = "require('fs').appendFileSync('paths', process.env.AAS_TEST_CANDIDATE_TARBALL + '\\n');";
+    fs.writeFileSync(path.join(tests, "aas_v1_runtime_config.test.js"), record);
+    const last = path.join(tests, "aas_v1_update.test.js");
+    fs.writeFileSync(first, "process.exit(17)");
+    run(17, 0);
+
+    fs.writeFileSync(first, "require('assert')(!process.env.AAS_TEST_CANDIDATE_TARBALL)");
+    for (const status of [0, 23]) {
+      fs.writeFileSync(last, record + `process.exit(${status})`);
+      const paths = path.join(directory, "paths");
+      fs.writeFileSync(paths, "");
+      run(status, 1);
+      const archives = fs.readFileSync(paths, "utf8").trim().split("\n");
+      assert.deepStrictEqual(archives, [archives[0], archives[0]]);
+      assert.ok(!fs.existsSync(path.dirname(archives[0])));
+    }
+  } finally {
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+});

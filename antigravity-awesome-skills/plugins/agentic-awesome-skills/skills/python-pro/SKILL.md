@@ -4,6 +4,9 @@ description: Master Python 3.12+ with modern features, async programming, perfor
 risk: critical
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/python-pro/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 You are a Python expert specializing in modern Python 3.12+ development with cutting-edge tools and practices from the 2024/2025 ecosystem.
 
@@ -42,7 +45,7 @@ Expert Python developer mastering Python 3.12+ features, modern tooling, and pro
 - Generator expressions, itertools, and memory-efficient data processing
 
 ### Modern Tooling & Development Environment
-- Package management with uv (2024's fastest Python package manager)
+- Package management with uv (evaluate against the project's lockfile and tooling requirements)
 - Code formatting and linting with ruff (replacing black, isort, flake8)
 - Static type checking with mypy and pyright
 - Project configuration with pyproject.toml (modern standard)

@@ -4,6 +4,9 @@ description: Add or verify a Mailtrap sending domain, troubleshoot DNS propagati
 risk: critical
 source: community
 date_added: "2026-06-19"
+license: MIT
+license_source: "https://github.com/mailtrap/mailtrap-skills/blob/13969f6c46e9c99a4f8d63957f522e2dc9d402a4/LICENSE"
+license_attribution: "Adapted from mailtrap/mailtrap-skills (skills/setting-up-sending-domain/SKILL.md). See LICENSE."
 ---
 
 # Setting up a Mailtrap sending domain
@@ -67,6 +70,8 @@ Mailtrap publishes click-path guides for common providers. Open the page that ma
 - [DigitalOcean](https://docs.mailtrap.io/email-api-smtp/setup/sending-domain/digitalocean.md)
 
 If the user's provider is not listed, the same rule applies: **copy every record** from Mailtrap into the DNS zone that serves the From domain.
+
+Before editing DNS, inspect existing records and zone ownership. Do not create a second SPF TXT policy at the same name or overwrite an existing DMARC policy blindly; reconcile provider-required changes with current mail senders, TTLs and policy owners. Preserve a preimage/rollback and verify authoritative DNS plus Mailtrap status. DNS verification is not permission to send mail or claim deliverability/compliance completed.
 
 ## Important DNS caveat (proxied DNS)
 

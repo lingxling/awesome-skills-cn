@@ -4,6 +4,9 @@ description: "Automate Canva tasks via Rube MCP (Composio): designs, exports, fo
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: Apache-2.0
+license_source: "https://github.com/composiohq/awesome-claude-skills/blob/594368e801abaae38ced27706fb6d8387b08f98f/README.md"
+license_attribution: "Adapted for AAS from the Composio guide submitted by sohamganatra in PR #64. Matching publication: https://github.com/composiohq/awesome-claude-skills/blob/594368e801abaae38ced27706fb6d8387b08f98f/canva-automation/SKILL.md. See LICENSE."
 ---
 
 # Canva Automation via Rube MCP
@@ -18,13 +21,17 @@ Automate Canva design operations through Composio's Canva toolkit via Rube MCP.
 
 ## Setup
 
-**Get Rube MCP**: Add `https://rube.app/mcp` as an MCP server in your client configuration. No API keys needed — just add the endpoint and it works.
+**Get Rube MCP**: Add `https://rube.app/mcp` as an MCP server in your client configuration. Follow the host’s authentication and trust setup; endpoint configuration alone does not establish a working Canva authorization.
 
 
 1. Verify Rube MCP is available by confirming `RUBE_SEARCH_TOOLS` responds
 2. Call `RUBE_MANAGE_CONNECTIONS` with toolkit `canva`
 3. If connection is not ACTIVE, follow the returned auth link to complete Canva OAuth
 4. Confirm connection status shows ACTIVE before running any workflows
+
+## Operation boundaries
+
+Use an already connected account when available. Client installation/OAuth requires the applicable user authorization; never expose credentials. Confirm the exact design/folder before changing it, and upload only assets authorized for this service. Do not make a private asset public merely to supply a URL. Keep expiring export links private. Bound job polling with a timeout; on uncertain write results, inspect job/item state before retrying to avoid duplicates. Tool slugs/parameter examples are illustrative: the discovered live schema controls.
 
 ## Core Workflows
 
@@ -218,7 +225,7 @@ Many Canva operations are asynchronous:
 | Autofill template | CANVA_INITIATE_CANVA_DESIGN_AUTOFILL_JOB | brand_template_id, data |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Canva connection in Rube MCP to find designs or prepare an edit using the connected design account. Confirm the account and scope before making changes.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

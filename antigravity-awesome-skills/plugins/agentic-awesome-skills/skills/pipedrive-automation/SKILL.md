@@ -4,6 +4,9 @@ description: "Automate Pipedrive CRM operations including deals, contacts, organ
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: Apache-2.0
+license_source: "https://github.com/composiohq/awesome-claude-skills/blob/594368e801abaae38ced27706fb6d8387b08f98f/README.md"
+license_attribution: "Adapted for AAS from the Composio guide submitted by sohamganatra in PR #64. Matching publication: https://github.com/composiohq/awesome-claude-skills/blob/594368e801abaae38ced27706fb6d8387b08f98f/pipedrive-automation/SKILL.md. See LICENSE."
 ---
 
 # Pipedrive Automation via Rube MCP
@@ -18,12 +21,14 @@ Automate Pipedrive CRM workflows including deal management, contact and organiza
 
 ## Setup
 
-**Get Rube MCP**: Add `https://rube.app/mcp` as an MCP server in your client configuration. No API keys needed — just add the endpoint and it works.
+Use an existing approved Rube connection; adding an endpoint alone does not authenticate Pipedrive. Use the supported host setup/authentication flow only within requested scope.
 
 1. Verify Rube MCP is available by confirming `RUBE_SEARCH_TOOLS` responds
 2. Call `RUBE_MANAGE_CONNECTIONS` with toolkit `pipedrive`
 3. If connection is not ACTIVE, follow the returned auth link to complete Pipedrive OAuth
 4. Confirm connection status shows ACTIVE before running any workflows
+
+Historical tools, field types and pagination defaults below require current schema discovery. Verify the actual account, entity, visibility, currency and timezone before requested mutations; do not create contacts merely because an ambiguous name search returned no match. Limit retrieved personal data and notes, and reconcile unknown write outcomes before retrying.
 
 ## Core Workflows
 
@@ -165,7 +170,7 @@ Always resolve display names to numeric IDs before operations:
 - **Stage name -> stage_id**: `PIPEDRIVE_GET_ALL_STAGES` with `pipeline_id` then match by name
 
 ### Pagination
-Most list endpoints use offset-based pagination:
+Pagination depends on API/tool version; follow the discovered cursor or offset contract. Historical offset-based examples:
 - Use `start` (offset) and `limit` (page size) parameters
 - Check `additional_data.pagination.more_items_in_collection` to know if more pages exist
 - Use `additional_data.pagination.next_start` as the `start` value for the next page
@@ -224,7 +229,7 @@ Most list endpoints use offset-based pagination:
 | Add product to deal | `PIPEDRIVE_ADD_A_PRODUCT_TO_A_DEAL` | `id`, `product_id`, `item_price` |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Pipedrive connection in Rube MCP to review deals, people and organizations in a sales pipeline. Confirm the account and scope before making changes.
 
 ## Example
 

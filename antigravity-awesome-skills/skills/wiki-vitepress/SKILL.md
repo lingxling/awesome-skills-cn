@@ -4,6 +4,9 @@ description: "Transform generated wiki Markdown files into a polished VitePress 
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE"
+license_attribution: "Adapted for AAS from microsoft/skills (.github/plugins/deep-wiki/skills/wiki-vitepress/SKILL.md)."
 ---
 
 # Wiki VitePress Packager
@@ -77,7 +80,7 @@ Target Mermaid SVG elements with `!important`:
 ```
 
 ### Layer 3: Inline Style Replacement (`theme/index.ts`)
-Mermaid inline `style` attributes override everything. Use `onMounted` + polling to replace them:
+Normal inline styles can be overridden by appropriate author `!important` rules. Prefer renderer theme configuration and scoped CSS; avoid rewriting every SVG fill/stroke because it destroys semantic colors. If a version-specific DOM workaround is necessary, use a bounded mounted hook and dispose timers/listeners on unmount and route change:
 
 ```typescript
 import { onMounted } from 'vue'
@@ -109,7 +112,7 @@ document.querySelectorAll('.mermaid').forEach(el => {
   el.addEventListener('click', () => {
     const modal = document.createElement('div')
     modal.className = 'mermaid-zoom-modal'
-    modal.innerHTML = el.outerHTML
+    modal.appendChild(el.cloneNode(true))
     modal.addEventListener('click', () => modal.remove())
     document.body.appendChild(modal)
   })
@@ -127,10 +130,12 @@ Modal CSS:
 .mermaid-zoom-modal .mermaid { transform: scale(1.5); }
 ```
 
+The modal sketch is incomplete: production UI needs an accessible button/dialog name, Escape handling, focus trapping/restoration and listener cleanup. Treat Markdown/diagram content as untrusted; preserve strict Mermaid security and do not enable arbitrary HTML/script execution for rendering convenience.
+
 ## Post-Processing Rules
 
 Before VitePress build, scan all `.md` files and fix:
-- Replace `<br/>` with `<br>` (Vue template compiler compatibility)
+- Preserve valid self-closing `<br/>`/`<br>` markup unless an actual compiler error requires a scoped repair; do not rewrite text inside code fences
 - Wrap bare `<T>` generic parameters in backticks outside code fences
 - Ensure every page has YAML frontmatter with `title` and `description`
 
@@ -150,7 +155,7 @@ Output goes to `wiki-site/.vitepress/dist/`.
 - `enhanceApp()` runs during SSR where `document` doesn't exist — use `setup()` only
 
 ### When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use to turn wiki Markdown into a navigable VitePress site with a buildable configuration.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

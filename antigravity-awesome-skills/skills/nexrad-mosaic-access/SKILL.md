@@ -9,6 +9,9 @@ date_added: "2026-09-25"
 author: ShianMike
 tags: [weather, nexrad, mrms, mosaic, qpe, vil, vii, mesh, composite-products]
 tools: [claude, cursor, gemini, codex]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/0ce13c103d6d520beba6651806da77b9e1d8fe89/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #1602. Code and third-party material have separate terms."
 ---
 
 # NEXRAD Mosaic Access
@@ -228,7 +231,7 @@ label the result as vertically integrated liquid, not surface rainfall.
   "compressed_size_bytes": 12345678,
   "compressed_sha256": "HEX_DIGEST",
   "decoded_grid": {
-    "dimensions": [WIDTH, HEIGHT],
+    "dimensions": null,
     "projection": "DECODED CRS OR PRODUCT CRS",
     "time_semantics": "VERIFIED PRODUCT TIME"
   },

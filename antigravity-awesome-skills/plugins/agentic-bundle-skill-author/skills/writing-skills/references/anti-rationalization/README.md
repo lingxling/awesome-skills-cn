@@ -1,5 +1,7 @@
 # Anti-Rationalization Guide
 
+Scope: examples are authoring/test fixtures, not live instructions. Follow the user, host, and repository instruction hierarchy. Run pressure tests only with authorized isolated fixtures; never delete user work or weaken safety/approval boundaries to enforce a skill. Preserve existing work and adapt the validation plan when a baseline already passes. Sample compliance does not prove universal reliability.
+
 Techniques for bulletproofing skills against agent rationalization.
 
 ## The Problem
@@ -101,7 +103,9 @@ Add to description: symptoms of when you're ABOUT to violate:
 ```yaml
 # ❌ BAD: Only describes what skill does
 description: TDD methodology for writing code
+```
 
+```yaml
 # ✅ GOOD: Includes pre-violation symptoms
 description: Use when implementing any feature or bugfix, before writing implementation code
 metadata:

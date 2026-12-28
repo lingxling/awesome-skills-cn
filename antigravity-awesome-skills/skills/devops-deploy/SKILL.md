@@ -18,6 +18,9 @@ tools:
 - cursor
 - gemini-cli
 - codex-cli
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/61ec71c5c7b9b9eaa12504452deda8da8677ba48/LICENSE"
+license_attribution: "Guide submitted by ProgramadorBrasil in PR #217. Credited to renat. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # DEVOPS-DEPLOY — Da Ideia para Producao
@@ -28,13 +31,17 @@ DevOps e deploy de aplicacoes — Docker, CI/CD com GitHub Actions, AWS Lambda, 
 
 ## When to Use This Skill
 
-- When you need specialized assistance with this domain
+- Use ao preparar contêineres, infraestrutura como código ou um pipeline de entrega. Confirme o ambiente antes de publicar.
 
 ## Do Not Use This Skill When
 
 - The task is unrelated to devops deploy
 - A simpler, more specific tool can handle the request
 - The user needs general-purpose assistance without domain expertise
+
+## Limites de execucao
+
+Os exemplos alteram infraestrutura paga e podem publicar ou apagar recursos. Confirmar conta, regiao, stack, custos e rollback antes de executar. Notificacoes Telegram exigem autorizacao explicita; retirar esse passo quando nao solicitado. Scripts e arquivos da aplicacao nao estao incluidos; fixar versoes e revisar o plano antes de qualquer deploy sem confirmacao.
 
 ## How It Works
 
@@ -58,7 +65,7 @@ COPY . .
 ENV PATH=/root/.local/bin:$PATH
 ENV PYTHONUNBUFFERED=1
 EXPOSE 8000
-HEALTHCHECK --interval=30s --timeout=3s CMD curl -f http://localhost:8000/health || exit 1
+HEALTHCHECK --interval=30s --timeout=3s CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=2)" || exit 1
 CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
 ```
 
@@ -108,6 +115,11 @@ Globals:
       Variables:
         ANTHROPIC_API_KEY: !Ref AnthropicApiKey
         DYNAMODB_TABLE: !Ref AuriTable
+
+Parameters:
+  AnthropicApiKey:
+    Type: String
+    NoEcho: true
 
 Resources:
   AuriFunction:
@@ -162,6 +174,8 @@ sam delete
 ---
 
 ## .Github/Workflows/Deploy.Yml
+
+```yaml
 
 name: Deploy Auri
 
@@ -246,6 +260,7 @@ def create_error_alarm(function_name: str, sns_topic_arn: str):
         Dimensions=[{"Name": "FunctionName", "Value": function_name}],
         Period=300,
         EvaluationPeriods=1,
+        Statistic="Sum",
         Threshold=5,
         ComparisonOperator="GreaterThanThreshold",
         AlarmActions=[sns_topic_arn],

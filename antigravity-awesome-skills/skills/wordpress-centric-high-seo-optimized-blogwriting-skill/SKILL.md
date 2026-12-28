@@ -10,6 +10,9 @@ author: Whoisabhishekadhikari
 tags: [writing, blog, seo, content, wordpress]
 tools: [claude, cursor, gemini]
 version: 1.1.0
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/92dd75a28ea020eb5586bf6c1ca0e76d7974e464/LICENSE-CONTENT"
+license_attribution: "Guide submitted by WHOISABHISHEKADHIKARI in PR #494. Applies to original written content. Code and third-party material have separate terms. Includes revisions in PR #638."
 ---
 
 # WordPress SEO Blog Writing Skill
@@ -203,7 +206,7 @@ IMAGE SEO SECTION
 Plan SEO for {User Requested Count} images.
 
 For each image, provide:
-- Alt Text (at least one must include the primary keyword)
+- Alt text that describes the actual image; include the keyword only when it naturally describes visible content
 - Title
 - Caption
 - Description
@@ -327,7 +330,7 @@ Use placeholder URLs where actual URLs are unavailable.
 ## Common Pitfalls
 
 **Primary keyword missing from alt text**
-Explicitly include the primary keyword in at least one alt text field in the Image SEO section.
+Describe the actual image. Use empty alt text for purely decorative images; do not force a keyword into unrelated images.
 
 **AI-sounding or repetitive tone**
 Revisit the Writing Rules. Shorten sentences, vary structure, and remove filler phrases.
@@ -339,3 +342,5 @@ Revisit the Writing Rules. Shorten sentences, vary structure, and remove filler 
 - `@seo-plan` — High-level SEO strategy before writing
 - `@seo-content` — Broader SEO content optimization across platforms
 - `@copywriting` — General professional writing and marketing copy
+
+A source quota does not establish accuracy: cite sources supporting each material claim and disclose unresolved conflicts. Placeholder URLs must be replaced before publication. FAQPage markup can describe visible FAQs but Google FAQ rich results are restricted to eligible authoritative government/health sites; schema validity does not promise search display. Content generation does not authorize WordPress publication.

@@ -1,10 +1,13 @@
 ---
 name: slack-automation
 description: Automate Slack workspace operations including messaging, search, channel management, and reaction workflows through Composio's Slack toolkit.
+license: Apache-2.0
 metadata:
   aas-risk: critical
   aas-source: community
   aas-date-added: '2026-02-27'
+  aas-license-source: https://github.com/composiohq/awesome-claude-skills/blob/594368e801abaae38ced27706fb6d8387b08f98f/README.md
+  aas-license-attribution: 'Adapted for AAS from the Composio guide submitted by sohamganatra in PR #64. Matching publication: https://github.com/composiohq/awesome-claude-skills/blob/594368e801abaae38ced27706fb6d8387b08f98f/slack-automation/SKILL.md. See LICENSE.'
 ---
 
 # Slack Automation via Rube MCP
@@ -19,12 +22,16 @@ Automate Slack workspace operations including messaging, search, channel managem
 
 ## Setup
 
-**Get Rube MCP**: Add `https://rube.app/mcp` as an MCP server in your client configuration. No API keys needed — just add the endpoint and it works.
+**Get Rube MCP**: Add `https://rube.app/mcp` as an MCP server in your client configuration. The target account must still authenticate through the returned connection flow and grant the required scopes.
 
 1. Verify Rube MCP is available by confirming `RUBE_SEARCH_TOOLS` responds
 2. Call `RUBE_MANAGE_CONNECTIONS` with toolkit `slack`
 3. If connection is not ACTIVE, follow the returned auth link to complete Slack OAuth
 4. Confirm connection status shows ACTIVE before running any workflows
+
+## Workspace and communication boundaries
+
+Resolve the exact workspace/channel/user and current discovered tool schema. Reading/searching does not authorize posts, DMs, mentions, reactions, edits or schedules; perform them only under the matching user instruction and visibility scope. Preview mass mentions and cross-workspace/shared-channel exposure. Keep timestamps as strings, paginate within a bounded window, redact private content and reconcile message history after uncertain sends before retrying. Wrapper-specific `markdown_text` support does not deprecate Slack's `text`/`blocks`; include accessible fallback text for block content. See [chat.postMessage](https://api.slack.com/methods/chat.postMessage).
 
 ## Core Workflows
 
@@ -43,9 +50,9 @@ Automate Slack workspace operations including messaging, search, channel managem
 **Key parameters**:
 - `channel`: Channel ID or name (without '#' prefix)
 - `markdown_text`: Preferred field for formatted messages (supports headers, bold, italic, code blocks)
-- `text`: Raw text fallback (deprecated in favor of markdown_text)
+- `text`: Slack fallback/accessibility text; verify the adapter schema rather than assuming deprecation
 - `thread_ts`: Timestamp of parent message to reply in a thread
-- `blocks`: Block Kit layout blocks (deprecated, use markdown_text)
+- `blocks`: Block Kit layout blocks where supported; not generally deprecated by Slack
 
 **Pitfalls**:
 - `SLACK_FIND_CHANNELS` requires `query` param; missing it errors with "Invalid request data provided"
@@ -190,7 +197,7 @@ Most list endpoints use cursor-based pagination:
 | Workspace info | `SLACK_FETCH_TEAM_INFO` | (none) |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Slack connection in Rube MCP to search conversations or prepare a message for a verified channel. Confirm the account and scope before making changes.
 
 ## Example
 

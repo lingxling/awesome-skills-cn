@@ -1,9 +1,12 @@
 ---
 name: electron-development
 description: "Master Electron desktop app development with secure IPC, contextIsolation, preload scripts, multi-process architecture, electron-builder packaging, code signing, and auto-update."
-risk: safe
+risk: critical
 source: community
 date_added: "2026-03-12"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/879eb90438db92f94250a4030a96e8e68d0485c2/LICENSE"
+license_attribution: "Guide submitted by MatheusCampagnolo in PR #282. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # Electron Development
@@ -29,16 +32,16 @@ Read [the detailed guide](references/detailed-guide.md) before executing this sk
 ## Do not use this skill when
 
 - Building web-only applications without desktop distribution → use `react-patterns`, `nextjs-best-practices`
-- Building Tauri apps (Rust-based desktop alternative) → use `tauri-development` if available
+- Building Tauri v2 desktop apps → use [tauri-development](https://github.com/sickn33/agentic-awesome-skills/blob/main/skills/tauri-development/SKILL.md)
 - Building Chrome extensions → use `chrome-extension-developer`
 - Implementing deep backend/server logic → use `nodejs-backend-patterns`
 - Building mobile apps → use `react-native-architecture` or `flutter-expert`
 
 ## Limitations
 
-- Electron bundles Chromium + Node.js, resulting in a minimum ~150MB app size — this is a fundamental trade-off of the framework
+- Electron bundles Chromium and Node.js; installed/download size varies by platform, version, compression and dependencies.
 - Not suitable for apps where minimal install size is critical (consider Tauri instead)
 - Single-window apps are simpler to architect; multi-window state synchronization requires careful IPC design
 - Auto-update on Linux requires distributing via Snap, Flatpak, or custom mechanisms — `electron-updater` has limited Linux support
-- macOS notarization requires an Apple Developer account ($99/year) and is mandatory for distribution outside the Mac App Store
+- Check current Apple Developer signing/notarization requirements for the intended distribution channel; fees and platform policy can change.
 - Debugging main process issues requires VS Code or Chrome DevTools via `--inspect` flag — there is no integrated debugger in Electron itself

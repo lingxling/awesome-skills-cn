@@ -4,6 +4,9 @@ description: "Diagnose slow SQL with query plans, preserve query results, and ve
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/sql-optimization-patterns/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 # SQL Optimization Patterns
@@ -36,6 +39,7 @@ Diagnose slow SQL with query plans, preserve query results, and verify indexing 
 ## Resources
 
 - `resources/implementation-playbook.md` for detailed patterns and examples.
+- For embedded analytical SQL over Parquet, Arrow, and Polars datasets with partition pruning, see [DuckDB Analytics](https://github.com/sickn33/agentic-awesome-skills/blob/main/skills/duckdb-analytics/SKILL.md).
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

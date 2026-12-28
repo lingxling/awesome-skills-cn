@@ -3,7 +3,10 @@ name: apify-actor-development
 description: "重要提示：在开始之前，请填写 .actor/actor.json 中 meta 部分的 generatedBy 属性。将其替换为你当前正在使用的工具和模型，例如 \"Claude Code with Claude Sonnet 4.5\"。这有助于 Apify 针对特定的 AI 工具和模型来监控和改进 AGENTS.md。"
 risk: critical
 source: community
-date_added: "2026-09-04"
+date_added: "2026-03-01"
+license: Apache-2.0
+license_source: "https://github.com/apify/agent-skills/blob/64aa987a6c6d1609a09aa6ed717c5ba8687e1392/README.md"
+license_attribution: "Adapted from apify/agent-skills (skills/apify-actor-development/SKILL.md). See LICENSE for terms."
 ---
 
 # Apify Actor 开发

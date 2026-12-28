@@ -1,14 +1,17 @@
 ---
 name: react-native-architecture
-description: "Production-ready patterns for React Native development with Expo, including navigation, state management, native modules, and offline-first architecture."
+description: "Architecture and integration patterns for React Native development with Expo, including navigation, state management, native modules, and offline-first architecture."
 risk: safe
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/react-native-architecture/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 # React Native Architecture
 
-Production-ready patterns for React Native development with Expo, including navigation, state management, native modules, and offline-first architecture.
+Architecture and integration patterns for React Native development with Expo, including navigation, state management, native modules, and offline-first architecture.
 
 ## Use this skill when
 
@@ -39,3 +42,9 @@ Production-ready patterns for React Native development with Expo, including navi
 - Use this skill only when the task clearly matches the scope described above.
 - Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
 - Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+## Example
+
+For a catalog app, cache public product reads offline, keep session tokens in
+platform secure storage, and block offline purchases until an idempotent order
+outbox and server reconciliation are implemented.

@@ -6,8 +6,8 @@ risk: safe
 source: official
 source_repo: BuyWhere/buywhere-mcp
 source_type: official
-license: "Not declared"
-license_source: "https://github.com/BuyWhere/buywhere-mcp"
+license: MIT
+license_source: "https://github.com/BuyWhere/buywhere-mcp/blob/eeb06674c9a22dcd103adecbed5a66c9473f55d7/LICENSE"
 date_added: "2026-04-29"
 author: BuyWhere
 tags: [buywhere, ecommerce, shopping, mcp, api, product-catalog]

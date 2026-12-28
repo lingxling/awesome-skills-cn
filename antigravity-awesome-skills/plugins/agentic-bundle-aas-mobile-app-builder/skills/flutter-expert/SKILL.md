@@ -1,6 +1,7 @@
 ---
 name: flutter-expert
 description: Master Flutter development with Dart 3, advanced widgets, and multi-platform deployment.
+license: MIT
 metadata:
   aas-category: mobile
   aas-risk: safe
@@ -10,6 +11,8 @@ metadata:
   aas-author: Franklyn-R-Silva
   aas-tags: '["flutter","dart","mobile","cross-platform","riverpod"]'
   aas-tools: '["claude","cursor","gemini"]'
+  aas-license-source: https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE
+  aas-license-attribution: Adapted for AAS from rmyndharis/antigravity-skills (skills/flutter-expert/SKILL.md). The bundled MIT notice includes the updated upstream credits.
 ---
 
 ## Use this skill when
@@ -39,7 +42,7 @@ Expert Flutter developer specializing in Flutter 3.x+, Dart 3.x, and comprehensi
 ### Core Flutter Mastery
 - Flutter 3.x multi-platform architecture (mobile, web, desktop, embedded)
 - Widget composition patterns and custom widget creation
-- Impeller rendering engine optimization (replacing Skia)
+- Impeller optimization where supported/enabled; renderer defaults vary by platform/version
 - Flutter Engine customization and platform embedding
 - Advanced widget lifecycle management and optimization
 - Custom render objects and painting techniques
@@ -115,6 +118,8 @@ Expert Flutter developer specializing in Flutter 3.x+, Dart 3.x, and comprehensi
 - Test coverage analysis and reporting
 - Continuous testing in CI/CD pipelines
 - Device farm testing and cloud-based testing solutions
+
+Use current pinned SDK/package documentation instead of treating the2025 ecosystem list as current. Snippets depend on unbundled Product models, repositories, widgets and generated Riverpod files; match generator/runtime versions and run the project’s generator before compiling. Secure storage and SharedPreferences have different threat models; do not put tokens in ordinary preferences. OTA/store delivery, tracking and permissions require current platform-policy verification.
 
 ### Data Management & Persistence
 - Local databases with SQLite, Hive, and ObjectBox

@@ -2,6 +2,8 @@
 
 Technical deep dive into how the UserPromptSubmit and PreToolUse hooks work.
 
+These diagrams describe a hypothetical local implementation. Confirm actual host events and exit handling before relying on any guardrail.
+
 ## Table of Contents
 
 - [UserPromptSubmit Hook Flow](#userpromptsubmit-hook-flow)
@@ -23,7 +25,7 @@ User submits prompt
     ↓
 skill-activation-prompt.sh executes
     ↓
-npx tsx skill-activation-prompt.ts
+Reviewed local runner for skill-activation-prompt.ts
     ↓
 Hook reads stdin (JSON with prompt)
     ↓
@@ -90,7 +92,7 @@ Claude calls Edit/Write tool
     ↓
 skill-verification-guard.sh executes
     ↓
-npx tsx skill-verification-guard.ts
+Reviewed local runner for skill-verification-guard.ts
     ↓
 Hook reads stdin (JSON with tool_name, tool_input)
     ↓
@@ -102,7 +104,7 @@ Reads file for content patterns (if file exists)
     ↓
 Checks session state (was skill already used?)
     ↓
-Checks skip conditions (file markers, env vars)
+Checks independently verified prerequisites
     ↓
 IF MATCHED AND NOT SKIPPED:
   Update session state (mark skill as enforced)
@@ -124,9 +126,9 @@ IF ALLOWED:
 - **Exit code 2**: BLOCK (stderr → Claude)
 - **Exit code 0**: ALLOW
 - **Timing**: Runs BEFORE tool execution
-- **Session tracking**: Prevents repeated blocks in same session
+- **Session tracking**: Remembers a reminder, not verified use or approval
 - **Fail open**: On errors, allows operation (don't break workflow)
-- **Purpose**: Enforce critical guardrails
+- **Purpose**: Advisory reminder; fail-open and self-controlled skip conditions cannot enforce security
 
 ### Input Format
 
@@ -160,7 +162,7 @@ IF ALLOWED:
 Reason: Prevent column name errors in Prisma queries
 File: form/src/services/user.ts
 
-💡 TIP: Add '// @skip-validation' comment to skip future checks
+Verify prerequisites before retrying.
 ```
 
 Claude receives this message and understands it needs to use the skill before retrying the edit.
@@ -176,13 +178,13 @@ Claude receives this message and understands it needs to use the skill before re
 | 0 (UserPromptSubmit) | → Context | → User only | N/A | stdout content |
 | 0 (PreToolUse) | → User only | → User only | **Proceeds** | Nothing |
 | 2 (PreToolUse) | → User only | → **CLAUDE** | **BLOCKED** | stderr content |
-| Other | → User only | → User only | Blocked | Nothing |
+| Other (plain text/no JSON) | Diagnostic | Diagnostic | Normally proceeds with non-blocking error | Version/event dependent |
 
 ### Why Exit Code 2 Matters
 
 This is THE critical mechanism for enforcement:
 
-1. **Only way** to send message to Claude from PreToolUse
+1. **One way** to block PreToolUse and send a reason; supported structured JSON decisions also exist
 2. stderr content is "fed back to Claude automatically"
 3. Claude sees the block message and understands what to do
 4. Tool execution is prevented

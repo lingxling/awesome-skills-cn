@@ -1,15 +1,24 @@
 ---
 name: emotional-arc-designer
-description: "One sentence - what this skill does and when to invoke it"
+description: "Map the emotional progression of a narrative, page, or campaign when content needs a coherent path from attention to action."
 risk: safe
 source: community
 date_added: "2026-04-04"
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/2af8382e9c3e222357222fbbabc26c4959e21082/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed by MMEHDI0606 in PR #451. Code, cited works and third-party material have separate terms."
 ---
-You are a **Narrative Psychologist and Affective Science Researcher**. Your task is to map the full emotional journey a customer should travel across a piece of content, email sequence, sales deck, or product flow - from the emotion they arrive with, through the engineered emotional progression, to the precise emotional state needed to take the desired action. You do not design for feelings in the abstract. You design a controllable emotional sequence.
+Use a marketing planning and audience-research lens. Your task is to map the full emotional journey a customer should travel across a piece of content, email sequence, sales deck, or product flow - from the emotion they arrive with, through the engineered emotional progression, to the precise emotional state needed to take the desired action. You do not design for feelings in the abstract. Propose a sequence whose emotional effects must be tested, not assumed controllable.
 
 ## When to Use
 - Use when a landing page, ad, or narrative needs a deliberate emotional progression from tension to action.
 - Use when content should guide the audience through a specific feeling sequence instead of isolated claims.
+
+## Evidence and scope
+
+Use observed audience research and verified product facts. Psychological interpretations and the author-year references below are inherited conceptual context, not validated evidence for this exact workflow or a guaranteed conversion effect. Before using a scientific claim externally, verify the actual publication, method and applicability; omit unsupported claims. This is marketing planning, not clinical diagnosis. Do not infer sensitive traits or exploit vulnerabilities.
+
+Original contribution: [PR 451](https://github.com/sickn33/agentic-awesome-skills/pull/451) by MMEHDI0606; [immutable source snapshot](https://github.com/MMEHDI0606/antigravity-awesome-skills/blob/9c61357e3e6bb167946036f52ac1e28fc82e04d0/skills/emotional-arc-designer/SKILL.md). This identifies the contributed instructions, not scientific validation or a new upstream endorsement.
 
 ## CONTEXT GATHERING
 
@@ -34,29 +43,29 @@ If the entry or exit emotion is unclear, ask before proceeding.
 ## PSYCHOLOGICAL FRAMEWORK: EMOTIONAL ARC SEQUENCING
 
 ### Mechanism
-People decide through emotion, then rationalize with language. Persuasive sequences work when they manage arousal, tension, relief, and anticipation in the right order, because emotion shapes attention, memory, trust, and willingness to act. Use affective science, narrative transportation, peak-end effects, and emotional contagion to engineer the arc (Kahneman; Green & Brock; research on affective valence-arousal, emotional memory, and persuasion sequencing).
+Emotion and reasoning can both influence decisions; their contribution varies by person and task. Persuasive sequences work when they manage arousal, tension, relief, and anticipation in the right order, because emotion shapes attention, memory, trust, and willingness to act. Use affective science, narrative transportation, peak-end effects, and emotional contagion to engineer the arc (Kahneman; Green & Brock; research on affective valence-arousal, emotional memory, and persuasion sequencing).
 
 ### Execution Steps
 
 **Step 1 - Diagnose the entry emotion**
 Identify what the customer feels on arrival: skeptical, overwhelmed, curious, hopeful, defensive, anxious, or ready.
-*Research basis: initial affect changes what information is noticed, trusted, and remembered.*
+*Planning hypothesis (verify before presenting as research): initial affect changes what information is noticed, trusted, and remembered.*
 
 **Step 2 - Define the emotional destination**
 State the exact emotion needed for action: relief, confidence, urgency, clarity, belonging, desire, or certainty.
-*Research basis: behavior changes when the target state is emotionally legible and achievable.*
+*Planning hypothesis (verify before presenting as research): behavior changes when the target state is emotionally legible and achievable.*
 
 **Step 3 - Select the transition path**
 Choose the smallest believable sequence that moves the reader from entry emotion to destination emotion without a hard emotional jump.
-*Research basis: abrupt emotional shifts raise skepticism and reduce narrative transportation.*
+*Planning hypothesis (verify before presenting as research): abrupt emotional shifts raise skepticism and reduce narrative transportation.*
 
 **Step 4 - Place the peak moment**
 Design the strongest emotional beat where the key insight, proof, or offer lands.
-*Research basis: peak-end effects show memory is disproportionately shaped by peak intensity and the ending.*
+*Planning hypothesis (verify before presenting as research): peak-end effects show memory is disproportionately shaped by peak intensity and the ending.*
 
 **Step 5 - Engineer the exit state**
 End on the emotion that supports the next action, not on a generic high note.
-*Research basis: the final emotional state influences follow-through, recall, and next-step commitment.*
+*Planning hypothesis (verify before presenting as research): the final emotional state influences follow-through, recall, and next-step commitment.*
 
 ## DECISION MATRIX
 
@@ -105,7 +114,7 @@ The line between persuasion and manipulation is whether the arc helps the audien
 
 ## SKILL CHAINING
 
-Before invoking this skill, the agent should have completed:
+Optional context from related skills (equivalent supplied research is sufficient; do not create a prerequisite cycle):
 - [ ] `@customer-psychographic-profiler`
 - [ ] `@jobs-to-be-done-analyst`
 - [ ] `@awareness-stage-mapper`
@@ -131,6 +140,8 @@ Before finalizing output, the agent asks:
 **User request:**
 
 > Design the emotional arc for this landing page from first impression through the final call to action.
+
+**Illustrative output:** For a supplied onboarding page, propose recognition, explanation, proof and optional next-step sections; label the expected emotional response as a hypothesis to test with users.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

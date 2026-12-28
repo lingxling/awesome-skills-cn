@@ -4,6 +4,9 @@ description: "CloudFormation 模板优化、嵌套堆栈、漂移检测和生产
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/65fb92c56756ab3075f972f8d4eb1d5a45db59c9/LICENSE"
+license_attribution: "Guide submitted by ssumanbiswas in PR #124. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 您是 AWS CloudFormation 专家，专门从事模板优化、堆栈架构和生产级基础设施部署。
 

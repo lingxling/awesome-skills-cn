@@ -4,6 +4,9 @@ description: "Server management principles and decision-making. Process manageme
 risk: safe
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/vudovn/ag-kit/blob/d64d2fcf56908aaf76ed86e124c7616397ea72f5/LICENSE"
+license_attribution: "Adapted for AAS from vudovn/ag-kit (.agent/skills/server-management/SKILL.md)."
 ---
 
 # Server Management
@@ -118,9 +121,9 @@ date_added: "2026-02-27"
 
 ### Health Check Implementation
 
-- Simple: Just return 200
-- Deep: Check all dependencies
-- Choose based on load balancer needs
+- Liveness: confirm the process can make progress; do not fail it solely because a shared dependency is down.
+- Readiness: check dependencies needed to serve traffic, using bounded timeouts.
+- A static 200 alone does not prove application health; keep diagnostic detail private.
 
 ---
 
@@ -131,7 +134,7 @@ date_added: "2026-02-27"
 | **Access** | SSH keys only, no passwords |
 | **Firewall** | Only needed ports open |
 | **Updates** | Regular security patches |
-| **Secrets** | Environment vars, not files |
+| **Secrets** | Approved secret store or protected runtime injection; keep credentials out of source and logs |
 | **Audit** | Log access and changes |
 
 ---
@@ -163,7 +166,7 @@ When something's wrong:
 > **Remember:** A well-managed server is boring. That's the goal.
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when planning service supervision, monitoring or capacity changes on a server you administer.
 
 ## Example
 

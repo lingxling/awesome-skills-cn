@@ -4,6 +4,9 @@ description: Expert C4 Component-level documentation specialist. Synthesizes C4 
 risk: safe
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/c4-component/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 # C4 Component Level: [Component Name]
@@ -23,7 +26,6 @@ date_added: '2026-02-27'
 - Clarify goals, constraints, and required inputs.
 - Apply relevant best practices and validate outcomes.
 - Provide actionable steps and verification.
-- If detailed examples are required, open `resources/implementation-playbook.md`.
 
 ## Overview
 
@@ -89,7 +91,6 @@ C4Component
     Rel(component1, externalContainer, "Uses", "API")
     Rel(component2, externalSystem, "Uses", "API")
 ```
-````
 
 **Key Principles** (from [c4model.com](https://c4model.com/diagrams/component)):
 
@@ -99,11 +100,9 @@ C4Component
 - Show how components **interact** with each other
 - Include **external dependencies** (other containers, external systems)
 
-````
-
 ## Master Component Index Template
 
-```markdown
+````markdown
 # C4 Component Level: System Overview
 
 ## System Components

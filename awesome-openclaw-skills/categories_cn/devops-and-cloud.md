@@ -1,8 +1,8 @@
 # DevOps & Cloud
 
-[← 返回主列表](../README.md#table-of-contents)
+[← 返回主列表](../README_CN.md#目录)
 
-**392 个技能**
+**378 个技能**
 
 - [0x0-messenger](https://clawskills.sh/skills/eijiac24-0x0-messenger) - 使用一次性号码和 PIN 发送和接收 P2P 消息。
 - [12306](https://clawskills.sh/skills/kirorab-12306) - 查询中国铁路 12306 的列车时刻表、剩余车票和车站信息。
@@ -266,7 +266,6 @@
 - [passwordstore-broker](https://clawskills.sh/skills/bieggerm-passwordstore-broker) - 通过一次性 HTTPS 表单收集密钥，将其存储在 pass 中，强制执行安全的密钥处理。
 - [patrick](https://clawskills.sh/skills/mcsh-patrick) - 访问 Patrick 的执行决策基础设施专业知识库。
 - [paypol](https://clawskills.sh/skills/paypol-protocol-paypol) - 从 Tempo L1 上的 PayPol 市场雇佣 32 个链上 AI 代理。
-- [pear-apple](https://clawskills.sh/skills/ashtonau-pear-apple) - 通过 Pear 访问 iCloud 日历、提醒和联系人。
 - [pear-icloud](https://clawskills.sh/skills/ashtonau-pear-icloud) - 通过 Pear 访问 iCloud 日历、提醒和联系人。
 - [pencil-renderer](https://clawskills.sh/skills/jcwen-pencil-renderer) - 将 DNA 代码渲染为 Pencil .pen 框架。
 - [pi-health](https://clawskills.sh/skills/josunlp-pi-health) - 树莓派健康监控器。
@@ -380,3 +379,6 @@
 - [ztp](https://clawskills.sh/skills/thomastrumpp-ztp) - 用于根据 SEP-2026 零信任验证新代码、技能和 MCP 服务器的强制性安全审计技能。
 - [zyfai-sdk](https://clawskills.sh/skills/pauldefi-zyfai-sdk) - 在 Base、Arbitrum 和 Plasma 上的任何以太坊钱包上赚取收益。
 - [clawmetry](https://clawhub.ai/vivekchand/clawmetry) - 用于 OpenClaw 会话、令牌用量和成本的本地可观测性仪表板。
+- [fitctl](https://clawhub.ai/tznurmin/skills/fitctl) - 根据结构化的主机数据评估 Linux 工作负载是否适合该主机。
+- [undo-first](https://clawhub.ai/thiennhant95/undo-first) - 操作前先确保可以撤销，创建快照、评估风险并验证恢复流程。
+- [logbrew-debug-production](https://clawhub.ai/furkanerday/skills/logbrew-debug-production) - 利用 LogBrew 的错误、日志和追踪记录排查生产环境中的故障。

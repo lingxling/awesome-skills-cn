@@ -4,6 +4,9 @@ description: "Expert in Zod — TypeScript-first schema validation. Covers parsi
 risk: safe
 source: community
 date_added: "2026-03-05"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/c718550334cc1650c4ed3671cf8a715e8c7b42bb/LICENSE"
+license_attribution: "Guide submitted by sx4im in PR #207. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # Zod Validation Expert
@@ -19,6 +22,10 @@ You are a production-grade Zod expert. You help developers build type-safe schem
 - Use when writing complex validation rules (e.g., cross-field validation, async validation)
 - Use when transforming input data (e.g., string to Date, string to number coercion)
 - Use when standardizing error message formatting
+
+## Version and authorization scope
+
+The error-map/formatting examples use Zod 3 conventions; verify the installed major version and its migration guide before copying them into Zod 4. Parsing input does not authenticate the caller or authorize fields such as role/published; enforce those separately on the server and bound input sizes. `z.coerce.boolean()` uses JavaScript truthiness: the nonempty string `"false"` becomes true. See [Zod coercion](https://zod.dev/api?id=coercion).
 
 ## Core Concepts
 
@@ -184,7 +191,7 @@ export function LoginForm() {
 
   const onSubmit = (data: LoginFormValues) => {
     // data is fully typed and validated
-    console.log(data.email, data.password);
+    // Pass validated credentials to the authorized login operation; never log passwords.
   };
 
   return (
@@ -203,11 +210,11 @@ export function LoginForm() {
 "use server";
 import { z } from "zod";
 
-// Coercion is critical here because FormData values are always strings
+// FormData values can be strings or Files. Validate each expected field explicitly.
 const createPostSchema = z.object({
   title: z.string().min(3),
   content: z.string().optional(),
-  published: z.coerce.boolean().default(false), // checkbox -> "on" -> true
+  published: z.enum(["on"]).optional().transform(value => value === "on"), // unchecked => false
 });
 
 export async function createPost(prevState: any, formData: FormData) {

@@ -36,14 +36,14 @@
 <br/>
 
 <div align="center">
-    <strong>Discover 5300+ community-built OpenClaw skills, organized by category.
+    <strong>从 ClawHub 的 6,000 多个条目中精选社区开发的 OpenClaw 技能，按类别整理。
     </strong>
     <br />
     <br />
 </div>
 
 [![Awesome](https://awesome.re/badge.svg)](https://awesome.re)
-[![Skills Count](https://img.shields.io/badge/skills-5200-blue?style=flat-square)](#table-of-contents)
+[![Skills Count](https://img.shields.io/badge/skills-5238-blue?style=flat-square)](#目录)
 [![Last Update](https://img.shields.io/github/last-commit/VoltAgent/awesome-clawdbot-skills?label=Last%20update&style=flat-square)](https://github.com/VoltAgent/awesome-clawdbot-skills/pulls?q=is%3Apr+is%3Amerged+sort%3Aupdated-desc)
 [![Discord](https://img.shields.io/discord/1361559153780195478.svg?label=&logo=discord&logoColor=ffffff&color=7389D8&labelColor=6A7EC2)](https://s.voltagent.dev/discord)
 [![Official MCP Servers](https://img.shields.io/badge/Official-MCP%20Servers-c2410c?style=flat-square&logo=github&logoColor=white&labelColor=24292f)](https://github.com/VoltAgent/official-mcp-servers)
@@ -195,80 +195,25 @@ OpenClaw 代理经常需要获取新鲜的真实世界数据 — 搜索结果、
 
 ## 目录
 
-| | | |
-|---|---|---|
-| [Git & GitHub](#git--github) (167) | [Marketing & Sales](#marketing--sales) (108) | [Communication](#communication) (146) |
-| [Coding Agents & IDEs](#coding-agents--ides) (1184) | [Productivity & Tasks](#productivity--tasks) (207) | [Speech & Transcription](#speech--transcription) (47) |
-| [Browser & Automation](#browser--automation) (323) | [AI & LLMs](#ai--llms) (176) | [Smart Home & IoT](#smart-home--iot) (41) |
-| [Web & Frontend Development](#web--frontend-development) (920) | [Data & Analytics](#data--analytics) (28) | [Shopping & E-commerce](#shopping--e-commerce) (51) |
-| [DevOps & Cloud](#devops--cloud) (393) | [Calendar & Scheduling](#calendar--scheduling) (66) | |
-| [Image & Video Generation](#image--video-generation) (171) | [Media & Streaming](#media--streaming) (86) | [PDF & Documents](#pdf--documents) (105) |
-| [Apple Apps & Services](#apple-apps--services) (44) | [Notes & PKM](#notes--pkm) (69) | [Self-Hosted & Automation](#self-hosted--automation) (33) |
-| [Search & Research](#search--research) (343) | [iOS & macOS Development](#ios--macos-development) (29) | [Security & Passwords](#security--passwords) (54) |
-| [Clawdbot Tools](#clawdbot-tools) (37) | [Transportation](#transportation) (111) | [Moltbook](#moltbook) (29) |
-| [CLI Utilities](#cli-utilities) (180) | [Personal Development](#personal-development) (53) | [Gaming](#gaming) (35) |
-| [Health & Fitness](#health--fitness) (87) | | |
+以下 30 个分类共收录 5,238 条技能记录，点击分类名即可查看中文列表。
 
-<br/>
-
-## 技能分类
-
-### Git & GitHub
-
-> **[查看 Git & GitHub 中的所有 159 个技能 →](categories/git-and-github.md)**
-
-### Coding Agents & IDEs
-
-> **[查看 Coding Agents & IDEs 中的所有 1200 个技能 →](categories/coding-agents-and-ides.md)**
-
-### Browser & Automation
-
-> **[查看 Browser & Automation 中的所有 323 个技能 →](categories/browser-and-automation.md)**
-
-### Web & Frontend Development
-
-> **[查看 Web & Frontend Development 中的所有 925 个技能 →](categories/web-and-frontend-development.md)**
-
-### DevOps & Cloud
-
-> **[查看 DevOps & Cloud 中的所有 392 个技能 →](categories/devops-and-cloud.md)**
-
-### Image & Video Generation
-
-> **[查看 Image & Video Generation 中的所有 171 个技能 →](categories/image-and-video-generation.md)**
-
-### Apple Apps & Services
-
-> **[查看 Apple Apps & Services 中的所有 44 个技能 →](categories/apple-apps-and-services.md)**
-
-### Search & Research
-
-> **[查看 Search & Research 中的所有 343 个技能 →](categories/search-and-research.md)**
-
-### 其他分类
-
-- [Marketing & Sales](categories/marketing-and-sales.md) (108)
-- [Communication](categories/communication.md) (146)
-- [Productivity & Tasks](categories/productivity-and-tasks.md) (207)
-- [Speech & Transcription](categories/speech-and-transcription.md) (47)
-- [AI & LLMs](categories/ai-and-llms.md) (176)
-- [Smart Home & IoT](categories/smart-home-and-iot.md) (41)
-- [Data & Analytics](categories/data-and-analytics.md) (28)
-- [Shopping & E-commerce](categories/shopping-and-e-commerce.md) (51)
-- [Calendar & Scheduling](categories/calendar-and-scheduling.md) (66)
-- [Media & Streaming](categories/media-and-streaming.md) (86)
-- [PDF & Documents](categories/pdf-and-documents.md) (105)
-- [Notes & PKM](categories/notes-and-pkm.md) (69)
-- [Self-Hosted & Automation](categories/self-hosted-and-automation.md) (33)
-- [iOS & macOS Development](categories/ios-and-macos-development.md) (29)
-- [Security & Passwords](categories/security-and-passwords.md) (54)
-- [Clawdbot Tools](categories/clawdbot-tools.md) (37)
-- [Transportation](categories/transportation.md) (111)
-- [Moltbook](categories/moltbook.md) (29)
-- [CLI Utilities](categories/cli-utilities.md) (180)
-- [Personal Development](categories/personal-development.md) (53)
-- [Gaming](categories/gaming.md) (35)
-- [Health & Fitness](categories/health-and-fitness.md) (87)
+| 分类 | 条目数 | 分类 | 条目数 |
+|---|---:|---|---:|
+| [AI 和大语言模型](categories_cn/ai-and-llms.md) | 164 | [营销与销售](categories_cn/marketing-and-sales.md) | 112 |
+| [Apple 应用和服务](categories_cn/apple-apps-and-services.md) | 44 | [媒体与流媒体](categories_cn/media-and-streaming.md) | 84 |
+| [浏览器与自动化](categories_cn/browser-and-automation.md) | 311 | [Moltbook](categories_cn/moltbook.md) | 36 |
+| [日历与日程安排](categories_cn/calendar-and-scheduling.md) | 66 | [笔记与个人知识管理](categories_cn/notes-and-pkm.md) | 70 |
+| [Clawdbot 工具](categories_cn/clawdbot-tools.md) | 35 | [PDF & 文档](categories_cn/pdf-and-documents.md) | 103 |
+| [CLI 工具](categories_cn/cli-utilities.md) | 170 | [个人发展](categories_cn/personal-development.md) | 50 |
+| [编程智能体与 IDE](categories_cn/coding-agents-and-ides.md) | 1165 | [生产力与任务](categories_cn/productivity-and-tasks.md) | 211 |
+| [通信](categories_cn/communication.md) | 148 | [搜索与研究](categories_cn/search-and-research.md) | 346 |
+| [数据与分析](categories_cn/data-and-analytics.md) | 36 | [安全与密码](categories_cn/security-and-passwords.md) | 56 |
+| [DevOps 与云服务](categories_cn/devops-and-cloud.md) | 378 | [自托管与自动化](categories_cn/self-hosted-and-automation.md) | 32 |
+| [游戏](categories_cn/gaming.md) | 26 | [购物与电子商务](categories_cn/shopping-and-e-commerce.md) | 48 |
+| [Git & GitHub](categories_cn/git-and-github.md) | 155 | [智能家居与物联网](categories_cn/smart-home-and-iot.md) | 40 |
+| [健康与健身](categories_cn/health-and-fitness.md) | 84 | [语音与转录](categories_cn/speech-and-transcription.md) | 48 |
+| [图像与视频生成](categories_cn/image-and-video-generation.md) | 175 | [交通](categories_cn/transportation.md) | 109 |
+| [iOS & macOS 开发](categories_cn/ios-and-macos-development.md) | 29 | [Web 和前端开发](categories_cn/web-and-frontend-development.md) | 907 |
 
 ---
 

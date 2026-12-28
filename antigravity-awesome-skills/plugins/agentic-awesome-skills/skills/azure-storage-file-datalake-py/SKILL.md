@@ -4,6 +4,9 @@ description: Azure Data Lake Storage Gen2 SDK for Python. Use for hierarchical f
 risk: critical
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE"
+license_attribution: "Adapted for AAS from microsoft/skills (.github/skills/azure-storage-file-datalake-py/SKILL.md)."
 ---
 
 # Azure Data Lake Storage Gen2 SDK for Python
@@ -42,6 +45,8 @@ service_client = DataLakeServiceClient(account_url=account_url, credential=crede
 | `FileSystemClient` | Container (file system) operations |
 | `DataLakeDirectoryClient` | Directory operations |
 | `DataLakeFileClient` | File operations |
+
+These are independent fragments, not a run-all script. Confirm account/filesystem/path and protect existing data before writes, renames, recursive ACL changes or deletes. Never use production placeholders as cleanup targets. Bound recursive listings/download bytes and use non-overwriting local outputs. Recursive ACL updates can partially fail: inspect counters/failure details and resume only with exact scope. Close async credentials as well as clients in failure paths; upload success does not establish business correctness.
 
 ## File System Operations
 
@@ -91,12 +96,13 @@ file_client = file_system_client.get_file_client("path/to/file.txt")
 
 # Upload from local file
 with open("local-file.txt", "rb") as data:
-    file_client.upload_data(data, overwrite=True)
+    file_client.upload_data(data, overwrite=False)
 
 # Upload bytes
-file_client.upload_data(b"Hello, Data Lake!", overwrite=True)
+file_client.upload_data(b"Hello, Data Lake!", overwrite=False)
 
-# Append data (for large files)
+# Separate append example: create an explicitly new empty file first.
+file_client = file_system_client.create_file("disposable-append-example.txt")
 file_client.append_data(data=b"chunk1", offset=0, length=6)
 file_client.append_data(data=b"chunk2", offset=6, length=6)
 file_client.flush_data(12)  # Commit the data
@@ -191,7 +197,7 @@ async def datalake_operations():
         file_system_client = service_client.get_file_system_client("myfilesystem")
         file_client = file_system_client.get_file_client("test.txt")
         
-        await file_client.upload_data(b"async content", overwrite=True)
+        await file_client.upload_data(b"async content", overwrite=False)
         
         download = await file_client.download_file()
         content = await download.readall()
@@ -204,14 +210,14 @@ asyncio.run(datalake_operations())
 
 1. **Use hierarchical namespace** for file system semantics
 2. **Use `append_data` + `flush_data`** for large file uploads
-3. **Set ACLs at directory level** and inherit to children
+3. **Review ACL scope**: default ACLs affect new descendants; existing descendants require a separately authorized recursive operation
 4. **Use async client** for high-throughput scenarios
 5. **Use `get_paths` with `recursive=True`** for full directory listing
 6. **Set metadata** for custom file attributes
 7. **Consider Blob API** for simple object storage use cases
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Python guide to manage files, directories and permissions in hierarchical Data Lake Storage.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

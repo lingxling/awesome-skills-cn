@@ -11,15 +11,17 @@ This skill provides comprehensive guidance for machine learning tasks using scik
 
 ```bash
 # Install scikit-learn using uv
-uv uv pip install scikit-learn
+uv pip install scikit-learn
 
 # Optional: Install visualization dependencies
-uv uv pip install matplotlib seaborn
+uv pip install matplotlib seaborn
 
 # Commonly used with
-uv uv pip install pandas numpy
+uv pip install pandas numpy
 ```
 
+
+Use a supported pinned sklearn version; `sparse_output` requires1.2+. Dense one-hot output below fits GradientBoostingClassifier but can exhaust memory at high cardinality: bound categories/data size or choose an estimator with compatible sparse input. HalvingGridSearchCV and IterativeImputer require their experimental enable imports in versions where still experimental. Split by time/group where needed rather than applying random stratification universally, and fit preprocessing only within training folds. Treat pickle/joblib models as executable trusted artifacts, never load untrusted model files.
 
 ## Quick Start
 
@@ -71,7 +73,7 @@ numeric_transformer = Pipeline([
 
 categorical_transformer = Pipeline([
     ('imputer', SimpleImputer(strategy='most_frequent')),
-    ('onehot', OneHotEncoder(handle_unknown='ignore'))
+    ('onehot', OneHotEncoder(handle_unknown='ignore', sparse_output=False))
 ])
 
 # Combine transformers
@@ -125,7 +127,7 @@ Discover patterns in unlabeled data through clustering and dimensionality reduct
 
 **Dimensionality reduction:**
 - **Linear**: PCA, TruncatedSVD, NMF
-- **Manifold learning**: t-SNE, UMAP, Isomap, LLE
+- **Manifold learning**: t-SNE, Isomap, LLE; UMAP is a separate `umap-learn` package, not core scikit-learn
 - **Feature extraction**: FastICA, LatentDirichletAllocation
 
 **When to use:**
@@ -222,7 +224,7 @@ Build reproducible, production-ready ML workflows.
 
 ## Reference Documentation
 
-This skill includes comprehensive reference files for deep dives into specific topics:
+Only this detailed guide is bundled here. The historical per-topic filenames below describe upstream material that is absent from this catalog tree; use official documentation or provide/review those files before relying on them:
 
 ### Quick Reference
 **File:** `references/quick_reference.md`
@@ -346,18 +348,32 @@ This skill includes comprehensive reference files for deep dives into specific t
    X_scaled = scaler.fit_transform(X)
    ```
 
-2. **Find optimal number of clusters**
+2. **Compare candidate cluster counts**
+
+   Silhouette scoring requires at least two observed labels and fewer labels
+   than samples. Count distinct feature rows to bound `k`, then fit and score
+   on the original scaled data so repeated observations retain their weight.
+
    ```python
+   import numpy as np
    from sklearn.cluster import KMeans
    from sklearn.metrics import silhouette_score
 
-   scores = []
-   for k in range(2, 11):
+   distinct_rows = len(np.unique(X_scaled, axis=0))
+   max_clusters = min(10, len(X_scaled) - 1, distinct_rows)
+   if max_clusters < 2:
+       raise ValueError("Silhouette comparison needs at least three samples and two distinct feature rows")
+
+   scores = {}
+   for k in range(2, max_clusters + 1):
        kmeans = KMeans(n_clusters=k, random_state=42)
        labels = kmeans.fit_predict(X_scaled)
-       scores.append(silhouette_score(X_scaled, labels))
+       if np.unique(labels).size == k:
+           scores[k] = silhouette_score(X_scaled, labels)
 
-   optimal_k = range(2, 11)[np.argmax(scores)]
+   if not scores:
+       raise ValueError("K-means produced no valid candidate for silhouette comparison")
+   optimal_k = max(scores, key=scores.get)
    ```
 
 3. **Apply clustering**
@@ -368,6 +384,7 @@ This skill includes comprehensive reference files for deep dives into specific t
 
 4. **Visualize with dimensionality reduction**
    ```python
+   import matplotlib.pyplot as plt
    from sklearn.decomposition import PCA
 
    pca = PCA(n_components=2)

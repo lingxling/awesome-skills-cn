@@ -4,6 +4,9 @@ description: "Design and implement a complete ML pipeline for: $ARGUMENTS"
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/machine-learning-ops-ml-pipeline/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 # Machine Learning Pipeline - Multi-Agent MLOps Orchestration
@@ -25,7 +28,6 @@ Design and implement a complete ML pipeline for: $ARGUMENTS
 - Clarify goals, constraints, and required inputs.
 - Apply relevant best practices and validate outcomes.
 - Provide actionable steps and verification.
-- If detailed examples are required, open `resources/implementation-playbook.md`.
 
 ## Thinking
 
@@ -43,6 +45,10 @@ The multi-agent approach ensures each aspect is handled by domain experts:
 - ML engineers implement training pipelines
 - MLOps engineers handle production deployment
 - Observability engineers ensure monitoring
+
+## Implementable scope and evidence
+
+Replace $ARGUMENTS with a bounded objective, data rights, prediction unit, target window, baseline and acceptance metrics. Task/subagent blocks and phase references are orchestration pseudocode, not executable tools; use authorized available delegation and explicit handoffs only. Split by time/entity before fitting transformations to prevent leakage; preserve lineage and an untouched holdout. Obtain approval before dataset/provider egress, GPU spending, alert delivery or deployment. A drift alarm is not a diagnosis or automatic reason to promote a retrained model: evaluate accuracy/calibration/fairness, delayed labels and rollback against a fixed baseline. The numerical success targets below are illustrative, not universal guarantees or observed results. Record actual tests/artifacts and unresolved risks; generated configuration alone is not production readiness or full coverage.
 
 ## Phase 1: Data & Requirements Analysis
 

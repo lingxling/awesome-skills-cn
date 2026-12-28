@@ -2,6 +2,8 @@
 
 > Extended reference content for `change-management`, kept under `references/` so the entrypoint stays within the audit budget.
 
+Dates, percentages, lead times and retention below are illustrative policy inputs. Set evidence retention from actual legal/contractual obligations; measure failed/partial changes and denominators consistently.
+
 ## Change Freeze Policy
 
 ```yaml
@@ -66,34 +68,34 @@ metrics:
 ```yaml
 change_management_checklist:
   process_setup:
-    - [ ] Change types defined with classification criteria
-    - [ ] Approval matrix documented (who approves what)
-    - [ ] CAB established with regular meeting schedule
-    - [ ] Emergency change procedure documented
-    - [ ] Change request template created
-    - [ ] Change freeze policy defined
+    - "[ ] Change types defined with classification criteria"
+    - "[ ] Approval matrix documented (who approves what)"
+    - "[ ] CAB established with regular meeting schedule"
+    - "[ ] Emergency change procedure documented"
+    - "[ ] Change request template created"
+    - "[ ] Change freeze policy defined"
 
   tooling:
-    - [ ] PR template includes change management fields
-    - [ ] Automated risk classification in CI/CD
-    - [ ] Branch protection enforces required approvals
-    - [ ] Deployment records captured automatically
-    - [ ] Change audit trail preserved (PR history, approvals)
+    - "[ ] PR template includes change management fields"
+    - "[ ] Automated risk classification in CI/CD"
+    - "[ ] Branch protection enforces required approvals"
+    - "[ ] Deployment records captured automatically"
+    - "[ ] Change audit trail preserved (PR history, approvals)"
 
   compliance:
-    - [ ] All production changes have documented approval
-    - [ ] Rollback plans exist for every change
-    - [ ] Post-implementation reviews conducted for failures
-    - [ ] Emergency changes documented retroactively within 48 hours
-    - [ ] Change metrics reported monthly
-    - [ ] Audit trail retained for compliance period (1-3 years)
+    - "[ ] All production changes have documented approval"
+    - "[ ] Rollback plans exist for every change"
+    - "[ ] Post-implementation reviews conducted for failures"
+    - "[ ] Emergency changes documented retroactively within 48 hours"
+    - "[ ] Change metrics reported monthly"
+    - "[ ] Audit trail retained for compliance period (1-3 years)"
 ```
 
 
 ## Best Practices
 
 - Classify changes by risk level to apply proportionate controls without slowing low-risk work
-- Automate risk classification based on files changed, services affected, and deployment scope
+- Use automated risk signals based on files changed, services affected, and deployment scope as advisory input to accountable review
 - Use PR approvals as the native change approval mechanism for code-driven changes
 - Require rollback plans for every change and test rollback procedures periodically
 - Track emergency changes as a key metric: a high rate indicates systemic process issues

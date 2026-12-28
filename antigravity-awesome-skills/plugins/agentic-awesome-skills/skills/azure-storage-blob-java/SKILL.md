@@ -4,6 +4,9 @@ description: "Build blob storage applications using the Azure Storage Blob SDK f
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE"
+license_attribution: "Adapted for AAS from microsoft/skills (.github/skills/azure-storage-blob-java/SKILL.md)."
 ---
 
 # Azure Storage Blob SDK for Java
@@ -85,6 +88,10 @@ BlobClient blobClient = new BlobClientBuilder()
     .buildClient();
 ```
 
+## Storage and bearer-token scope
+
+Verify the account/container/key and current SDK signatures before adapting these independent snippets. Overwrite, snapshot deletion, metadata/header replacement and cross-account copies require exact-target authority and concurrency conditions where needed. Bound in-memory downloads; prefer streaming for large blobs. A SAS is a bearer credential: authorize the object and caller, minimize permission/expiry, use HTTPS, avoid logs and prefer user-delegation SAS where applicable. `generateSas` needs the appropriate signing credential; DefaultAzureCredential alone does not make that method account-key signing. Check copy completion status and failures rather than assuming waiting guarantees success.
+
 ## Core Patterns
 
 ### Create Container
@@ -130,8 +137,9 @@ import com.azure.storage.blob.specialized.BlockBlobClient;
 
 BlockBlobClient blockBlobClient = blobClient.getBlockBlobClient();
 
-try (ByteArrayInputStream dataStream = new ByteArrayInputStream(data.getBytes())) {
-    blockBlobClient.upload(dataStream, data.length());
+byte[] utf8 = data.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+try (ByteArrayInputStream dataStream = new ByteArrayInputStream(utf8)) {
+    blockBlobClient.upload(dataStream, utf8.length);
 }
 ```
 
@@ -390,7 +398,7 @@ AZURE_STORAGE_ACCOUNT_URL=https://<account>.blob.core.windows.net
 - "blob metadata properties"
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Java guide to list containers or transfer objects with the Blob Storage client.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

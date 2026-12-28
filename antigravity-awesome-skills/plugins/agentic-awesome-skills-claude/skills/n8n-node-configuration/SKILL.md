@@ -3,7 +3,10 @@ name: n8n-node-configuration
 description: Operation-aware node configuration guidance. Use when configuring nodes, understanding property dependencies, determining required fields, choosing between get_node detail levels, or learning common configuration patterns by node type.
 risk: critical
 source: community
-date_added: "2026-09-04"
+date_added: "2026-01-30"
+license: MIT
+license_source: "https://github.com/czlonkowski/n8n-skills/blob/d9c287202999481777868c4ce7441ced847350b3/LICENSE"
+license_attribution: "Adapted for AAS from czlonkowski/n8n-skills (skills/n8n-node-configuration/SKILL.md)."
 ---
 
 # n8n Node Configuration
@@ -20,6 +23,10 @@ Read [the detailed guide](references/detailed-guide.md) before executing this sk
 - You are troubleshooting node setup rather than overall workflow architecture.
 
 ---
+
+## Configuration safety
+
+Read and preserve the existing workflow, credentials references and node versions before targeted updates. Configure in a draft/test workflow with synthetic inputs; publishing or activating may trigger scheduled runs and external messages/writes. Confirm intended recipients and approval before those effects. Do not paste credentials into JSON or execution logs. HTTP targets must be scoped and validated rather than taken directly from untrusted items.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

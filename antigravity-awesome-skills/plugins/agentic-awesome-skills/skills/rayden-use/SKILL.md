@@ -9,6 +9,9 @@ date_added: 2026-04-10
 author: Leslie Williams
 tags: figma, design-system, ui, components, mcp, rayden, rayna-ui
 tools: mcp__claude_ai_Figma__use_figma, mcp__claude_ai_Figma__get_screenshot, mcp__claude_ai_Figma__whoami, Read
+license: MIT
+license_source: "https://github.com/playbooktv/rayden-ui-design-skill/blob/61dc6de41a6a8f13f2fdd0c4acbad83a95fc6199/LICENSE"
+license_attribution: "Guide adapted for AAS from playbooktv/rayden-ui-design-skill. Original: https://github.com/playbooktv/rayden-ui-design-skill/blob/61dc6de41a6a8f13f2fdd0c4acbad83a95fc6199/antigravity-submission/rayden-use/SKILL.md. See LICENSE."
 ---
 
 # Rayden UI Design Skill
@@ -24,6 +27,8 @@ Build and maintain Rayden UI components and screens directly in Figma using the 
 - You want to audit an existing Figma file for design system compliance
 - You need to add new variants to an existing Figma component
 - You're syncing React component updates back to Figma
+
+This catalog entry does not bundle tokens.md, helper implementations, craft references or rayden-compose subagent. Locate a separately reviewed installation and actual Figma tool schemas before dependent steps; do not claim token/visual compliance from this overview. Confirm target file/page/nodes and edit scope, preserve originals/variants, and inspect screenshots after writes. Native connector seat/tool capability is determined by current account permissions, not the static tool names listed here.
 
 ## How It Works
 
@@ -87,10 +92,10 @@ Build and maintain Rayden UI components and screens directly in Figma using the 
 
 ## Security & Safety Notes
 
-- This skill only reads local supporting files and calls the Figma MCP — no external network requests beyond Figma's API
+- Review the actual Figma/token integration network behavior; this file cannot guarantee that calls are limited to Figma.
 - Requires Figma Dev or Full seat with write access to the target file
 - Does not modify files outside of the target Figma document
-- All design tokens are bundled in the skill's supporting files — no secrets or credentials involved
+- Supporting token files are not bundled in this catalog copy; Figma content and external token-server calls may disclose private design data. Verify actual destinations and authorized scope.
 
 ## Common Pitfalls
 

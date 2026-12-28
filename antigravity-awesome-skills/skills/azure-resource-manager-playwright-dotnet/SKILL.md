@@ -4,6 +4,9 @@ description: Azure Resource Manager SDK for Microsoft Playwright Testing in .NET
 risk: critical
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE"
+license_attribution: "Adapted for AAS from microsoft/skills (.github/skills/azure-resource-manager-playwright-dotnet/SKILL.md)."
 ---
 
 # Azure.ResourceManager.Playwright (.NET)
@@ -14,6 +17,10 @@ Management plane SDK for provisioning and managing Microsoft Playwright Testing 
 > - **This SDK (Azure.ResourceManager.Playwright)**: Create workspaces, manage quotas, check name availability
 > - **Test Execution SDK (Azure.Developer.MicrosoftPlaywrightTesting.NUnit)**: Run Playwright tests at scale on cloud browsers
 
+## Version and provisioning boundary
+
+These are historical SDK fragments, not verified current package/service versions. Confirm the current Microsoft service lifecycle, package migration guidance and target resource provider before provisioning; stop if the named service is retired or unavailable. Select a production credential deliberately for the deployment environment rather than assuming every DefaultAzureCredential source is intended. Confirm subscription/resource group/region, budget and deletion scope; resource creation is billable and does not authorize remote test execution or uploading private test artifacts.
+
 ## Installation
 
 ```bash
@@ -21,7 +28,7 @@ dotnet add package Azure.ResourceManager.Playwright
 dotnet add package Azure.Identity
 ```
 
-**Current Versions**: Stable v1.0.0, Preview v1.0.0-beta.1
+**Example version context**: v1.0.0 / v1.0.0-beta.1 are historical references; verify the supported package before use.
 
 ## Environment Variables
 
@@ -298,7 +305,7 @@ Environment.SetEnvironmentVariable("PLAYWRIGHT_SERVICE_URL", serviceUrl.ToString
 - [Quickstart: Run Playwright Tests at Scale](https://learn.microsoft.com/en-us/azure/playwright-testing/quickstart-run-end-to-end-tests)
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the .NET guide to manage Playwright workspaces through Resource Manager.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

@@ -3,7 +3,10 @@ name: apify-content-analytics
 description: 跟踪参与指标、测量营销活动投资回报率并分析 Instagram、Facebook、YouTube 和 TikTok 上的内容性能。
 risk: critical
 source: community
-date_added: "2026-09-04"
+date_added: "2026-03-01"
+license: Apache-2.0
+license_source: "https://github.com/apify/agent-skills/blob/64aa987a6c6d1609a09aa6ed717c5ba8687e1392/README.md"
+license_attribution: "Adapted from apify/agent-skills (skills/apify-content-analytics/SKILL.md). See LICENSE for terms."
 ---
 
 # 内容分析

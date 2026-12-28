@@ -3,7 +3,10 @@ name: apify-market-research
 description: 分析市场条件、地理机遇、定价、消费者行为，以及跨 Google Maps、Facebook、Instagram、Booking.com 和 TripAdvisor 的产品验证。
 risk: critical
 source: community
-date_added: "2026-09-04"
+date_added: "2026-03-01"
+license: Apache-2.0
+license_source: "https://github.com/apify/agent-skills/blob/64aa987a6c6d1609a09aa6ed717c5ba8687e1392/README.md"
+license_attribution: "Adapted from apify/agent-skills (skills/apify-market-research/SKILL.md). See LICENSE for terms."
 ---
 
 # 市场研究

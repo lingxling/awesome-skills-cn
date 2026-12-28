@@ -4,6 +4,9 @@ description: "Automate Mixpanel tasks via Rube MCP (Composio): events, segmentat
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: Apache-2.0
+license_source: "https://github.com/composiohq/awesome-claude-skills/blob/594368e801abaae38ced27706fb6d8387b08f98f/README.md"
+license_attribution: "Adapted for AAS from the Composio guide submitted by sohamganatra in PR #64. Matching publication: https://github.com/composiohq/awesome-claude-skills/blob/594368e801abaae38ced27706fb6d8387b08f98f/mixpanel-automation/SKILL.md. See LICENSE."
 ---
 
 # Mixpanel Automation via Rube MCP
@@ -25,6 +28,10 @@ Automate Mixpanel product analytics through Composio's Mixpanel toolkit via Rube
 2. Call `RUBE_MANAGE_CONNECTIONS` with toolkit `mixpanel`
 3. If connection is not ACTIVE, follow the returned auth link to complete Mixpanel authentication
 4. Confirm connection status shows ACTIVE before running any workflows
+
+## Data and mutation scope
+
+Confirm the exact project, data region, reporting timezone, identity/unique-user rules and date boundaries before comparing counts. State caps, freshness and unavailable dimensions; segmented unique counts are not generally additive and funnel correlations do not establish causation. A query request does not authorize profile updates. Preview exact distinct IDs/operations for batch writes, protect PII and reconcile results before retrying additive/append updates. Discovered live schemas override this static reference.
 
 ## Core Workflows
 
@@ -225,7 +232,7 @@ Used in `where` and `on` parameters:
 | Query insight | MIXPANEL_QUERY_INSIGHT | bookmark_id |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Mixpanel connection in Rube MCP to inspect event data or query a project’s analytics. Confirm the account and scope before making changes.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

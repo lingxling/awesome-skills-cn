@@ -6,6 +6,9 @@ risk: safe
 source: community
 source_type: community
 date_added: "2026-05-27"
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/da0b68259322d512ca7da13aed9f1b2668c3ecd7/LICENSE-CONTENT"
+license_attribution: "Guide submitted by kavinduUdhara in PR #627. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # Decision Navigator
@@ -212,7 +215,7 @@ Here's how to find out quickly:
 2. Find 5 people who match that description. Not friends — people who'd actually pay.
 3. Ask them: "Do you have this problem? How do you currently deal with it?"
 4. Do NOT pitch your solution yet. Just listen. If they describe your problem unprompted, that's signal.
-5. After 5 conversations, you'll know if this is real. If 3+ people have the problem badly, keep going.
+5. After 5 conversations, summarize patterns and contradictions. This small convenience sample is exploratory, not proof of demand or willingness to pay; choose a further test before committing major time or money.
 
 ---
 

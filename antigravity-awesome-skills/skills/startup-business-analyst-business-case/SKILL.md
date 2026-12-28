@@ -8,10 +8,12 @@ description: 'Generate comprehensive investor-ready business case document with
 risk: critical
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/startup-business-analyst-business-case/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 # Business Case Generator
-
 Generate a comprehensive, investor-ready business case document covering market opportunity, solution, competitive landscape, financial projections, team, risks, and funding ask for startup fundraising and strategic planning.
 
 ## Use this skill when
@@ -29,10 +31,10 @@ Generate a comprehensive, investor-ready business case document covering market 
 - Clarify goals, constraints, and required inputs.
 - Apply relevant best practices and validate outcomes.
 - Provide actionable steps and verification.
-- If detailed examples are required, open `resources/implementation-playbook.md`.
+
+Treat page counts, time estimates, team sizes, funding allocation and runway as illustrative. Separate observed traction from forecasts, label every assumption and missing input, and date/cite current market evidence. Do not invent founders, customer wins, partnerships, IP, metrics or investor commitments to fill the template. Financial projections need consistent cash-flow assumptions and scenarios; a polished document is not verified investment or legal advice. Slash commands and companion skills are optional client capabilities, not guaranteed tools.
 
 ## What This Command Does
-
 Create a complete business case including:
 1. Executive summary
 2. Problem and market opportunity
@@ -485,7 +487,7 @@ What materials do you have?
 ## Notes
 
 - Business case creation takes 1-2 hours
-- Result is investor-grade document
+- Result is a draft requiring factual, financial and audience review
 - Can be used for pitch deck development
 - Update quarterly or for funding rounds
 - Customize sections based on audience

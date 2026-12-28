@@ -4,6 +4,9 @@ description: "Build search applications with vector, hybrid, and semantic search
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE"
+license_attribution: "Adapted for AAS from microsoft/skills (.github/skills/azure-search-documents-ts/SKILL.md)."
 ---
 
 # Azure AI Search SDK for TypeScript
@@ -40,6 +43,10 @@ const searchClient = new SearchClient(endpoint, indexName, credential);
 // For index management
 const indexClient = new SearchIndexClient(endpoint, credential);
 ```
+
+## Version, schema and authorization
+
+Snippets are independent fragments with placeholders, not a complete runnable program. Verify installed SDK types, actual index schema and embedding model/dimension before use. Set document security filters server-side from authenticated identity; never trust client-supplied filters as access control. Creating/updating indexes or uploading/deleting records needs exact target authorization and can change paid service state.
 
 ## Core Workflow
 
@@ -85,6 +92,8 @@ const documents = [
 ];
 
 const result = await searchClient.uploadDocuments(documents);
+const failures = result.results.filter((item) => !item.succeeded);
+if (failures.length) throw new Error(`Indexing failed for ${failures.length} documents`);
 console.log(`Indexed ${result.results.length} documents`);
 ```
 
@@ -268,7 +277,7 @@ import {
 6. **Monitor query performance** - Use `includeTotalCount: true` sparingly in production
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the TypeScript guide to build Azure AI Search indexes and query indexed documents.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

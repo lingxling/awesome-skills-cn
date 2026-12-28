@@ -1,7 +1,6 @@
 ---
 name: incident-management
-description: Implement incident management processes and escalation procedures. Configure
-  on-call schedules and post-incident reviews. Use when managing production incidents.
+description: "Coordinate service outages and on-call response. Assign severity, escalate to owners, run an incident room and write a postmortem. Use incident-response for suspected security breaches."
 category: security
 risk: safe
 source: https://github.com/BagelHole/DevOps-Security-Agent-Skills
@@ -29,6 +28,10 @@ Implement effective incident management processes including severity definitions
 - Conducting blameless post-incident reviews
 - Building on-call schedules and notification workflows
 - Meeting compliance requirements for incident response (SOC 2, HIPAA, PCI DSS)
+
+Severity/timing/staffing numbers are example policy, not universal compliance requirements. Classify security/privacy impact independently of availability and invoke the authorized security/legal response path when needed. Do not wait for a service-wide outage or a timer before escalating suspected compromise.
+
+Creating channels, paging people, publishing status/customer notices and changing production require the user's authorized incident scope and designated owner. Drafts are not sent notifications. Preserve evidence and restricted/redacted logs before destructive recovery when feasible; containment and safety may take priority over restoration. State confirmed impact separately from hypotheses, use UTC plus dates, and verify both service recovery and security containment before closure.
 
 ## Severity Levels
 
@@ -428,33 +431,33 @@ incident_metrics:
 ```yaml
 incident_management_checklist:
   process_setup:
-    - [ ] Severity levels defined with clear criteria
-    - [ ] Escalation matrix documented
-    - [ ] On-call schedule established and staffed
-    - [ ] War room procedures documented
-    - [ ] Post-mortem template created
-    - [ ] Communication templates prepared (status page, email)
-    - [ ] Incident management tool configured (PagerDuty, OpsGenie)
+    - "[ ] Severity levels defined with clear criteria"
+    - "[ ] Escalation matrix documented"
+    - "[ ] On-call schedule established and staffed"
+    - "[ ] War room procedures documented"
+    - "[ ] Post-mortem template created"
+    - "[ ] Communication templates prepared (status page, email)"
+    - "[ ] Incident management tool configured (PagerDuty, OpsGenie)"
 
   per_incident:
-    - [ ] Incident declared with severity level
-    - [ ] War room established (SEV1/2)
-    - [ ] Roles assigned (IC, comms, technical lead, scribe)
-    - [ ] Timeline maintained in real-time
-    - [ ] Status page updated (customer-facing impact)
-    - [ ] Stakeholders notified per communication plan
-    - [ ] Resolution verified with monitoring
-    - [ ] Post-mortem scheduled
-    - [ ] Post-mortem conducted and published
-    - [ ] Action items tracked to completion
+    - "[ ] Incident declared with severity level"
+    - "[ ] War room established (SEV1/2)"
+    - "[ ] Roles assigned (IC, comms, technical lead, scribe)"
+    - "[ ] Timeline maintained in real-time"
+    - "[ ] Status page updated (customer-facing impact)"
+    - "[ ] Stakeholders notified per communication plan"
+    - "[ ] Resolution verified with monitoring"
+    - "[ ] Post-mortem scheduled"
+    - "[ ] Post-mortem conducted and published"
+    - "[ ] Action items tracked to completion"
 
   compliance:
-    - [ ] All SEV1/2 incidents have post-mortems
-    - [ ] Incident log maintained for audit evidence
-    - [ ] Metrics reported monthly
-    - [ ] On-call health monitored (pages per person)
-    - [ ] Annual incident response training conducted
-    - [ ] Annual incident response plan test completed
+    - "[ ] All SEV1/2 incidents have post-mortems"
+    - "[ ] Incident log maintained for audit evidence"
+    - "[ ] Metrics reported monthly"
+    - "[ ] On-call health monitored (pages per person)"
+    - "[ ] Annual incident response training conducted"
+    - "[ ] Annual incident response plan test completed"
 ```
 
 ## Best Practices
@@ -464,7 +467,7 @@ incident_management_checklist:
 - Focus on mitigation first, root cause second: restore service before investigating why it failed
 - Run blameless post-mortems: the goal is to improve systems, not to assign fault to individuals
 - Track post-mortem action items to completion: an unfinished action item means the same incident can recur
-- Monitor incident metrics (MTTR, MTTD, frequency) as leading indicators of system reliability
+- Monitor incident metrics (MTTR, MTTD, frequency) as historical indicators of system reliability
 - Protect on-call health: track page volume per person and redistribute if someone is overburdened
 - Separate the incident commander role from the technical lead role in SEV1/2 incidents
 - Practice incident response regularly with game days or chaos engineering exercises

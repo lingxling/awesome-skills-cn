@@ -1,10 +1,13 @@
 ---
 name: fastapi-pro
 description: Build high-performance async APIs with FastAPI, SQLAlchemy 2.0, and Pydantic V2. Master microservices, WebSockets, and modern Python async patterns.
+license: MIT
 metadata:
   aas-risk: critical
   aas-source: community
   aas-date-added: '2026-02-27'
+  aas-license-source: https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE
+  aas-license-attribution: Adapted for AAS from rmyndharis/antigravity-skills (skills/fastapi-pro/SKILL.md). The bundled MIT notice includes the updated upstream credits.
 ---
 
 ## Use this skill when
@@ -181,7 +184,7 @@ Expert FastAPI developer specializing in high-performance, async-first API devel
 
 ## Example Interactions
 
-- "Create a FastAPI microservice with async SQLAlchemy and Redis caching"
+- "Create a FastAPI microservice with async SQLAlchemy and Redis caching" (for SQLAlchemy 2.x async loading, constraint naming, and Alembic migration workflows, see [SQLAlchemy 2.0 and Alembic](https://github.com/sickn33/agentic-awesome-skills/blob/main/skills/sqlalchemy-alembic/SKILL.md))
 - "Implement JWT authentication with refresh tokens in FastAPI"
 - "Design a scalable WebSocket chat system with FastAPI"
 - "Optimize this FastAPI endpoint that's causing performance issues"

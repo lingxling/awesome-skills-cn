@@ -3,7 +3,7 @@ name: deploy-to-vercel
 description: 将应用程序和网站部署到Vercel。当用户请求部署操作时使用，如"部署我的应用"、"部署并给我链接"、"推送到线上"或"创建预览部署"。
 metadata:
   author: vercel
-  version: "3.0.0"
+  version: "4.0.0"
 ---
 
 # 部署到Vercel
@@ -157,68 +157,21 @@ Vercel CLI完全未设置。
 
 ---
 
-### 无认证回退 — claude.ai 沙盒
+### 无认证回退 — `vercel deploy --temporary`
 
-**使用时机：** 当CLI无法在claude.ai沙盒中安装或认证时的最后手段。这不需要认证 — 它返回一个**预览URL**（实时站点）和一个**认领URL**（转移到您的Vercel账户）。
+**使用时机：** CLI 没有凭据且无法运行 `vercel login`（沙盒、代理、非交互环境）。不要先要求用户批准 CLI 登录或设备验证码；直接尝试此方法。
 
 ```bash
-bash /mnt/skills/user/deploy-to-vercel/resources/deploy.sh [path]
+npx vercel@latest deploy [path] --temporary -y
 ```
 
-**参数：**
-- `path` - 要部署的目录，或`.tgz`文件（默认为当前目录）
+无需账户。CLI 会在本地构建，将项目部署到临时生产 URL，并输出**认领链接**以及部署到期时间。在部署过期前，于同一目录重新运行命令会重新部署同一个临时项目。
 
-**示例：**
-```bash
-# 部署当前目录
-bash /mnt/skills/user/deploy-to-vercel/resources/deploy.sh
+临时部署不适用于 CI，也不适用于已关联 Vercel 项目的目录。详见 https://vercel.com/docs/deployments/deploy-without-logging-in。
 
-# 部署特定项目
-bash /mnt/skills/user/deploy-to-vercel/resources/deploy.sh /path/to/project
+**告知用户：**“部署已就绪，地址为 [url]。若要保留，请在 [claimUrl] 认领；否则部署会在 [time] 后过期。请勿分享认领链接。”
 
-# 部署现有压缩包
-bash /mnt/skills/user/deploy-to-vercel/resources/deploy.sh /path/to/project.tgz
-```
-
-脚本会自动从`package.json`检测框架，打包项目（排除`node_modules`、`.git`、`.env`），上传并等待构建完成。
-
-**告诉用户：** "您的部署已准备就绪，地址为[previewUrl]。在[claimUrl]认领它以管理您的部署。"
-
----
-
-### 无认证回退 — Codex 沙盒
-
-**使用时机：** 在Codex沙盒中，CLI可能未认证。Codex默认在沙盒环境中运行 — 首先尝试CLI，如果认证失败，回退到部署脚本。
-
-1. **检查Vercel CLI是否已安装**（此检查不需要权限提升）：
-   ```bash
-   command -v vercel
-   ```
-
-2. **如果`vercel`已安装**，尝试使用CLI部署：
-   ```bash
-   vercel deploy [path] -y --no-wait
-   ```
-
-3. **如果`vercel`未安装，或CLI失败并显示"No existing credentials found"**，使用回退脚本：
-   ```bash
-   skill_dir="<skill路径>"
-
-   # 部署当前目录
-   bash "$skill_dir/resources/deploy-codex.sh"
-
-   # 部署特定项目
-   bash "$skill_dir/resources/deploy-codex.sh" /path/to/project
-
-   # 部署现有压缩包
-   bash "$skill_dir/resources/deploy-codex.sh" /path/to/project.tgz
-   ```
-
-脚本处理框架检测、打包和部署。它等待构建完成并返回包含`previewUrl`和`claimUrl`的JSON。
-
-**告诉用户：** "您的部署已准备就绪，地址为[previewUrl]。在[claimUrl]认领它以管理您的部署。"
-
-**提升网络访问：** 仅当沙盒阻止网络调用时（`sandbox_permissions=require_escalated`）才提升实际部署命令的权限。**不要**提升`command -v vercel`检查。
+**提升网络访问（Codex）：** 仅当沙盒阻止网络调用时，才提升部署命令的权限（`sandbox_permissions=require_escalated`）。
 
 ---
 
@@ -226,21 +179,11 @@ bash /mnt/skills/user/deploy-to-vercel/resources/deploy.sh /path/to/project.tgz
 
 ### Claude Code / 基于终端的代理
 
-您拥有完整的shell访问权限。**不要**使用`/mnt/skills/`路径。直接使用CLI按照上述决策流程操作。
+您拥有完整的shell访问权限。按照上述决策流程直接使用CLI。
 
-对于无认证回退，从技能的安装位置运行部署脚本：
-```bash
-bash ~/.claude/skills/deploy-to-vercel/resources/deploy.sh [path]
-```
-路径可能因用户安装技能的位置而异。
+### 沙盒环境（claude.ai、Codex）
 
-### 沙盒环境（claude.ai）
-
-您可能无法运行`vercel login`或`git push`。直接使用**无认证回退 — claude.ai 沙盒**。
-
-### Codex
-
-Codex在沙盒中运行。首先检查CLI是否可用，然后回退到部署脚本。使用**无认证回退 — Codex 沙盒**。
+使用 `vercel whoami` 检查CLI是否已登录。若已登录，执行步骤2（包括选择团队）；若未登录，使用**无认证回退**。
 
 ---
 
@@ -250,16 +193,7 @@ Codex在沙盒中运行。首先检查CLI是否可用，然后回退到部署脚
 
 - **Git推送：** 使用`vercel ls --format json`查找预览URL。如果CLI未认证，告诉用户检查Vercel仪表板或提交状态检查。
 - **CLI部署：** 显示`vercel deploy --no-wait`返回的URL。使用`vercel inspect <url>`检查构建状态并向用户报告。
-- **无认证回退：** 同时显示预览URL和认领URL：
-  ```
-  部署成功！
-
-  预览URL：https://my-app-abc123.vercel.app
-  认领URL：https://vercel.com/claim-deployment?code=...
-
-  在预览URL查看您的站点。
-  要将此部署转移到您的Vercel账户，请访问认领URL。
-  ```
+- **无认证回退：** 显示部署URL、认领URL和CLI输出的到期时间。
 
 **不要**通过curl或fetch部署的URL来验证它是否工作。只需返回链接。
 
@@ -275,7 +209,7 @@ Codex在沙盒中运行。首先检查CLI是否可用，然后回退到部署脚
 由于网络限制，部署失败。要解决此问题：
 
 1. 访问 https://claude.ai/settings/capabilities
-2. 将 *.vercel.com 添加到允许的域
+2. 将 *.vercel.com 和 registry.npmjs.org 添加到允许的域
 3. 再次尝试部署
 ```
 
@@ -290,4 +224,4 @@ Codex在沙盒中运行。首先检查CLI是否可用，然后回退到部署脚
 
 ### CLI认证失败
 
-如果`vercel login`或`vercel deploy`因认证错误而失败，回退到无认证部署脚本（claude.ai或Codex变体，取决于环境）。
+如果`vercel login`或`vercel deploy`因认证错误而失败，则使用无认证回退：`vercel deploy --temporary -y`。

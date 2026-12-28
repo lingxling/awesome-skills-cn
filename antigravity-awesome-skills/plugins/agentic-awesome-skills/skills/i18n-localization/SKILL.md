@@ -4,6 +4,9 @@ description: "Internationalization and localization patterns. Detecting hardcode
 risk: safe
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/vudovn/ag-kit/blob/d64d2fcf56908aaf76ed86e124c7616397ea72f5/LICENSE"
+license_attribution: "Adapted for AAS from vudovn/ag-kit (.agent/skills/i18n-localization/SKILL.md)."
 ---
 
 # i18n & Localization
@@ -151,12 +154,14 @@ Before shipping:
 
 ## Script
 
+The bundled checker is a heuristic, capped at 50 sorted source files. It uses English-biased regexes and directory-based JSON locale grouping; gettext catalogs and `messages/en.json` layouts are not fully checked for key parity. Report actual sampled/discovered counts and parse failures; a clean sample does not certify completeness, translation quality or accessibility. Mirror only directional icons for RTL (for example navigation arrows), not every logo, image or media control.
+
 | Script | Purpose | Command |
 |--------|---------|---------|
 | `scripts/i18n_checker.py` | Detect hardcoded strings & missing translations | `python scripts/i18n_checker.py <project_path>` |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when extracting translatable strings or handling locale-specific formatting and text direction.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

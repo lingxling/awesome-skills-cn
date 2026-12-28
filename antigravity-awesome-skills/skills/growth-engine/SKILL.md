@@ -17,6 +17,9 @@ tools:
 - cursor
 - gemini-cli
 - codex-cli
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/61ec71c5c7b9b9eaa12504452deda8da8677ba48/LICENSE"
+license_attribution: "Guide submitted by ProgramadorBrasil in PR #217. Credited to renat. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # GROWTH-ENGINE -- Crescimento Exponencial
@@ -27,7 +30,7 @@ Motor de crescimento para produtos digitais -- growth hacking, SEO, ASO, viral l
 
 ## When to Use This Skill
 
-- When you need specialized assistance with this domain
+- Use para escolher canais de aquisição e testar hipóteses de retenção ou indicação com métricas de produto.
 
 ## Do Not Use This Skill When
 
@@ -41,6 +44,10 @@ Motor de crescimento para produtos digitais -- growth hacking, SEO, ASO, viral l
 > Crescimento real comeca com um produto que vale a pena recomendar.
 
 ---
+
+## Evidencia e limites
+
+Auri e um exemplo: metas, taxas, ratings e claims abaixo sao hipoteticos, nao resultados comprovados. Substitua-os apenas por dados verificados; nunca publique aggregateRating sem avaliacoes reais. Envie emails/posts somente com autorizacao e publico elegivel; preserve consentimento e descadastro. Os comandos sao pedidos de workflow, nao ferramentas instaladas.
 
 ## Pirate Metrics (Aarrr) Para Auri
 
@@ -199,7 +206,7 @@ Dia 0 -- Boas-vindas (imediato apos cadastro)
     - Pedir a hunters influentes para cacar o produto
     - Preparar assets: logo, tagline, screenshots, video demo 60s
     - Warm up: posts no X/LinkedIn sobre o problema que Auri resolve
-    - Recrutar 50 early adopters para upvotar no lancamento
+    - Convidar early adopters para testar e dar feedback honesto, seguindo as regras da plataforma
 
     Dia de lancamento (meia-noite PT):
     - Post no X: demo impressionante + link PH

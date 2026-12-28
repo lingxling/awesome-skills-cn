@@ -2,9 +2,12 @@
 name: api-security-testing
 description: "用于 REST 和 GraphQL API 的 API 安全测试工作流，涵盖身份验证、授权、速率限制、输入验证和安全最佳实践。"
 category: granular-workflow-bundle
-risk: safe
+risk: offensive
 source: personal
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/6dd1307be6462397eff16f34aeff282eac93cbc3/LICENSE"
+license_attribution: "Original guide by munir-abbasi, included in PR #121. Retain the MIT notice in LICENSE. Later AAS additions and referenced material have separate terms."
 ---
 
 # API 安全测试工作流

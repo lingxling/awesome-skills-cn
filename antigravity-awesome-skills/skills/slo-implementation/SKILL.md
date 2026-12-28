@@ -4,6 +4,9 @@ description: "Framework for defining and implementing Service Level Indicators (
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/slo-implementation/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 # SLO Implementation
@@ -68,9 +71,9 @@ sum(rate(http_request_duration_seconds_count[28d]))
 #### 3. Write Success SLI
 ```
 # Successful writes / Total writes
-sum(storage_writes_successful_total)
+sum(increase(storage_writes_successful_total[28d]))
 /
-sum(storage_writes_total)
+sum(increase(storage_writes_total[28d]))
 ```
 
 **Reference:** See `references/slo-definitions.md`
@@ -197,6 +200,8 @@ groups:
 ```
 
 The exhaustion projection below assumes a constant recent burn rate. Zero burn has no finite exhaustion time; an exhausted budget must display as already exhausted. Missing telemetry is not healthy traffic.
+
+Ensure zero-error counters are initialized or derive bad events from the same good/total population. An absent 5xx series must not silently hide burn/compliance rules; test zero-error, no-traffic and missing-telemetry cases separately.
 
 ### Additional Burn-Rate Recording Rules
 

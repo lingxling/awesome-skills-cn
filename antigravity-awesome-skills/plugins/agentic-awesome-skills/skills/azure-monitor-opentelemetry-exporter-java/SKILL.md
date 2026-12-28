@@ -4,6 +4,9 @@ description: Azure Monitor OpenTelemetry Exporter for Java. Export OpenTelemetry
 risk: critical
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE"
+license_attribution: "Adapted for AAS from microsoft/skills (.github/skills/azure-monitor-opentelemetry-exporter-java/SKILL.md)."
 ---
 
 # Azure Monitor OpenTelemetry Exporter for Java
@@ -30,7 +33,7 @@ Export OpenTelemetry telemetry data to Azure Monitor / Application Insights.
 <dependency>
     <groupId>com.azure</groupId>
     <artifactId>azure-monitor-opentelemetry-autoconfigure</artifactId>
-    <version>LATEST</version>
+    <version>REPLACE_WITH_REVIEWED_COMPATIBLE_VERSION</version>
 </dependency>
 ```
 
@@ -39,6 +42,10 @@ Export OpenTelemetry telemetry data to Azure Monitor / Application Insights.
 ```bash
 APPLICATIONINSIGHTS_CONNECTION_STRING=InstrumentationKey=xxx;IngestionEndpoint=https://xxx.in.applicationinsights.azure.com/
 ```
+
+## Version and telemetry scope
+
+Resolve an actual compatible version from the linked official migration/package docs; placeholder versions are not buildable dependencies. Configuring exporters is not proof every application library is instrumented: verify trace/metric/log export for the pinned integration and do not initialize duplicate SDKs. Redact sensitive attributes/exceptions, use an approved telemetry destination and manage SDK shutdown/flush through the application lifecycle.
 
 ## Basic Setup with Autoconfigure (Recommended)
 
@@ -283,7 +290,7 @@ The `azure-monitor-opentelemetry-autoconfigure` package provides:
 | Application Insights | https://learn.microsoft.com/azure/azure-monitor/app/app-insights-overview |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Java guide to export existing OpenTelemetry signals to Azure Monitor.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

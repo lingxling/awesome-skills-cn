@@ -3,13 +3,15 @@ name: dwarf-expert
 description: Provides expertise for analyzing DWARF debug files and understanding the DWARF debug format/standard (v3-v5). Triggers when understanding DWARF information, interacting with DWARF files, answering DWARF-related questions, or working with code that parses DWARF data.
 allowed-tools:
   - Read
-  - Bash
   - Grep
   - Glob
   - WebSearch
 risk: critical
 source: community
-date_added: "2026-09-04"
+date_added: "2026-03-06"
+license: CC-BY-SA-4.0
+license_source: "https://github.com/trailofbits/skills/blob/c6097699e4553f0dda4db615330f4a5097c4ff99/LICENSE"
+license_attribution: "Adapted for AAS from Trail of Bits. Original: https://github.com/trailofbits/skills/blob/c6097699e4553f0dda4db615330f4a5097c4ff99/plugins/dwarf-expert/skills/dwarf-expert/SKILL.md. See LICENSE for the ShareAlike terms."
 ---
 # Overview
 This skill provides technical knowledge and expertise about the DWARF standard and how to interact with DWARF files. Tasks include answering questions about the DWARF standard, providing examples of various DWARF features, parsing and/or creating DWARF files, and writing/modifying/analyzing code that interacts with DWARF data.
@@ -70,6 +72,10 @@ The `--statistics` output helps compare debug info quality across compiler versi
 - **Comparing builds**: Use `--statistics` to detect debug info quality regressions
 - **Debugging debuggers**: Identify malformed DWARF causing debugger issues
 - **DWARF tool development**: Validate parser output against known-good binaries
+
+# Supporting references
+
+The `reference/readelf.md`, `reference/dwarfdump.md` and `reference/coding.md` paths below are not bundled in this single-file catalog copy. Use an existing reviewed upstream installation or the official tool/specification documentation; do not claim these references were loaded. Verify installed tool flags against [LLVM documentation](https://llvm.org/docs/CommandGuide/llvm-dwarfdump.html). Treat binaries as untrusted parser input: use patched tools, bounded resources and an isolated directory; reading debug information does not require executing the binary.
 
 # Parsing DWARF Debug Information
 ## readelf

@@ -1,44 +1,32 @@
 ---
 name: context7-auto-research
-description: "Automatically fetch latest library/framework documentation for Claude Code via Context7 API. Use when you need up-to-date documentation for libraries and frameworks or asking about React, Next.js, Prisma, or any other popular library."
+description: "Resolve a library in Context7 and retrieve documentation for the version used by the project."
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/87b76a6084fa1f194041f2bf931451a248c8a662/LICENSE-CONTENT"
+license_attribution: "Original AAS prose in the revised guide, PR #2843. Earlier material, software and supporting files are outside this declaration."
 ---
 
-# context7-auto-research
-
-## Overview
-Automatically fetch latest library/framework documentation for Claude Code via Context7 API
+# Context7 Auto Research
 
 ## When to Use
-- When you need up-to-date documentation for libraries and frameworks
-- When asking about React, Next.js, Prisma, or any other popular library
 
-## Installation
-```bash
-npx skills add -g BenedictKing/context7-auto-research
-```
+Resolve a library in Context7 and retrieve documentation for the version used by the project.
 
-## Step-by-Step Guide
-1. Install the skill using the command above
-2. Configure API key (optional, see GitHub repo for details)
-3. Use naturally in Claude Code conversations
+## Workflow
 
-## Examples
-See [GitHub Repository](https://github.com/BenedictKing/context7-auto-research) for examples.
+1. Read the project's manifest and lockfile to identify the exact dependency and version. Formulate a narrow question using the affected API name.
+2. In the configured Context7 connector, resolve the library name and confirm the candidate matches the package and maintainer. Query the selected library for the API, version and runtime in use.
+3. Compare the returned example with the installed types or public API. Cite the source and verify the proposed change using the relevant local check. If version-specific documentation is unavailable, state that gap and consult the official versioned docs.
 
-## Best Practices
-- Configure API keys via environment variables for higher rate limits
-- Use the skill's auto-trigger feature for seamless integration
+## Example
 
-## Troubleshooting
-See the GitHub repository for troubleshooting guides.
-
-## Related Skills
-- tavily-web, exa-search, firecrawl-scraper, codex-review
+For an API missing in an older dependency version, resolve the library and ask for the version from the lockfile. Confirm the result against the installed types.
 
 ## Limitations
-- Use this skill only when the task clearly matches the scope described above.
-- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
-- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+Provider-specific actions need the corresponding configured tool and authorization. Report any unavailable source or operation.
+
+Upstream project: https://github.com/BenedictKing/context7-auto-research

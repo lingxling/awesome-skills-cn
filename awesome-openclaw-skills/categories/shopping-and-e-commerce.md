@@ -2,12 +2,13 @@
 
 [← Back to main list](../README.md#table-of-contents)
 
-**51 skills**
+**48 skills**
 
 - [add-wish](https://clawskills.sh/skills/leebellon-add-wish) - Save any product to a universal wishlist.
 - [allstock-data](https://clawskills.sh/skills/hacksing-allstock-data) - Query A-share and US stock data via Tencent Finance API.
 - [amadeus-hotels](https://clawskills.sh/skills/kesslerio-amadeus-hotels) - Search hotel prices and availability via Amadeus API.
 - [amazon-competitor-analyzer](https://clawskills.sh/skills/phheng-amazon-competitor-analyzer) - Scrapes Amazon product data from ASINs.
+- [amazon-keyword-research](https://clawhub.ai/phheng/amazon-keyword-research) - Amazon long-tail keywords, competition and opportunity scoring.
 - [amazon-orders](https://clawskills.sh/skills/pfernandez98-amazon-orders) - Download and query your Amazon order history via an unofficial Python API and CLI.
 - [anylist](https://clawskills.sh/skills/mjrussell-anylist) - Manage grocery and shopping lists via AnyList.
 - [atoship](https://clawskills.sh/skills/atoship-dev-atoship) - Ship packages with AI — compare rates across USPS, FedEx, and UPS, buy discounted labels, track shipments.
@@ -50,3 +51,4 @@
 - [turnip-prophet](https://clawskills.sh/skills/nicholasjackson-turnip-prophet) - Predict Animal Crossing New Horizons turnip prices using the game's exact algorithm.
 - [whop-cli](https://clawskills.sh/skills/g9pedro-whop-cli) - Manage Whop digital products store — create products, plans, track payments, manage memberships.
 - [vistoya](https://clawhub.ai/vistoya/vistoya-fashion) - search engine for fashion/apparel discovery/shopping based on semantic or structured filter.
+- [takeout-coupon](https://clawhub.ai/moooai/takeout-coupon) - Chinese food-delivery coupon codes for Meituan, Ele.me and JD.

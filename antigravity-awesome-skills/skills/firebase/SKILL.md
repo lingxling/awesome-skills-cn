@@ -6,6 +6,9 @@ description: Firebase gives you a complete backend in minutes - auth, database,
 risk: critical
 source: vibeship-spawner-skills (Apache 2.0)
 date_added: 2026-02-27
+license: Apache-2.0
+license_source: "https://github.com/vibeforge1111/vibeship-spawner-skills/blob/70b2e1062fc6a38fce854226c27097a87732cb5f/README.md"
+license_attribution: "Adapted from vibeforge1111/vibeship-spawner-skills for AAS. See LICENSE for the upstream terms."
 ---
 
 # Firebase
@@ -17,8 +20,8 @@ limited, and you learn this after you've designed your data model.
 
 This skill covers Firebase Authentication, Firestore, Realtime Database, Cloud
 Functions, Cloud Storage, and Firebase Hosting. Key insight: Firebase is
-optimized for read-heavy, denormalized data. If you're thinking relationally,
-you're thinking wrong.
+optimized for read-heavy, denormalized data. Choose relational versus denormalized storage from consistency and query requirements;
+Firestore is not the right choice for every workload.
 
 2025 lesson: Firestore pricing can surprise you. Reads are cheap until they're
 not. A poorly designed listener can cost more than a dedicated database. Plan

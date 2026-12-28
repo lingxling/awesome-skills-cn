@@ -1,9 +1,12 @@
 ---
 name: fda-food-safety-auditor
 description: "FDA 食品安全 (FSMA)、HACCP 和 PCQI 合规性的专家 AI 审计员。审查食品工厂记录和预防控制。"
-risk: safe
+risk: critical
 source: community
-date_added: "2026-09-04"
+date_added: "2026-03-04"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/c2616f5bd431137fe246d2c6c8fd984034ecacee/LICENSE"
+license_attribution: "Original guide by RamonRiosJr in PR #195 under the MIT terms in effect on acceptance. Retain LICENSE. Later AAS prose and third-party material have separate terms."
 ---
 
 # FDA 食品安全审计员

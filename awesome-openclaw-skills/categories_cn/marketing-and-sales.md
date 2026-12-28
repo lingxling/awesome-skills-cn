@@ -1,8 +1,8 @@
 # 营销与销售
 
-[← 返回主列表](../README.md#table-of-contents)
+[← 返回主列表](../README_CN.md#目录)
 
-**104 个技能**
+**112 个技能**
 
 - [4chan-reader](https://clawskills.sh/skills/aiasisbot61-4chan-reader) - 浏览 4chan 板块并提取线程讨论。
 - [ad-ready](https://clawskills.sh/skills/pauldelavallaz-ad-ready) - 从产品 URL 生成专业广告图片。
@@ -68,6 +68,7 @@
 - [lifi-orchestrator](https://clawskills.sh/skills/rhlsthrm-lifi-orchestrator) - 通过 LI.FI 进行跨链桥接和交换 — 领先的桥接聚合器，可跨 30+ 桥接和 DEX 路由。
 - [linkfuse](https://clawskills.sh/skills/oliverw-linkfuse) - 从任何 URL 创建 Linkfuse 联盟短链接。
 - [listing-swarm](https://clawhub.ai/skills/listing-swarm) - 自动将 AI 产品提交到 70+ 目录。
+- [looot](https://clawhub.ai/walidboulanouar/looot) - 查找工作邮箱，补充个人和企业信息，提取搜索结果页数据。
 - [lumail](https://clawhub.ai/melvynx/lumail) - 通过 CLI 管理电子邮件营销活动。
 - [marketing-strategy-pmm](https://clawskills.sh/skills/alirezarezvani-marketing-strategy-pmm) - 产品营销技能，用于定位、GTM 策略、竞争情报和产品发布。
 - [meta-ads-report](https://clawskills.sh/skills/kein-s-meta-ads-report) - 一个强大的工具包，可通过聊天直接监控您的 Meta（Facebook/Instagram）广告效果。
@@ -111,3 +112,7 @@
 - [postnitro](https://clawhub.ai/iammuneeb/skills/postnitro) - 创建符合品牌风格的社交媒体轮播图和单图帖子，并排期发布到 LinkedIn、Instagram、TikTok 和 Threads。
 - [linkedin-post-writer](https://clawhub.ai/sergebulaev/linkedin-post-writer) - LinkedIn 营销技能：爆款开头、评论、算法审计、去 AI 味润色。
 - [upload-post](https://clawhub.ai/victorcavero14/upload-post) - 通过一个 API 发布和排期社交媒体帖子。
+- [breakreach](https://clawhub.ai/samuelrondot/breakreach) - 在 19 个社交网络上安排和发布帖子。
+- [email-marketing-bible](https://clawhub.ai/cosmoblk/email-marketing-bible) - 用数据指导邮件营销，涵盖自动化流程、送达率、文案和邮件服务商管理。
+- [bulkpublish](https://clawhub.ai/azeemkafridi/bulkpublish-using-bulkpublish) - 在 15 个社交网络上为真实账号安排和发布内容。
+- [antwork](https://clawhub.ai/iker-gonzalez/antwork) - 按各账号的口吻起草、定时发布和管理社交帖子。

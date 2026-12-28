@@ -1,7 +1,7 @@
 ---
 name: xlsx
 description: "只要电子表格文件是主要的输入或输出，就使用此技能。这意味着用户想要执行以下任何任务：打开、读取、编辑或修复现有的 .xlsx、.xlsm、.xltx、.csv 或 .tsv 文件（例如添加列、计算公式、设置格式、制作图表、清理混乱数据）；从零开始或基于其他数据源创建新的电子表格；或在表格文件格式之间进行转换。尤其当用户通过名称或路径提及某个电子表格文件时——即使是随口一提（比如\"我下载文件夹里的那个 xlsx\"）——并希望对它做些什么或基于它产出些什么时，应触发此技能。在将混乱的表格数据文件（格式错误的行、错位的表头、垃圾数据）清理或重构为规范的电子表格时，也应触发。交付物必须是电子表格文件。当主要交付物是 Word 文档、HTML 报告、独立的 Python 脚本、数据库管道或 Google Sheets API 集成时，即使涉及表格数据，也不要触发。"
-license: 专有许可。完整条款见 LICENSE.txt
+license: 完整条款见 LICENSE.txt
 ---
 
 # XLSX 创建、编辑和分析
@@ -20,7 +20,7 @@ license: 专有许可。完整条款见 LICENSE.txt
 ## 每个输出都必须满足的要求
 
 - 除非用户另有说明，否则全程使用**专业字体**（Arial、Times New Roman）。
-- **零公式错误。** 只要 `recalc.py` 报告 `errors_found`，就绝不交付。如果你认为某个错误在你之前就已存在，就要证明它：用 `data_only=True` 加载*原始*文件并查看那个单元格。你引入的错误和你继承的错误看起来一模一样。
+- **零公式错误。** 只要 `recalc.py` 报告 `errors_found`，就绝不交付；`not_computed` 一节所述情况除外。如果你认为某个错误在你之前就已存在，就要证明它：用 `data_only=True` 加载*原始*文件并查看那个单元格。你引入的错误和你继承的错误看起来一模一样。
 - **使用公式，绝不硬编码结果。** 写 `sheet['B10'] = '=SUM(B2:B9)'`，而不是用 Python 计算出的总和。当输入发生变化时，工作表必须能重新计算。
 - **严格按照用户的规格执行。** 准确的工作表标签名、准确的列标题，以及他们明确写出的公式。重新设计成计算其他东西的方案就是失败，无论它多么优雅。
 - **在读者能看到的地方记录每一个假设和硬编码数字**——单元格批注，或表格末尾的相邻单元格。如果存在真实来源就注明（`Source: Company 10-K, FY2024, Page 45, Revenue Note, [SEC EDGAR URL]`）；如果数字来自用户，就直接说明。
@@ -36,7 +36,7 @@ openpyxl 将公式写成字符串，**没有缓存值**。在你重新计算之�
 python scripts/recalc.py output.xlsx [timeout_seconds]   # 默认 30
 ```
 
-LibreOffice 会计算每个公式，文件会被**原地重写**，你会得到 JSON：
+LibreOffice 会在副本上计算公式，只把计算值写回你的文件，你会得到 JSON：
 `status`（`success` | `errors_found`）、`total_formulas`、`total_errors`，以及一个
 `error_summary`，其中每种错误类型最多列出 100 个单元格（`locations_truncated` 表示省略了多少个——
 请以 `total_errors` 为准，而不是列表的长度）。修复它指出的问题后再次运行。
@@ -46,21 +46,16 @@ LibreOffice 会计算每个公式，文件会被**原地重写**，你会得到 
 **重新计算通过只能证明你的公式*能求值*，而不能证明它们是*正确的*。** 区域差一位或者引用了错误的行，
 会得到一个干净、无错误但数字错误的文件。在铺开整个表格之前，先写 2–3 个公式，检查它们是否取到了你预期的值。
 
-**链接到其他文件的工作簿，如果用 openpyxl 重新保存后再重新计算，就会丢失这些链接。** 这样的公式形如
-`='[1]Returns Analysis'!$B$2`——其中的 `[1]` 是工作簿外部引用列表中的索引，指向*磁盘上的另一个文件*，
-而不是一个工作表。那个文件在这里很少存在，所以单元格的缓存值是唯一保存其数据的东西。openpyxl 在保存时会
-去掉这个值；LibreOffice 随后不得不真正去解析该引用，失败后写入 `#NAME?`，并删除所有链接。在这种状态下
-`recalc.py` 会拒绝运行——在覆盖保存之前，先从原始文件中把这些单元格的值复制出来（`--force` 可以强制运行，
-即接受这种损失）。
+**即使状态为 `success`，`not_computed` 也会列出 LibreOffice 无法计算的公式**，例如它不支持的函数（`_xlfn.XLOOKUP`、`_xlfn.LET` 等）或指向其他工作簿的链接（`='[1]Returns Analysis'!$B$2`）。这些单元格会保留原有内容：经过 openpyxl 保存后，直到 Excel 打开文件前都没有值。若要提前读取其数值，用 `data_only=True` 读取原始文件；公式仍会保留。直接或间接依赖列表中公式的有效公式也会报告 `#NAME?`：保留它，并告知用户。用于测试此类公式的单元格（`IFERROR(B1,0)`）会得到 LibreOffice 的回退结果；保留的值也可能过期，应说明这一点。编辑工作表 XML 后，删除每个已更改公式对应的 `<v>`：若错误公式仍保留其值，它会被列出，而不会被报告为错误。
 
 ## 选择能通过验证的公式
 
-LibreOffice 实现的函数比 Excel 少，它无法求值的函数会变成一个字面量 `#NAME?`，固化在你交付的文件中。
+LibreOffice 实现的函数比 Excel 少，它无法求值的公式在 Excel 打开文件前没有值。
 
 - **优先使用 Excel 2007 时代的函数**——`SUMIFS`、`INDEX`、`MATCH`、`IFERROR`、`SUMPRODUCT`——它们不需要前缀。
 - **有六个 2007 年之后的函数可以使用，但必须加 `_xlfn.` 前缀**，因为 openpyxl 会把你的公式原样写入 XML，而 Excel 存储 2007 年之后的函数名时会加上前缀（其界面会隐藏这个前缀）：`_xlfn.TEXTJOIN`、`_xlfn.CONCAT`、`_xlfn.IFS`、`_xlfn.SWITCH`、`_xlfn.MAXIFS`、`_xlfn.MINIFS`。如果不加前缀，每一个都会得到 `#NAME?`。
-- **绝不要使用 `XLOOKUP`、`XMATCH`、`SORT`、`FILTER`、`UNIQUE` 或 `SEQUENCE`。** 运行环境中的 LibreOffice 无论加*什么*前缀都无法对它们求值。较新的版本确实能求值，但它们是溢出型数组函数，而 openpyxl 写出的文件没有溢出元数据，所以只有区域左上角的单元格会得到值——并且 `recalc.py` 会对这个被截断的结果报告 `total_errors: 0`。查找请使用 `INDEX`/`MATCH`，排序、筛选和去重请在写入单元格之前用 Python 完成。
-- LibreOffice 无法解析的公式会被**转成小写**写回——这是与 `#NAME?` 并存的一个快速识别信号。
+- **绝不要使用 `XLOOKUP`、`XMATCH`、`SORT`、`FILTER`、`UNIQUE` 或 `SEQUENCE`。** 运行环境中的 LibreOffice 无法求值；即使某个版本可以，也只会填充结果区域的左上角单元格，因为 openpyxl 写出的文件没有溢出元数据。查找请使用 `INDEX`/`MATCH`，排序、筛选和去重请在写入单元格前用 Python 完成。
+- 缺少一个右括号会报告 `unbalanced brackets`。参数过少（如 `=ROUND(A1)`）则不会：LibreOffice 会返回一个值，而 Excel 可能提示修复文件。
 
 ## openpyxl 注意事项
 
@@ -70,6 +65,12 @@ LibreOffice 实现的函数比 Excel 少，它无法求值的函数会变成一�
 - **合并单元格：只写入左上角的锚点单元格。** 区域内的其他每个单元格都是 `MergedCell`，其 `.value` 是只读的。
 - **`.xlsm` 会丢失宏，除非你向 `load_workbook` 传入 `keep_vba=True`。**
 - **包含空格的工作表名称在跨表引用中必须加引号**：`='Assumptions Inputs'!$B$5`。不加引号会求值为 `#VALUE!`。
+- **保存上传的文件会丢失文本框、形状和切片器。** 先在 `xl/drawings/` 中搜索 `<xdr:sp `（末尾带空格），并检查是否存在 `xl/slicers/` 部件；如果找到，告知用户或直接编辑工作表 XML。
+- **没有工具能修复格式错误的工作簿**：数字格式中未闭合的引号（`'0.00 "USD'`）、以 `=` 开头的定义名称、重复或空的表头都会原样保存，Excel 可能提示修复文件。
+- **部分加粗或斜体的单元格文本**除非使用 `load_workbook(rich_text=True)`，否则会被扁平化；此时 `.value` 是 `CellRichText`，而不是 `str`。
+- **每个新公式都要单独设置 `number_format`**（日期、百分比、货币）：不会自动推断，因此日期会显示为 `45337`，30% 会显示为 `0.3`。
+- **每个新图表都设置 `chart.roundedCorners = False`，并对图例及添加的每个标题（`chart.legend`、`chart.title`、`chart.x_axis.title`……）设置 `.overlay = False`；若图表有坐标轴（非饼图或圆环图），还要设置 `chart.x_axis.delete = False` 和 `chart.y_axis.delete = False`**，否则 Excel 可能让标题或图例盖住绘图区、将边框绘成圆角，或不绘制坐标轴。
+- **使用 `DateAxis` 时设置 `chart.y_axis.crossAx = 500`**，否则 Excel 可能提示修复文件。
 
 ## 财务模型
 

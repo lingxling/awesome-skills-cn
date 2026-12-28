@@ -3,7 +3,10 @@ name: odoo-qweb-templates
 description: "Expert in Odoo QWeb templating for PDF reports, email templates, and website pages. Covers t-if, t-foreach, t-field, and report actions."
 risk: safe
 source: "self"
-date_added: "2026-09-04"
+date_added: "2026-03-04"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/3df2cec72754cb8a86bc5a11eefea4f7158bafba/LICENSE"
+license_attribution: "Original guide by RamonRiosJr in PR #197 under the MIT terms in effect on acceptance. Retain LICENSE. Later AAS prose and third-party material have separate terms."
 ---
 
 # Odoo QWeb Templates
@@ -81,12 +84,14 @@ QWeb is Odoo's primary templating engine, used for PDF reports, website pages, a
 ## Best Practices
 
 - ✅ **Do:** Use `t-field` for model fields — Odoo auto-formats dates, monetary values, and booleans correctly.
-- ✅ **Do:** Use `t-out` (Odoo 15+) for safe HTML output of non-field strings. Use `t-esc` only on Odoo 14 and below (it HTML-escapes output).
+- ✅ **Do:** Use `t-out` for escaped output of ordinary strings; `t-esc` remains an alias in Odoo 17. Values already marked safe require separate trust review.
 - ✅ **Do:** Call `web.external_layout` for PDF reports to automatically include the company header, footer, and logo.
 - ✅ **Do:** Use `_lt()` (lazy translation) for translatable string literals inside Python report helpers, not inline `t-esc`.
-- ❌ **Don't:** Use raw Python expressions inside QWeb — compute values in the model or a report `_get_report_values()` helper.
+- ❌ **Don't:** Put complex business logic or side effects in QWeb — simple expressions are supported; compute complex values in a model or report `_get_report_values()` helper.
 - ❌ **Don't:** Forget `t-as` when using `t-foreach`; without it, you can't access the current record in the loop body.
-- ❌ **Don't:** Use `t-esc` where you intend to render HTML content — it will escape the tags and print them as raw text.
+- ❌ **Don't:** Bypass escaping to render untrusted HTML. Sanitize rich content using the target Odoo version's supported mechanisms; marking content safe is a security assertion.
+
+Reference: [Odoo 17 QWeb](https://www.odoo.com/documentation/17.0/developer/reference/frontend/qweb.html). The sample requires the custom model, fields, access rules and module XML wrapper; test rendering with an authorized user and avoid exposing patient data.
 
 ## Limitations
 

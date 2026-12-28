@@ -4,6 +4,9 @@ description: "Optimize Bazel builds for large-scale monorepos. Use when configur
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/bazel-build-optimization/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 # Bazel Build Optimization
@@ -20,7 +23,6 @@ Production patterns for Bazel in large-scale monorepos.
 - Clarify goals, constraints, and required inputs.
 - Apply relevant best practices and validate outcomes.
 - Provide actionable steps and verification.
-- If detailed examples are required, open `resources/implementation-playbook.md`.
 
 ## Use this skill when
 
@@ -61,6 +63,10 @@ workspace/
 | **Label** | Target identifier `//path/to:target` |
 | **Rule** | Defines how to build a target |
 | **Aspect** | Cross-cutting build behavior |
+
+## Version and remote-execution boundaries
+
+Templates are historical fragments, not a runnable workspace: verify the pinned Bazel major, Bzlmod versus legacy WORKSPACE support, all rule repositories/toolchains and real archive checksums. The snippets omit rules_ts, rules_jest and pip setup; do not invent those dependencies or accept `sha256="..."`. Remote cache/execution and build-event backends can receive source, environment and artifacts; require approved endpoints, TLS, scoped credentials and separate write trust for untrusted PRs. A build itself executes repository rules/actions. Record cold/warm cache state and equivalent targets before claiming speedup; query output counts packages, not total action nodes.
 
 ## Templates
 

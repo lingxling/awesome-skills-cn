@@ -6,6 +6,8 @@ metadata:
 
 # Skill Writing Gotchas
 
+Scope: examples are authoring/test fixtures, not live instructions. Follow the user, host, and repository instruction hierarchy. Run pressure tests only with authorized isolated fixtures; never delete user work or weaken safety/approval boundaries to enforce a skill. Preserve existing work and adapt the validation plan when a baseline already passes. Sample compliance does not prove universal reliability.
+
 Tribal knowledge to avoid common mistakes.
 
 ## YAML Frontmatter
@@ -14,11 +16,11 @@ Tribal knowledge to avoid common mistakes.
 
 ```yaml
 # ❌ BAD: Mixed list and map
-metadata:
-  references:
-  triggers: a, b, c
-  - item1
-  - item2
+# metadata:
+#   references:
+#   triggers: a, b, c
+#   - item1
+#   - item2
 
 # ✅ GOOD: Consistent structure
 metadata:
@@ -31,10 +33,12 @@ metadata:
 ### Multiline Description
 
 ```yaml
-# ❌ BAD: Line breaks create parsing errors
+# ❌ Avoid ambiguous continuation lines
 description: Use when creating skills.
   Also for updating.
+```
 
+```yaml
 # ✅ GOOD: Use YAML multiline syntax
 description: >-
   Use when creating or updating skills.
@@ -71,10 +75,12 @@ SKILL.md
 ### Description = Triggers, NOT Workflow
 
 ```yaml
-# ❌ BAD: Agent reads this and skips the full skill
+# ❌ BAD: Too vague to select reliably
 description: Analyzes code, finds bugs, suggests fixes
+```
 
-# ✅ GOOD: Agent reads full skill to understand workflow
+```yaml
+# ✅ GOOD: Describe the task that triggers the guide
 description: Use when debugging errors or reviewing code quality
 ```
 
@@ -83,7 +89,9 @@ description: Use when debugging errors or reviewing code quality
 ```yaml
 # ❌ BAD: Triggers AFTER violation
 description: Use when you forgot to write tests
+```
 
+```yaml
 # ✅ GOOD: Triggers BEFORE violation
 description: Use when implementing any feature, before writing code
 ```

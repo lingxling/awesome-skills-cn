@@ -4,6 +4,9 @@ description: "Manage MongoDB Atlas Organizations as Azure ARM resources with uni
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE"
+license_attribution: "Adapted for AAS from microsoft/skills (.github/skills/azure-mgmt-mongodbatlas-dotnet/SKILL.md)."
 ---
 
 # Azure.ResourceManager.MongoDBAtlas SDK
@@ -65,6 +68,8 @@ var armClient = new ArmClient(credential);
 | `MongoDBAtlasPartnerProperties` | MongoDB-specific properties (org name, ID) |
 
 ## Workflows
+
+Confirm tenant, target subscription/resource group, Marketplace offer/plan/terms and cost before provisioning. The sample private-plan identifiers are illustrative and may not be available to the account; "Free" in a display name is not a billing guarantee. Default subscription selection must be checked explicitly. Deletion and admin changes require scoped authorization and a dependency/recovery review. Pin the SDK version and verify signatures before compiling; no deployment is claimed.
 
 ### Get Organization Collection
 
@@ -356,7 +361,7 @@ var response = await orgResource.GetAsync();
 - [Azure SDK for .NET](https://github.com/Azure/azure-sdk-for-net/tree/main/sdk/mongodbatlas)
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the .NET guide to manage the MongoDB Atlas integration through Azure Resource Manager.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

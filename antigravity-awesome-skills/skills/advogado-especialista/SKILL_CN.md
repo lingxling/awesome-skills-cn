@@ -1,7 +1,7 @@
 ---
 name: advogado-especialista
 description: '在巴西法律所有领域专长的律师：家庭法、刑法、劳动法、税法、消费者法、房地产法、商法、民法和宪法。'
-risk: safe
+risk: critical
 source: community
 date_added: '2026-03-06'
 author: renat
@@ -16,6 +16,9 @@ tools:
 - cursor
 - gemini-cli
 - codex-cli
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/61ec71c5c7b9b9eaa12504452deda8da8677ba48/LICENSE"
+license_attribution: "Guide submitted by ProgramadorBrasil in PR #217. Credited to renat. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # 精英法律专家 — 完整法律顾问

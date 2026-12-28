@@ -5,6 +5,9 @@ risk: offensive
 source: community
 author: zebbern
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/zebbern/claude-code-guide/blob/2e18e72e9c159c8df2ae3846e271618d5e7db9c8/LICENSE"
+license_attribution: "Adapted for AAS from zebbern/claude-code-guide (skills/linux-privilege-escalation/SKILL.md)."
 ---
 
 > **⚠️ AUTHORIZED USE ONLY**
@@ -40,7 +43,7 @@ Read [the detailed guide](references/detailed-guide.md) before executing this sk
 ### Technical Limitations
 - Modern kernels may have exploit mitigations (ASLR, SMEP, SMAP)
 - AppArmor/SELinux may restrict exploitation techniques
-- Container environments limit kernel-level exploits
+- Containers commonly share the host kernel; kernel exploit testing may affect the host and requires explicit host scope
 - Hardened systems may have restricted sudo configurations
 
 ### Legal and Ethical Requirements

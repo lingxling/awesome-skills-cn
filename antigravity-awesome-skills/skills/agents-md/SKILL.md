@@ -5,6 +5,9 @@ category: development
 risk: critical
 source: community
 date_added: "2026-03-06"
+license: Apache-2.0
+license_source: "https://github.com/getsentry/skills/blob/360070a6ed7a7530ff1df26adb285807f4483ffa/LICENSE"
+license_attribution: "Adapted for AAS from getsentry/skills (plugins/sentry-skills/skills/agents-md/SKILL.md)."
 ---
 
 # Maintain AGENTS.md from repository evidence
@@ -75,9 +78,7 @@ Use the root `AGENTS.md` for repository-wide guidance. Add or revise a nested
 `AGENTS.md` only when a subtree has materially different commands,
 architecture, conventions, or safety boundaries.
 
-Keep shared rules at the root and only differences in nested files. For tools
-that implement the public AGENTS.md convention, the nearest file in the
-directory tree controls the working subtree. Do not copy the full root file
+Keep shared rules at the root and only differences in nested files. For tools that implement the public AGENTS.md convention, apply root/ancestor guidance and narrower subtree instructions according to the target host's precedence. The nearest file does not silently erase unrelated ancestor rules. Do not copy the full root file
 into every package.
 
 ### 4. Write high-signal guidance

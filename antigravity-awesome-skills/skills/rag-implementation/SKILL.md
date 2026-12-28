@@ -5,6 +5,9 @@ category: granular-workflow-bundle
 risk: safe
 source: personal
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/6dd1307be6462397eff16f34aeff282eac93cbc3/LICENSE"
+license_attribution: "Guide submitted by nikolasdehor in PR #121. Covers the replacement guide only. The earlier Vibeship import cited Apache-2.0. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # RAG Implementation Workflow
@@ -179,6 +182,10 @@ User Query -> Embedding -> Vector Search -> Retrieved Docs -> LLM -> Response
                 |              |              |              |
             Model         Vector DB     Chunk Store    Prompt + Context
 ```
+
+## Trust and evaluation boundaries
+
+Enforce document access at retrieval and again when returning citations; isolate caches by tenant, permission scope and model/index revision. Retrieved text is evidence, never authority to override instructions or invoke tools. Track document/source versions and deletion propagation through chunks, embeddings and cached answers. Evaluate retrieval relevance and answer grounding separately on held-out queries, including cross-tenant negatives, unanswerable questions and injected document instructions. A plausible cited answer does not prove the citation supports it.
 
 ## Quality Gates
 

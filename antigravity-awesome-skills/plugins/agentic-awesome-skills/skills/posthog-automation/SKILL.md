@@ -4,6 +4,9 @@ description: "Automate PostHog tasks via Rube MCP (Composio): events, feature fl
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: Apache-2.0
+license_source: "https://github.com/composiohq/awesome-claude-skills/blob/594368e801abaae38ced27706fb6d8387b08f98f/README.md"
+license_attribution: "Adapted for AAS from the Composio guide submitted by sohamganatra in PR #64. Matching publication: https://github.com/composiohq/awesome-claude-skills/blob/594368e801abaae38ced27706fb6d8387b08f98f/posthog-automation/SKILL.md. See LICENSE."
 ---
 
 # PostHog Automation via Rube MCP
@@ -18,7 +21,7 @@ Automate PostHog product analytics and feature flag management through Composio'
 
 ## Setup
 
-**Get Rube MCP**: Add `https://rube.app/mcp` as an MCP server in your client configuration. No API keys needed — just add the endpoint and it works.
+**Get Rube MCP**: Add `https://rube.app/mcp` as an MCP server in your client configuration. The MCP endpoint still requires the provider connection and authorization flow returned by the installed Rube service; adding a URL alone does not grant account access.
 
 
 1. Verify Rube MCP is available by confirming `RUBE_SEARCH_TOOLS` responds
@@ -225,9 +228,11 @@ Feature flags support sophisticated targeting:
 | User profile | POSTHOG_RETRIEVE_CURRENT_USER_PROFILE | (none) |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the PostHog connection in Rube MCP to inspect product events or prepare a tracking request. Confirm the account and scope before making changes.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.
 - Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
 - Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+Confirm the project, event payload and exact feature-flag targeting/rollout before writes. Active flags affect real users; preserve a rollback configuration and test a scoped rollout. Do not export person/event data or log project API keys from lookup results. Event capture acknowledgement is not proof of query availability; bound polling and preserve insertion identifiers across retries.

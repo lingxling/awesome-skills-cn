@@ -4,6 +4,9 @@ description: "Use when implementation is complete, all tests pass, and you need 
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/obra/superpowers/blob/a08f088968d0789a44a4f5f5f7d8d6bbe46a0b44/LICENSE"
+license_attribution: "Adapted for AAS from obra/superpowers (skills/finishing-a-development-branch/SKILL.md)."
 ---
 
 # Finishing a Development Branch
@@ -112,7 +115,7 @@ EOF
 )"
 ```
 
-Then: Cleanup worktree (Step 5)
+Keep the worktree for PR follow-up unless the user explicitly requests cleanup.
 
 #### Option 3: Keep As-Is
 
@@ -144,14 +147,14 @@ Then: Cleanup worktree (Step 5)
 
 ### Step 5: Cleanup Worktree
 
-**For Options 1, 2, 4:**
+**For Options 1 and 4 only:**
 
 Check if in worktree:
 ```bash
-git worktree list | grep $(git branch --show-current)
+git worktree list --porcelain
 ```
 
-If yes:
+Identify the exact worktree path and verify no needed dirty, untracked or ignored files remain. For an app-managed worktree, use the app archive tool rather than removing it directly. Otherwise, after preserving needed evidence:
 ```bash
 git worktree remove <worktree-path>
 ```
@@ -209,7 +212,7 @@ git worktree remove <worktree-path>
 - **using-git-worktrees** - Cleans up worktree created by that skill
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use after implementation and checks to decide how to integrate or preserve a branch.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

@@ -4,7 +4,10 @@ description: 分析旅行健康数据、评估目的地健康风险、提供疫�
 allowed-tools: Read, Write, Grep, Glob
 risk: critical
 source: community
-date_added: "2026-09-04"
+date_added: "2026-03-06"
+license: MIT
+license_source: "https://github.com/huifer/wellally-health/blob/27c2603b4973980ee46a435ff3f242966d9f205e/LICENSE"
+license_attribution: "Adapted for AAS from huifer/wellally-health (.claude/skills/travel-health-analyzer/SKILL.md)."
 ---
 
 # 旅行健康分析技能
@@ -25,6 +28,10 @@ date_added: "2026-09-04"
 - ⚠️ **紧急情况下请立即就医**
 
 ---
+
+## 当前证据与隐私边界
+
+本目录仅有文档，没有内置风险数据库、API、加密存储或二维码实现。下面的国家风险、疫情、用药及健康状态均为示例，不能直接用于个人判断。查询当前 WHO/CDC 和目的地官方信息，注明查询日期；无法查询时标为未知，不能声称“暂无疫情”。不得自行确认适合旅行、禁忌症或无相互作用。由医生/药师根据完整病史、药品和疫苗记录审核；不要因模板调整或停用药物。医疗卡片和二维码只保留经用户同意的最少信息，云端链接不等于离线访问；未经授权不得上传完整病历。
 
 ## 技能功能
 
@@ -119,8 +126,8 @@ date_added: "2026-09-04"
 ```
 
 **时间规划原则**:
-- 出发前4-6周:完成必需疫苗接种
-- 出发前2-4周:完成推荐疫苗接种
+- 尽量在出发前至少4-6周咨询医生或旅行医学门诊；临近出发仍应咨询。
+- 接种与用药的具体时间由医生按目的地、产品和个人情况确定，不能按通用模板承诺完成。
 - 某些疫苗需要多次接种,需提前规划
 
 ---
@@ -186,11 +193,11 @@ date_added: "2026-09-04"
 
 **多西环素 ↔ 抗酸药**
 - **影响**: 抗酸药降低多西环素吸收
-- **建议**: 间隔2小时服用
+- **建议**: 请药师根据具体制剂核对服药间隔，不套用固定间隔
 - **严重程度**: 中等
 
 ### ✅ 无相互作用
-- 氨氯地平 vs 旅行用药无已知相互作用
+- 尚未完成完整药单核查；不能据此排除相互作用
 ```
 
 ---
@@ -354,6 +361,8 @@ Write: data/travel-health-logs/pre-trip-assessment-YYYY-MM-DD.json
 - 包含时间戳
 
 ### 日志格式
+仅用于说明数据结构。空对象和空数组表示未提供评估结果。
+
 ```json
 {
   "log_id": "log_20250728_pretrip",
@@ -361,10 +370,10 @@ Write: data/travel-health-logs/pre-trip-assessment-YYYY-MM-DD.json
   "trip_id": "trip_20250801_seasia",
   "generated_at": "2025-07-28T10:00:00.000Z",
   "assessment_results": {
-    "health_status": "suitable_for_travel",
-    "vaccination_status": "completed",
-    "risk_assessment": {...},
-    "recommendations": [...]
+    "health_status": "unknown",
+    "vaccination_status": "unknown",
+    "risk_assessment": {},
+    "recommendations": []
   }
 }
 ```

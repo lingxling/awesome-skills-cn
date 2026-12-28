@@ -4,6 +4,9 @@ description: "Automate Instagram tasks via Rube MCP (Composio): create posts, ca
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: Apache-2.0
+license_source: "https://github.com/composiohq/awesome-claude-skills/blob/594368e801abaae38ced27706fb6d8387b08f98f/README.md"
+license_attribution: "Adapted for AAS from the Composio guide submitted by sohamganatra in PR #64. Matching publication: https://github.com/composiohq/awesome-claude-skills/blob/594368e801abaae38ced27706fb6d8387b08f98f/instagram-automation/SKILL.md. See LICENSE."
 ---
 
 # Instagram Automation via Rube MCP
@@ -19,7 +22,7 @@ Automate Instagram operations through Composio's Instagram toolkit via Rube MCP.
 
 ## Setup
 
-**Get Rube MCP**: Add `https://rube.app/mcp` as an MCP server in your client configuration. No API keys needed — just add the endpoint and it works.
+**Get Rube MCP**: Add `https://rube.app/mcp` as an MCP server in your client configuration. The MCP endpoint still requires the provider connection and authorization flow returned by the installed Rube service; adding a URL alone does not grant account access.
 
 
 1. Verify Rube MCP is available by confirming `RUBE_SEARCH_TOOLS` responds
@@ -193,9 +196,11 @@ Automate Instagram operations through Composio's Instagram toolkit via Rube MCP.
 | Get carousel children | INSTAGRAM_GET_IG_MEDIA_CHILDREN | ig_media_id |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Instagram connection in Rube MCP to prepare an image, video or carousel for an authorized account. Confirm the account and scope before making changes.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.
 - Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
 - Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+Confirm the exact connected account, approved media, caption and publish/schedule time before a write. Account eligibility and publishing quotas depend on the current API/login model; discover current schemas/limits rather than using historical fixed quotas. Do not bypass account requirements or repost private data; reconcile container/publish outcomes before retrying.

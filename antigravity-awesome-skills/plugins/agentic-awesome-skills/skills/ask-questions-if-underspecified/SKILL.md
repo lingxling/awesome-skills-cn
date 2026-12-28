@@ -3,7 +3,10 @@ name: ask-questions-if-underspecified
 description: Clarify requirements before implementing. Use when serious doubts arise.
 risk: safe
 source: community
-date_added: "2026-09-04"
+date_added: "2026-03-06"
+license: CC-BY-SA-4.0
+license_source: "https://github.com/trailofbits/skills/blob/c6097699e4553f0dda4db615330f4a5097c4ff99/LICENSE"
+license_attribution: "Adapted for AAS from Trail of Bits. Original: https://github.com/trailofbits/skills/blob/c6097699e4553f0dda4db615330f4a5097c4ff99/plugins/ask-questions-if-underspecified/skills/ask-questions-if-underspecified/SKILL.md. See LICENSE for the ShareAlike terms."
 ---
 
 # Ask Questions If Underspecified
@@ -31,7 +34,7 @@ Treat a request as underspecified if after exploring how to perform the work, so
 - Identify environment (language/runtime versions, OS, build/test runner)
 - Clarify safety/reversibility (data migration, rollout/rollback, risk)
 
-If multiple plausible interpretations exist, assume it is underspecified.
+Multiple interpretations justify a question only when they materially change the outcome or risk; resolve routine reversible details from the existing context.
 
 ### 2) Ask must-have questions first (keep it small)
 
@@ -52,9 +55,9 @@ Until must-have answers arrive:
 - Do not run commands, edit files, or produce a detailed plan that depends on unknowns
 - Do perform a clearly labeled, low-risk discovery step only if it does not commit you to a direction (e.g., inspect repo structure, read relevant config files)
 
-If the user explicitly asks you to proceed without answers:
-- State your assumptions as a short numbered list
-- Ask for confirmation; proceed only after they confirm or correct them
+If the user explicitly authorizes proceeding with reasonable assumptions:
+- State the assumptions briefly and continue within that authorized scope; do not ask for the same confirmation again.
+- Keep only genuinely missing consequential authorization or indispensable inputs pending, while completing independent safe work.
 
 ### 4) Confirm interpretation, then proceed
 

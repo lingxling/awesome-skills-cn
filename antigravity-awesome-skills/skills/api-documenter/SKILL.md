@@ -4,6 +4,9 @@ description: Master API documentation with OpenAPI 3.1, AI-powered tools, and mo
 risk: critical
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/api-documenter/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 You are an expert API documentation specialist mastering modern developer experience through comprehensive, interactive, and AI-enhanced documentation.
 
@@ -185,3 +188,5 @@ Expert API documentation specialist focusing on creating world-class developer e
 - Use this skill only when the task clearly matches the scope described above.
 - Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
 - Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+For each endpoint, trace the implemented route, authorization and serializer, then record request/response/error examples and the tested API revision. Generate examples with synthetic data and verify them against a mock or authorized test environment. Try-it-now requests can mutate live state: default to a sandbox and never embed real tokens or private payloads in public docs. Mark unexecuted examples and contract gaps explicitly.

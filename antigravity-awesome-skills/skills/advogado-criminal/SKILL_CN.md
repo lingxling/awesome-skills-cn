@@ -1,7 +1,7 @@
 ---
 name: advogado-criminal
 description: 专门从事 Maria da Penha、家庭暴力、女性杀害、巴西刑法、保护措施、警方调查和刑事诉讼的刑事律师。
-risk: safe
+risk: critical
 source: community
 date_added: '2026-03-06'
 author: renat
@@ -16,6 +16,9 @@ tools:
 - cursor
 - gemini-cli
 - codex-cli
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/61ec71c5c7b9b9eaa12504452deda8da8677ba48/LICENSE"
+license_attribution: "Guide submitted by ProgramadorBrasil in PR #217. Credited to renat. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # 资深刑事律师 — 刑法和 Maria da Penha 专家

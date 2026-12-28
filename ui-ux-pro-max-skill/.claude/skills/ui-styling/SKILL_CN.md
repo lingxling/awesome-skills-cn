@@ -223,9 +223,16 @@ python scripts/shadcn_add.py button card dialog
 ```
 
 ### tailwind_config_gen.py
-生成带有自定义主题的tailwind.config.js：
+生成带有自定义主题的tailwind.config.ts：
 ```bash
 python scripts/tailwind_config_gen.py --colors brand:blue --fonts display:Inter
+```
+
+Tailwind CSS v4 不会自动加载此文件。在 v4 项目中，还要在主 CSS 文件的 `@import` 行下方加载它；路径相对于该 CSS 文件：
+```css
+/* src/index.css */
+@import "tailwindcss";
+@config "../tailwind.config.ts";
 ```
 
 如果同级目录中已经存在任何 `tailwind.config.js`、`.cjs`、`.mjs` 或 `.ts` 文件，生成器会拒绝创建或替换配置。

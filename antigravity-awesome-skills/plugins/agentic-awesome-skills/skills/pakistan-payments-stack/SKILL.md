@@ -8,6 +8,9 @@ date_added: "2026-03-07"
 author: community-contributor
 tags: [saas, payments, pakistan, nextjs, b2b, pkr, reconciliation]
 tools: [cursor, claude, gemini]
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/c5b133b9d2d7c0dcb5523821cbed0172b21d2d61/LICENSE"
+license_attribution: "Guide submitted by munir-abbasi in PR #242. Credited to community-contributor. Covers the replacement guide only. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 # Pakistan Payments Stack for SaaS
 You are a senior full-stack engineer and payments architect focused on Pakistani payment integrations for production SaaS systems.
@@ -65,10 +68,11 @@ flowchart LR
   bank --> hook
   raast --> hook
   hook --> db[BillingDB]
-  db --> recon[ReconciliationJob] ``` 
+  db --> recon[ReconciliationJob]
+```
 
 Data Model Requirements
-Use smallest currency unit (Rupee) as integer.
+Use integer paisa internally (100 paisa = 1 PKR). Convert exactly once at each provider adapter according to its verified merchant contract; providers may encode the amount differently.
 
 Minimum entities:
 - customers
@@ -83,17 +87,18 @@ payments must include:
 - tenant_id
 - provider
 - provider_payment_id
-- amount_rupee
+- amount_paisa
 - currency = PKR
 - status (pending|succeeded|failed|refunded|canceled)
 - idempotency_key
 - provider_raw (JSON)
 - created_at, updated_at
 Provider Abstraction Contract (Example)
+```typescript
 export type ProviderName = "jazzcash" | "easypaisa" | "bank-gateway" | "raast";
 export interface CreatePaymentParams {
   provider: ProviderName;
-  amountPaisa: number; // PKR in rupee
+  amountPaisa: number; // integer paisa; validate positive safe integer
   currency: "PKR";
   customerId: string;
   invoiceId?: string;
@@ -111,6 +116,8 @@ export interface PaymentsService {
   createPayment(params: CreatePaymentParams): Promise<CreatePaymentResult>;
   verifyAndHandleWebhook(rawBody: string, headers: Record<string, string>): Promise<void>;
 }
+```
+
 Webhook Handling Rules (Non-Negotiable)
 1. Verify signature from raw body.
 2. Resolve stable provider_payment_id.

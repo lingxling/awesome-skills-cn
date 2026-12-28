@@ -3,7 +3,10 @@ name: create-pr
 description: Alias for pr-writer. Use when users explicitly ask for "create-pr" or reference the legacy skill name. Redirects to the canonical PR writing workflow.
 risk: critical
 source: community
-date_added: "2026-09-04"
+date_added: "2026-01-30"
+license: Apache-2.0
+license_source: "https://github.com/getsentry/skills/blob/d79895a764e63f88815589c9cccc32773f45ee3e/LICENSE"
+license_attribution: "Adapted for AAS from getsentry/skills (plugins/sentry-skills/skills/create-pr/SKILL.md)."
 ---
 
 # Alias: create-pr
@@ -16,6 +19,8 @@ This skill name is kept for compatibility.
 - The task is specifically about writing or updating a pull request rather than general git operations.
 
 Use the available `pr-writer` skill as the canonical workflow for creating and editing pull requests. If the client requires qualified skill names, use the qualifier for the plugin that supplied this skill rather than assuming an external namespace.
+
+Confirm that `pr-writer` is actually installed; otherwise report the dependency missing. Repository-native maintainer and merge rules still apply.
 
 If invoked via `create-pr`, run the same workflow and conventions documented in `pr-writer`.
 

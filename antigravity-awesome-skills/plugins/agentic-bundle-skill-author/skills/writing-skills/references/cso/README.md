@@ -1,5 +1,7 @@
 # CSO Guide - Claude Search Optimization
 
+Treat the examples below as editorial heuristics, not controlled evidence of model behavior. Include both what the skill does and when to use it. Discovery, metadata injection, context costs, naming preferences, and @ syntax depend on the host; test the actual integration.
+
 Advanced techniques for making skills discoverable by agents.
 
 ## The Discovery Problem
@@ -8,7 +10,7 @@ You have 100+ skills. Agent receives a task. How does it find the RIGHT skill?
 
 **Answer**: The `description` field.
 
-## Critical Rule: Description = Triggers, NOT Workflow
+## Describe the capability and use conditions
 
 ### The Trap
 
@@ -39,7 +41,9 @@ description: Use when executing implementation plans with independent tasks
 ```yaml
 # ❌ BAD: Workflow summary
 description: Analyzes git diff, generates commit message in conventional format
+```
 
+```yaml
 # ✅ GOOD: Trigger conditions only
 description: Use when generating commit messages or reviewing staged changes
 ```
@@ -149,7 +153,7 @@ Cover multiple ways to describe same thing:
 ```yaml
 description: "Use when [SPECIFIC TRIGGER]."
 metadata:
-  triggers: [error1], [symptom2], [tool3]
+  triggers: "error1, symptom2, tool3"
 ```
 
 **Examples**:
@@ -159,17 +163,23 @@ metadata:
 description: "Use when tests have race conditions, timing dependencies, or pass/fail inconsistently."
 metadata:
   triggers: flaky tests, timeout, race condition
+```
 
+```yaml
 # Pattern skill
 description: "Use when complex data structures make code hard to follow."
 metadata:
   triggers: nested loops, multiple flags, confusing state
+```
 
+```yaml
 # Reference skill
 description: "Use when working with React Router and authentication."
 metadata:
   triggers: 401 redirect, login flow, protected routes
+```
 
+```yaml
 # Discipline skill
 description: "Use when implementing any feature or bugfix, before writing implementation code."
 metadata:
@@ -178,15 +188,19 @@ metadata:
 
 ## Third Person Rule
 
-Description is injected into system prompt. Inconsistent POV breaks discovery.
+Metadata loading depends on the host. Keep descriptions clear and consistent; no wording guarantees discovery.
 
 ```yaml
 # ❌ BAD: First person
 description: "I can help you with async tests"
+```
 
+```yaml
 # ❌ BAD: Second person
 description: "You can use this for race conditions"
+```
 
+```yaml
 # ✅ GOOD: Third person
 description: "Handles async tests with race conditions"
 ```
@@ -213,7 +227,7 @@ See test-driven-development skill for context.
 @skills/testing/test-driven-development/SKILL.md
 ```
 
-**Why no @ links**: `@` syntax force-loads files immediately, consuming tokens before needed.
+**Why prefer Markdown links**: `@` interpretation depends on the host and may eagerly load files. Markdown links are more portable.
 
 ## Verification Checklist
 
@@ -221,7 +235,7 @@ Before deploying:
 
 - [ ] Description starts with "Use when..."?
 - [ ] Description is <500 characters?
-- [ ] Description lists ONLY triggers, not workflow?
+- [ ] Description states the capability and specific use conditions without replacing the full workflow?
 - [ ] Includes 3+ keywords (errors/symptoms/tools)?
 - [ ] Third person throughout?
 - [ ] Name uses gerund or verb-first format?
@@ -262,7 +276,7 @@ Result: Never loaded (too generic, agents couldn't identify relevance).
 ✅ **After** (specific triggers):
 
 ```yaml
-description: Use when analyzing BigQuery data. Triggers: revenue metrics, pipeline data, API usage, campaign attribution.
+description: "Use when analyzing BigQuery data. Triggers: revenue metrics, pipeline data, API usage, campaign attribution."
 ```
 
 Result: Loads for relevant queries, includes domain keywords.

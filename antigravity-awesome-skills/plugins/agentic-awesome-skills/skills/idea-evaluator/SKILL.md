@@ -9,6 +9,9 @@ date_added: "2026-09-18"
 author: Prince-1652
 tags: [ideation, validation, debate, multi-agent]
 tools: [claude, gemini]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/3aeee7fc55ac7b177a5a5e383b07c8bb9a54ffc0/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #1492. Code and third-party material have separate terms."
 ---
 
 # Idea Evaluator Orchestrator
@@ -24,6 +27,8 @@ By pitting these two perspectives against each other, it surfaces the strongest 
 - Use when you have a new idea but don't know if it's worth your time or effort to build.
 - Use when evaluating potential features for a product to decide on priorities.
 - Use when you want to rigorously stress-test an assumption before committing code.
+
+Use simulated personas by default; actual agent spawning/messaging requires authorization and available tools. Debate is not validation: label observed evidence, assumptions and unresolved questions separately, cite primary sources for volatile market/technical claims and never invent customer demand or economics. A provisional verdict may be “insufficient evidence”; finish with the cheapest falsifiable test and decision threshold rather than forced certainty. Read both bundled persona files before using their roles.
 
 ## How It Works
 

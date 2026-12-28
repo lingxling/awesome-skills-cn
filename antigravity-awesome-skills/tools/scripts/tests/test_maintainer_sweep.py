@@ -103,6 +103,56 @@ class MaintainerSweepTest(unittest.TestCase):
         actions = sweep.build_next_actions(prs, None, [], evidence)
         self.assertEqual(actions[0]["action"], "fix_evidence_blockers")
 
+    def test_next_actions_distinguishes_ci_and_manual_review(self):
+        ready={name:"success" for name in sweep.REQUIRED_CI_CHECKS}
+        for checks, extra, expected in [
+            ({**ready,"pr-policy":"failed"},{},"repair_ci"),
+            ({**ready,"pr-policy":"missing"},{},"investigate_missing_ci"),
+            ({**ready,"pr-policy":"pending"},{},"wait_ci"),
+            (ready,{"approval_runs":[{"id":1}]},"review_and_approve_workflows"),
+            (ready,{"manual":True},"review_exact_head"),
+        ]:
+            pr={"number":1,"headRefOid":"a"*40,"summary":{"checks":checks,"manual_review_required":extra.get("manual",False)},**extra}
+            self.assertEqual(sweep.build_next_actions([pr],None,[],{})[0]["action"],expected)
+
+    def test_bounded_action_required_runs_stops_and_flags_truncation(self):
+        import json
+        from unittest import mock
+        from pathlib import Path
+        calls = []
+
+        def fake_gh(_repo, *args, **_kwargs):
+            calls.append(args)
+            return json.dumps({
+                "total_count": 350,
+                "workflow_runs": [{"id": i, "head_sha": "a" * 40} for i in range(100)],
+            })
+
+        with mock.patch("maintainer_sweep.run_gh", side_effect=fake_gh):
+            runs, truncated = sweep.fetch_bounded_action_required_runs(Path("."), max_pages=2)
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(len(runs), 200)
+        self.assertTrue(truncated)
+
+    def test_bounded_action_required_runs_short_page_not_truncated(self):
+        import json
+        from unittest import mock
+        from pathlib import Path
+        calls = []
+
+        def fake_gh(_repo, *args, **_kwargs):
+            calls.append(args)
+            return json.dumps({
+                "total_count": 2,
+                "workflow_runs": [{"id": 1}, {"id": 2}],
+            })
+
+        with mock.patch("maintainer_sweep.run_gh", side_effect=fake_gh):
+            runs, truncated = sweep.fetch_bounded_action_required_runs(Path("."), max_pages=3)
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(len(runs), 2)
+        self.assertFalse(truncated)
+
 
 if __name__ == "__main__":
     unittest.main()

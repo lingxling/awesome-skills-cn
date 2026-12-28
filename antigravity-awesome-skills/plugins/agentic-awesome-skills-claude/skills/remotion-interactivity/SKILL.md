@@ -7,10 +7,12 @@ source_type: official
 source: remotion-dev
 date_added: '2026-09-21'
 risk: unknown
+license: NOASSERTION
+license_source: "https://github.com/remotion-dev/skills/blob/bbb139d5ba3709b1ffeb27184e9579c681230a08/skills/remotion-interactivity/SKILL.md"
+license_attribution: "The source is remotion-dev/skills. Upstream issue #31 requests license clarification. Verify redistribution rights for this guide and the bundled files separately from video creation rights."
 ---
 ## When to Use
-- Use when this upstream workflow matches the user's stated goal.
-- Use when the task requires the procedures documented in this skill.
+- Use when a Remotion composition needs interactive markup for selecting, resizing or editing elements in Remotion Studio.
 
 By writing Remotion markup in a specific way, the Remotion Studio is able to recognize the structure of the code and makes it interactive:
 
@@ -20,6 +22,10 @@ By writing Remotion markup in a specific way, the Remotion Studio is able to rec
 - Making keyframes and easing values editable
 
 If the markup is too complex for the Studio to make it interactive, then the values become grayed out.
+
+## Version and snippet scope
+
+Use the installed Remotion version matching these Studio features; examples omit imports and application helpers. `calculateMetadata` must be a function, not a Promise returned from an async `useMemo` factory. Supply static fallback width/height on Composition as required by its props, then return dynamic overrides. Inspect the actual Studio edit diff before saving over source. See [calculateMetadata](https://www.remotion.dev/docs/calculate-metadata).
 
 ## Make an HTML element interactive using `Interactive`
 
@@ -168,10 +174,10 @@ The Props editor can save visual edits back to your code when `defaultProps` is 
 
 ```tsx
 // 👍 Static values are in <Composition>, dynamic values are in calculateMetadata()
-const calculateMetadata = useMemo(async () => {
-  const dimensions = await getDimensions(); // just an example
+const calculateMetadata = async () => {
+  const dimensions = await getDimensions(); // application-supplied helper
   return {width: dimensions.width, height: dimensions.height};
-});
+};
 
 <Composition
   id="my-video"
@@ -259,10 +265,9 @@ If a Remotion component mainly consists of video and audio clips, see Video edit
 
 ## Examples
 
-```text
-User: Apply this skill to my current task.
-Assistant: Follow the workflow in this skill, cite limitations, and ask before risky steps.
-```
+> The designer can see the heading in Studio but cannot resize it.
+
+Inspect the heading's markup and whether the supported interactive element exposes its style values. Verify that selecting and resizing it updates the intended element only.
 
 ## Limitations
 

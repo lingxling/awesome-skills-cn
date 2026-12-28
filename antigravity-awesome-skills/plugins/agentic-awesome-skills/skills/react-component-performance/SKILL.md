@@ -4,6 +4,9 @@ description: Diagnose slow React components and suggest targeted performance fix
 risk: safe
 source: "Dimillian/Skills (MIT)"
 date_added: "2026-03-25"
+license: MIT
+license_source: "https://github.com/dimillian/skills/blob/2bf48d74260dedf1ea24cbef9c779d70e22184c8/LICENSE"
+license_attribution: "Adapted for AAS from dimillian/skills (react-component-performance/SKILL.md)."
 ---
 
 # React Component Performance
@@ -89,9 +92,9 @@ function List({ items }: { items: Item[] }) {
   return items.map(item => <Row key={item.id} item={item} onClick={handleClick} />);
 }
 
-// ✅ After – stable handler; Row only re-renders when its own item changes
+// ✅ After – stable handler; memo can skip parent-driven re-renders when props compare equal; state/context can still re-render Row
 const Row = memo(({ item, onClick }: RowProps) => (
-  <li onClick={() => onClick(item.id)}>{item.name}</li>
+  <li><button type="button" onClick={() => onClick(item.id)}>{item.name}</button></li>
 ));
 
 function List({ items }: { items: Item[] }) {

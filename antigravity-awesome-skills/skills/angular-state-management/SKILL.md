@@ -4,6 +4,9 @@ description: "Master modern Angular state management with Signals, NgRx, and RxJ
 risk: safe
 source: self
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/85f26eb18634cc32245de8332fc71aadbd76d659/LICENSE"
+license_attribution: "Guide submitted by chauey in PR #60. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # Angular State Management
@@ -34,3 +37,9 @@ Read [the detailed guide](references/detailed-guide.md) before executing this sk
 - Use this skill only when the task clearly matches the scope described above.
 - Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
 - Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+## Example
+
+For a shared cart counter, use a private writable signal and a public read-only
+signal. For remote cart writes, keep authorization on the server and test two
+overlapping updates before adding optimistic rollback.

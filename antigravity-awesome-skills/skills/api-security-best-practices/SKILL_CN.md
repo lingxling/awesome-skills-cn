@@ -4,6 +4,9 @@ description: "实现安全的 API 设计模式，包括身份验证、授权、�
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/ff782b590231b3200dc8076a921aa500270faa37/LICENSE-CONTENT"
+license_attribution: "Original AAS prose in the revised guide, PR #1346. Earlier material, software and supporting files are outside this declaration."
 ---
 
 # API 安全最佳实践

@@ -3,7 +3,10 @@ name: odoo-inventory-optimizer
 description: "Expert guide for Odoo Inventory: stock valuation (FIFO/AVCO), reordering rules, putaway strategies, routes, and multi-warehouse configuration."
 risk: safe
 source: "self"
-date_added: "2026-09-04"
+date_added: "2026-03-04"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/3df2cec72754cb8a86bc5a11eefea4f7158bafba/LICENSE"
+license_attribution: "Original guide by RamonRiosJr in PR #197 under the MIT terms in effect on acceptance. Retain LICENSE. Later AAS prose and third-party material have separate terms."
 ---
 
 # Odoo Inventory Optimizer
@@ -57,7 +60,7 @@ Location: WH/Stock
 Min Qty: 100   (trigger reorder when stock falls below this)
 Max Qty: 500   (purchase up to this quantity)
 Multiple Qty: 50  (always order in multiples of 50)
-Route: Buy    (triggers a Purchase Order automatically)
+Route: Buy    (procurement behavior depends on trigger, vendor and configuration; may create an RFQ)
        or Manufacture (triggers a Manufacturing Order)
 ```
 
@@ -99,7 +102,7 @@ Operations created automatically:
 - ✅ **Do:** Use **Lots/Serial Numbers** for high-value or regulated items (medical devices, electronics).
 - ✅ **Do:** Run a **physical inventory adjustment** at least quarterly (Inventory → Operations → Physical Inventory) to correct drift.
 - ✅ **Do:** Set reordering rules on fast-moving items so purchase orders are generated automatically.
-- ✅ **Do:** Enable **Putaway Rules** on warehouses with multiple storage zones — it eliminates manual location selection errors.
+- ✅ **Do:** Enable **Putaway Rules** on warehouses with multiple storage zones — verify suggested destinations and exceptions; rules do not eliminate all handling errors.
 - ❌ **Don't:** Switch stock valuation method (FIFO ↔ AVCO) after recording transactions — it produces incorrect historical cost data.
 - ❌ **Don't:** Use "Update Quantity" to fix stock errors — always use Inventory Adjustments to maintain a proper audit trail.
 - ❌ **Don't:** Mix product categories with different costing methods in the same storage location without understanding the valuation impact.

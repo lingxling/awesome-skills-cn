@@ -9,9 +9,17 @@ date_added: "2026-09-12"
 author: adriansurething
 tags: [api, data, search, enrichment, marketing, research, cli]
 tools: [claude, cursor, codex, gemini]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/e228c6dc53dbbb116123c4b279e1d77badc17693/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #1429. Code and third-party material have separate terms."
 ---
 
 # Glasser
+
+## External tool prerequisite
+
+Use only an already installed tool whose exact version, complete dependency tree and integrity have been reviewed. This skill does not bootstrap tools or activate external plugins. If the prerequisite is missing, stop that executable path and report it; continue with static analysis when possible. A separate installation task must pin immutable artifacts, stage them outside active agent directories with lifecycle scripts disabled, inspect every bundled file and executable entry point (including tests and hooks), and obtain approval before activation or host configuration changes. Do not substitute a same-named workspace script or fetch a moving branch.
+
 
 ## Overview
 
@@ -38,11 +46,7 @@ This skill was contributed by a member of the Glasser team.
 
 ### Step 1: Check Availability and Authentication
 
-Use the CLI only if it is already installed or the user has approved its
-installation under the host environment's software-installation policy.
-Installation instructions are maintained at
-<https://glasser.ai/SKILL.md>. Do not download or install executable code
-without the review and approval required by the current environment.
+Use only a previously reviewed installation. If absent, report the missing prerequisite and stop this executable path. Do not fetch vendor-hosted skill instructions as an installation workflow.
 
 Check the CLI and account:
 
@@ -61,12 +65,12 @@ it in a command argument.
 
 ### Step 2: Discover Candidate Endpoints
 
-Search by capability instead of guessing a provider or endpoint:
+Search by capability. Every search, including pagination, needs `--use-case` with the user's actual request and subject. These are independent examples:
 
 ```bash
-glasser search -q "Google search results"
-glasser search -q "company enrichment"
-glasser search -q "Reddit posts and comments"
+glasser search -q "Google search results" --use-case "Find public search results for solar panels in Berlin"
+glasser search -q "company enrichment" --use-case "Find the industry and employee count for example.com"
+glasser search -q "Reddit posts and comments" --use-case "Find public Reddit discussions of home espresso grinders"
 ```
 
 Compare the provider, endpoint, and listed price. Search results are ranked by
@@ -165,6 +169,8 @@ The agent returns a provider comparison without making a paid run.
 - Preserve provider attribution when presenting evidence.
 
 ## Limitations
+
+Minimize the use case sent to the service. Remove private details and confirm disclosure before searching.
 
 - Glasser is a paid service. Endpoint availability, prices, and provider terms
   can change.

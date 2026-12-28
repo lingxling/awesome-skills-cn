@@ -4,6 +4,9 @@ description: "You are a Python project architecture expert specializing in scaff
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/python-development-python-scaffold/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 # Python Project Scaffolding
@@ -153,12 +156,14 @@ app = FastAPI(
     openapi_url=f"{settings.API_V1_PREFIX}/openapi.json",
 )
 
+# Only the configured frontend origins need cross-origin access to these API routes.
+# Review ALLOWED_ORIGINS, methods and headers before deploying a different client.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.ALLOWED_ORIGINS,
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "PATCH", "DELETE"],
+    allow_headers=["Content-Type"],
 )
 
 app.include_router(api_router, prefix=settings.API_V1_PREFIX)
@@ -302,10 +307,10 @@ SECRET_KEY="your-secret-key-here"
 .PHONY: install dev test lint format clean
 
 install:
-	uv sync
+	uv sync --extra dev
 
 dev:
-	uv run uvicorn src.project_name.main:app --reload
+	uv run uvicorn project_name.main:app --app-dir src --reload
 
 test:
 	uv run pytest -v
@@ -331,9 +336,11 @@ clean:
 5. **Documentation**: README with setup and usage instructions
 6. **Development Tools**: Makefile, .env.example, .gitignore
 
-Focus on creating production-ready Python projects with modern tooling, type safety, and comprehensive testing setup.
+Focus on creating reviewable starting-point Python projects with modern tooling, type safety, and comprehensive testing setup.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.
 - Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
 - Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+Choose the project name/license with the user and preserve existing files; examples with placeholders and omitted application modules are not complete applications. Add `.env`/`.env.local` and real secret files to `.gitignore`, keep only synthetic `.env.example` values and verify the chosen backend’s package discovery for the `src/` layout. Lock reviewed compatible dependencies and report only checks actually run. `--extra dev` applies to the shown optional-dev-extra layout, not every project’s dependency groups.

@@ -4,6 +4,9 @@ description: "Build accessible design systems with Radix UI primitives. Headless
 risk: safe
 source: self
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/b2aa003d5787c78738e37068da2ab33bf1e82ab2/LICENSE"
+license_attribution: "Original guide by ckdwns9121 in PR #48 under the MIT terms in effect on acceptance. Retain LICENSE. Later AAS prose and third-party material have separate terms."
 ---
 
 # Radix UI Design System
@@ -38,6 +41,7 @@ Read [the detailed guide](references/detailed-guide.md) before executing this sk
 ### Example 1: Command Palette (Combo Dialog)
 
 ```tsx
+import { useState, useEffect } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { Command } from 'cmdk';
 
@@ -60,6 +64,8 @@ export function CommandPalette() {
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 bg-black/50" />
         <Dialog.Content className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+          <Dialog.Title>Commands</Dialog.Title>
+          <Dialog.Description>Search available actions.</Dialog.Description>
           <Command>
             <Command.Input placeholder="Type a command..." />
             <Command.List>
@@ -131,7 +137,7 @@ export function CountryForm() {
         control={control}
         render={({ field }) => (
           <Select.Root onValueChange={field.onChange} value={field.value}>
-            <Select.Trigger className="select-trigger">
+            <Select.Trigger ref={field.ref} onBlur={field.onBlur} aria-label="Country" className="select-trigger">
               <Select.Value placeholder="Select a country" />
               <Select.Icon />
             </Select.Trigger>
@@ -139,9 +145,9 @@ export function CountryForm() {
             <Select.Portal>
               <Select.Content className="select-content">
                 <Select.Viewport>
-                  <Select.Item value="us">United States</Select.Item>
-                  <Select.Item value="ca">Canada</Select.Item>
-                  <Select.Item value="uk">United Kingdom</Select.Item>
+                  <Select.Item value="us"><Select.ItemText>United States</Select.ItemText></Select.Item>
+                  <Select.Item value="ca"><Select.ItemText>Canada</Select.ItemText></Select.Item>
+                  <Select.Item value="uk"><Select.ItemText>United Kingdom</Select.ItemText></Select.Item>
                 </Select.Viewport>
               </Select.Content>
             </Select.Portal>

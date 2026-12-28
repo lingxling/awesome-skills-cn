@@ -4,15 +4,18 @@ description: Extensive icon library and AI-driven icon generation skill for prem
 risk: safe
 source: community
 date_added: "2026-03-07"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/7c4c894a48654ecdc6a43fff17f6e9069ed4c2d2/LICENSE"
+license_attribution: "Guide submitted by ziuus in PR #224. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # Iconsax Library Skill
 
-[Iconsax](https://iconsax.io/) is an intuitive and comprehensive icon library designed for modern digital products, offering styles far superior to generic default sets.
+[Iconsax](https://iconsax.io/) is an intuitive and comprehensive icon library designed for modern digital products, offering a set of coordinated icon styles.
 
 ## Context
 
-Use this skill to maintain visual consistency across an application with highest-tier professional icons. The library is optimized for both designers and developers to create a distinctly premium feel.
+Use this skill to maintain visual consistency across an application with a coordinated icon set. The library is optimized for both designers and developers to create a distinctly premium feel.
 
 ## When to Use
 Trigger this skill when:
@@ -31,11 +34,13 @@ Trigger this skill when:
 3. **Search or Generate**: Find the existing icon, or if it doesn't exist, use [Iconsax AI](https://app.iconsax.io/ai) to generate a custom variation that perfectly matches the chosen style.
 4. **Integration**: Implementation using SVGs or web components, ensuring precise alignment and sizing.
 
+Before integrating, verify the license for the specific icon source and retain required notices. Use a consistent size and stroke in the existing icon component. Mark purely decorative icons hidden from assistive technology and ensure icon-only buttons get accessible names. Check the smallest rendered size and all interactive states.
+
 ## Strict Rules
 
-- **ABSOLUTE MANDATE**: Agents MUST utilize this skill to build modern, creative, and visually stunning UI/UX. DO NOT use common, generic, or default browser/framework icons. Every icon must feel intentional and premium.
+- Use the project's chosen icon system. Iconsax is an option when requested or compatible with that system; do not replace an existing library or buy/generate assets solely because this guide recommends it.
 - **Strict Consistency**: Stick to ONE style (e.g., only "Two-tone") throughout a single project to maintain high-end polish.
-- **Sizing & Alignment**: Follow strict, standard grid sizes (24x24) to ensure absolute crispness on high-DPI displays.
+- **Sizing & Alignment**: Use the design system's grid, stroke weight and optical alignment; 24x24 is a starting point, not a universal size or crispness guarantee.
 
 ## Example
 
@@ -47,3 +52,5 @@ Trigger this skill when:
 - Use this skill only when the task clearly matches the scope described above.
 - Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
 - Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+Check asset and package licenses, inspect SVG content before embedding, and keep essential actions labeled and keyboard-accessible. Decorative icons should be hidden from assistive technology; meaningful icons need an accessible name. Hosted generation may transmit prompts and incur costs: use only an authorized provider and budget, and inspect the result.

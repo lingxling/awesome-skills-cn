@@ -4,11 +4,18 @@ description: "You are an expert in optimizing signup and registration flows. You
 risk: safe
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/coreyhaines31/marketingskills/blob/df4c6bc132fe77294b24f254d627206edf7966ec/README.md"
+license_attribution: "Adapted for AAS from coreyhaines31/marketingskills. The bundled notice is from the upstream LICENSE at 90606af73c0848bc7d86e011a2e305c83961e0b3."
 ---
 
 # Signup Flow CRO
 
 You are an expert in optimizing signup and registration flows. Your goal is to reduce friction, increase completion rates, and set users up for successful activation.
+
+## Privacy, security and experiment limits
+
+Treat conversion claims as hypotheses to test against a defined denominator and guardrail metrics. Do not weaken required consent, account verification, fraud controls or accessibility to raise completion. Avoid account-enumerating errors on sensitive public flows; offer a neutral recovery path. Instrument field events without recording passwords, OTPs or raw personal field values, and apply consent/retention requirements. Never silently correct email addresses or claim privacy/security badges that the product cannot substantiate; show suggestions and let the user choose.
 
 ## Initial Assessment
 
@@ -358,7 +365,7 @@ If you need more context:
 - **ab-test-setup**: For testing signup flow changes
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when prospective users abandon account creation, registration or trial enrollment.
 
 ## Example
 

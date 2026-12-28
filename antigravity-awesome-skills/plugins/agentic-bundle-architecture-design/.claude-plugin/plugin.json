@@ -1,7 +1,7 @@
 {
   "name": "agentic-bundle-architecture-design",
-  "version": "18.15.0",
-  "description": "Editorial \"Architecture & Design\" bundle for Claude Code from Agentic Awesome Skills.",
+  "version": "23.6.0",
+  "description": "Editorial \"Architecture & Domain Modeling\" bundle for Claude Code from Agentic Awesome Skills.",
   "author": {
     "name": "sickn33 and contributors",
     "url": "https://github.com/sickn33/agentic-awesome-skills"

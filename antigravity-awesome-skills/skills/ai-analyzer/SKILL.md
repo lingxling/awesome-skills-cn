@@ -1,20 +1,37 @@
 ---
 name: ai-analyzer
-description: AI驱动的综合健康分析系统，整合多维度健康数据、识别异常模式、预测健康风险、提供个性化建议。支持智能问答和AI健康报告生成。
+description: AI驱动的综合健康分析系统，整合多维度健康数据、识别异常模式、整理风险因素、提供一般性健康信息。支持智能问答和AI健康报告生成。
 allowed-tools: Read, Grep, Glob, Write
 risk: critical
 source: community
-date_added: "2026-09-04"
+date_added: "2026-03-06"
+license: MIT
+license_source: "https://github.com/huifer/wellally-health/blob/27c2603b4973980ee46a435ff3f242966d9f205e/LICENSE"
+license_attribution: "Adapted for AAS from huifer/wellally-health (.claude/skills/ai-analyzer/SKILL.md)."
 ---
+## Supporting material availability
+
+This catalog copy contains the inline guidance below, but does not include the following supporting paths. They are external prerequisites, not bundled files:
+
+- `<support-root>/scripts/generate_ai_report.py`
+
+Ask for the original supporting material or an existing installation before using a step that depends on these paths; this catalog does not identify a verified download source for them. Resolve each path relative to that installation, inspect its contents, and verify any applicable license and execution prerequisites. Do not run a command or claim a referenced procedure was followed until its required file exists. Do not fabricate the missing scripts or treat an unrelated file with the same name as equivalent. Independent steps fully documented here can proceed within the user’s authorized scope; report any dependent step as unavailable.
+
 
 # AI健康分析器
 
-基于AI技术的综合健康分析系统，提供智能健康洞察、风险预测和个性化建议。
+用于整理已提供的健康数据、描述趋势并准备与医生讨论的问题；这份说明不是经过临床验证的预测系统。
 
 ## When to Use
 - The user wants AI-driven health analysis across multiple health datasets or lifestyle signals.
 - You need anomaly detection, risk prediction, or personalized recommendations based on health inputs.
 - You need generated health reports or question-answering over health metrics and trends.
+
+## 输入与证据边界
+
+这些方法是可选分析思路，不是已实现或验证的算法。统计异常不等于医学异常；CUSUM、Z分数和相关性需要足够、可比的样本，相关不证明因果。营养摄入低于参考量不直接证明缺乏，睡眠问卷不诊断睡眠障碍。紧急症状按当地急救流程处理，避免让报告生成延误就医。
+
+参考：[ADA风险筛查](https://diabetes.org/diabetes-risk-test)、[ACC风险工具](https://tools.acc.org/ascvd-risk-estimator-plus/)。
 
 ## 核心功能
 
@@ -132,11 +149,11 @@ const allergies = exists('data/allergies.json') ? readFile('data/allergies.json'
 
 #### 步骤 6: 风险预测
 
-基于Framingham、ADA、ACC/AHA等标准进行风险预测：
+核对具体模型版本、必要输入、适用人群及时间范围；没有这些信息时只描述风险因素，不计算疾病概率：
 
-- 高血压风险（10年概率）
-- 糖尿病风险（10年概率）
-- 心血管疾病风险（10年概率）
+- 高血压相关因素：只有适用于目标人群的明确验证模型才可计算其规定的时间范围
+- 糖尿病风险筛查：ADA问卷分数不是个人10年发病概率
+- 心血管风险：仅在全部必要输入、适用年龄和模型版本经核对后使用相应工具
 - 营养缺乏风险
 - 睡眠障碍风险
 
@@ -156,7 +173,7 @@ const allergies = exists('data/allergies.json') ? readFile('data/allergies.json'
 
 #### 步骤 9: 更新AI历史记录
 
-记录分析结果到 `data/ai-history.json`
+只有用户请求保留记录时，才在其确认的私密目标保存最少必要结果；保留原文件，不自动写入历史。
 
 ## 数据源
 
@@ -199,9 +216,10 @@ const allergies = exists('data/allergies.json') ? readFile('data/allergies.json'
 - ✅ 高风险预测必须建议咨询医生
 
 ### 隐私保护
-- ✅ 所有数据保持本地
-- ✅ 无外部API调用
-- ✅ HTML报告独立运行
+- 只读取用户授权的数据；缺少记录不等于正常或零值。
+- 本技能没有附带这些JSON文件、命令或报告脚本；`readFile`/`exists`片段是伪代码。
+- 本地文件仍可能进入宿主模型上下文；不能保证宿主离线或无外部处理。涉及外部服务时先取得明确数据传输授权。
+- 生成HTML时转义不可信文本，避免远程脚本、跟踪器和公开健康报告；按授权范围保存私密记录。
 
 ## 相关命令
 

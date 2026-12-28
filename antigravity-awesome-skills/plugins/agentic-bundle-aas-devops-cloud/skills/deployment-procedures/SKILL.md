@@ -1,10 +1,13 @@
 ---
 name: deployment-procedures
 description: Production deployment principles and decision-making. Safe deployment workflows, rollback strategies, and verification. Teaches thinking, not scripts.
+license: MIT
 metadata:
   aas-risk: critical
   aas-source: community
   aas-date-added: '2026-02-27'
+  aas-license-source: https://github.com/vudovn/ag-kit/blob/d64d2fcf56908aaf76ed86e124c7616397ea72f5/LICENSE
+  aas-license-attribution: Adapted for AAS from vudovn/ag-kit (.agent/skills/deployment-procedures/SKILL.md).
 ---
 
 # Deployment Procedures
@@ -152,7 +155,7 @@ What are you deploying?
 | **Vercel/Netlify** | Redeploy previous commit |
 | **Railway/Render** | Rollback in dashboard |
 | **VPS + PM2** | Restore backup, restart |
-| **Docker** | Previous image tag |
+| **Docker** | Verified previous immutable image digest |
 | **K8s** | kubectl rollout undo |
 
 ### Rollback Principles
@@ -189,8 +192,8 @@ What are you deploying?
 ### Service Down Priority
 
 1. **Assess**: What's the symptom?
-2. **Quick fix**: Restart if unclear
-3. **Rollback**: If restart doesn't help
+2. **Stabilize**: Preserve logs and identify impact; restart only when the approved incident procedure supports it
+3. **Rollback**: Use a verified compatible artifact and data migration plan when the rollback trigger is met
 4. **Investigate**: After stable
 
 ### Investigation Order
@@ -244,7 +247,7 @@ Before deploying:
 > **Remember:** Every deployment is a risk. Minimize risk through preparation, not speed.
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when planning rollout order, post-deploy checks and rollback criteria for a release.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

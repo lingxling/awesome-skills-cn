@@ -16,7 +16,7 @@ Answers customer questions from your docs and knowledge base, and escalates when
 name: Support agent
 description: Answers customer questions from your docs and knowledge base, and escalates when needed.
 model:
-  id: claude-opus-5-5
+  id: claude-opus-5-6
   effort: low
 mcp_servers:
   - name: notion
@@ -27,6 +27,11 @@ mcp_servers:
     url: https://mcp.slack.com/mcp
 tools:
   - type: agent_toolset_20260401
+    configs:
+      - name: web_search
+        enabled: false
+      - name: web_fetch
+        enabled: false
   - type: mcp_toolset
     mcp_server_name: notion
   - type: mcp_toolset

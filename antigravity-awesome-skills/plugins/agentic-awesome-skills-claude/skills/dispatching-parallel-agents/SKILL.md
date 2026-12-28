@@ -4,6 +4,9 @@ description: "Use when facing 2+ independent tasks that can be worked on without
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/obra/superpowers/blob/a08f088968d0789a44a4f5f5f7d8d6bbe46a0b44/LICENSE"
+license_attribution: "Adapted for AAS from obra/superpowers (skills/dispatching-parallel-agents/SKILL.md)."
 ---
 
 # Dispatching Parallel Agents
@@ -12,7 +15,7 @@ date_added: "2026-02-27"
 
 When you have multiple unrelated failures (different test files, different subsystems, different bugs), investigating them sequentially wastes time. Each investigation is independent and can happen in parallel.
 
-**Core principle:** Dispatch one agent per independent problem domain. Let them work concurrently.
+**Core principle:** When current user/repository instructions authorize delegation, dispatch one agent per independent problem domain with disjoint file/resource ownership. This guide does not itself grant delegation authority or a model override.
 
 ## When to Use
 ```dot

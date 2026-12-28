@@ -10,6 +10,9 @@ date_added: "2026-04-17"
 author: Leonxlnx
 tags: [frontend, design, brutalism, ui]
 tools: [claude, cursor, codex, antigravity]
+license: MIT
+license_source: "https://github.com/leonxlnx/taste-skill/blob/75dc4f0800180a04b2d097cd9b23b55bb42a362a/LICENSE"
+license_attribution: "Adapted for AAS from leonxlnx/taste-skill. Matching licensed revision: https://github.com/leonxlnx/taste-skill/blob/75dc4f0800180a04b2d097cd9b23b55bb42a362a/skills/brutalist-skill/SKILL.md. See LICENSE."
 ---
 # SKILL: Industrial Brutalism & Tactical Telemetry UI
 
@@ -35,6 +38,10 @@ tools: [claude, cursor, codex, antigravity]
 ## 1. Skill Meta
 **Name:** Industrial Brutalism & Tactical Telemetry Interface Engineering
 **Description:** Advanced proficiency in architecting web interfaces that synthesize mid-century Swiss Typographic design, industrial manufacturing manuals, and retro-futuristic aerospace/military terminal interfaces. This discipline requires absolute mastery over rigid modular grids, extreme typographic scale contrast, purely utilitarian color palettes, and the programmatic simulation of analog degradation (halftones, CRT scanlines, bitmap dithering). The objective is to construct digital environments that project raw functionality, mechanical precision, and high data density, deliberately discarding conventional consumer UI patterns.
+
+## Accessibility and truthful data
+
+Visual severity never overrides keyboard access, readable text, zoom/reflow, focus visibility or reduced-motion preferences. Use scalable text and test the proposed small uppercase labels; decorative CRT/noise layers must not obscure content or capture input. Status must use text/icons as well as color. Mark simulated telemetry as demo data; do not invent live readings or use ®/©/™ to imply rights/registration that do not exist. Confirm font licenses before embedding.
 
 ## 2. Visual Archetypes
 The design system operates by merging two distinct but highly compatible visual paradigms. **Pick ONE per project and commit to it. Do not alternate or mix both modes within the same interface.**

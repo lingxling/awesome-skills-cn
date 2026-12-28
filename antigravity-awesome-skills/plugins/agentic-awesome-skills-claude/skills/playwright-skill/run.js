@@ -7,31 +7,20 @@
  * - Inline code: node run.js 'await page.goto("...")'
  * - Stdin: cat script.js | node run.js
  *
- * Ensures proper module resolution by running from skill directory.
+ * Runs each invocation in a private temporary directory while preserving
+ * module resolution from the skill directory.
  */
 
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
-const { execSync } = require('child_process');
-const sanitizeFilename = require('sanitize-filename');
+const { randomUUID } = require('crypto');
+const callerDir = process.cwd();
 
-// Change to skill directory for proper module resolution
-process.chdir(__dirname);
-
-function safeUserPath(pathValue, baseDir = process.cwd()) {
-  const root = path.resolve(baseDir);
-  const segments = String(pathValue ?? '').split(/[\\/]+/).filter(Boolean).map((segment) => {
-    const sanitized = sanitizeFilename(segment);
-    if (sanitized !== segment || !sanitized) {
-      throw new Error(`Unsafe path segment: ${segment}`);
-    }
-    return sanitized;
-  });
-  const target = path.resolve(root, ...segments);
-  const rel = path.relative(root, target);
-  if (rel.startsWith('..') || path.isAbsolute(rel)) {
-    throw new Error(`Path escapes allowed directory: ${pathValue}`);
-  }
+function inputFile(pathValue) {
+  const target = path.resolve(callerDir, pathValue);
+  const stat = fs.lstatSync(target);
+  if (stat.isSymbolicLink() || !stat.isFile()) throw new Error('Script must be a regular file');
   return target;
 }
 
@@ -48,31 +37,14 @@ function checkPlaywrightInstalled() {
 }
 
 /**
- * Install Playwright if missing
- */
-function installPlaywright() {
-  console.log('📦 Playwright not found. Installing...');
-  try {
-    execSync('npm install', { stdio: 'inherit', cwd: __dirname });
-    execSync('npx playwright install chromium', { stdio: 'inherit', cwd: __dirname });
-    console.log('✅ Playwright installed successfully');
-    return true;
-  } catch (e) {
-    console.error('❌ Failed to install Playwright:', e.message);
-    console.error('Please run manually: cd', __dirname, '&& npm run setup');
-    return false;
-  }
-}
-
-/**
  * Get code to execute from various sources
  */
 function getCodeToExecute() {
   const args = process.argv.slice(2);
 
   // Case 1: File path provided
-  if (args.length > 0 && fs.existsSync(args[0])) {
-    const filePath = safeUserPath(args[0]);
+  if (args.length > 0 && fs.existsSync(path.resolve(callerDir, args[0]))) {
+    const filePath = inputFile(args[0]);
     console.log(`📄 Executing file: ${filePath}`);
     return fs.readFileSync(filePath, 'utf8');
   }
@@ -99,29 +71,6 @@ function getCodeToExecute() {
 }
 
 /**
- * Clean up old temporary execution files from previous runs
- */
-function cleanupOldTempFiles() {
-  try {
-    const files = fs.readdirSync(__dirname);
-    const tempFiles = files.filter(f => f.startsWith('.temp-execution-') && f.endsWith('.js'));
-
-    if (tempFiles.length > 0) {
-      tempFiles.forEach(file => {
-        const filePath = path.join(__dirname, file);
-        try {
-          fs.unlinkSync(filePath);
-        } catch (e) {
-          // Ignore errors - file might be in use or already deleted
-        }
-      });
-    }
-  } catch (e) {
-    // Ignore directory read errors
-  }
-}
-
-/**
  * Wrap code in async IIFE if not already wrapped
  */
 function wrapCodeIfNeeded(code) {
@@ -138,7 +87,7 @@ function wrapCodeIfNeeded(code) {
   if (!hasRequire) {
     return `
 const { chromium, firefox, webkit, devices } = require('playwright');
-const helpers = require('./lib/helpers');
+const helpers = require(${JSON.stringify(path.join(__dirname, 'lib', 'helpers'))});
 
 // Extra headers from environment variables (if configured)
 const __extraHeaders = helpers.getExtraHeadersFromEnv();
@@ -200,34 +149,51 @@ function getContextOptionsWithHeaders(options = {}) {
 async function main() {
   console.log('🎭 Playwright Skill - Universal Executor\n');
 
-  // Clean up old temp files from previous runs
-  cleanupOldTempFiles();
-
   // Check Playwright installation
   if (!checkPlaywrightInstalled()) {
-    const installed = installPlaywright();
-    if (!installed) {
-      process.exit(1);
-    }
+    throw new Error('Playwright missing: review and run npm run setup explicitly first.');
   }
 
   // Get code to execute
   const rawCode = getCodeToExecute();
   const code = wrapCodeIfNeeded(rawCode);
 
-  // Create temporary file for execution
-  const tempFile = path.join(__dirname, `.temp-execution-${Date.now()}.js`);
+  // Private per-invocation workspace: code, relative screenshots and other
+  // default outputs stay outside the skill directory and never use fixed names.
+  const runDir = fs.mkdtempSync(path.join(os.tmpdir(), 'playwright-skill-'));
+  fs.chmodSync(runDir, 0o700);
+  const tempFile = path.join(runDir, `.temp-execution-${randomUUID()}.js`);
+
+  // Scope module lookup to this invocation. Do not patch Node's global loader
+  // or let packages next to the temporary directory shadow the reviewed skill.
+  const source = `require = require("node:module").createRequire(${JSON.stringify(__filename)});\n${code}`;
+
+  const cleanup = () => {
+    try { fs.unlinkSync(tempFile); } catch (_) {}
+    try {
+      if (fs.readdirSync(runDir).length === 0) fs.rmdirSync(runDir);
+    } catch (_) {}
+  };
+  process.once('exit', cleanup);
 
   try {
-    // Write code to temp file
-    fs.writeFileSync(tempFile, code, 'utf8');
+    // Write code to the private temporary file
+    fs.writeFileSync(tempFile, source, { encoding: 'utf8', mode: 0o600, flag: 'wx' });
 
-    // Execute the code
+    // Run with the private invocation directory as cwd; explicit absolute
+    // output destinations in scripts are unaffected.
+    process.chdir(runDir);
+    process.env.PW_INVOCATION_DIR = runDir;
+    process.env.PW_OUTPUT_DIR = process.env.PW_OUTPUT_DIR
+      ? path.resolve(callerDir, process.env.PW_OUTPUT_DIR)
+      : runDir;
+    process.env.PW_SKILL_DIR = __dirname;
+    console.log(`📁 Private invocation directory: ${runDir}`);
+    console.log(`   Output directory (PW_OUTPUT_DIR): ${process.env.PW_OUTPUT_DIR}`);
+
+    // Execute only the reviewed input script.
     console.log('🚀 Starting automation...\n');
     require(tempFile);
-
-    // Note: Temp file will be cleaned up on next run
-    // This allows long-running async operations to complete safely
 
   } catch (error) {
     console.error('❌ Execution failed:', error.message);

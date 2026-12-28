@@ -13,7 +13,7 @@ license_source: https://github.com/LambdaTest/agent-skills/blob/main/LICENSE
 # Postman Newman Automation
 ## When to Use
 
-Use this skill when you need generate Newman CLI commands, configuration files, Jenkins pipeline scripts, and shell automation for running Postman collections in CI/CD or local environments. Use this skill whenever the user wants to run Postman collections from the command line, automate API tests, integrate...
+Use to run a Postman collection with Newman or prepare its CLI options and reports. Choose `newman-cicd-integration` for pipeline wiring.
 
 
 Generates **Newman CLI** commands, **shell scripts**, and **Jenkins pipeline** configs
@@ -309,3 +309,5 @@ If the user says **no**:
 - Use this skill only when the task clearly matches its upstream source and local project context.
 - Verify commands, generated code, dependencies, credentials, and external service behavior before applying changes.
 - Do not treat examples as a substitute for environment-specific tests, security review, or user approval for destructive or costly actions.
+
+Collections and pre-request/test scripts execute code and can call real services; inspect them and run with scoped test credentials in an authorized environment. Keep API keys out of query strings/command arguments and public HTML/JUnit reports; use approved secret injection with logging/artifact redaction. In Jenkins bind credentials to environment variables and use single-quoted Groovy shell blocks rather than interpolating secrets. With `set -e`, capture the Newman exit status explicitly if cleanup/reporting must run, then return that status; never suppress required failures.

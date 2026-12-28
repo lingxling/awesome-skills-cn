@@ -4,6 +4,9 @@ description: "Automate Microsoft Teams tasks via Rube MCP (Composio): send messa
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: Apache-2.0
+license_source: "https://github.com/composiohq/awesome-claude-skills/blob/594368e801abaae38ced27706fb6d8387b08f98f/README.md"
+license_attribution: "Adapted for AAS from the Composio guide submitted by sohamganatra in PR #64. Matching publication: https://github.com/composiohq/awesome-claude-skills/blob/594368e801abaae38ced27706fb6d8387b08f98f/microsoft-teams-automation/SKILL.md. See LICENSE."
 ---
 
 # Microsoft Teams Automation via Rube MCP
@@ -25,6 +28,10 @@ Automate Microsoft Teams operations through Composio's Microsoft Teams toolkit v
 2. Call `RUBE_MANAGE_CONNECTIONS` with toolkit `microsoft_teams`
 3. If connection is not ACTIVE, follow the returned auth link to complete Microsoft OAuth
 4. Confirm connection status shows ACTIVE before running any workflows
+
+## Communication and access scope
+
+Verify the tenant, team/chat/channel IDs and recipients before a write; display names can be ambiguous. Sending messages, creating meetings/chats and adding members require explicit user authorization for those effects. A read/search request does not authorize contacting participants or broadening access. Protect private content and join URLs, follow Retry-After, and inspect returned message/operation IDs after uncertain writes instead of resending. Use live discovered schemas; this static slug/parameter list is not installation or permission evidence.
 
 ## Core Workflows
 
@@ -212,7 +219,7 @@ Automate Microsoft Teams operations through Composio's Microsoft Teams toolkit v
 | List joined teams | MICROSOFT_TEAMS_LIST_USER_JOINED_TEAMS | (none) |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Microsoft Teams connection in Rube MCP to locate a team and channel or prepare a message for that audience. Confirm the account and scope before making changes.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

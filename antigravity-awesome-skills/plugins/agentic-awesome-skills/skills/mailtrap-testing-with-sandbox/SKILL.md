@@ -4,6 +4,9 @@ description: Capture outbound email in Mailtrap Email Sandbox for development, s
 risk: safe
 source: community
 date_added: "2026-06-19"
+license: MIT
+license_source: "https://github.com/mailtrap/mailtrap-skills/blob/13969f6c46e9c99a4f8d63957f522e2dc9d402a4/LICENSE"
+license_attribution: "Adapted from mailtrap/mailtrap-skills (skills/testing-with-sandbox/SKILL.md). See LICENSE."
 ---
 
 # Testing with Mailtrap Email Sandbox
@@ -108,3 +111,5 @@ Each sandbox (test inbox) has an address like `alias@inbox.mailtrap.io` for inbo
 ## Limitations
 
 - This skill covers sandbox usage patterns; use Mailtrap's current API docs for full endpoint schemas.
+
+A sandbox destination does not by itself prove mail can never reach a real inbox: review forwarding/routing settings and connected automations for the exact sandbox before testing private content. Use synthetic recipients/content by default and distinguish sandbox acceptance from live delivery. Never switch to the live Sending API to make a sandbox test pass.

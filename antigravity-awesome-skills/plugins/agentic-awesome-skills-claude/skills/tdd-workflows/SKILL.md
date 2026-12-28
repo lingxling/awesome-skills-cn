@@ -4,6 +4,9 @@ description: "Use when working with tdd workflows tdd cycle (Alias for tdd-workf
 risk: none
 source: "alias"
 date_added: "2026-06-02"
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/64ae29ace030d52aa28bfaa084e7e638e06f8f3c/LICENSE-CONTENT"
+license_attribution: "Guide submitted by FrancoStino in PR #647. Only the alias text is covered. Check the target skill separately. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # Tdd Workflows
@@ -12,7 +15,7 @@ date_added: "2026-06-02"
 
 This skill redirects to `tdd-workflows-tdd-cycle`. Load it from the vault:
 
-`skill-libraries/testing/tdd-workflows-tdd-cycle/SKILL.md`
+`../tdd-workflows-tdd-cycle/SKILL.md` relative to this skill directory. Confirm that the target is installed and read its complete instructions; if absent, report the missing dependency instead of claiming execution.
 
 ## When to Use
 - Use this skill when working with tdd workflows tdd cycle (Alias for tdd-workflows-tdd-cycle)

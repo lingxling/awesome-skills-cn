@@ -4,6 +4,9 @@ description: Azure Cosmos DB SDK for Java. NoSQL database operations with global
 risk: critical
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE"
+license_attribution: "Adapted for AAS from microsoft/skills (.github/skills/azure-cosmos-java/SKILL.md)."
 ---
 
 # Azure Cosmos DB SDK for Java
@@ -16,7 +19,7 @@ Client library for Azure Cosmos DB NoSQL API with global distribution and reacti
 <dependency>
     <groupId>com.azure</groupId>
     <artifactId>azure-cosmos</artifactId>
-    <version>LATEST</version>
+    <version>{reviewed_exact_version}</version>
 </dependency>
 ```
 
@@ -107,8 +110,8 @@ CosmosClient client = new CosmosClientBuilder()
 
 ```java
 // Sync
-client.createDatabaseIfNotExists("myDatabase")
-    .map(response -> client.getDatabase(response.getProperties().getId()));
+var dbResponse = client.createDatabaseIfNotExists("myDatabase");
+var database = client.getDatabase(dbResponse.getProperties().getId());
 
 // Async with chaining
 asyncClient.createDatabaseIfNotExists("myDatabase")
@@ -176,7 +179,9 @@ import com.azure.cosmos.util.CosmosPagedIterable;
 
 CosmosContainer container = client.getDatabase("myDatabase").getContainer("myContainer");
 
-String query = "SELECT * FROM c WHERE c.status = @status";
+var query = new com.azure.cosmos.models.SqlQuerySpec(
+    "SELECT * FROM c WHERE c.status = @status",
+    java.util.List.of(new com.azure.cosmos.models.SqlParameter("@status", "active")));
 CosmosQueryRequestOptions options = new CosmosQueryRequestOptions();
 
 CosmosPagedIterable<User> results = container.queryItems(
@@ -258,9 +263,11 @@ try {
 | Troubleshooting | https://learn.microsoft.com/azure/cosmos-db/troubleshoot-java-sdk-v4-sql |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Java guide to work directly with Cosmos DB containers, items and partition-aware queries.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.
 - Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
 - Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+The CRUD example requires a User model whose serialized partition-key property matches the container path. The shown `new PartitionKey(user.getId())` is valid only when that actual partition-key value equals the ID; otherwise pass the model's true partition-key value. Keep sample writes/deletes in an authorized test container, bound RU costs, and close clients on shutdown. Reactive subscriptions need completion/error handling; do not infer completion from calling `subscribe()`.

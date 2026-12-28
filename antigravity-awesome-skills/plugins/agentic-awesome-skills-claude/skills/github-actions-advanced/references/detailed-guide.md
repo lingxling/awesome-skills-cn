@@ -2,6 +2,8 @@
 
 > This file contains the detailed procedure and reference material extracted from `SKILL.md` for focused loading. The root skill defines activation, examples, safety constraints, and limitations.
 
+These YAML blocks are fragments to adapt, not validated complete workflows. Resolve every action SHA from its owning repository and inspect it; a full-length hash alone proves neither existence nor safety. Historical runtime/action versions are not current support recommendations. The Azure login SHA was malformed and is deliberately a blocking placeholder until verified.
+
 ## Step 1: Understand Context Before Responding
 
 When invoked, first gather context:
@@ -106,7 +108,7 @@ on:
     types: [labeled]                     # Gate with label + author_association check
 ```
 
-> **Security Warning:** `pull_request_target` runs with repo secrets. Only use after a maintainer labels the PR. Never check out fork code without explicit sandboxing.
+> **Security Warning:** A maintainer label or author association is not sufficient approval of the current PR head. Keep privileged target workflows on trusted base code; never build/test/execute untrusted PR code, dependencies or artifacts with secrets/write credentials. Use pull_request with least privilege for those tests.
 
 ---
 
@@ -126,7 +128,7 @@ jobs:
     # uses: org/repo/.github/workflows/build.yml@main  # Cross-repo
     with:
       image-tag: ${{ github.sha }}
-    secrets: inherit                             # Pass all caller secrets down
+    # No secrets needed for this build-only example; pass explicit secrets only when required
 
   call-test:
     uses: ./.github/workflows/_test.yml
@@ -275,15 +277,13 @@ jobs:
   with:
     path: |
       ~/.cache/pip
-      .venv
     key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements*.txt') }}
     restore-keys: |
       ${{ runner.os }}-pip-${{ hashFiles('**/requirements*.txt') }}
       ${{ runner.os }}-pip-
 
 - name: Install deps (only on cache miss)
-  if: steps.cache-deps.outputs.cache-hit != 'true'
-  run: pip install -r requirements.txt
+  run: pip install -r requirements.txt  # cache contains downloads; always install into the current environment
 ```
 
 ### Docker Layer Caching
@@ -347,7 +347,7 @@ permissions:
   contents: read
 
 steps:
-  - uses: azure/login@a65d910e8af852a8061c627c456678983e180302  # v2.2.0
+  - uses: azure/login@<VERIFIED_FULL_40_HEX_COMMIT_SHA>  # v2.2.0
     with:
       client-id: ${{ secrets.AZURE_CLIENT_ID }}
       tenant-id: ${{ secrets.AZURE_TENANT_ID }}
@@ -394,18 +394,17 @@ jobs:
 
 ## Secrets Management
 
-```yaml
-# Access repo/org/environment secrets
-env:
-  DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+Scope each secret to the step that needs it. Restrict the token to read-only metadata and avoid printing values. Check the effective environment, repository and organization settings.
 
-# Auto-provided token — no setup needed
-- uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea  # v7.0.1
+```yaml
+- name: Check that the approved secret is configured
+  env:
+    DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+  run: test -n "$DB_PASSWORD"
+- uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea
   with:
     github-token: ${{ secrets.GITHUB_TOKEN }}
-
-# Hierarchy (most specific wins):
-# environment secret > repo secret > org secret
+    script: core.info("Repository context available")
 ```
 
 ### Masking Dynamic Values
@@ -421,8 +420,8 @@ env:
 ### Secrets in Composite Actions
 
 ```yaml
-# Secrets cannot be passed as inputs to composite actions
-# Pass them as env vars instead:
+# Composite actions cannot directly use the secrets context; callers can pass
+# secrets explicitly as inputs or env. Minimize either and never log them:
 - uses: ./.github/actions/my-action
   env:
     SECRET_VALUE: ${{ secrets.MY_SECRET }}
@@ -539,36 +538,36 @@ helm install arc \
 
 ## Conditional Execution & Flow Control
 
+Step conditions and job dependencies, with simulated checks and no external effects. Replace the messages with reviewed build and test commands before relying on these jobs.
+
 ```yaml
-# Condition on branch + event
-- run: ./scripts/deploy.sh
-  if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-
-# Continue on error (non-blocking steps)
-- run: ./scripts/lint.sh
-  continue-on-error: true
-
-# Job dependency and conditional execution
+name: Conditional steps
+on: [push, pull_request]
+permissions: {}
 jobs:
   test:
     runs-on: ubuntu-24.04
-    outputs:
-      result: ${{ steps.run-tests.outcome }}
-
-  deploy:
-    needs: [test, build]
-    if: |
-      needs.test.result == 'success' &&
-      needs.build.result == 'success' &&
-      github.ref == 'refs/heads/main'
-    runs-on: ubuntu-24.04
-
-  notify-failure:
-    needs: [test, deploy]
-    if: failure()          # Runs even if earlier jobs fail
+    steps:
+      - run: echo "Test placeholder"
+      - name: Advisory lint
+        continue-on-error: true
+        run: echo "Lint placeholder"
+  build:
     runs-on: ubuntu-24.04
     steps:
-      - run: ./scripts/notify-slack.sh "Pipeline failed!"
+      - run: echo "Build placeholder"
+  preview:
+    needs: [test, build]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo "Both prerequisites succeeded on main"
+  report-failure:
+    needs: [test, build, preview]
+    if: failure()
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo "An earlier job failed"
 ```
 
 ### Passing Data Between Jobs
@@ -618,21 +617,13 @@ jobs:
 # ACTIONS_RUNNER_DEBUG = true
 # ACTIONS_STEP_DEBUG = true
 
-# Dump full GitHub context for inspection
-- name: Debug — dump github context
+# Log only necessary non-secret diagnostics through env (no complete contexts).
+- name: Debug event
   if: runner.debug == '1'
   env:
-    GITHUB_CONTEXT: ${{ toJson(github) }}
-  run: echo "$GITHUB_CONTEXT" | jq '.'
-
-# Dump all available contexts
-- name: Debug — dump all contexts
-  if: runner.debug == '1'
-  run: |
-    echo "github: ${{ toJson(github) }}"
-    echo "env: ${{ toJson(env) }}"
-    echo "vars: ${{ toJson(vars) }}"
-    echo "runner: ${{ toJson(runner) }}"
+    EVENT_NAME: ${{ github.event_name }}
+    RUN_ID: ${{ github.run_id }}
+  run: printf 'Event=%s Run=%s\n' "$EVENT_NAME" "$RUN_ID"
 
 # SSH into a failing runner for interactive debugging
 - uses: mxschmitt/action-tmate@7b04f3521e6b0a9fc56fa8f9f50da4bcfb5fc7b5  # v3.19.0
@@ -746,7 +737,7 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
-          provenance: true    # SLSA provenance attestation
+          provenance: true    # generate provenance metadata; does not itself establish a SLSA level
           sbom: true          # Software Bill of Materials
 
   # ── Deploy Staging ────────────────────────────────────
@@ -765,7 +756,7 @@ jobs:
 
   # ── Deploy Production (manual approval required) ──────
   deploy-production:
-    needs: deploy-staging
+    needs: [deploy-staging, push-image]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     environment:
@@ -919,7 +910,9 @@ jobs:
 
 ## GitHub Actions Expressions Reference
 
-```yaml
+Expression reference. Insert an individual expression only where the context is available.
+
+```text
 # Context objects available in expressions
 ${{ github.sha }}                           # Commit SHA
 ${{ github.ref }}                           # Branch/tag ref

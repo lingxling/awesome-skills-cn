@@ -1,7 +1,7 @@
 {
   "name": "aasb-aas-data-analytics",
-  "version": "18.15.0",
-  "description": "Install the \"AAS Data Analytics\" workflow plugin from Agentic Awesome Skills.",
+  "version": "23.6.0",
+  "description": "Install the \"AAS Data Analytics & Business Intelligence\" workflow plugin from Agentic Awesome Skills.",
   "author": {
     "name": "sickn33 and contributors",
     "url": "https://github.com/sickn33/agentic-awesome-skills"
@@ -18,9 +18,9 @@
   ],
   "skills": "./skills/",
   "interface": {
-    "displayName": "AAS Data Analytics",
-    "shortDescription": "Validate analytical data, define metrics, write SQL and produce dashboards or experiment readouts.",
-    "longDescription": "Validate analytical data, define metrics, write SQL and produce dashboards or experiment readouts. Validate source data, write analytical queries and produce a dashboard or experiment readout with traceable definitions. Recommended for: Product analysts, Data-informed product teams, Founders measuring funnels. Not for: Production ingestion and orchestration: use Data Engineering Platform, Creating evidence when source data or definitions are unavailable. Covers Analytics Tracking, Analytics Product, and 8 more skills.",
+    "displayName": "AAS Data Analytics & Business Intelligence",
+    "shortDescription": "Business intelligence, metric definitions and analytical evidence.",
+    "longDescription": "Business intelligence, metric definitions and analytical evidence. Validate business metrics and data, analyze SQL and experiments, and explain dashboards, market sizing and financial models with traceable assumptions. Recommended for: Product analysts, Data-informed product teams, Founders measuring funnels. Not for: Production ingestion and orchestration: use Data Engineering Platform, Creating evidence when source data or definitions are unavailable. Covers Analytics Tracking, Analytics Product, and 14 more skills.",
     "developerName": "sickn33 and contributors",
     "category": "Specialized Product Plugins",
     "capabilities": [
@@ -34,7 +34,8 @@
     "defaultPrompt": [
       "Inspect the supplied dataset and business question. Check missing values, duplicates, join cardinality and metric definitions before writing SQL or building a dashboard. Deliver the analysis, validation results and decision limits; propose tracking only if the task requires it.",
       "Use this plugin to review this SQL model and propose safer metrics and joins.",
-      "Use this plugin to design an A/B test and the KPI dashboard needed to read it."
+      "Use this plugin to design an A/B test and the KPI dashboard needed to read it.",
+      "Review this project for the added coverage: Review analytical query performance without changing metric semantics; Explain verified analytical results with context, uncertainty and clear visuals. Use only the relevant skills and existing stack. Report observed checks and limitations; prepare drafts before external or production actions."
     ]
   }
 }

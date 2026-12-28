@@ -1,15 +1,35 @@
 #!/usr/bin/env python3
-"""Logo generation with Gemini, Atlas Cloud, or MuAPI.
+"""Logo generation with Gemini, Atlas Cloud, MuAPI, MartLLM, or WorldRouter.
 
 Gemini remains the default provider. Atlas Cloud is opt-in with
 ``--provider atlas`` and uses its asynchronous image generation API. MuAPI is
 opt-in with ``--provider muapi`` and uses its asynchronous image generation API
-with the selected model's prompt/aspect-ratio contract.
+with the selected model's prompt/aspect-ratio contract. MartLLM (formerly
+UberLLM) is opt-in with ``--provider uberllm`` and uses its OpenAI-compatible
+image generation API; the image comes back inside the JSON answer, so nothing
+else is downloaded.
+WorldRouter is opt-in with ``--provider worldrouter`` and uses its
+OpenAI-compatible image generation API with ``gpt-image-2`` by default.
 
 Models:
 - Nano Banana (default): gemini-2.5-flash-image - fast, high-volume, low-latency
-- Nano Banana Pro (--pro): gemini-3-pro-image-preview - professional quality, advanced reasoning
+- Nano Banana Pro (--pro): gemini-3-pro-image - professional quality, advanced reasoning
 - MuAPI Nano Banana (--provider muapi): nano-banana - hosted asynchronous image generation
+- MartLLM (--provider uberllm): google/nano-banana-2-lite - any image model id from
+  https://api.martllm.com/v1/models?type=image via --uberllm-model
+- WorldRouter (--provider worldrouter): gpt-image-2 - or another image model id from
+  https://www.worldrouter.ai/models via --worldrouter-model
+
+Set GEMINI_FLASH_IMAGE_MODEL or GEMINI_PRO_IMAGE_MODEL to use another Gemini
+model id, for example when Google retires one of these.
+
+Gemini returns PNG or JPEG data. The file gets the extension of the returned
+type, so ``--output logo.png`` can be saved as ``logo.jpg``; the path actually
+written is printed.
+
+Exit status is 1 when nothing was generated: a failed single request, or a
+batch where every variant failed. A batch where some variants succeed exits 0
+and reports how many were generated.
 
 Usage:
     python generate.py --prompt "tech startup logo minimalist blue"
@@ -19,21 +39,36 @@ Usage:
     python generate.py --brand "TechFlow" --provider atlas
     python generate.py --brand "TechFlow" --provider muapi
     python generate.py --brand "TechFlow" --provider muapi --muapi-model nano-banana-pro
+    python generate.py --brand "TechFlow" --provider uberllm
+    python generate.py --brand "TechFlow" --provider uberllm --uberllm-model venice/recraft-v4
+    python generate.py --brand "TechFlow" --provider worldrouter
 
 Batch mode (generates multiple variants):
     python generate.py --brand "Unikorn" --batch 9 --output-dir ./logos --pro
 """
 
 import argparse
+import base64
+import binascii
 import ipaddress
 import json
 import os
+import sys
 import time
 from datetime import datetime
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse
 from urllib.request import HTTPRedirectHandler, Request, build_opener
+
+
+# Batch mode prints ✓/✗, which raises UnicodeEncodeError when stdout/stderr is
+# a cp1252 pipe or file (Windows without PYTHONUTF8). Same guard as the one in
+# cip/generate.py.
+for _stream in (sys.stdout, sys.stderr):
+    _encoding = getattr(_stream, "encoding", None)
+    if _encoding and _encoding.lower().replace("-", "") != "utf8" and hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8", errors=_stream.errors)
 
 
 # Load environment variables
@@ -47,7 +82,7 @@ def load_env():
 
     for env_path in env_paths:
         if env_path.exists():
-            with open(env_path) as f:
+            with open(env_path, encoding="utf-8", errors="replace") as f:
                 for line in f:
                     line = line.strip()
                     if line and not line.startswith("#") and "=" in line:
@@ -63,10 +98,19 @@ load_env()
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
 ATLASCLOUD_API_KEY = os.environ.get("ATLASCLOUD_API_KEY")
 MUAPI_API_KEY = os.environ.get("MUAPI_API_KEY")
+UBERLLM_API_KEY = os.environ.get("UBERLLM_API_KEY")
+WORLDROUTER_API_KEY = os.environ.get("WORLDROUTER_API_KEY")
 
 # Gemini "Nano Banana" model configurations for image generation
-GEMINI_FLASH = "gemini-2.5-flash-image"  # Nano Banana: fast, high-volume, low-latency
-GEMINI_PRO = "gemini-3-pro-image-preview"  # Nano Banana Pro: professional quality, advanced reasoning
+GEMINI_FLASH = (
+    os.environ.get("GEMINI_FLASH_IMAGE_MODEL") or "gemini-2.5-flash-image"
+)  # Nano Banana: fast, high-volume, low-latency
+GEMINI_PRO = (
+    os.environ.get("GEMINI_PRO_IMAGE_MODEL") or "gemini-3-pro-image"
+)  # Nano Banana Pro: professional quality, advanced reasoning
+
+# File extensions for the image types Gemini returns as inline data
+IMAGE_EXTENSIONS = {"image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp"}
 
 # Atlas Cloud model validated against the live model catalog and schema.
 ATLAS_MODEL = "google/nano-banana-2-lite/text-to-image"
@@ -74,6 +118,23 @@ ATLAS_API_BASE = "https://api.atlascloud.ai/api/v1"
 MUAPI_MODEL = "nano-banana"
 MUAPI_MODELS = ("nano-banana", "nano-banana-pro")
 MUAPI_API_BASE = "https://api.muapi.ai/api/v1"
+UBERLLM_MODEL = "google/nano-banana-2-lite"
+UBERLLM_API_BASE = "https://api.martllm.com/v1"
+WORLDROUTER_MODEL = "gpt-image-2"
+WORLDROUTER_API_BASE = (
+    os.environ.get("WORLDROUTER_BASE_URL") or "https://inference-api.worldrouter.ai/v1"
+).rstrip("/")
+# gpt-image-2 takes a pixel size, not an aspect ratio. Each size keeps both
+# edges a multiple of 16 and stays inside the model's pixel-count limits.
+WORLDROUTER_SIZES = {
+    "1:1": "1024x1024",
+    "16:9": "2048x1152",
+    "9:16": "1152x2048",
+    "4:3": "1536x1152",
+    "3:4": "1152x1536",
+}
+# Image models can take longer than a chat reply to answer.
+WORLDROUTER_TIMEOUT = 180
 HTTP_USER_AGENT = "ui-ux-pro-max/2.5 (logo generation)"
 ATLAS_POLL_INTERVAL = 2
 ATLAS_MAX_POLLS = 90
@@ -185,7 +246,12 @@ def _validate_public_https_url(url):
 
 
 def _json_request(
-    url, api_key, method="GET", payload=None, api_key_header="Authorization"
+    url,
+    api_key,
+    method="GET",
+    payload=None,
+    api_key_header="Authorization",
+    timeout=60,
 ):
     if api_key_header == "Authorization":
         auth_value = f"Bearer {api_key}"
@@ -207,7 +273,7 @@ def _json_request(
         },
     )
     try:
-        with build_opener(_SafeRedirectHandler()).open(request, timeout=60) as response:
+        with build_opener(_SafeRedirectHandler()).open(request, timeout=timeout) as response:
             return json.loads(response.read().decode("utf-8"))
     except HTTPError as exc:
         detail = exc.read().decode("utf-8", errors="replace")
@@ -431,7 +497,132 @@ def _generate_with_muapi(prompt, output_path, aspect_ratio, api_key, model):
     raise RuntimeError("MuAPI prediction timed out while polling")
 
 
+def _image_type_from_bytes(data):
+    """Return the MIME type of PNG, JPEG or WebP bytes, or None."""
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "image/png"
+    if data.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg"
+    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return "image/webp"
+    return None
+
+
+def _generate_with_uberllm(prompt, output_path, aspect_ratio, api_key, model):
+    """Generate with MartLLM and return the path the image was saved to.
+
+    The request asks for ``b64_json``, so the picture comes back in the answer
+    and the API key is only ever sent to api.martllm.com.
+    """
+    if not api_key:
+        raise RuntimeError("UBERLLM_API_KEY not set")
+
+    response = _json_request(
+        f"{UBERLLM_API_BASE}/images/generations",
+        api_key,
+        method="POST",
+        payload={
+            "model": model,
+            "prompt": prompt,
+            "n": 1,
+            "aspect_ratio": aspect_ratio,
+            "response_format": "b64_json",
+        },
+    )
+    data = response.get("data") if isinstance(response, dict) else None
+    first = data[0] if isinstance(data, list) and data else None
+    encoded = first.get("b64_json") if isinstance(first, dict) else None
+    if not isinstance(encoded, str) or not encoded:
+        raise RuntimeError("MartLLM did not return an image")
+    try:
+        image_data = base64.b64decode(encoded, validate=True)
+    except (binascii.Error, ValueError) as exc:
+        raise RuntimeError("MartLLM returned invalid image data") from exc
+
+    mime_type = _image_type_from_bytes(image_data)
+    if mime_type is None:
+        raise RuntimeError("MartLLM output is not a PNG, JPEG or WebP image")
+    saved_path = _path_for_image_type(output_path, mime_type)
+    if saved_path != output_path:
+        print(
+            f"MartLLM returned {mime_type}, "
+            f"so saving as {saved_path} instead of {output_path}"
+        )
+    with open(saved_path, "wb") as output_file:
+        output_file.write(image_data)
+    return saved_path
+
+
+def _generate_with_worldrouter(prompt, output_path, aspect_ratio, api_key, model):
+    """Generate with WorldRouter and return the path the image was saved to.
+
+    gpt-image-2 returns the picture as ``b64_json`` inside the answer. Some
+    WorldRouter image models return a hosted ``url`` instead, which is
+    downloaded without the API key.
+    """
+    if not api_key:
+        raise RuntimeError("WORLDROUTER_API_KEY not set")
+
+    response = _json_request(
+        f"{WORLDROUTER_API_BASE}/images/generations",
+        api_key,
+        method="POST",
+        payload={
+            "model": model,
+            "prompt": prompt,
+            "n": 1,
+            "size": WORLDROUTER_SIZES.get(aspect_ratio, WORLDROUTER_SIZES["1:1"]),
+        },
+        timeout=WORLDROUTER_TIMEOUT,
+    )
+    data = response.get("data") if isinstance(response, dict) else None
+    first = data[0] if isinstance(data, list) and data else None
+    if not isinstance(first, dict):
+        raise RuntimeError("WorldRouter did not return an image")
+
+    encoded = first.get("b64_json")
+    if isinstance(encoded, str) and encoded:
+        try:
+            image_data = base64.b64decode(encoded, validate=True)
+        except (binascii.Error, ValueError) as exc:
+            raise RuntimeError("WorldRouter returned invalid image data") from exc
+    elif isinstance(first.get("url"), str) and first["url"]:
+        _download_image(first["url"], output_path, "WorldRouter")
+        with open(output_path, "rb") as downloaded:
+            image_data = downloaded.read()
+        os.remove(output_path)
+    else:
+        raise RuntimeError("WorldRouter did not return an image")
+
+    mime_type = _image_type_from_bytes(image_data)
+    if mime_type is None:
+        raise RuntimeError("WorldRouter output is not a PNG, JPEG or WebP image")
+    saved_path = _path_for_image_type(output_path, mime_type)
+    if saved_path != output_path:
+        print(
+            f"WorldRouter returned {mime_type}, "
+            f"so saving as {saved_path} instead of {output_path}"
+        )
+    with open(saved_path, "wb") as output_file:
+        output_file.write(image_data)
+    return saved_path
+
+
+def _path_for_image_type(output_path, mime_type):
+    """Return output_path with the extension of the returned image type.
+
+    An unknown image type keeps the requested path.
+    """
+    extension = IMAGE_EXTENSIONS.get(mime_type.split(";")[0].strip().lower())
+    path = Path(output_path)
+    suffix = path.suffix.lower()
+    if extension is None or suffix == extension or (suffix, extension) == (".jpeg", ".jpg"):
+        return output_path
+    return str(path.with_suffix(extension))
+
+
 def _generate_with_gemini(prompt, output_path, aspect_ratio, use_pro):
+    """Generate with Gemini and return the path the image was saved to."""
     if not GEMINI_API_KEY:
         raise RuntimeError("GEMINI_API_KEY not set")
 
@@ -478,9 +669,15 @@ def _generate_with_gemini(prompt, output_path, aspect_ratio, use_pro):
             and part.inline_data
             and part.inline_data.mime_type.startswith("image/")
         ):
-            with open(output_path, "wb") as output_file:
+            saved_path = _path_for_image_type(output_path, part.inline_data.mime_type)
+            if saved_path != output_path:
+                print(
+                    f"Gemini returned {part.inline_data.mime_type}, "
+                    f"so saving as {saved_path} instead of {output_path}"
+                )
+            with open(saved_path, "wb") as output_file:
                 output_file.write(part.inline_data.data)
-            return
+            return saved_path
     raise RuntimeError("Gemini did not return an image")
 
 
@@ -495,8 +692,10 @@ def generate_logo(
     provider="gemini",
     atlas_model=ATLAS_MODEL,
     muapi_model=MUAPI_MODEL,
+    uberllm_model=UBERLLM_MODEL,
+    worldrouter_model=WORLDROUTER_MODEL,
 ):
-    """Generate a logo using Gemini, Atlas Cloud, or MuAPI image generation.
+    """Generate a logo using Gemini, Atlas Cloud, MuAPI, MartLLM, or WorldRouter image generation.
 
     Args:
         aspect_ratio: Image aspect ratio. Options: "1:1", "16:9", "9:16", "4:3", "3:4"
@@ -518,11 +717,15 @@ def generate_logo(
         model_label = f"Atlas Cloud ({atlas_model})"
     elif provider == "muapi":
         model_label = f"MuAPI ({muapi_model})"
+    elif provider == "uberllm":
+        model_label = f"MartLLM ({uberllm_model})"
+    elif provider == "worldrouter":
+        model_label = f"WorldRouter ({worldrouter_model})"
     else:
         model_label = (
-            "Nano Banana Pro (gemini-3-pro-image-preview)"
+            f"Nano Banana Pro ({GEMINI_PRO})"
             if use_pro
-            else "Nano Banana (gemini-2.5-flash-image)"
+            else f"Nano Banana ({GEMINI_FLASH})"
         )
 
     print(f"Generating logo with {model_label}...")
@@ -547,8 +750,24 @@ def generate_logo(
                 MUAPI_API_KEY,
                 muapi_model,
             )
+        elif provider == "uberllm":
+            output_path = _generate_with_uberllm(
+                full_prompt,
+                output_path,
+                ratio,
+                UBERLLM_API_KEY,
+                uberllm_model,
+            )
+        elif provider == "worldrouter":
+            output_path = _generate_with_worldrouter(
+                full_prompt,
+                output_path,
+                ratio,
+                WORLDROUTER_API_KEY,
+                worldrouter_model,
+            )
         else:
-            _generate_with_gemini(full_prompt, output_path, ratio, use_pro)
+            output_path = _generate_with_gemini(full_prompt, output_path, ratio, use_pro)
 
         print(f"Logo saved to: {output_path}")
         return output_path
@@ -569,6 +788,9 @@ def generate_batch(
     provider="gemini",
     atlas_model=ATLAS_MODEL,
     muapi_model=MUAPI_MODEL,
+    uberllm_model=UBERLLM_MODEL,
+    worldrouter_model=WORLDROUTER_MODEL,
+    industry=None,
 ):
     """Generate multiple logo variants with different styles"""
 
@@ -579,7 +801,7 @@ def generate_batch(
         ("geometric", "Abstract geometric patterns, mathematical precision"),
         ("gradient", "Vibrant color transitions, modern digital feel"),
         ("abstract", "Conceptual symbolic representation"),
-        ("lettermark", "Stylized letter 'U' as monogram"),
+        ("lettermark", "Stylized first letter of the brand name as monogram"),
         ("negative-space", "Clever use of negative space, hidden meaning"),
         ("lineart", "Single stroke continuous line design"),
         ("3d", "Dimensional design with depth and shadows"),
@@ -594,6 +816,10 @@ def generate_batch(
         if provider == "atlas"
         else f"MuAPI ({muapi_model})"
         if provider == "muapi"
+        else f"MartLLM ({uberllm_model})"
+        if provider == "uberllm"
+        else f"WorldRouter ({worldrouter_model})"
+        if provider == "worldrouter"
         else f"Nano Banana {'Pro' if use_pro else 'Flash'}"
     )
     ratio = aspect_ratio if aspect_ratio in ASPECT_RATIOS else DEFAULT_ASPECT_RATIO
@@ -623,7 +849,7 @@ def generate_batch(
         result = generate_logo(
             prompt=enhanced_prompt,
             style=style_key,
-            industry="tech",
+            industry=industry,
             brand_name=brand_name,
             output_path=output_path,
             use_pro=use_pro,
@@ -631,11 +857,13 @@ def generate_batch(
             provider=provider,
             atlas_model=atlas_model,
             muapi_model=muapi_model,
+            uberllm_model=uberllm_model,
+            worldrouter_model=worldrouter_model,
         )
 
         if result:
             results.append(result)
-            print(f"  ✓ Saved: {filename}\n")
+            print(f"  ✓ Saved: {os.path.basename(result)}\n")
         else:
             print(f"  ✗ Failed: {style_key}\n")
 
@@ -652,7 +880,7 @@ def generate_batch(
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Generate logos using Gemini, Atlas Cloud, or MuAPI"
+        description="Generate logos using Gemini, Atlas Cloud, MuAPI, MartLLM, or WorldRouter"
     )
     parser.add_argument("--prompt", "-p", type=str, help="Logo description prompt")
     parser.add_argument("--brand", "-b", type=str, help="Brand name")
@@ -675,11 +903,11 @@ def main():
     parser.add_argument(
         "--pro",
         action="store_true",
-        help="Use Nano Banana Pro (gemini-3-pro-image-preview) for professional quality",
+        help=f"Use Nano Banana Pro ({GEMINI_PRO}) for professional quality",
     )
     parser.add_argument(
         "--provider",
-        choices=["gemini", "atlas", "muapi"],
+        choices=["gemini", "atlas", "muapi", "uberllm", "worldrouter"],
         default="gemini",
         help="Image provider (default: gemini)",
     )
@@ -693,6 +921,16 @@ def main():
         choices=MUAPI_MODELS,
         default=MUAPI_MODEL,
         help=f"MuAPI image model (default: {MUAPI_MODEL})",
+    )
+    parser.add_argument(
+        "--uberllm-model",
+        default=UBERLLM_MODEL,
+        help=f"MartLLM image model (default: {UBERLLM_MODEL})",
+    )
+    parser.add_argument(
+        "--worldrouter-model",
+        default=WORLDROUTER_MODEL,
+        help=f"WorldRouter image model (default: {WORLDROUTER_MODEL})",
     )
     parser.add_argument(
         "--aspect-ratio",
@@ -738,7 +976,7 @@ def main():
         output_dir = (
             args.output_dir or f"./{args.brand.lower().replace(' ', '_')}_logos"
         )
-        generate_batch(
+        results = generate_batch(
             prompt=prompt,
             brand_name=args.brand or "Logo",
             count=args.batch,
@@ -749,9 +987,14 @@ def main():
             provider=args.provider,
             atlas_model=args.atlas_model,
             muapi_model=args.muapi_model,
+            uberllm_model=args.uberllm_model,
+            worldrouter_model=args.worldrouter_model,
+            industry=args.industry,
         )
+        if not results:
+            sys.exit(1)
     else:
-        generate_logo(
+        saved_path = generate_logo(
             prompt=prompt,
             style=args.style,
             industry=args.industry,
@@ -762,7 +1005,11 @@ def main():
             provider=args.provider,
             atlas_model=args.atlas_model,
             muapi_model=args.muapi_model,
+            uberllm_model=args.uberllm_model,
+            worldrouter_model=args.worldrouter_model,
         )
+        if saved_path is None:
+            sys.exit(1)
 
 
 if __name__ == "__main__":

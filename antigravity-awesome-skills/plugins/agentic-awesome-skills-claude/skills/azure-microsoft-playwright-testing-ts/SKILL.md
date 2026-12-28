@@ -4,6 +4,9 @@ description: "Run Playwright tests at scale with cloud-hosted browsers and integ
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE"
+license_attribution: "Adapted for AAS from microsoft/skills (.github/skills/azure-microsoft-playwright-testing-ts/SKILL.md)."
 ---
 
 # Azure Playwright Workspaces SDK for TypeScript
@@ -304,9 +307,11 @@ export default defineConfig(
 6. **HTML reporter first** — When using Azure reporter, list HTML reporter before Azure reporter
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the TypeScript guide to configure an existing Microsoft Playwright Testing suite and its browser runs.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.
 - Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
 - Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+Remote browsers may reach endpoints exposed through `exposeNetwork` and can upload traces/screenshots containing secrets. Scope the staging hosts, test credentials, artifact retention and worker/cost budget before connecting; loopback access is a network capability, not isolation. Never expose cloud credentials to untrusted fork code or run production writes from these tests.

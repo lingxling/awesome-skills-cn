@@ -1,11 +1,14 @@
 ---
 name: create-branch
 description: Create a git branch following Sentry naming conventions. Use when asked to "create a branch", "new branch", "start a branch", "make a branch", "switch to a new branch", or when starting new work on the default branch.
+license: Apache-2.0
 metadata:
   aas-argument-hint: '[optional description of the work]'
   aas-risk: critical
   aas-source: community
-  aas-date-added: '2026-09-04'
+  aas-date-added: '2026-03-06'
+  aas-license-source: https://github.com/getsentry/skills/blob/360070a6ed7a7530ff1df26adb285807f4483ffa/LICENSE
+  aas-license-attribution: Adapted for AAS from getsentry/skills (plugins/sentry-skills/skills/create-branch/SKILL.md).
 ---
 
 # Create Branch
@@ -16,6 +19,8 @@ Create a git branch with the correct type prefix and a descriptive name followin
 - You need to create a new git branch that follows the repository's naming convention.
 - You are starting a new piece of work from the default branch and need help classifying it as `feat`, `fix`, `docs`, or another branch type.
 - You want the branch name proposed from either the task description or the current local diff.
+
+Repository/user naming rules take precedence over these Sentry defaults. Preserve current dirty/staged/untracked work, resolve the intended base to a full commit and avoid auto-stashing unrelated changes. Validate the resulting name with git check-ref-format --branch and pass it as a quoted argument, never shell-interpolated user text. A stale remote-tracking ref is not proof the remote branch is absent; inspect the intended remote if needed.
 
 ## Step 1: Get the Username Prefix
 
@@ -99,7 +104,7 @@ If `git branch --show-current` is empty (detached HEAD), show the current commit
 
 Otherwise, if the current branch is not the default branch, warn the user and ask whether to branch from the current branch or switch to the default branch first.
 
-If the user wants to switch to the default branch, handle any uncommitted changes appropriately (offer to stash them if present), then run `git checkout <default-branch>`. On any failure, restore stashed changes if applicable and stop.
+If the user wants to switch to the default branch, handle any uncommitted changes appropriately (offer to stash them if present), then run `git checkout <default-branch>`. On failure, preserve the named stash and inspect status before restoration; do not pop an unrelated stash or overwrite conflicting work.
 
 Before creating the branch, check that the name doesn't already exist locally or on the remote (`git show-ref`). If it does, ask the user to choose a different name.
 
@@ -109,7 +114,7 @@ Create the branch:
 git checkout -b <branch-name>
 ```
 
-Restore any stashed changes after the branch is created.
+Restore only the explicitly recorded task stash after inspecting status, verify the restored bytes and keep the stash until recovery is confirmed.
 
 ## References
 

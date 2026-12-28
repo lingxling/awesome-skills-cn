@@ -4,6 +4,9 @@ description: "Create Zustand stores following established patterns with proper T
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE"
+license_attribution: "Adapted for AAS from microsoft/skills (.github/skills/zustand-store-ts/SKILL.md)."
 ---
 
 # Zustand Store
@@ -12,11 +15,9 @@ Create Zustand stores following established patterns with proper TypeScript type
 
 ## Quick Start
 
-Copy the template from assets/template.ts and replace placeholders:
-- `{{StoreName}}` → PascalCase store name (e.g., `Project`)
-- `{{description}}` → Brief description for JSDoc
+No assets/template.ts is bundled. Adapt the inline examples to the installed Zustand version and actual project types; these are fragments, not a complete application.
 
-## Always Use subscribeWithSelector
+## Use subscribeWithSelector for selector subscriptions
 
 ```typescript
 import { create } from 'zustand';
@@ -71,7 +72,7 @@ useMyStore.subscribe(
 3. Add tests in `src/frontend/src/store/*.test.ts`
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when creating a typed Zustand store with shared state, actions and selectors.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

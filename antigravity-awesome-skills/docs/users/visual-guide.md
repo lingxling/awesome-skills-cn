@@ -4,6 +4,8 @@ This guide shows the primary AAS Core workflow and the supporting catalog and di
 
 ---
 
+> Follow the [GitHub installation guide](getting-started.md#install-and-update-without-npm). For the installer commands below, first [prepare a source checkout](getting-started.md#use-the-installer-from-a-github-checkout).
+
 ## The Big Picture
 
 ```
@@ -40,7 +42,7 @@ agentic-awesome-skills/
 ├── 📄 CONTRIBUTING.md                  ← Contributor workflow
 ├── 📄 CATALOG.md                       ← Full generated catalog
 │
-├── 📁 skills/                          ← 2,652+ skills live here
+├── 📁 skills/                          ← 4,009+ skills live here
 │   │
 │   ├── 📁 brainstorming/
 │   │   └── 📄 SKILL.md                 ← Skill definition
@@ -53,7 +55,7 @@ agentic-awesome-skills/
 │   │   └── 📁 2d-games/
 │   │       └── 📄 SKILL.md             ← Nested skills also supported
 │   │
-│   └── ... (2,652+ total)
+│   └── ... (4,009+ total)
 │
 ├── 📁 apps/
 │   └── 📁 web-app/                     ← Interactive browser
@@ -76,7 +78,7 @@ agentic-awesome-skills/
 
 ```
 ┌──────────────┐
-│ 1. INSTALL   │  Run npx installer or clone to your tool path
+│ 1. INSTALL   │  Install skills from GitHub for your tool
 └──────┬───────┘
        │
        ↓
@@ -106,7 +108,7 @@ agentic-awesome-skills/
 
 ```
                     ┌─────────────────────────┐
-                    │  2,652+ SKILLS          │
+                    │  4,009+ SKILLS          │
                     └────────────┬────────────┘
                                  │
         ┌────────────────────────┼────────────────────────┐
@@ -189,7 +191,7 @@ agentic-awesome-skills/
 ┌─────────────────────────────────────────┐
 │ Terminal                                │
 ├─────────────────────────────────────────┤
-│ $ npx agentic-awesome-skills        │
+│   GitHub install guide               │
 │                                         │
 │ ✓ Installing to                         │
 │   ~/.agents/skills/                     │
@@ -207,7 +209,7 @@ If you want a workspace-style manual install instead, cloning into `.agent/skill
 │   ├── 📁 brainstorming/                 │
 │   ├── 📁 stripe-integration/            │
 │   ├── 📁 react-best-practices/          │
-│   └── ... (2,652+ total)                │
+│   └── ... (4,009+ total)                │
 └─────────────────────────────────────────┘
 ```
 
@@ -440,7 +442,7 @@ START HERE
 ├─────────────────────────────────────────────────────────────┤
 │                                                             │
 │  📥 INSTALL                                                 │
-│  npx agentic-awesome-skills                             │
+│  [GitHub install guide]                                    │
 │                                                             │
 │  🎯 USE                                                     │
 │  @skill-name [your request]                                 │

@@ -4,6 +4,9 @@ description: AI 运营模式（头脑风暴、实现、调试、审查、教学�
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/vudovn/ag-kit/blob/d64d2fcf56908aaf76ed86e124c7616397ea72f5/LICENSE"
+license_attribution: "Adapted for AAS from vudovn/ag-kit (.agent/skills/behavioral-modes/SKILL.md)."
 ---
 
 # 行为模式 - 自适应 AI 操作模式

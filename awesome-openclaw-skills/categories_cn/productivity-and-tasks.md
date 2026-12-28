@@ -1,8 +1,8 @@
 # 生产力与任务
 
-[← 返回主列表](../README.md#table-of-contents)
+[← 返回主列表](../README_CN.md#目录)
 
-**207 skills**
+**211 个技能**
 
 - [4to1-planner](https://clawskills.sh/skills/qingxuantang-4to1-planner) - 使用 4To1 Method™ 的 AI 规划教练 — 将 4 年愿景转化为日常行动。
 - [4todo](https://clawskills.sh/skills/blackstorm-4todo) - 从聊天中管理 4todo (4to.do)。
@@ -214,3 +214,4 @@
 - [FlowBoard](https://clawhub.ai/rasimme/plugins/flowboard) - 为代理提供按项目持久化的上下文和看板（Kanban）。
 - [sol-scribe](https://clawhub.ai/amrree/sol-scribe) - 面向长篇创意项目的写作伙伴 — 章节规划、叙事一致性和 AI 辅助起草。
 - [scvd-tab](https://clawhub.ai/seancrecord/scvd-tab) - 为 AI 代理跟踪工具支出、试用转付费情况和闲置订阅。
+- [frihet-erp](https://clawhub.ai/frihet-io/frihet-erp) - 面向业务运营、文档、客户关系管理和团队协作的 AI 原生 ERP。

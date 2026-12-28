@@ -1,45 +1,32 @@
 ---
 name: codex-review
-description: "Professional code review with auto CHANGELOG generation, integrated with Codex AI. Use when you want professional code review before commits, you need automatic CHANGELOG generation, or reviewing large-scale refactoring."
+description: "Review a concrete code change for reproducible defects and prepare an evidence-based changelog entry."
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/87b76a6084fa1f194041f2bf931451a248c8a662/LICENSE-CONTENT"
+license_attribution: "Original AAS prose in the revised guide, PR #2843. Earlier material, software and supporting files are outside this declaration."
 ---
 
-# codex-review
-
-## Overview
-Professional code review with auto CHANGELOG generation, integrated with Codex AI
+# Codex Review
 
 ## When to Use
-- When you want professional code review before commits
-- When you need automatic CHANGELOG generation
-- When reviewing large-scale refactoring
 
-## Installation
-```bash
-npx skills add -g BenedictKing/codex-review
-```
+Review a concrete code change for reproducible defects and prepare an evidence-based changelog entry.
 
-## Step-by-Step Guide
-1. Install the skill using the command above
-2. Ensure Codex CLI is installed
-3. Use `/codex-review` or natural language triggers
+## Workflow
 
-## Examples
-See [GitHub Repository](https://github.com/BenedictKing/codex-review) for examples.
+1. Record the base and head. Inspect the diff, changed call sites and applicable repository instructions. If an authorized Codex review tool is available, pass it the explicit revision range and request findings with paths, impact and reproduction.
+2. Verify each candidate defect against the changed code and a concrete input. Prioritize user-visible regressions and omit style-only findings unless they break a stated rule.
+3. Return findings with path and line, trigger, impact and suggested correction. Derive a changelog entry from verified user-visible behavior and mark unrun checks. Keep changelog edits and external posting within the user's authorized scope.
 
-## Best Practices
-- Keep CHANGELOG.md in your project root
-- Use conventional commit messages
+## Example
 
-## Troubleshooting
-See the GitHub repository for troubleshooting guides.
-
-## Related Skills
-- context7-auto-research, tavily-web, exa-search, firecrawl-scraper
+Review a change that retries requests after timeout. Trace the retry through the write path and report a defect if the same input can create duplicate records.
 
 ## Limitations
-- Use this skill only when the task clearly matches the scope described above.
-- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
-- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+Provider-specific actions need the corresponding configured tool and authorization. Report any unavailable source or operation.
+
+Upstream project: https://github.com/BenedictKing/codex-review

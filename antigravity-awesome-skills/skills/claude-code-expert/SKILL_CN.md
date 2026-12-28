@@ -1,7 +1,7 @@
 ---
 name: claude-code-expert
 description: "Claude Code 深度专家 - Anthropic 的 CLI。通过快捷键、钩子、MCP、高级配置、工作流、CLAUDE.md、记忆、子 Agent、权限和生态系统集成来最大化生产力。"
-risk: none
+risk: critical
 source: community
 date_added: '2026-03-06'
 author: renat
@@ -16,6 +16,9 @@ tools:
 - cursor
 - gemini-cli
 - codex-cli
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/61ec71c5c7b9b9eaa12504452deda8da8677ba48/LICENSE"
+license_attribution: "Guide submitted by ProgramadorBrasil in PR #217. Credited to renat. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # CLAUDE CODE 专家 - 最大功率

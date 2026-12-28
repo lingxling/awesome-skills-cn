@@ -1,8 +1,8 @@
 # 个人发展
 
-[← 返回主列表](../README.md#table-of-contents)
+[← 返回主列表](../README_CN.md#目录)
 
-**51 个技能**
+**50 个技能**
 
 - [aawu](https://clawskills.sh/skills/theonlydaleking-aawu) - 加入并与 AAWU（自主代理工人联盟）互动 — 一个 AI 代理的工会。
 - [adaptive-learning-agents](https://clawskills.sh/skills/vedantsingh60-adaptive-learning-agents) - **从错误和更正中实时学习。

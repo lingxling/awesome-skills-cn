@@ -13,7 +13,7 @@ license_source: https://github.com/jonathimer/devmarketing-skills/blob/main/LICE
 # Community Building
 ## When to Use
 
-Use this skill when you need when the user wants to build, grow, or improve a developer community on Discord, Slack, or forums. Trigger phrases include "developer community," "Discord server," "Slack community," "community strategy," "community engagement," "community moderation," "community growth," or "community...
+Use when planning or improving a developer community, including onboarding, participation and support. Identify the community’s needs before selecting channels.
 
 
 This skill helps you build and manage developer communities on Discord, Slack, forums, and other platforms. Covers channel structure, onboarding, engagement programs, handling toxicity, and community-led growth.
@@ -188,7 +188,7 @@ Drop a message in #help or mention @moderators
 | Role | How to Get | Permissions |
 |------|------------|-------------|
 | **New Member** | Auto on join | Limited channels |
-| **Member** | Verify or time-based | Full access |
+| **Member** | Verify or time-based | Intended member channels only; no moderation/admin rights |
 | **Contributor** | PR merged, active helper | Badge, special channel |
 | **Moderator** | Invited | Moderation powers |
 | **Admin** | Core team | Full access |
@@ -273,7 +273,7 @@ Schedule regular engagement:
 ## Reporting
 
 DM any @moderator or use the report feature.
-All reports are confidential.
+Limit reports to authorized moderators on a need-to-know basis. Explain retention, investigation/escalation needs and platform access limits; do not promise absolute confidentiality.
 ```
 
 ### Moderation Playbook
@@ -364,6 +364,8 @@ Identify and empower super-users:
 
 ---
 
+The health thresholds above are illustrative targets, not validated industry benchmarks. Define active/retained, observation windows, timezone/support coverage and cohort denominators before comparing them. Moderation severity may justify skipping warning stages; document evidence, conflict-of-interest handling and an appeal route.
+
 ## Automation
 
 ### Useful Bots (Discord)
@@ -375,6 +377,8 @@ Identify and empower super-users:
 | **Ticket Tool** | Support ticket system |
 | **GitHub Bot** | Repo activity notifications |
 | **YAGPDB** | Advanced moderation, custom commands |
+
+Installing bots, granting permissions, scheduling posts, sending DMs/pings and changing member access require authorization for the server, recipient and operation. Minimize bot scopes/data collection and support opt-outs; drafting a community plan does not send anything.
 
 ### Automation Ideas
 

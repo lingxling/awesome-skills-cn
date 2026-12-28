@@ -4,6 +4,9 @@ description: Azure Resource Manager SDK for Fabric in .NET.
 risk: critical
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE"
+license_attribution: "Adapted for AAS from microsoft/skills (.github/skills/azure-mgmt-fabric-dotnet/SKILL.md)."
 ---
 
 # Azure.ResourceManager.Fabric (.NET)
@@ -60,6 +63,8 @@ ArmClient
 
 ## Core Workflows
 
+Confirm the credential tenant and exact subscription ID before writes; `GetDefaultSubscriptionAsync` does not select the subscription merely because `AZURE_SUBSCRIPTION_ID` is listed above. Provisioning/scaling/resuming incur costs; suspension and deletion affect availability. Bind authorization to the actual resource, SKU and operation. The examples target the documented API, not a tested deployment; verify package signatures in [Microsoft API reference](https://learn.microsoft.com/en-us/dotnet/api/azure.resourcemanager.fabric.fabriccapacityresource). Capacity names use lowercase letters/digits, without hyphens.
+
 ### 1. Create Fabric Capacity
 
 ```csharp
@@ -91,7 +96,7 @@ var capacityData = new FabricCapacityData(
 var capacityCollection = resourceGroup.Value.GetFabricCapacities();
 var operation = await capacityCollection.CreateOrUpdateAsync(
     WaitUntil.Completed,
-    "my-fabric-capacity",
+    "myfabriccapacity",
     capacityData);
 
 FabricCapacityResource capacity = operation.Value;
@@ -104,7 +109,7 @@ Console.WriteLine($"State: {capacity.Data.Properties.State}");
 ```csharp
 // Get existing capacity
 var capacity = await resourceGroup.Value
-    .GetFabricCapacityAsync("my-fabric-capacity");
+    .GetFabricCapacityAsync("myfabriccapacity");
 
 Console.WriteLine($"Name: {capacity.Value.Data.Name}");
 Console.WriteLine($"Location: {capacity.Value.Data.Location}");
@@ -117,7 +122,7 @@ Console.WriteLine($"Provisioning State: {capacity.Value.Data.Properties.Provisio
 
 ```csharp
 var capacity = await resourceGroup.Value
-    .GetFabricCapacityAsync("my-fabric-capacity");
+    .GetFabricCapacityAsync("myfabriccapacity");
 
 var patch = new FabricCapacityPatch
 {
@@ -145,8 +150,9 @@ await capacity.Value.SuspendAsync(WaitUntil.Completed);
 Console.WriteLine("Capacity suspended");
 
 // Resume capacity
-var resumeOperation = await capacity.Value.ResumeAsync(WaitUntil.Completed);
-Console.WriteLine($"Capacity resumed. State: {resumeOperation.Value.Data.Properties.State}");
+await capacity.Value.ResumeAsync(WaitUntil.Completed);
+var resumedCapacity = await capacity.Value.GetAsync();
+Console.WriteLine($"Capacity resumed. State: {resumedCapacity.Value.Data.Properties.State}");
 ```
 
 ### 5. Delete Capacity
@@ -177,7 +183,7 @@ await foreach (var cap in subscription.GetFabricCapacitiesAsync())
 ```csharp
 var checkContent = new FabricNameAvailabilityContent
 {
-    Name = "my-new-capacity",
+    Name = "mynewcapacity",
     ResourceType = "Microsoft.Fabric/capacities"
 };
 
@@ -339,7 +345,7 @@ catch (RequestFailedException ex)
 - [Fabric Capacity Management](https://learn.microsoft.com/fabric/admin/service-admin-portal-capacity-settings)
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the .NET guide to inspect and manage Fabric capacity resources.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

@@ -5,6 +5,9 @@ risk: critical
 source: community
 author: zebbern
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/zebbern/claude-code-guide/blob/6973429eb503a412a54314c11722671659facdb4/LICENSE"
+license_attribution: "Adapted for AAS from zebbern/claude-code-guide (skills/linux-shell-scripting/SKILL.md)."
 ---
 
 # Linux Production Shell Scripts
@@ -31,7 +34,7 @@ Read [the detailed guide](references/detailed-guide.md) before executing this sk
 - Use absolute paths to avoid errors
 - Quote variables to handle spaces properly
 - Many scripts require root/sudo privileges
-- Use `bash -x script.sh` for debugging
+- Use shell tracing only on nonsecret test inputs; it logs expanded credentials and arguments
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when repeated Linux commands need a reusable script with arguments, error handling and predictable exits.

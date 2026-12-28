@@ -1,12 +1,12 @@
 {
   "version": 1,
   "source_catalog": "skills_index.json",
-  "evaluated_skill_count": 2113,
+  "evaluated_skill_count": 2689,
   "selection_rules": [
     "Prefer focused plugins with a clear user job over broad library replicas.",
     "Include only skill IDs present in skills_index.json.",
     "Prefer skills marked supported for both Codex and Claude plugin targets, without branding the plugin names around either host.",
-    "Keep each plugin small enough to remain easy to browse, install, and invoke."
+    "Keep each plugin focused within 5–20 distinct skills; add a concrete missing workflow, not filler to reach an equal count."
   ],
   "official_codex_docs_basis": [
     "Codex skills are the workflow authoring format.",
@@ -15,11 +15,11 @@
   ],
   "candidates": [
     {
-      "id": "aas-web-app-builder",
+      "id": "web-app",
       "name": "AAS Web App Builder",
       "priority": "tier-1",
       "audience": "Frontend and full-stack developers shipping modern web apps.",
-      "why": "Implement a React/Next.js user journey with responsive UI, accessibility checks and browser verification.",
+      "why": "Build web interfaces in JavaScript or TypeScript, connect APIs and verify accessible interface states in the browser.",
       "skills": [
         "frontend-developer",
         "frontend-design",
@@ -30,15 +30,24 @@
         "shadcn",
         "form-cro",
         "seo-audit",
-        "ui-a11y"
+        "ui-a11y",
+        "build-ui",
+        "ui-states",
+        "frontend-api-integration-patterns",
+        "react-patterns",
+        "nextjs-best-practices",
+        "accessibility-compliance-accessibility-audit",
+        "typescript-expert",
+        "javascript-pro",
+        "nodejs-best-practices"
       ]
     },
     {
-      "id": "aas-product-design-studio",
+      "id": "design-studio",
       "name": "AAS Product Design Studio",
       "priority": "tier-1",
       "audience": "Builders who want richer UI, brand, portfolio, and visual product work.",
-      "why": "Turn a product brief into a coherent visual direction, responsive interface and actionable design review.",
+      "why": "Turn a visual brief into design rules, creative assets, edited content and responsive interface states before implementation.",
       "skills": [
         "ui-ux-pro-max",
         "high-end-visual-design",
@@ -49,7 +58,14 @@
         "scroll-experience",
         "interactive-portfolio",
         "ui-a11y",
-        "ui-review"
+        "ui-review",
+        "write-design-md",
+        "ui-from-screenshot",
+        "ui-states",
+        "accessibility-compliance-accessibility-audit",
+        "content-creator",
+        "copy-editing",
+        "algorithmic-art"
       ]
     },
     {
@@ -57,7 +73,7 @@
       "name": "AAS Security Engineer",
       "priority": "tier-1",
       "audience": "Authorized security testing, audit, and hardening teams.",
-      "why": "Assess explicitly authorized targets and produce reproducible findings, remediation priorities and retest steps.",
+      "why": "Map threats and agent-skill risks, assess explicitly authorized targets, and produce reproducible findings, remediation priorities and retest steps.",
       "skills": [
         "ethical-hacking-methodology",
         "burp-suite-testing",
@@ -68,7 +84,9 @@
         "security-auditor",
         "vulnerability-scanner",
         "sast-configuration",
-        "web-security-testing"
+        "web-security-testing",
+        "threat-modeling-expert",
+        "skill-security-audit"
       ]
     },
     {
@@ -76,7 +94,7 @@
       "name": "AAS Secure App Builder",
       "priority": "tier-1",
       "audience": "Application developers who want security embedded while building features.",
-      "why": "Implement authentication, access control and data protection with negative tests and a focused security review.",
+      "why": "Translate threats into security requirements and implement authentication, access control and data protection with negative tests.",
       "skills": [
         "api-security-best-practices",
         "auth-implementation-patterns",
@@ -86,7 +104,10 @@
         "pci-compliance",
         "sast-configuration",
         "secrets-management",
-        "django-access-review"
+        "django-access-review",
+        "security-requirement-extraction",
+        "threat-modeling-expert",
+        "dependency-management-deps-audit"
       ]
     },
     {
@@ -94,25 +115,23 @@
       "name": "AAS Documents & Presentations",
       "priority": "tier-1",
       "audience": "Users creating, editing, converting, and automating office documents.",
-      "why": "Produce editable office files and PDFs, with content checks and rendered output review.",
+      "why": "Coauthor and edit content, produce editable office files and PDFs, and review both source content and rendered output.",
       "skills": [
         "office-productivity",
-        "docx-official",
-        "xlsx-official",
-        "pptx-official",
-        "pdf-official",
         "pdf-conversion-router",
         "google-docs-automation",
         "google-sheets-automation",
-        "google-slides-automation"
+        "google-slides-automation",
+        "doc-coauthoring",
+        "copy-editing"
       ]
     },
     {
       "id": "aas-data-analytics",
-      "name": "AAS Data Analytics",
+      "name": "AAS Data Analytics & Business Intelligence",
       "priority": "tier-1",
       "audience": "Operators, analysts, and builders working with product analytics, SQL, dashboards, and experiments.",
-      "why": "Validate source data, write analytical queries and produce a dashboard or experiment readout with traceable definitions.",
+      "why": "Validate business metrics and data, analyze SQL and experiments, and explain dashboards, market sizing and financial models with traceable assumptions.",
       "skills": [
         "analytics-tracking",
         "analytics-product",
@@ -123,7 +142,13 @@
         "claude-d3js-skill",
         "kpi-dashboard-design",
         "ab-test-setup",
-        "business-analyst"
+        "business-analyst",
+        "sql-optimization-patterns",
+        "data-storytelling",
+        "database-architect",
+        "startup-metrics-framework",
+        "startup-financial-modeling",
+        "market-sizing-analysis"
       ]
     },
     {
@@ -131,7 +156,7 @@
       "name": "AAS Agent & MCP Builder",
       "priority": "tier-1",
       "audience": "Developers building agentic apps, MCP tools, RAG systems, and evaluation loops.",
-      "why": "Build a bounded agent or MCP tool with explicit interfaces, failure handling and behavioral evaluation.",
+      "why": "Build a bounded agent or MCP tool, inspect skill trust boundaries, exercise controlled failures and report behavioral evaluation evidence.",
       "skills": [
         "ai-agents-architect",
         "agent-evaluation",
@@ -142,7 +167,14 @@
         "langgraph",
         "langfuse",
         "context-window-management",
-        "prompt-engineering"
+        "prompt-engineering",
+        "skill-security-audit",
+        "agent-harness-fault-injection",
+        "agent-evaluation-reporting",
+        "agent-memory-systems",
+        "rag-implementation",
+        "prompt-caching",
+        "llm-evaluation"
       ]
     },
     {
@@ -150,7 +182,7 @@
       "name": "AAS QA & Test Automation",
       "priority": "tier-1",
       "audience": "Engineers and QA teams writing, debugging, and stabilizing test suites.",
-      "why": "Reproduce failures, add meaningful regression coverage and stabilize browser or service tests.",
+      "why": "Reproduce failures, test provider and consumer contracts and add meaningful unit, async, Python and browser regression coverage.",
       "skills": [
         "test-driven-development",
         "systematic-debugging",
@@ -161,7 +193,11 @@
         "k6-load-testing",
         "test-fixing",
         "code-review-checklist",
-        "screen-reader-testing"
+        "screen-reader-testing",
+        "testing-patterns",
+        "api-contract-testing",
+        "python-testing-patterns",
+        "ci-cd-and-automation"
       ]
     },
     {
@@ -169,7 +205,7 @@
       "name": "AAS DevOps & Cloud",
       "priority": "tier-1",
       "audience": "Teams shipping infrastructure, deployments, and operational workflows.",
-      "why": "Prepare infrastructure and delivery changes with validation, rollback steps and explicit deployment boundaries.",
+      "why": "Prepare AWS or Azure infrastructure, containers, CI/CD, identity and secrets with validation, rollback and explicit deployment boundaries.",
       "skills": [
         "docker-expert",
         "aws-serverless",
@@ -180,7 +216,15 @@
         "deployment-procedures",
         "bash-linux",
         "incident-responder",
-        "devops-troubleshooter"
+        "devops-troubleshooter",
+        "secrets-management",
+        "ci-cd-and-automation",
+        "azd-deployment",
+        "azure-functions",
+        "azure-ai-openai-dotnet",
+        "azure-search-documents-py",
+        "azure-identity-py",
+        "azure-monitor-opentelemetry-ts"
       ]
     },
     {
@@ -188,7 +232,7 @@
       "name": "AAS Marketing, SEO & Growth",
       "priority": "tier-2",
       "audience": "Founders and growth teams creating content, SEO systems, experiments, and email campaigns.",
-      "why": "Create an acquisition plan and channel assets grounded in the supplied audience, product and search evidence.",
+      "why": "Capture product and audience context, prioritize content and create edited acquisition assets grounded in verified search and product evidence.",
       "skills": [
         "content-creator",
         "seo-audit",
@@ -199,7 +243,14 @@
         "ab-test-setup",
         "email-sequence",
         "copywriting",
-        "schema-markup"
+        "schema-markup",
+        "product-marketing-context",
+        "copy-editing",
+        "content-strategy",
+        "seo-content-writer",
+        "seo-structure-architect",
+        "seo-cannibalization-detector",
+        "seo-content-auditor"
       ]
     },
     {
@@ -207,7 +258,7 @@
       "name": "AAS Automation Builder",
       "priority": "tier-2",
       "audience": "Teams designing reliable automations across tools, data stores, and communication platforms.",
-      "why": "Design an automation with explicit triggers, mappings, retries and a reviewable test run.",
+      "why": "Build workflow and CRM automations with explicit triggers, authenticated integrations, bounded retries and reviewable test runs.",
       "skills": [
         "workflow-automation",
         "mcp-builder",
@@ -218,15 +269,25 @@
         "slack-automation",
         "googlesheets-automation",
         "github-automation",
-        "n8n-workflow-patterns"
+        "n8n-workflow-patterns",
+        "api-integration",
+        "api-rate-limit-handler",
+        "browser-automation",
+        "hubspot-automation",
+        "sendgrid-automation",
+        "zendesk-automation",
+        "google-calendar-automation",
+        "outlook-calendar-automation",
+        "stripe-automation",
+        "shopify-automation"
       ]
     },
     {
       "id": "aas-observability-ir",
-      "name": "AAS Observability IR",
+      "name": "AAS Observability & Incident Response",
       "priority": "tier-2",
       "audience": "Engineering teams monitoring systems, debugging production issues, and writing postmortems.",
-      "why": "Connect logs, metrics and traces to incident diagnosis, recovery checks and a documented follow-up.",
+      "why": "Connect logs, metrics and traces to incident diagnosis, including AI service costs and approved fallbacks, then prepare recovery checks and shift handoff.",
       "skills": [
         "observability-engineer",
         "observability-and-instrumentation",
@@ -237,15 +298,17 @@
         "incident-responder",
         "devops-troubleshooter",
         "postmortem-writing",
-        "langfuse"
+        "langfuse",
+        "on-call-handoff-patterns",
+        "ai-sre-incident-response"
       ]
     },
     {
       "id": "aas-python-api-builder",
-      "name": "AAS Python API Builder",
+      "name": "AAS Python Development",
       "priority": "tier-2",
       "audience": "Python developers building APIs, services, and tests.",
-      "why": "Implement Python service endpoints with schema validation, async boundaries and automated tests.",
+      "why": "Implement and test Python code, async workflows and FastAPI or Django services with schema validation and bounded external API retries.",
       "skills": [
         "python-pro",
         "python-patterns",
@@ -256,7 +319,10 @@
         "async-python-patterns",
         "api-design-principles",
         "pydantic-models-py",
-        "openapi-spec-generation"
+        "openapi-spec-generation",
+        "api-security-best-practices",
+        "sql-optimization-patterns",
+        "api-rate-limit-handler"
       ]
     },
     {
@@ -264,7 +330,7 @@
       "name": "AAS Mobile App Builder",
       "priority": "tier-2",
       "audience": "Mobile teams shipping Expo, React Native, Flutter, and iOS apps.",
-      "why": "Implement a mobile feature in the chosen stack and prepare platform-specific build and release checks.",
+      "why": "Build mobile features with React Native, Expo, Flutter or iOS, including platform design, API states and release checks.",
       "skills": [
         "mobile-developer",
         "react-native-architecture",
@@ -275,7 +341,16 @@
         "flutter-expert",
         "ios-developer",
         "app-store-optimization",
-        "multi-platform-apps-multi-platform"
+        "multi-platform-apps-multi-platform",
+        "ios-screens",
+        "frontend-api-integration-patterns",
+        "expo-tailwind-setup",
+        "hig-foundations",
+        "hig-patterns",
+        "hig-components-layout",
+        "hig-inputs",
+        "hig-components-system",
+        "hig-platforms"
       ]
     },
     {
@@ -283,7 +358,7 @@
       "name": "AAS Accessibility & Inclusive UX",
       "priority": "tier-1",
       "audience": "Design, frontend, QA, and product teams improving accessible user experiences.",
-      "why": "Find and fix accessibility barriers with keyboard, automated and screen-reader checks appropriate to the interface.",
+      "why": "Find and fix barriers across interface states using WCAG criteria, keyboard, automated and screen-reader checks.",
       "skills": [
         "accesslint-audit",
         "accesslint-scan",
@@ -292,15 +367,17 @@
         "fixing-accessibility",
         "ui-a11y",
         "webapp-testing",
-        "playwright-skill"
+        "playwright-skill",
+        "wcag-audit-patterns",
+        "ui-states"
       ]
     },
     {
       "id": "aas-api-platform-builder",
-      "name": "AAS API Platform Builder",
+      "name": "AAS Backend & API Platform",
       "priority": "tier-1",
       "audience": "Backend and platform teams designing APIs, contracts, auth, security, load tests, and observability.",
-      "why": "Define and implement API contracts, authorization, documentation and service verification across languages.",
+      "why": "Design backend services and API contracts, integrate databases, authentication and payments, and validate consumers, performance and safe migration.",
       "skills": [
         "api-design-principles",
         "api-patterns",
@@ -311,7 +388,16 @@
         "api-security-best-practices",
         "backend-architect",
         "k6-load-testing",
-        "observability-engineer"
+        "observability-engineer",
+        "api-contract-testing",
+        "api-rate-limit-handler",
+        "deprecation-and-migration",
+        "senior-fullstack",
+        "frontend-developer",
+        "backend-dev-guidelines",
+        "database-design",
+        "stripe-integration",
+        "e2e-testing-patterns"
       ]
     },
     {
@@ -319,7 +405,7 @@
       "name": "AAS SaaS Launch & Revenue",
       "priority": "tier-1",
       "audience": "Founders and product teams launching, pricing, monetizing, measuring, and improving SaaS products.",
-      "why": "Connect MVP scope, pricing, payments and launch assets into a concrete launch-readiness review.",
+      "why": "Connect product positioning, MVP scope, usage pricing, payments and activation into a concrete launch-readiness review.",
       "skills": [
         "saas-mvp-launcher",
         "micro-saas-launcher",
@@ -330,7 +416,14 @@
         "launch-strategy",
         "referral-program",
         "email-sequence",
-        "seo-audit"
+        "seo-audit",
+        "usage-based-pricing",
+        "onboarding-cro",
+        "product-marketing-context",
+        "product-manager-toolkit",
+        "competitive-landscape",
+        "competitor-alternatives",
+        "copywriting"
       ]
     },
     {
@@ -338,7 +431,7 @@
       "name": "AAS AI Product & Evaluation Ops",
       "priority": "tier-1",
       "audience": "PMs, founders, and AI product teams defining, measuring, and improving AI features.",
-      "why": "Define AI feature success criteria, representative evaluation cases and a decision-ready error analysis.",
+      "why": "Define AI feature success criteria, inspect instruction trust boundaries, calibrate judge rubrics and produce an evidence-based error report.",
       "skills": [
         "ai-wrapper-product",
         "agent-evaluation",
@@ -349,7 +442,10 @@
         "analytics-product",
         "product-manager",
         "ab-test-setup",
-        "hugging-face-evaluation"
+        "hugging-face-evaluation",
+        "advanced-evaluation",
+        "skill-security-audit",
+        "agent-evaluation-reporting"
       ]
     },
     {
@@ -357,7 +453,7 @@
       "name": "AAS Data Engineering Platform",
       "priority": "tier-2",
       "audience": "Data and AI platform teams building pipelines, warehouses, transforms, embeddings, and RAG-ready data foundations.",
-      "why": "Build ingestion and transformation pipelines with data contracts, quality checks and recovery planning.",
+      "why": "Build ingestion and transformation pipelines with data contracts and recovery planning, then validate warehouse analysis for grain and provenance.",
       "skills": [
         "data-engineer",
         "airflow-dag-patterns",
@@ -368,7 +464,8 @@
         "embedding-strategies",
         "rag-engineer",
         "sql-pro",
-        "data-quality-frameworks"
+        "data-quality-frameworks",
+        "warehouse"
       ]
     },
     {
@@ -376,13 +473,14 @@
       "name": "AAS Privacy & Compliance Engineering",
       "priority": "tier-2",
       "audience": "Teams building privacy-aware and compliance-sensitive SaaS, AI, finance, and cloud systems.",
-      "why": "Map data flows to engineering controls and evidence gaps for a scoped privacy or compliance review.",
+      "why": "Map data flows to controls, owners and unresolved policy decisions, and draft empty evidence registers for a scoped privacy review.",
       "skills": [
         "privacy-by-design",
         "gdpr-data-handling",
         "pci-compliance",
         "fsi-compliance-checker",
-        "cc-skill-security-review"
+        "cc-skill-security-review",
+        "data-privacy-controls"
       ]
     },
     {
@@ -390,7 +488,7 @@
       "name": "AAS Localization & International Growth",
       "priority": "tier-2",
       "audience": "Growth, content, and product teams expanding sites and products across languages and markets.",
-      "why": "Prepare locale-aware interfaces and content with language, routing and international SEO checks.",
+      "why": "Prepare locale-aware interfaces and edited content, refresh verified market claims, and check language, routing and international SEO.",
       "skills": [
         "i18n-localization",
         "seo-hreflang",
@@ -401,8 +499,16 @@
         "content-creator",
         "copywriting",
         "analytics-tracking",
-        "apify-market-research"
+        "apify-market-research",
+        "copy-editing",
+        "seo-content-refresher"
       ]
     }
-  ]
+  ],
+  "review_scope": {
+    "date": "2026-10-13",
+    "inventory": "Metadata inventory of all canonical skills; manual review of selected additions and repaired skill trees, not an execution audit of the whole corpus.",
+    "evidence": "docs/maintainers/specialized-plugin-expansion-review-2026-10-13.md",
+    "baseline_skill_count": 2687
+  }
 }

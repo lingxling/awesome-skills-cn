@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "entries": [
+    {
+      "skill_id": "taasky",
+      "kind": "hosted-source",
+      "tree_oid": "9ef4d4aa35af781c17e17952a94de287fbde26fb",
+      "before_source": null,
+      "after_source": "https://docs.taasky.ai/.well-known/agent-skills/default/skill.md",
+      "source_type": "official",
+      "source_repo": null,
+      "evidence_url": "https://docs.taasky.ai/agents/skill",
+      "verified_at": "2026-10-19"
+    },
+    {
+      "skill_id": "krexa",
+      "kind": "source-repin",
+      "tree_oid": "1c847f3ae419a14db576da2725fd065aef378a13",
+      "before_source": "https://github.com/Krexa-xyz/skills/tree/1d1b688a0adf6049ae921c992f9eab8f3618e521/skills/krexa",
+      "after_source": "https://github.com/Krexa-xyz/skills/tree/4a757951918c1a393d7840f2401f2d2f0b5afb3c/skills/krexa",
+      "source_type": "official",
+      "source_repo": "Krexa-xyz/skills",
+      "evidence_url": "https://github.com/Krexa-xyz/skills/commit/4a757951918c1a393d7840f2401f2d2f0b5afb3c",
+      "verified_at": "2026-10-19"
+    },
+    {
+      "skill_id": "openhook",
+      "kind": "source-repin",
+      "tree_oid": "0825cff925b194cd0573e151a48dcaa31982029f",
+      "before_source": "https://github.com/openhook-dev/openhook-inbox/tree/9b11d08dfa520f37f387f6b003b67371dca930eb/skills/openhook",
+      "after_source": "https://github.com/openhook-dev/openhook-inbox/tree/30cf989b0cac5fcd3d6bf638063c65745b64de6b/skills/openhook",
+      "source_type": "community",
+      "source_repo": "openhook-dev/openhook-inbox",
+      "evidence_url": "https://github.com/openhook-dev/openhook-inbox/commit/30cf989b0cac5fcd3d6bf638063c65745b64de6b",
+      "verified_at": "2026-11-02"
+    },
+    {
+      "skill_id": "postel-writing",
+      "kind": "source-repin",
+      "tree_oid": "44fd4b6512f0cc650566b52b24ba3e179fdf00e3",
+      "before_source": "https://github.com/robinfaraj/postel-mcp/tree/2d83f7b26a0950e2e16314a23423e3f0d416fa6a/skills/postel-writing",
+      "after_source": "https://github.com/robinfaraj/postel-mcp/tree/fe2c6756d1989490f6c2b168c5ef27ea0a052571/skills/postel-writing",
+      "source_type": "official",
+      "source_repo": "robinfaraj/postel-mcp",
+      "evidence_url": "https://github.com/robinfaraj/postel-mcp/commit/fe2c6756d1989490f6c2b168c5ef27ea0a052571",
+      "verified_at": "2026-11-05"
+    },
+    {
+      "skill_id": "3d-science-shorts",
+      "kind": "hosted-source",
+      "tree_oid": "06596778ee99254c0bc2557f3386ba231671e9ed",
+      "before_source": null,
+      "after_source": "https://theoardley.com/r/3d-science-shorts/",
+      "source_type": "community",
+      "source_repo": null,
+      "evidence_url": "https://theoardley.com/r/3d-science-shorts/",
+      "verified_at": "2026-12-13"
+    },
+    {
+      "skill_id": "lusor-phone",
+      "kind": "source-repin",
+      "tree_oid": "1d2fb23c40e2917d9626c272dffbd211762563be",
+      "before_source": "https://github.com/lusor-ai/plugins/tree/b31087c947ad032c8754a3fb1d976789f8b93425/plugins/lusor/skills/lusor",
+      "after_source": "https://github.com/lusor-ai/plugins/tree/f0d0529b966066a3d4dabc6de51e49d86516d1fe/plugins/lusor/skills/lusor",
+      "source_type": "official",
+      "source_repo": "lusor-ai/plugins",
+      "evidence_url": "https://github.com/lusor-ai/plugins/commit/f0d0529b966066a3d4dabc6de51e49d86516d1fe",
+      "verified_at": "2026-12-20"
+    },
+    {
+      "skill_id": "drawio-diagrams",
+      "kind": "source-repin",
+      "tree_oid": "0ad99eb63cd81b6a6b333f2ee48aa26e6caa6459",
+      "before_source": "https://github.com/websanya/drawio-diagrams/tree/efaab0cb1069ede2059d7dba8b2b7424e61b06f3/skills/drawio-diagrams",
+      "after_source": "https://github.com/websanya/drawio-diagrams/tree/47f08a360803615b1f354e6a32515e5c6e505125/skills/drawio-diagrams",
+      "source_type": "official",
+      "source_repo": "websanya/drawio-diagrams",
+      "evidence_url": "https://github.com/websanya/drawio-diagrams/commit/47f08a360803615b1f354e6a32515e5c6e505125",
+      "verified_at": "2026-12-21"
+    }
+  ]
+}

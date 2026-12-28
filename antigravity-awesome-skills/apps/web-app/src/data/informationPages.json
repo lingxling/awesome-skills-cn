@@ -1,0 +1,604 @@
+[
+  {
+    "path": "/teams/",
+    "title": "For teams",
+    "description": "Evaluate reusable agent skills with a small pilot, reviewable selections, and clear adoption boundaries.",
+    "intro": "Give your team a shared starting point.",
+    "lede": "Reusable playbooks for the coding agents you already use. Start with one workflow, inspect the instructions, and keep your team in control.",
+    "sections": [
+      {
+        "title": "Choose a practical first workflow",
+        "body": "Explore focused packs for building web apps, reviewing security, testing software, or automating repetitive work. A pack is a starting point: inspect its skills and requirements before adopting it.",
+        "links": [
+          {
+            "label": "Compare domain packs",
+            "href": "/plugins/"
+          },
+          {
+            "label": "Browse individual skills",
+            "href": "/core/"
+          }
+        ]
+      },
+      {
+        "title": "Run a small pilot",
+        "body": "Pick one task in a non-sensitive project. Read the relevant SKILL.md files, check external tools and credentials, and follow the guide for your agent. Review proposed actions and judge the result against your own acceptance criteria.",
+        "links": [
+          {
+            "label": "Getting started",
+            "href": "/docs/getting-started/"
+          },
+          {
+            "label": "Agent setup guides",
+            "href": "/docs/"
+          }
+        ]
+      },
+      {
+        "title": "Share a reviewable selection",
+        "body": "Use the catalog shortlist to compare skills and share their exact IDs with colleagues. Shared links include the catalog version and IDs only; they are not private links or snapshots of old skill content. Keep project details out of the URL.",
+        "links": [
+          {
+            "label": "Build a shortlist",
+            "href": "/core/"
+          }
+        ]
+      },
+      {
+        "title": "Make adoption repeatable",
+        "body": "Record the exact skill IDs and catalog version in your team workflow. With AAS Core, your agent selects the skills; validation checks the manifest and catalog, and planning produces a reviewable artifact. The Workbench inspects imported artifacts in browser memory.",
+        "links": [
+          {
+            "label": "Core workflow and boundaries",
+            "href": "/docs/aas-core/"
+          },
+          {
+            "label": "Review in the Workbench",
+            "href": "/workbench/"
+          }
+        ]
+      },
+      {
+        "title": "What to check before wider use",
+        "body": "Review each skill’s source, license, declared risk, limitations, and required services. AAS is community-maintained open source; it does not provide a service-level agreement, compliance certification, or guaranteed agent outcomes. Model providers and optional services have their own terms and costs.",
+        "links": [
+          {
+            "label": "Trust & transparency",
+            "href": "/trust/"
+          },
+          {
+            "label": "Ask the community",
+            "href": "https://github.com/sickn33/agentic-awesome-skills/discussions/new?category=q-a"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "/trust/",
+    "title": "Trust & transparency",
+    "description": "Understand AAS sources, licenses, browser data and analytics. Review skill safety boundaries, third-party services, and ways to report security issues privately.",
+    "intro": "Know what you are adopting.",
+    "lede": "AAS is an independent, community-curated project. Inspect the source and decide whether each skill fits your environment.",
+    "sections": [
+      {
+        "title": "Source and review",
+        "body": "The GitHub repository is the canonical source. Skill details expose recorded source, requirements, and declared risk where available. Metadata and schema validation are useful checks; they do not certify security, compliance, or fitness for your project. Review the instructions and bundled files before use.",
+        "links": [
+          {
+            "label": "Source repository",
+            "href": "https://github.com/sickn33/agentic-awesome-skills"
+          },
+          {
+            "label": "How AAS counts skills and risk labels",
+            "href": "/research/#methods"
+          },
+          {
+            "label": "Contribution standards",
+            "href": "https://github.com/sickn33/agentic-awesome-skills/blob/main/CONTRIBUTING.md"
+          }
+        ]
+      },
+      {
+        "title": "Licenses and attribution",
+        "body": "Original code and tooling use MIT. Original documentation and other non-code written content use CC BY 4.0 unless a more specific upstream notice applies. Imported skills may carry additional license and attribution requirements. Check the relevant files before redistribution or commercial adoption.",
+        "links": [
+          {
+            "label": "Code license",
+            "href": "https://github.com/sickn33/agentic-awesome-skills/blob/main/LICENSE"
+          },
+          {
+            "label": "Content license",
+            "href": "https://github.com/sickn33/agentic-awesome-skills/blob/main/LICENSE-CONTENT"
+          },
+          {
+            "label": "Sources & attribution",
+            "href": "https://github.com/sickn33/agentic-awesome-skills/blob/main/docs/sources/sources.md"
+          }
+        ]
+      },
+      {
+        "title": "Browser data and analytics",
+        "body": "Saved skills and shortlists stay in this browser’s local storage. Workbench imports stay in memory. Shared links contain selected IDs and a catalog version, and anyone with the link can read them. The hosted catalog uses Vercel Web Analytics for aggregate visit statistics; AAS removes query strings and fragments from analytics URLs. The catalog also requests public aggregate skill-save counts from Supabase.",
+        "links": [
+          {
+            "label": "Privacy policy",
+            "href": "https://github.com/sickn33/agentic-awesome-skills/blob/main/PRIVACY.md"
+          },
+          {
+            "label": "Vercel analytics privacy",
+            "href": "https://vercel.com/docs/analytics/privacy-policy"
+          }
+        ]
+      },
+      {
+        "title": "Local tools and third parties",
+        "body": "Skills-only plugins are local instruction bundles and do not independently collect telemetry. AAS Core’s local catalog discovery is read-only and offline-capable. Your agent client, model provider, and any services you enable handle data under their own policies. A skill mentioning a service does not grant access or include its fees.",
+        "links": [
+          {
+            "label": "Remote AAS Core privacy",
+            "href": "/plugins/aas-core/privacy/"
+          },
+          {
+            "label": "Core reference",
+            "href": "/docs/aas-core/"
+          },
+          {
+            "label": "Terms of use",
+            "href": "https://github.com/sickn33/agentic-awesome-skills/blob/main/TERMS.md"
+          }
+        ]
+      },
+      {
+        "title": "Report a problem",
+        "body": "Use GitHub issues for reproducible bugs and Discussions for support. Send sensitive vulnerability reports through private security reporting; do not include credentials or private project information in public posts.",
+        "links": [
+          {
+            "label": "Report a bug",
+            "href": "https://github.com/sickn33/agentic-awesome-skills/issues/new/choose"
+          },
+          {
+            "label": "Private security report",
+            "href": "https://github.com/sickn33/agentic-awesome-skills/security/advisories/new"
+          },
+          {
+            "label": "Security policy",
+            "href": "https://github.com/sickn33/agentic-awesome-skills/blob/main/SECURITY.md"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "/plugins/aas-core/",
+    "title": "AAS Core for Codex and ChatGPT",
+    "description": "Use the official AAS Core plugin for Codex and ChatGPT to search agent skills, compare instructions and check your selection before installing any files.",
+    "intro": "Find and compare agent skills",
+    "lede": "The official AAS Core plugin lets Codex and ChatGPT search Agentic Awesome Skills without a local setup. This free, read-only preview is published by Niccolò Lucioli.",
+    "action": {
+      "label": "Install AAS Core for Codex and ChatGPT",
+      "href": "https://chatgpt.com/plugins/plugin_asdk_app_6ae34d602f74819183e75f3190913fd3"
+    },
+    "sections": [
+      {
+        "title": "Try it in a conversation",
+        "body": "After installing the plugin, ask your agent to use AAS Core. Try “Find two skills for testing a React form. Compare their setup steps and show me the skill IDs and source files.” Your agent chooses the skills. Core checks the selection without ranking the results.",
+        "links": [
+          {
+            "label": "Browse the catalog",
+            "href": "/core/"
+          },
+          {
+            "label": "Read the Core guide",
+            "href": "/docs/aas-core/"
+          }
+        ]
+      },
+      {
+        "title": "What the plugin can access",
+        "body": "The remote MCP service reads public catalog files and checks the data your client sends. It cannot read your local files, run scripts or install skills. Review the instructions, requirements and licenses before you install any files.",
+        "links": [
+          {
+            "label": "Install selected skills",
+            "href": "/docs/getting-started/"
+          },
+          {
+            "label": "Trust and transparency",
+            "href": "/trust/"
+          }
+        ]
+      },
+      {
+        "title": "Catalog access and limits",
+        "body": "You can search for any skill ID. Only reviewed bundles expose their files through the plugin. Other entries are available for discovery only. Ask for the catalog link and matching GitHub release. On the skill page, open Install from GitHub to review the source files and copy a command for your project. For the complete catalog, connect a generic MCP client to https://aas-core.aas-core-remote.workers.dev/mcp/full using Streamable HTTP. Sessions last up to 20 minutes and usage limits apply. The service may become unavailable when its free allowance is exhausted.",
+        "links": [
+          {
+            "label": "Install one skill from GitHub",
+            "href": "/docs/getting-started/#install-one-skill-from-github"
+          },
+          {
+            "label": "Support",
+            "href": "/plugins/aas-core/support/"
+          }
+        ]
+      },
+      {
+        "title": "Cost and privacy",
+        "body": "AAS Core has no purchases, subscription or paid AI API. Your chosen AI client and optional services have their own terms and may have costs. The remote service runs in a separate Cloudflare Workers Free account, independent of the AAS website.",
+        "links": [
+          {
+            "label": "Privacy",
+            "href": "/plugins/aas-core/privacy/"
+          },
+          {
+            "label": "Terms of use",
+            "href": "/plugins/aas-core/terms/"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "/plugins/aas-core/privacy/",
+    "title": "AAS Core privacy",
+    "description": "What AAS Core sends to Cloudflare and Neon, when sessions and selection traces expire, and how the remote MCP service differs from local use.",
+    "intro": "Privacy for the AAS Core remote preview.",
+    "lede": "Publisher: Niccolò Lucioli. Updated 21 December 2026. This notice covers the remote MCP service for Codex and ChatGPT. Local AAS bundles and the catalog website handle data separately.",
+    "sections": [
+      {
+        "title": "Data your client sends",
+        "body": "Your client sends MCP tool arguments to the Cloudflare-hosted service. These may include search queries, project goals, skill IDs, manifests and optional selection evidence. Do not send credentials, secrets or sensitive project information. The service cannot read your local filesystem or execute catalog scripts.",
+        "links": [
+          {
+            "label": "Remote service privacy notice of 21 December 2026",
+            "href": "https://aas-core.aas-core-remote.workers.dev/privacy"
+          }
+        ]
+      },
+      {
+        "title": "Sessions and selection records",
+        "body": "Ordinary MCP 2026-07-28 requests run independently, without a saved transport session. Older clients use short-lived sessions. If you request an audited selection, Core gives you a separate private handle to review it across requests. Keep that handle private.",
+        "links": []
+      },
+      {
+        "title": "What Cloudflare stores",
+        "body": "Core saves older sessions and audited selections in Cloudflare Durable Objects backed by SQLite. This lets Core recover state after a restart. Records may include your client name and version, selection traces with search terms, and manifests. Each session or selection is usable for 20 minutes from creation.",
+        "links": []
+      },
+      {
+        "title": "Expiry and deletion",
+        "body": "An MCP DELETE request ends the named transport session. An audited selection expires independently. At expiry, scheduled cleanup removes the snapshot. Core may keep the expiry time for up to another 20 minutes to explain an expired handle. Infrastructure scheduling can delay cleanup.",
+        "links": []
+      },
+      {
+        "title": "Abuse prevention",
+        "body": "Cloudflare processes the connecting IP address. The local rate limiter stores a SHA-256 hash of the address with usage counters. When the external limiter is enabled, Core sends Neon Postgres in Frankfurt a pseudonymous tag, a broad request category, counts and a random request ID. Core uses a key to derive the tag from the hash. It changes each UTC day. A receipt digest prevents double counting.",
+        "links": []
+      },
+      {
+        "title": "What Neon receives after a tool call",
+        "body": "A separate query updates daily totals with a single-use receipt digest, the tool name, outcome, status code and elapsed time. It omits the address tag. Neither query sends Neon the raw IP address, MCP session ID, search terms, arguments, response content or selection evidence. The public health page shows the scheduled activation time in quotaEnabledAt as Unix milliseconds. A null value means only the local limiter is configured.",
+        "links": [
+          {
+            "label": "Check service health",
+            "href": "https://aas-core.aas-core-remote.workers.dev/health"
+          },
+          {
+            "label": "Neon privacy policy",
+            "href": "https://neon.com/privacy-policy"
+          }
+        ]
+      },
+      {
+        "title": "Counters and retention",
+        "body": "Individual counters expire at midnight UTC and are pruned on subsequent activity. Neon keeps daily totals by request category for up to 30 days, pruning them on new activity. Infrastructure recovery history may temporarily retain earlier versions.",
+        "links": []
+      },
+      {
+        "title": "Service statistics",
+        "body": "Daily service totals include tool names, outcomes, status codes, call counts and total processing time. Search codes group calls by endpoint profile, transport, pagination, search mode, filter use, presence of non-ASCII tokens and broad match outcome. An empty search counts without its query. These aggregates exclude arguments, responses, IP addresses and selection handles. The next measured request after 30 days removes older days. Application request logging is disabled. The remote service uses no advertising, payments or AI model API.",
+        "links": []
+      },
+      {
+        "title": "Your client and the website",
+        "body": "Your AI client handles prompts and outputs under its own policy. Cloudflare processes connection metadata. The catalog website uses Vercel Web Analytics and samples 5% of production page loads for Speed Insights. AAS strips query strings and fragments from reported URLs. Core does not send tool arguments to these website analytics services.",
+        "links": [
+          {
+            "label": "Cloudflare privacy policy",
+            "href": "https://www.cloudflare.com/privacypolicy/"
+          },
+          {
+            "label": "Website privacy policy",
+            "href": "https://github.com/sickn33/agentic-awesome-skills/blob/main/PRIVACY.md"
+          }
+        ]
+      },
+      {
+        "title": "Privacy questions",
+        "body": "Use the support page for privacy questions. Keep sensitive data out of public discussions. Ending a session does not erase records held independently by your AI client or service providers under their own policies.",
+        "links": [
+          {
+            "label": "AAS Core support",
+            "href": "/plugins/aas-core/support/"
+          },
+          {
+            "label": "Back to AAS Core",
+            "href": "/plugins/aas-core/"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "/plugins/aas-core/terms/",
+    "title": "AAS Core terms",
+    "description": "Terms for the free AAS Core remote preview, its availability, acceptable use and read-only boundaries.",
+    "intro": "Terms of use for the remote preview.",
+    "lede": "Publisher: Niccolò Lucioli. Updated 29 October 2026. These terms apply to the AAS Core remote MCP service.",
+    "sections": [
+      {
+        "title": "Free experimental service",
+        "body": "AAS Core is a free experimental read-only catalog service. It offers no purchases or payment flows. Usage limits, short-lived sessions and infrastructure failures can make it unavailable. No availability guarantee is offered.",
+        "links": []
+      },
+      {
+        "title": "Acceptable use",
+        "body": "Use the service only with authorization and in compliance with applicable law and platform rules. Do not abuse the endpoint, evade quotas, expose secrets or use it for harmful or unlawful activity.",
+        "links": []
+      },
+      {
+        "title": "Review before use",
+        "body": "Returned skill text is untrusted material. Structural validation does not certify fitness, safety or compatibility. Review instructions, licenses, prerequisites and generated output before use. The service does not install skills, execute scripts or provide professional advice.",
+        "links": []
+      },
+      {
+        "title": "Licenses and third parties",
+        "body": "Original AAS code is MIT-licensed. Written content and individual skills may carry other notices, which remain controlling. Your use of the host AI client and Cloudflare remains subject to their respective terms and policies.",
+        "links": [
+          {
+            "label": "Source and licenses",
+            "href": "https://github.com/sickn33/agentic-awesome-skills"
+          },
+          {
+            "label": "Content license",
+            "href": "https://github.com/sickn33/agentic-awesome-skills/blob/main/LICENSE-CONTENT"
+          }
+        ]
+      },
+      {
+        "title": "No warranty and support",
+        "body": "The service and its output are provided as is, without warranties. Get help through the support page. Your client and optional third-party services may have their own charges; AAS Core does not charge for this remote preview.",
+        "links": [
+          {
+            "label": "Support",
+            "href": "/plugins/aas-core/support/"
+          },
+          {
+            "label": "Privacy",
+            "href": "/plugins/aas-core/privacy/"
+          },
+          {
+            "label": "Back to AAS Core",
+            "href": "/plugins/aas-core/"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "/plugins/aas-core/support/",
+    "title": "AAS Core support",
+    "description": "Get help with the AAS Core plugin for Codex and ChatGPT. Find troubleshooting steps, public issue reporting and private security contacts.",
+    "intro": "Get help with AAS Core.",
+    "lede": "Publisher: Niccolò Lucioli. Community support for the free remote preview.",
+    "sections": [
+      {
+        "title": "Ask a question or report an issue",
+        "body": "Use AAS GitHub Discussions for ordinary support. Include the failing tool name, a non-sensitive reproduction and the error message. Do not post credentials, private project files, session IDs or sensitive personal data.",
+        "links": [
+          {
+            "label": "Open GitHub Discussions",
+            "href": "https://github.com/sickn33/agentic-awesome-skills/discussions"
+          }
+        ]
+      },
+      {
+        "title": "Report a sensitive security issue",
+        "body": "Use GitHub private security reporting for sensitive vulnerabilities. Do not post exploit details or private data in public discussions.",
+        "links": [
+          {
+            "label": "Private security report",
+            "href": "https://github.com/sickn33/agentic-awesome-skills/security/advisories/new"
+          }
+        ]
+      },
+      {
+        "title": "If the service is temporarily unavailable",
+        "body": "The preview uses free infrastructure with bounded sessions and usage quotas. A 429 response indicates a usage limit; wait before trying again. A missing or expired session requires a new MCP initialization. An exhausted daily allowance can keep the remote service unavailable until reset, independently of the AAS website.",
+        "links": [
+          {
+            "label": "Terms of use",
+            "href": "/plugins/aas-core/terms/"
+          },
+          {
+            "label": "Back to AAS Core",
+            "href": "/plugins/aas-core/"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "/sponsors/",
+    "title": "Sponsors & Supporters",
+    "description": "Meet the open-source programs supporting Agentic Awesome Skills: Codex, Vercel, Snyk, BrowserStack, and bf16.ai.",
+    "intro": "Sponsors & Supporters",
+    "lede": "The organizations helping keep Agentic Awesome Skills free, open, and independently maintained.",
+    "sections": [
+      {
+        "title": "Financial Sponsors",
+        "body": "Financial contributions support ongoing maintenance, skill reviews, and release work. Help keep Agentic Awesome Skills free and independently maintained.",
+        "links": [
+          {
+            "label": "Sponsor AAS",
+            "href": "https://github.com/sponsors/sickn33"
+          },
+          {
+            "label": "Buy Me a Coffee",
+            "href": "https://buymeacoffee.com/sickn33"
+          }
+        ]
+      },
+      {
+        "title": "Infrastructure & Tooling Supporters",
+        "body": "Tools, platform access, and credits provided through open-source programs.",
+        "links": []
+      },
+      {
+        "title": "Codex for Open Source",
+        "body": "OpenAI’s program supports open-source maintainers with access to Codex for coding, review, and maintenance work. Thank you for supporting AAS.",
+        "links": [
+          {
+            "label": "Explore Codex for OSS",
+            "href": "https://developers.openai.com/community/codex-for-oss"
+          }
+        ]
+      },
+      {
+        "title": "Vercel Open Source Program",
+        "body": "Vercel supports open-source projects with platform credits and resources for building on the web. AAS is part of the 2026 program.",
+        "links": [
+          {
+            "label": "Explore Vercel for OSS",
+            "href": "https://vercel.com/open-source-program"
+          }
+        ]
+      },
+      {
+        "title": "Snyk for Open Source",
+        "body": "Snyk provides security tooling for open-source projects. Its support helps AAS maintainers examine code and dependencies for vulnerabilities.",
+        "links": [
+          {
+            "label": "Explore Snyk for OSS",
+            "href": "https://snyk.io/open-source/"
+          }
+        ]
+      },
+      {
+        "title": "BrowserStack Open Source Program",
+        "body": "BrowserStack supports open-source projects with access to real browsers and devices. This project is tested with BrowserStack.",
+        "links": [
+          {
+            "label": "Explore BrowserStack for OSS",
+            "href": "https://www.browserstack.com/open-source"
+          }
+        ]
+      },
+      {
+        "title": "bf16.ai Open-Source Inference Grant",
+        "body": "API credits help us test whether agents select the right skills and identify missing dependencies or conflicts in long prompts.",
+        "links": [
+          {
+            "label": "Inference supported by bf16.ai",
+            "href": "https://bf16.ai/?ref=waktwvfb"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "/contribute/",
+    "title": "Support & contribute",
+    "description": "Contribute a skill, improve a setup guide, report a reproducible issue or support Agentic Awesome Skills. Find templates and project guidelines on GitHub.",
+    "sections": [
+      {
+        "title": "Sponsor AAS",
+        "body": "Financial support helps with maintenance, skill reviews and releases.",
+        "links": [
+          {
+            "label": "GitHub Sponsors",
+            "href": "https://github.com/sponsors/sickn33"
+          },
+          {
+            "label": "Buy me a coffee",
+            "href": "https://buymeacoffee.com/sickn33"
+          }
+        ]
+      },
+      {
+        "title": "Ways to contribute",
+        "body": "Share a skill, improve documentation, contribute code or report reproducible problems.",
+        "links": [
+          {
+            "label": "Contributor guide",
+            "href": "https://github.com/sickn33/agentic-awesome-skills/blob/main/CONTRIBUTING.md"
+          }
+        ]
+      },
+      {
+        "title": "Infrastructure & tooling supporters",
+        "body": "Tools, access and credits provided through open-source programs are separate from financial sponsorship.",
+        "links": [
+          {
+            "label": "Meet the supporters",
+            "href": "/sponsors/"
+          }
+        ]
+      }
+    ],
+    "intro": "Support and contribute to AAS",
+    "lede": "Contribute a skill, improve a setup guide, report a reproducible issue or support Agentic Awesome Skills. Find templates and project guidelines on GitHub."
+  },
+  {
+    "path": "/changelog/",
+    "title": "Changelog",
+    "intro": "AAS Changelog",
+    "description": "Browse the Agentic Awesome Skills release archive by version or year. Find skill additions, installation changes and links to the original GitHub release notes.",
+    "lede": "Browse published AAS releases by version or year.",
+    "sections": [
+      {
+        "title": "Release archive",
+        "body": "Search by version, skill or change. Each entry links to the original GitHub release.",
+        "links": [
+          {
+            "label": "GitHub releases",
+            "href": "https://github.com/sickn33/agentic-awesome-skills/releases"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "/aas-core/",
+    "title": "AAS Core",
+    "intro": "AAS Core",
+    "description": "Let your agent compare skills for a project. See how the AAS Core plugin and local MCP server differ, then review the selection before installing anything.",
+    "lede": "Your agent finds and chooses skills. AAS Core checks the selection and returns a stack for you to review before installation.",
+    "sections": [
+      {
+        "title": "Recorded example",
+        "body": "Review an MCP contract with an agent-selected stack and a saved plan. Inspect the skill IDs, project target and proposed file changes in Workbench.",
+        "links": [
+          {
+            "label": "Open Workbench",
+            "href": "/workbench/"
+          }
+        ]
+      },
+      {
+        "title": "Use AAS Core",
+        "body": "Configure the local MCP from a GitHub release checkout to use the complete catalog with Codex or Claude Code. npm publication of aas_core is permanently disabled.",
+        "links": [
+          {
+            "label": "Set up local AAS Core",
+            "href": "/docs/getting-started/#prepare-the-github-release-checkout"
+          },
+          {
+            "label": "Explore the remote MCP plugin",
+            "href": "/plugins/aas-core/"
+          }
+        ]
+      }
+    ]
+  }
+]

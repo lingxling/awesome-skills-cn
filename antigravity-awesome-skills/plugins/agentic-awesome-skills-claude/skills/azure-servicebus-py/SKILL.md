@@ -4,7 +4,17 @@ description: Azure Service Bus SDK for Python messaging. Use for queues, topics,
 risk: critical
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE"
+license_attribution: "Adapted for AAS from microsoft/skills (.github/skills/azure-servicebus-py/SKILL.md)."
 ---
+## Bundled upstream support
+
+Supporting files are included at skill-relative paths. See [UPSTREAM-NOTICE.md](UPSTREAM-NOTICE.md) for their pinned sources, licenses, hashes, and import changes.
+
+## Restored helper safety
+
+`scripts/setup_servicebus.py` can create or delete Service Bus queues, topics, and subscriptions. Delete commands require `--confirm-delete`; subscription creation with `--filter` replaces the default rule on the newly created subscription. Confirm the namespace and exact entity/action with the user before live use; prefer a disposable test namespace.
 
 # Azure Service Bus SDK for Python
 
@@ -13,7 +23,7 @@ Enterprise messaging for reliable cloud communication with queues and pub/sub to
 ## Installation
 
 ```bash
-pip install azure-servicebus azure-identity
+pip install azure-servicebus azure-identity aiohttp
 ```
 
 ## Environment Variables
@@ -24,6 +34,10 @@ SERVICEBUS_QUEUE_NAME=myqueue
 SERVICEBUS_TOPIC_NAME=mytopic
 SERVICEBUS_SUBSCRIPTION_NAME=mysubscription
 ```
+
+## Example boundaries
+
+Receiving/settling messages changes broker state; completing a DLQ message deletes it. Use peek for inspection, authorize replay/discard separately, redact payloads, close credentials as well as clients, and make consumers idempotent. Examples omit application handlers, imports and production lock renewal; they are sketches, not standalone programs.
 
 ## Authentication
 
@@ -267,7 +281,7 @@ with ServiceBusClient(
 | scripts/setup_servicebus.py | CLI for queue/topic/subscription management and DLQ monitoring |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Python guide to handle queued messages, topic subscriptions and message settlement in Service Bus.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

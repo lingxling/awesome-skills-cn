@@ -4,93 +4,120 @@
 
 const { spawn, spawnSync } = require('node:child_process');
 
-const args = process.argv.slice(2);
-const PYTHON_ENV = {
-  ...process.env,
-  PYTHONDONTWRITEBYTECODE: process.env.PYTHONDONTWRITEBYTECODE || '1',
-};
-
-if (args.length === 0) {
-  console.error('Usage: node tools/scripts/run-python.js <script.py> [args...]');
-  process.exit(1);
+function buildPythonEnv(env = process.env) {
+  return {
+    ...env,
+    PYTHONDONTWRITEBYTECODE: env.PYTHONDONTWRITEBYTECODE || '1',
+  };
 }
 
-function uniqueCandidates(candidates) {
-  const seen = new Set();
-  const unique = [];
-
-  for (const candidate of candidates) {
-    const key = candidate.join('\u0000');
-    if (!seen.has(key)) {
-      seen.add(key);
-      unique.push(candidate);
-    }
-  }
-
-  return unique;
+function getConfiguredPython(env) {
+  return env.ANTIGRAVITY_PYTHON || env.npm_config_python || env.PYTHON;
 }
 
-function getPythonCandidates() {
-  // Optional override for CI/local pinning without editing scripts.
-  const configuredPython =
-    process.env.ANTIGRAVITY_PYTHON || process.env.npm_config_python;
-  const candidates = [
-    configuredPython ? [configuredPython] : null,
-    // Keep this ordered list easy to update if project requirements change.
-    ['python3'],
-    ['python'],
-    ['py', '-3'],
-  ].filter(Boolean);
+const autoCandidates = [
+  ['python3'],
+  ['python3.14'],
+  ['python3.13'],
+  ['python3.12'],
+  ['python3.11'],
+  ['python'],
+  ['py', '-3'],
+];
 
-  return uniqueCandidates(candidates);
+function getPythonCandidates(env = process.env) {
+  const configured = getConfiguredPython(env);
+  return configured ? [[configured]] : autoCandidates;
 }
 
-function canRun(candidate) {
+function probePython(candidate, env, checkYaml) {
   const [command, ...baseArgs] = candidate;
+  const checkVersion = 'import sys\nif sys.version_info[0] != 3: sys.exit(1)';
+  const checkImport = '\ntry:\n    import yaml\nexcept Exception:\n    sys.exit(2)';
   const probe = spawnSync(
     command,
-    [...baseArgs, '-c', 'import sys; raise SystemExit(0 if sys.version_info[0] == 3 else 1)'],
+    [...baseArgs, '-c', checkVersion + (checkYaml ? checkImport : '')],
     {
-      env: PYTHON_ENV,
+      env,
       stdio: 'ignore',
       shell: false,
+      timeout: 5000,
     },
   );
 
-  return probe.error == null && probe.status === 0;
+  if (probe.error || (probe.status !== 0 && !(checkYaml && probe.status === 2))) {
+    return null;
+  }
+  return { hasYaml: checkYaml && probe.status === 0 };
 }
 
-const pythonCandidates = getPythonCandidates();
-const selected = pythonCandidates.find(canRun);
+function resolvePythonInterpreter(env = process.env, probe = probePython) {
+  const pythonEnv = buildPythonEnv(env);
+  const checkYaml = !getConfiguredPython(env);
+  let firstWorking = null;
+  for (const candidate of getPythonCandidates(env)) {
+    const result = probe(candidate, pythonEnv, checkYaml);
+    if (!result) continue;
 
-if (!selected) {
-  console.error(
-    'Unable to find a Python 3 interpreter. Tried: python3, python, py -3',
-  );
-  process.exit(1);
+    const [command, ...baseArgs] = candidate;
+    const interpreter = { command, baseArgs };
+    if (!checkYaml || result.hasYaml) return interpreter;
+    firstWorking ??= interpreter;
+  }
+  return firstWorking;
 }
 
-const [command, ...baseArgs] = selected;
-const child = spawn(command, [...baseArgs, ...args], {
-  env: PYTHON_ENV,
-  stdio: 'inherit',
-  shell: false,
-});
-
-child.on('error', (error) => {
-  console.error(`Failed to start Python interpreter "${command}": ${error.message}`);
-  process.exit(1);
-});
-
-child.on('exit', (code, signal) => {
-  if (signal) {
-    try {
-      process.kill(process.pid, signal);
-    } catch {
-      process.exit(1);
-    }
-    return;
+function main(argv = process.argv.slice(2)) {
+  if (argv.length === 0) {
+    console.error('Usage: node tools/scripts/run-python.js <script.py> [args...]');
+    process.exit(1);
   }
 
-  process.exit(code ?? 1);
-});
+  const pythonEnv = buildPythonEnv(process.env);
+  const selected = resolvePythonInterpreter(process.env);
+
+  if (!selected) {
+    const configured = getConfiguredPython(process.env);
+    console.error(
+      configured
+        ? `Configured Python interpreter "${configured}" could not run as Python 3.`
+        : `Unable to find a Python 3 interpreter. Tried: ${autoCandidates.map((args) => args.join(' ')).join(', ')}`,
+    );
+    process.exit(1);
+  }
+
+  const child = spawn(selected.command, [...selected.baseArgs, ...argv], {
+    env: pythonEnv,
+    stdio: 'inherit',
+    shell: false,
+  });
+
+  child.on('error', (error) => {
+    console.error(`Failed to start Python interpreter "${selected.command}": ${error.message}`);
+    process.exit(1);
+  });
+
+  child.on('exit', (code, signal) => {
+    if (signal) {
+      try {
+        process.kill(process.pid, signal);
+      } catch {
+        process.exit(1);
+      }
+      return;
+    }
+
+    process.exit(code ?? 1);
+  });
+}
+
+if (require.main === module) {
+  main();
+}
+
+module.exports = {
+  buildPythonEnv,
+  getPythonCandidates,
+  probePython,
+  resolvePythonInterpreter,
+};

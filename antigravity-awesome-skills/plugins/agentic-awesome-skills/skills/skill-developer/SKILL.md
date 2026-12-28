@@ -1,20 +1,23 @@
 ---
 name: skill-developer
-description: "Comprehensive guide for creating and managing skills in Claude Code with auto-activation system, following Anthropic's official best practices including the 500-line rule and progressive disclosure pattern."
+description: "Design Claude Code skills and troubleshoot trigger rules for a custom hook system. Includes prompt and file examples for projects that implement their own hooks."
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/diet103/claude-code-infrastructure-showcase/blob/a5818cb99f54f360303feacdeebe2ded291fdf71/LICENSE"
+license_attribution: "Adapted for AAS from diet103/claude-code-infrastructure-showcase (.claude/skills/skill-developer/SKILL.md)."
 ---
 
 # Skill Developer Guide
 
 ## Purpose
 
-Comprehensive guide for creating and managing skills in Claude Code with auto-activation system, following Anthropic's official best practices including the 500-line rule and progressive disclosure pattern.
+Design Claude Code skills and troubleshoot trigger rules for a custom hook system. Includes prompt and file examples for projects that implement their own hooks.
 
 ## When to Use This Skill
 
-Automatically activates when you mention:
+Use this guide for these tasks when designing or reviewing a custom system. The host or agent selects the skill.
 - Creating or adding skills
 - Modifying skill triggers or rules
 - Understanding how skill activation works
@@ -28,9 +31,13 @@ Automatically activates when you mention:
 
 ---
 
+## Scope and availability
+
+The hooks, wrappers and skill-rules.json described here are a custom example system, not built-in Claude Code features and not bundled in this tree. Confirm their presence and audit their implementation before running examples. Use pinned local dependencies, preserve existing configuration and obtain authorization before registering arbitrary-code hooks. Hook suggestions and once-per-session reminders are not security enforcement or proof of skill invocation.
+
 ## System Overview
 
-### Two-Hook Architecture
+### Example hooks
 
 **1. UserPromptSubmit Hook** (Proactive Suggestions)
 - **File**: `.claude/hooks/skill-activation-prompt.ts`
@@ -46,7 +53,7 @@ Automatically activates when you mention:
 - **Method**: Analyzes edited files for risky patterns, displays reminder if needed
 - **Use Cases**: Error handling awareness without blocking friction
 
-**Philosophy Change (2025-10-27):** We moved away from blocking PreToolUse for Sentry/error handling. Instead, use gentle post-response reminders that don't block workflow but maintain code quality awareness.
+**Optional PreToolUse variant**. The guardrail examples below assume a separate pre-edit check. A Stop reminder runs too late to prevent an edit. Confirm which hooks the host actually implements.
 
 ### Configuration File
 
@@ -57,7 +64,7 @@ Defines:
 - Enforcement levels (block, suggest, warn)
 - File path patterns (glob)
 - Content detection patterns (regex)
-- Skip conditions (session tracking, file markers, env vars)
+- Session tracking for advisory reminders
 
 ---
 
@@ -148,13 +155,21 @@ See [SKILL_RULES_REFERENCE.md](SKILL_RULES_REFERENCE.md) for complete schema.
 **Basic Template:**
 ```json
 {
-  "my-new-skill": {
-    "type": "domain",
-    "enforcement": "suggest",
-    "priority": "medium",
-    "promptTriggers": {
-      "keywords": ["keyword1", "keyword2"],
-      "intentPatterns": ["(create|add).*?something"]
+  "version": "1.0",
+  "skills": {
+    "my-new-skill": {
+      "type": "domain",
+      "enforcement": "suggest",
+      "priority": "medium",
+      "promptTriggers": {
+        "keywords": [
+          "keyword1",
+          "keyword2"
+        ],
+        "intentPatterns": [
+          "(create|add).*?something"
+        ]
+      }
     }
   }
 }
@@ -162,18 +177,19 @@ See [SKILL_RULES_REFERENCE.md](SKILL_RULES_REFERENCE.md) for complete schema.
 
 ### Step 3: Test Triggers
 
-**Test UserPromptSubmit:**
-```bash
-echo '{"session_id":"test","prompt":"your test prompt"}' | \
-  npx tsx .claude/hooks/skill-activation-prompt.ts
+Use synthetic inputs in an isolated fixture after reviewing the local hook implementation, dependencies and host permissions. These files are not included. If absent, inspect the rules statically and report runtime behavior as unverified.
+
+```json
+{"session_id":"fixture","prompt":"create something for keyword1"}
 ```
 
-**Test PreToolUse:**
-```bash
-cat <<'EOF' | npx tsx .claude/hooks/skill-verification-guard.ts
-{"session_id":"test","tool_name":"Edit","tool_input":{"file_path":"test.ts"}}
-EOF
+Expect a suggestion for `my-new-skill`. Repeat with “summarize the meeting” and expect no match for that rule. A suggestion leaves selection to the agent.
+
+```json
+{"session_id":"fixture","tool_name":"Edit","tool_input":{"file_path":"form/src/services/user.ts"}}
 ```
+
+For a separate guardrail test, configure a matching path and synthetic content. Verify that an unmet prerequisite stops the edit. Repeat with an excluded test file and check the recorded decision without editing project files.
 
 ### Step 4: Refine Patterns
 
@@ -224,50 +240,9 @@ Based on testing:
 
 ---
 
-## Skip Conditions & User Control
+## Verification boundaries
 
-### 1. Session Tracking
-
-**Purpose:** Don't nag repeatedly in same session
-
-**How it works:**
-- First edit → Hook blocks, updates session state
-- Second edit (same session) → Hook allows
-- Different session → Blocks again
-
-**State File:** `.claude/hooks/state/skills-used-{session_id}.json`
-
-### 2. File Markers
-
-**Purpose:** Permanent skip for verified files
-
-**Marker:** `// @skip-validation`
-
-**Usage:**
-```typescript
-// @skip-validation
-import { PrismaService } from './prisma';
-// This file has been manually verified
-```
-
-**NOTE:** Use sparingly - defeats the purpose if overused
-
-### 3. Environment Variables
-
-**Purpose:** Emergency disable, temporary override
-
-**Global disable:**
-```bash
-export SKIP_SKILL_GUARDRAILS=true  # Disables ALL PreToolUse blocks
-```
-
-**Skill-specific:**
-```bash
-export SKIP_DB_VERIFICATION=true
-export SKIP_ERROR_REMINDER=true
-```
-
----
+A session record can suppress repeated suggestions. Never treat session state, file comments or environment flags as evidence of authorization or successful verification. Keep required checks independent of suggestions.
 
 ## Testing Checklist
 
@@ -276,12 +251,12 @@ When creating a new skill, verify:
 - [ ] Skill file created in `.claude/skills/{name}/SKILL.md`
 - [ ] Proper frontmatter with name and description
 - [ ] Entry added to `skill-rules.json`
-- [ ] Keywords tested with real prompts
+- [ ] Keywords tested with representative synthetic prompts
 - [ ] Intent patterns tested with variations
 - [ ] File path patterns tested with actual files
 - [ ] Content patterns tested against file contents
 - [ ] Block message is clear and actionable (if guardrail)
-- [ ] Skip conditions configured appropriately
+- [ ] Required checks remain active across sessions
 - [ ] Priority level matches importance
 - [ ] No false positives in testing
 - [ ] No false negatives in testing
@@ -354,7 +329,7 @@ Future enhancements and ideas:
 
 1. Create `.claude/skills/{name}/SKILL.md` with frontmatter
 2. Add entry to `.claude/skills/skill-rules.json`
-3. Test with `npx tsx` commands
+3. Test with the synthetic fixtures in Step 3
 4. Refine patterns based on testing
 5. Keep SKILL.md under 500 lines
 
@@ -373,38 +348,7 @@ See [TRIGGER_TYPES.md](TRIGGER_TYPES.md) for complete details.
 - **SUGGEST**: Inject context, most common
 - **WARN**: Advisory, rarely used
 
-### Skip Conditions
-
-- **Session tracking**: Automatic (prevents repeated nags)
-- **File markers**: `// @skip-validation` (permanent skip)
-- **Env vars**: `SKIP_SKILL_GUARDRAILS` (emergency disable)
-
-### Anthropic Best Practices
-
-✅ **500-line rule**: Keep SKILL.md under 500 lines
-✅ **Progressive disclosure**: Use reference files for details
-✅ **Table of contents**: Add to reference files > 100 lines
-✅ **One level deep**: Don't nest references deeply
-✅ **Rich descriptions**: Include all trigger keywords (max 1024 chars)
-✅ **Test first**: Build 3+ evaluations before extensive documentation
-✅ **Gerund naming**: Prefer verb + -ing (e.g., "processing-pdfs")
-
-### Troubleshoot
-
-Test hooks manually:
-```bash
-# UserPromptSubmit
-echo '{"prompt":"test"}' | npx tsx .claude/hooks/skill-activation-prompt.ts
-
-# PreToolUse
-cat <<'EOF' | npx tsx .claude/hooks/skill-verification-guard.ts
-{"tool_name":"Edit","tool_input":{"file_path":"test.ts"}}
-EOF
-```
-
-See [TROUBLESHOOTING.md](TROUBLESHOOTING.md) for complete debugging guide.
-
----
+See [Troubleshooting](TROUBLESHOOTING.md) for diagnosis with synthetic fixtures.
 
 ## Related Files
 
@@ -421,12 +365,6 @@ See [TROUBLESHOOTING.md](TROUBLESHOOTING.md) for complete debugging guide.
 - `.claude/skills/*/SKILL.md` - Skill content files
 
 ---
-
-**Skill Status**: COMPLETE - Restructured following Anthropic best practices ✅
-**Line Count**: < 500 (following 500-line rule) ✅
-**Progressive Disclosure**: Reference files for detailed information ✅
-
-**Next**: Create more skills, refine patterns based on usage
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

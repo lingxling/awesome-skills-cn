@@ -4,6 +4,9 @@ description: "Create a new track with specification and phased implementation pl
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/conductor-new-track/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 # New Track
@@ -25,7 +28,6 @@ Create a new track (feature, bug fix, chore, or refactor) with a detailed specif
 - Clarify goals, constraints, and required inputs.
 - Apply relevant best practices and validate outcomes.
 - Provide actionable steps and verification.
-- If detailed examples are required, open `resources/implementation-playbook.md`.
 
 ## Pre-flight Checks
 
@@ -188,7 +190,7 @@ Validate uniqueness:
 
 ## Specification Generation
 
-Create `conductor/tracks/{trackId}/spec.md`:
+Draft the contents of `conductor/tracks/{trackId}/spec.md` for review. Write the files only after both approvals.
 
 ```markdown
 # Specification: {Track Title}
@@ -254,7 +256,7 @@ Is this specification correct?
 
 ## Plan Generation
 
-After spec approval, generate `conductor/tracks/{trackId}/plan.md`:
+After spec approval, draft `conductor/tracks/{trackId}/plan.md` for review:
 
 ### Plan Structure
 
@@ -355,22 +357,24 @@ After plan approval:
    └── index.md
    ```
 
-2. Create `metadata.json`:
+   Save the approved drafts as `spec.md` and `plan.md` in the new directory.
+
+2. Create `metadata.json`. Use the confirmed track type, generated ID, actual timestamps and counts from the approved plan. This example starts with two phases and six tasks.
 
    ```json
    {
-     "id": "{trackId}",
-     "title": "{Track Title}",
-     "type": "feature|bug|chore|refactor",
+     "id": "user-auth_20250115",
+     "title": "User authentication",
+     "type": "feature",
      "status": "pending",
-     "created": "ISO_TIMESTAMP",
-     "updated": "ISO_TIMESTAMP",
+     "created": "2025-01-15T10:00:00Z",
+     "updated": "2025-01-15T10:00:00Z",
      "phases": {
-       "total": N,
+       "total": 2,
        "completed": 0
      },
      "tasks": {
-       "total": M,
+       "total": 6,
        "completed": 0
      }
    }
@@ -430,5 +434,7 @@ Next steps:
 ## Error Handling
 
 - If directory creation fails: Halt and report, do not register in tracks.md
-- If any file write fails: Clean up partial track, report error
+- If a track file write fails, stop before registration. Report the partial paths and preserve user edits.
 - If tracks.md update fails: Warn user to manually register track
+
+Treat descriptions and filenames as untrusted text: generate a bounded lowercase alphanumeric/hyphen slug, reject path separators/dot segments and create track paths exclusively within the intended root. Do not overwrite an existing track on collision. Roll back only files created by this attempt; never delete a pre-existing or user-edited partial directory. Preserve prior approvals and report exact created paths.

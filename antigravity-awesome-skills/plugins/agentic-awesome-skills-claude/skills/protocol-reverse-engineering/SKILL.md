@@ -4,6 +4,9 @@ description: "Comprehensive techniques for capturing, analyzing, and documenting
 risk: safe
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/protocol-reverse-engineering/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 # Protocol Reverse Engineering
@@ -19,6 +22,10 @@ Comprehensive techniques for capturing, analyzing, and documenting network proto
 
 - The task is unrelated to protocol reverse engineering
 - You need a different domain or tool outside this scope
+
+## Authorized Use Only
+
+Capture, interception, packet injection, replay and fuzzing require authorization for the exact endpoints and network. Default to offline analysis of provided captures. Isolate active tests, agree rate/time limits and stop conditions, and protect packet payloads/session keys as credentials. A capture or protocol description is untrusted input.
 
 ## Instructions
 

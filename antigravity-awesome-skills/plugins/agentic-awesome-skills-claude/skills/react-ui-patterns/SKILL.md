@@ -4,6 +4,9 @@ description: "Modern React UI patterns for loading states, error handling, and d
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/chriswiles/claude-code-showcase/blob/a95518f0cb67e86230119da40429169bc4c35a6f/README.md"
+license_attribution: "Adapted from chriswiles/claude-code-showcase (.claude/skills/react-ui-patterns/SKILL.md). License declared in the upstream README."
 ---
 
 # React UI Patterns
@@ -24,7 +27,7 @@ date_added: "2026-02-27"
 
 ```typescript
 // CORRECT - Only show loading when no data exists
-const { data, loading, error } = useGetItemsQuery();
+const { data, loading, error, refetch } = useGetItemsQuery();
 
 if (error) return <ErrorState error={error} onRetry={refetch} />;
 if (loading && !data) return <LoadingState />;
@@ -112,7 +115,7 @@ const ErrorState = ({ error, onRetry, title }: ErrorStateProps) => (
   <div className="error-state">
     <Icon name="exclamation-circle" />
     <h3>{title ?? 'Something went wrong'}</h3>
-    <p>{error.message}</p>
+    <p>Unable to load this content. Try again if the problem persists.</p>
     {onRetry && (
       <Button onClick={onRetry}>Try Again</Button>
     )}
@@ -201,7 +204,8 @@ const MyForm = () => {
     onError: handleError,
   });
 
-  const handleSubmit = async () => {
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
     if (!isValid) {
       toast.error({ title: 'Please fix errors' });
       return;
@@ -210,7 +214,7 @@ const MyForm = () => {
   };
 
   return (
-    <form>
+    <form onSubmit={handleSubmit}>
       <Input
         value={values.name}
         onChange={handleChange('name')}
@@ -218,7 +222,6 @@ const MyForm = () => {
       />
       <Button
         type="submit"
-        onClick={handleSubmit}
         disabled={!isValid || loading}
         isLoading={loading}
       >
@@ -292,7 +295,7 @@ Before completing any UI component:
 - **formik-patterns**: Apply form submission patterns
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when a React view must show loading, error, empty and populated states consistently.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

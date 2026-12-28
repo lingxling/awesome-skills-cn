@@ -4,6 +4,9 @@ description: "通过性能分析、提示词工程和持续迭代,对现有智�
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/agent-orchestration-improve-agent/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 # 智能体性能优化工作流

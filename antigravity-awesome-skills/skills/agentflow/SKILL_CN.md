@@ -1,9 +1,12 @@
 ---
 name: agentflow
 description: "通过你的 Kanban 看板(Asana、GitHub Projects、Linear)编排自主式 AI 开发流水线。管理多 Worker 的 Claude Code 分发、确定性质量关卡、对抗式审查、按任务的成本追踪,以及抗崩溃的流水线执行。"
-risk: safe
+risk: critical
 source: community
 date_added: "2026-04-02"
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/9001fd90a73d291a67bb2242dbb30234413d2b37/LICENSE-CONTENT"
+license_attribution: "Guide submitted by UrRhb in PR #438. This scope excludes the separate project or service. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # AgentFlow

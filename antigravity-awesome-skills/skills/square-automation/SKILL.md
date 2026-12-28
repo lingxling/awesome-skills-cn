@@ -4,6 +4,9 @@ description: "Automate Square tasks via Rube MCP (Composio): payments, orders, i
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: Apache-2.0
+license_source: "https://github.com/composiohq/awesome-claude-skills/blob/594368e801abaae38ced27706fb6d8387b08f98f/README.md"
+license_attribution: "Adapted for AAS from the Composio guide submitted by sohamganatra in PR #64. Matching publication: https://github.com/composiohq/awesome-claude-skills/blob/594368e801abaae38ced27706fb6d8387b08f98f/square-automation/SKILL.md. See LICENSE."
 ---
 
 # Square Automation via Rube MCP
@@ -18,13 +21,17 @@ Automate Square payment processing, order management, and invoicing through Comp
 
 ## Setup
 
-**Get Rube MCP**: Add `https://rube.app/mcp` as an MCP server in your client configuration. No API keys needed — just add the endpoint and it works.
+**Get Rube MCP**: Add `https://rube.app/mcp` as an MCP server in your client configuration. Verify current MCP and service authentication; adding an endpoint alone does not establish an authenticated connection.
 
 
 1. Verify Rube MCP is available by confirming `RUBE_SEARCH_TOOLS` responds
 2. Call `RUBE_MANAGE_CONNECTIONS` with toolkit `square`
 3. If connection is not ACTIVE, follow the returned auth link to complete Square OAuth
 4. Confirm connection status shows ACTIVE before running any workflows
+
+## Effect boundary
+
+Resolve exact account/environment and IDs before acting. Read-only listing does not authorize payment cancellation/order/invoice mutation. Preview the specific effect and perform only the user-authorized action; record returned identity/status, reconcile ambiguous writes before retries and verify final state rather than treating request acceptance as completion.
 
 ## Core Workflows
 
@@ -177,7 +184,7 @@ Automate Square payment processing, order management, and invoicing through Comp
 | Cancel invoice | SQUARE_CANCEL_INVOICE | invoice_id, version |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Square connection in Rube MCP to reconcile payments and orders for a location. Confirm the account and scope before making changes.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

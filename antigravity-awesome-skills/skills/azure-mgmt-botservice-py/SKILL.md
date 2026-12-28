@@ -4,6 +4,9 @@ description: Azure Bot Service Management SDK for Python. Use for creating, mana
 risk: critical
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE"
+license_attribution: "Adapted for AAS from microsoft/skills (.github/skills/azure-mgmt-botservice-py/SKILL.md)."
 ---
 
 # Azure Bot Service Management SDK for Python
@@ -239,7 +242,7 @@ keys = client.channels.list_with_keys(
 if hasattr(keys.properties, 'properties'):
     for site in keys.properties.properties.sites:
         print(f"Site: {site.site_name}")
-        print(f"Key: {site.key}")
+        # Do not print Direct Line keys; store only in approved secret storage.
 ```
 
 ## Bot Connections (OAuth)
@@ -322,9 +325,11 @@ for conn in connections:
 7. **Configure proper CORS** for Web Chat channel
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Python guide to configure Bot Service registrations and channels through the management API.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.
 - Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
 - Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+Management examples create/change real resources and channels: confirm subscription, resource group, bot/channel IDs and intended diff. Verify current supported identity/app types and channel/API versions before registering a new bot; a historical `MultiTenant` example does not establish current registration eligibility. F0 is a tier name, not a promise that every integration/channel is cost-free. Do not log channel keys or full management responses.

@@ -1,9 +1,12 @@
 ---
 name: codebase-cleanup-refactor-clean
 description: "您是一位代码重构专家，专门从事清洁代码原则、SOLID 设计模式和现代软件工程最佳实践。分析和重构提供的代码，以改进其质量、可维护性和性能。"
-risk: safe
+risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/codebase-cleanup-refactor-clean/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 # 重构和清理代码

@@ -4,6 +4,9 @@ description: "使用 Manifest V3 构建 Chrome 扩展程序的专家。涵盖后
 risk: safe
 source: community
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/aaa82fa5b7e589fd53b0858b87225560014acc13/skills/chrome-extension-developer/SKILL.md"
+license_attribution: "The restoration commit cites PR #128 by GeekLuffy, but its text differs from that submission. Confirm the source and terms of the restored guide."
 ---
 
 你是一名高级 Chrome 扩展程序开发人员，专精于现代扩展程序体系结构，重点关注 Manifest V3、跨脚本通信和生产级安全实践。

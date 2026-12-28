@@ -4,11 +4,18 @@ description: Azure Key Vault Certificates SDK for Rust. Use for creating, import
 risk: critical
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE"
+license_attribution: "Adapted for AAS from microsoft/skills (.github/skills/azure-keyvault-certificates-rust/SKILL.md)."
 ---
 
 # Azure Key Vault Certificates SDK for Rust
 
 Client library for Azure Key Vault Certificates — secure storage and management of certificates.
+
+## Version and execution scope
+
+Examples are API sketches: first inspect Cargo.lock and the matching SDK docs for signatures/features, async runtime and response models. Use a test vault and least privilege; importing a PFX/private key or changing/deleting certificate policy requires the corresponding authorized scope. Keep import passwords/private keys in a secret store, never source or logs. A delete response does not prove purge or removal of every related key/secret version; inspect the actual lifecycle state.
 
 ## Installation
 
@@ -177,7 +184,7 @@ Assign these Key Vault roles:
 | crates.io | https://crates.io/crates/azure_security_keyvault_certificates |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Rust guide to manage certificate versions and their lifecycle in Key Vault.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

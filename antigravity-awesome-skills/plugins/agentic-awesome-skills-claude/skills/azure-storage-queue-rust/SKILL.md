@@ -13,7 +13,7 @@ license_source: https://github.com/microsoft/skills/blob/main/LICENSE
 # Azure Queue Storage library for Rust
 ## When to Use
 
-Use this skill when you need azure Queue Storage library for Rust. Send, receive, and manage queue messages. Triggers: "queue storage rust", "QueueClient rust", "send message rust", "receive messages rust", "QueueServiceClient rust", "queue rust".
+Use the Rust Queue Storage client when the target is a queue in an Azure Storage account.
 
 
 Client library for Azure Queue Storage — send, receive, and manage queue messages.
@@ -176,3 +176,5 @@ For Entra ID auth, assign one of these roles to the identity:
 - Use this skill only when the task clearly matches its upstream source and local project context.
 - Verify commands, generated code, dependencies, credentials, and external service behavior before applying changes.
 - Do not treat examples as a substitute for environment-specific tests, security review, or user approval for destructive or costly actions.
+
+Queue delivery can repeat. Make processing idempotent, extend visibility only within a bounded policy and delete a message only after the intended durable effect succeeds. A received message is not completed work; handle poison messages and expired pop receipts explicitly. Pin compatible crate versions and enable the Tokio runtime/macro features required by the chosen example.

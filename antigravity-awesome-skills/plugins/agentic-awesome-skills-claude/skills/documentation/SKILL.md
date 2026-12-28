@@ -5,6 +5,9 @@ category: workflow-bundle
 risk: safe
 source: personal
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/6dd1307be6462397eff16f34aeff282eac93cbc3/LICENSE"
+license_attribution: "Original guide by munir-abbasi, included in PR #121. Retain the MIT notice in LICENSE. Later AAS additions and referenced material have separate terms."
 ---
 
 # Documentation Workflow Bundle
@@ -22,6 +25,10 @@ Use this workflow when:
 - Documenting code
 - Creating user guides
 - Maintaining wikis
+
+## Scope
+
+Select only the phases needed for the request; this bundle does not authorize every referenced skill or external publication. Verify each ID and local prerequisites before invocation. Preserve existing docs, distinguish proposed from accepted decisions, keep private data out of public examples, and run the project's actual documentation checks.
 
 ## Workflow Phases
 
@@ -183,7 +190,7 @@ Use @wiki-onboarding to create onboarding docs
 2. Categorize changes
 3. Generate changelog
 4. Create release notes
-5. Publish updates
+5. Prepare updates; publish only to the explicitly authorized destination
 
 #### Copy-Paste Prompts
 ```

@@ -13,7 +13,7 @@ license_source: https://github.com/jonathimer/devmarketing-skills/blob/main/LICE
 # Competitor Tracking
 ## When to Use
 
-Use this skill when you need systematic competitor analysis for developer tools. Track features, pricing, positioning, content strategy, and community sentiment for direct and indirect competitors. Trigger phrases: "competitor analysis", "track competitors", "competitive intelligence", "competitor research", "what...
+Track changes in competing developer products across dated snapshots. Use `competitor-profiling` for a one-time profile.
 
 
 Systematic framework for tracking competitors in the developer tools space, from identification through ongoing monitoring and battlecard creation.
@@ -57,6 +57,8 @@ Effective competitor tracking helps you:
 - Enterprise suite solutions
 
 ### Competitive Landscape Mapping
+
+Record primary-source URLs and retrieval dates for claims/pricing. Stars, downloads and sentiment are separate proxy metrics, not customers, revenue or representative market share. Archive only permitted public material; do not disclose private support/customer information. Monitoring subscriptions, outreach and publication require the user's authorization; suggested response playbooks are drafts until then.
 
 Create a competitive landscape document with:
 

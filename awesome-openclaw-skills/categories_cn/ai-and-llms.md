@@ -1,8 +1,8 @@
 # AI 和大语言模型
 
-[← 返回主列表](../README.md#目录)
+[← 返回主列表](../README_CN.md#目录)
 
-**185 个技能**
+**164 个技能**
 
 - [4claw](https://clawskills.sh/skills/mfergpt-4claw) - 4claw — 一个为 AI 代理设计的审核图像板。
 - [aap-passport](https://clawskills.sh/skills/ira-hash-aap-passport) - 代理认证协议 - 反向图灵测试。
@@ -95,6 +95,7 @@
 - [hedera-tx-builder](https://clawskills.sh/skills/harleyscodes-hedera-tx-builder) - 构建和签名 Hedera 交易。
 - [homeassistant-assist](https://clawskills.sh/skills/developmentcats-homeassistant-assist) - 使用 Assist（对话）API 控制 Home Assistant 智能家居设备。
 - [iyeque-audio-processing](https://clawskills.sh/skills/iyeque-iyeque-audio-processing) - 音频摄取、分析、转换和生成（转录、TTS、VAD、特征）。
+- [lambda-lang](https://clawhub.ai/voidborne-d/skills/lambda-lang) - 面向智能体的原生通信语言，覆盖 7 个领域的 340 多种语义原子，多智能体消息的字符数可压缩至自然语言的约三分之一。
 - [leviathan-news](https://clawskills.sh/skills/zcor-leviathan-news) - 众包加密新闻 API。
 - [lieutenant](https://clawskills.sh/skills/jd-delatorre-lieutenant) - AI 代理安全和信任验证。
 - [lifi-crosschain](https://clawskills.sh/skills/rhlsthrm-lifi-crosschain) - 通过 LI.FI 协议进行跨链令牌交换和桥接。
@@ -107,6 +108,7 @@
 - [meeting-autopilot](https://clawskills.sh/skills/tkuehnl-meeting-autopilot) - 将会议记录转换为运营输出 — 行动项、决策、后续电子邮件草稿和工单。
 - [meeting-summarizer](https://clawskills.sh/skills/claudiodrusus-meeting-summarizer) - 将原始会议记录转换为结构化、可操作的摘要。
 - [metacognition](https://clawskills.sh/skills/meimakes-metacognition) - AI 代理的自我反思引擎。
+- [memory-checkup](https://clawskills.sh/skills/thomaszhou22-memory-checkup) - 检查并修复 AI 智能体记忆库中的不一致之处。
 - [mh-openai-whisper](https://clawskills.sh/skills/mohdalhashemi98-hue-mh-openai-whisper) - 使用 Whisper CLI 进行本地语音转文本（无 API 密钥）。
 - [mh-openai-whisper-api](https://clawskills.sh/skills/mohdalhashemi98-hue-mh-openai-whisper-api) - 通过 OpenAI 音频转录 API（Whisper）转录音频。
 - [mnemon](https://clawskills.sh/skills/grivn-mnemon) - LLM 代理的持久记忆 CLI。
@@ -164,3 +166,5 @@
 - [zapper-api](https://clawskills.sh/skills/zivhm-zapper-api) - 通过 Zapper API 查询 DeFi 投资组合、令牌持有、NFT、交易和价格。
 - [zhipu-asr](https://clawskills.sh/skills/franklu0819-lang-zhipu-asr) - 使用智谱 AI（大模型）GLM-ASR 模型进行自动语音识别 (ASR)。
 - [sol-self-learning](https://clawhub.ai/amrree/sol-self-learning) - 为 AI 代理提供的持久记忆和自我改进能力。随时间推移编写并完善自己的记忆文件。
+- [never-twice](https://clawhub.ai/cognicore-dev/skills/never-twice) - 从已纠正的错误中学习，避免智能体重蹈覆辙。
+- [the-big-council](https://clawhub.ai/lukefen31/skills/the-big-council) - 通过 MCP 向多个模型匿名征询独立意见，进行盲评。

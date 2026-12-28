@@ -1,10 +1,11 @@
-import { existsSync, mkdirSync, rmSync, writeFileSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import * as tar from 'tar';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { downloadSource } from '../src/download-source.ts';
-import { discoverSkills } from '../src/skills.ts';
+import { diagnostics } from '../src/diagnostics.ts';
+import { discoverSkills } from '../src/skills/discovery.ts';
+import { downloadSource, type DownloadSourceOptions } from '../src/sources/download.ts';
 import { createZip } from './fixtures/zip.ts';
 
 function mockFetchFile(filePath: string): void {
@@ -152,26 +153,30 @@ description: A skill served from a zip archive
     rmSync(downloaded.tempDir, { recursive: true, force: true });
   });
 
-  it('reports unsafe archive paths instead of treating the archive as unsupported', async () => {
-    const zipPath = join(testDir, 'unsafe.zip');
+  it('keeps the executable bit of zip archive entries', async () => {
+    const zipPath = join(testDir, 'exec.zip');
     writeFileSync(
       zipPath,
       createZip([
         {
-          path: '../SKILL.md',
-          contents: `---
-name: unsafe-skill
-description: Unsafe archive path
----
-`,
+          path: 'repo-main/SKILL.md',
+          contents: '---\nname: exec-skill\ndescription: Exec skill\n---\n',
         },
+        { path: 'repo-main/scripts/run.sh', contents: '#!/bin/sh\n', unixMode: 0o106777 },
       ])
     );
     mockFetchFile(zipPath);
 
-    await expect(downloadSource('https://internal.example.com/download')).rejects.toThrow(
-      'Archive contains unsafe path'
-    );
+    const downloaded = await downloadSource('https://internal.example.com/download');
+    const mode = (path: string) => statSync(join(downloaded.rootDir, path)).mode & 0o7777;
+
+    // Windows has no POSIX executable bit, so only check modes elsewhere.
+    if (process.platform !== 'win32') {
+      expect(mode('scripts/run.sh')).toBe(0o755 & ~process.umask());
+      expect(mode('SKILL.md') & 0o111).toBe(0);
+    }
+
+    rmSync(downloaded.tempDir, { recursive: true, force: true });
   });
 
   it('reports archive file count limit errors instead of treating the archive as unsupported', async () => {
@@ -192,6 +197,112 @@ description: Unsafe archive path
     await expect(downloadSource('https://internal.example.com/download')).rejects.toThrow(
       'Archive contains too many files'
     );
+  });
+
+  describe('environment limits', () => {
+    const invalidValues = [
+      undefined,
+      '',
+      '   ',
+      '0',
+      '-5',
+      'NaN',
+      'Infinity',
+      '50MB',
+      '10m',
+      '12.5',
+      '10abc',
+      '1e3',
+      '0x10',
+      '+10',
+      ' 10 ',
+      '9007199254740992',
+    ];
+    const entries = [
+      {
+        path: 'repo/SKILL.md',
+        contents: '---\nname: limit-test\ndescription: A skill for download limit checks\n---\n',
+      },
+      { path: 'repo/notes.txt', contents: 'Some notes for the skill.\n'.repeat(3) },
+      { path: 'repo/examples.txt', contents: 'An example for the skill.\n'.repeat(3) },
+    ];
+    const zip = createZip(entries);
+    const extractedBytes = entries.reduce(
+      (total, entry) => total + Buffer.byteLength(entry.contents),
+      0
+    );
+
+    beforeEach(() => {
+      vi.stubEnv('SKILLS_DOWNLOAD_MAX_BYTES', undefined);
+      vi.stubEnv('SKILLS_EXTRACT_MAX_BYTES', undefined);
+      vi.stubEnv('SKILLS_EXTRACT_MAX_FILES', undefined);
+      const zipPath = join(testDir, 'limits.zip');
+      writeFileSync(zipPath, zip);
+      mockFetchFile(zipPath);
+    });
+
+    async function downloadZip(options: DownloadSourceOptions): Promise<void> {
+      const downloaded = await downloadSource('https://internal.example.com/download', options);
+      try {
+        expect(downloaded.kind).toBe('archive');
+      } finally {
+        rmSync(downloaded.tempDir, { recursive: true, force: true });
+      }
+    }
+
+    it('ignores invalid SKILLS_DOWNLOAD_MAX_BYTES', async () => {
+      for (const value of [...invalidValues, '1MB']) {
+        vi.stubEnv('SKILLS_DOWNLOAD_MAX_BYTES', value);
+        await expect
+          .soft(downloadZip({ downloadMaxBytes: 64 }), JSON.stringify(value))
+          .rejects.toSatisfy(
+            (error: unknown) =>
+              diagnostics.SKILLS_DOWNLOAD_TOO_LARGE.is(error) &&
+              error.message.includes('larger than 64 bytes.')
+          );
+      }
+    });
+
+    it('honours valid SKILLS_DOWNLOAD_MAX_BYTES', async () => {
+      vi.stubEnv('SKILLS_DOWNLOAD_MAX_BYTES', String(zip.length));
+      await downloadZip({ downloadMaxBytes: 64 });
+    });
+
+    it('ignores invalid SKILLS_EXTRACT_MAX_BYTES', async () => {
+      for (const value of [...invalidValues, '1MB']) {
+        vi.stubEnv('SKILLS_EXTRACT_MAX_BYTES', value);
+        await expect
+          .soft(downloadZip({ extractMaxBytes: 64 }), JSON.stringify(value))
+          .rejects.toSatisfy(
+            (error: unknown) =>
+              diagnostics.SKILLS_ARCHIVE_TOO_LARGE.is(error) &&
+              error.message.includes('more than 64 bytes.')
+          );
+      }
+    });
+
+    it('honours valid SKILLS_EXTRACT_MAX_BYTES', async () => {
+      vi.stubEnv('SKILLS_EXTRACT_MAX_BYTES', String(extractedBytes));
+      await downloadZip({ extractMaxBytes: 64 });
+    });
+
+    it('ignores invalid SKILLS_EXTRACT_MAX_FILES', async () => {
+      for (const value of [...invalidValues, '1file']) {
+        vi.stubEnv('SKILLS_EXTRACT_MAX_FILES', value);
+        await expect
+          .soft(downloadZip({ extractMaxFiles: 2 }), JSON.stringify(value))
+          .rejects.toSatisfy(
+            (error: unknown) =>
+              diagnostics.SKILLS_ARCHIVE_TOO_MANY_FILES.is(error) &&
+              error.message.includes('Maximum is 2.')
+          );
+      }
+    });
+
+    it('honours valid SKILLS_EXTRACT_MAX_FILES', async () => {
+      vi.stubEnv('SKILLS_EXTRACT_MAX_FILES', '3');
+      await downloadZip({ extractMaxFiles: 2 });
+    });
   });
 
   it('counts tar directory entries toward the archive entry limit', async () => {

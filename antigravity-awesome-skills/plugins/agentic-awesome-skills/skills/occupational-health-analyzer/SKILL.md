@@ -4,7 +4,10 @@ description: 分析职业健康数据、识别工作相关健康风险、评估�
 allowed-tools: Read, Grep, Glob, Write, Edit
 risk: critical
 source: community
-date_added: "2026-09-04"
+date_added: "2026-03-06"
+license: MIT
+license_source: "https://github.com/huifer/wellally-health/blob/27c2603b4973980ee46a435ff3f242966d9f205e/LICENSE"
+license_attribution: "Adapted for AAS from huifer/wellally-health (.claude/skills/occupational-health-analyzer/SKILL.md)."
 ---
 
 # 职业健康分析技能
@@ -13,6 +16,10 @@ date_added: "2026-09-04"
 - 需要评估工作相关健康风险、人机工程问题或职业健康趋势时使用。
 - 任务涉及久坐、视屏终端、倒班、重复性劳损或工作压力等职业风险分析。
 - 用户请求职业健康评估、工作环境改进建议或职业病风险预警时使用。
+
+## 证据、隐私与评分限制
+
+本目录只提供文档，未包含所列 JSON 数据、自动命令或经过临床验证的评分工具。下列分值/分界线是未验证的说明性规则，不代表职业病筛查结果、医学风险概率或法定标准。不得从这些分值作出诊断、适岗、雇佣或保险决定；按当地职业卫生要求请合格专业人员评估。筛查项目和频率应由专业人员根据实际暴露与个人状况确定，不能把模板“必查”当成普遍要求。对未定义的倒班/劳损/压力评分记为未知，不计算虚假的综合分。相关性不证明因果；只有至少三次记录也不足以保证统计结论。健康数据需最小化、限制访问，未经同意不得分享给雇主或第三方。
 
 ## 核心功能
 

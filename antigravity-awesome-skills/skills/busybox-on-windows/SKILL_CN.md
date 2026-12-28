@@ -1,9 +1,12 @@
 ---
 name: busybox-on-windows
 description: "如何使用 Win32 版本的 BusyBox 在 Windows 上运行许多标准 UNIX 命令行工具。"
-risk: safe
+risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/2f01e2b2678727b7e71b978a3287f8e4d88b245c/skills/busybox-on-windows/SKILL.md"
+license_attribution: "Applies to the guide. External software has its own terms."
 ---
 
 BusyBox 是一个单二进制文件，实现了许多常见的 Unix 工具。

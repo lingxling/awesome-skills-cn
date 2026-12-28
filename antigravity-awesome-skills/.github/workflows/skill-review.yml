@@ -43,18 +43,27 @@ jobs:
         uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
         with:
           fetch-depth: 0
+          filter: blob:none
           ref: ${{ github.event.pull_request.head.sha }}
+          path: pr-content
           persist-credentials: false
       - name: Checkout trusted base scripts
         uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
         with:
-          fetch-depth: 0
+          fetch-depth: 1
           ref: ${{ github.event.pull_request.base.sha }}
           path: trusted-base
           persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/
+            /package.json
+            /package-lock.json
+            /README.md
       - name: Fingerprint changed skill content
         id: plan
-        run: node trusted-base/tools/scripts/review_changed_skills.cjs --plan
+        working-directory: pr-content
+        run: node ../trusted-base/tools/scripts/review_changed_skills.cjs --plan
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
@@ -66,16 +75,20 @@ jobs:
           path: .tmp/tessl-review-cache
           key: tessl-review-v2-${{ steps.plan.outputs.fingerprint }}
       - name: Set up Tessl
+        id: tessl-setup
+        timeout-minutes: 2
+        continue-on-error: true
         if: ${{ steps.plan.outputs.has-skills == 'true' && steps.plan.outputs.requires-manual != 'true' && steps.review-cache.outputs.cache-hit != 'true' }}
         uses: tesslio/setup-tessl@25ec223fc0da33b41b8044ff5ab2b85235f4f91e
         with:
           token: ${{ secrets.TESSL_TOKEN || secrets.TESSL_API_TOKEN }}
       - name: Review changed skills
         id: tessl-review
-        if: ${{ steps.plan.outputs.has-skills == 'true' && steps.plan.outputs.requires-manual != 'true' && steps.review-cache.outputs.cache-hit != 'true' }}
+        working-directory: pr-content
+        if: ${{ steps.tessl-setup.outcome == 'success' && steps.plan.outputs.has-skills == 'true' && steps.plan.outputs.requires-manual != 'true' && steps.review-cache.outputs.cache-hit != 'true' }}
         run: |
           set +e
-          timeout --signal=TERM --kill-after=30s 10m node trusted-base/tools/scripts/review_changed_skills.cjs
+          timeout --signal=TERM --kill-after=30s 10m node ../trusted-base/tools/scripts/review_changed_skills.cjs
           status=$?
           set -e
 
@@ -110,8 +123,11 @@ jobs:
           HAS_SKILLS: ${{ steps.plan.outputs.has-skills }}
           REQUIRES_MANUAL: ${{ steps.plan.outputs.requires-manual }}
           TESSL_RESULT: ${{ steps.tessl-review.outputs.result }}
+          SETUP_OUTCOME: ${{ steps.tessl-setup.outcome }}
         run: |
           if [ "$REQUIRES_MANUAL" = "true" ]; then
+            echo "outcome=manual" >> "$GITHUB_OUTPUT"
+          elif [ "$SETUP_OUTCOME" = "failure" ] || [ "$SETUP_OUTCOME" = "cancelled" ]; then
             echo "outcome=manual" >> "$GITHUB_OUTPUT"
           elif [ "$HAS_SKILLS" != "true" ] || [ "$CACHE_HIT" = "true" ] || [ "$TESSL_RESULT" = "reviewed" ]; then
             echo "outcome=reviewed" >> "$GITHUB_OUTPUT"

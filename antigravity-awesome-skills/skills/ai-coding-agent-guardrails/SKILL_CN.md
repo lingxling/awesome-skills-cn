@@ -2,7 +2,7 @@
 name: ai-coding-agent-guardrails
 description: 为团队环境中的 AI 编码代理（Claude Code、Cursor、Codex、Copilot）构建安全防护，包括权限边界、密钥保护、代码审查关卡和安全的沙箱配置。
 category: security
-risk: safe
+risk: critical
 source: https://github.com/BagelHole/DevOps-Security-Agent-Skills
 source_repo: BagelHole/DevOps-Security-Agent-Skills
 source_type: community

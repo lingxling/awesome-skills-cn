@@ -4,6 +4,9 @@ description: "Build real-time web applications with Azure Web PubSub SDK for Jav
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE"
+license_attribution: "Adapted for AAS from microsoft/skills (.github/skills/azure-messaging-webpubsub-java/SKILL.md)."
 ---
 
 # Azure Web PubSub SDK for Java
@@ -75,6 +78,10 @@ WebPubSubServiceAsyncClient asyncClient = new WebPubSubServiceClientBuilder()
 - **Group**: Subset of connections within a hub
 - **Connection**: Individual WebSocket client connection
 - **User**: Entity that can have multiple connections
+
+## Authorization and delivery boundaries
+
+Issue client tokens only from an authenticated server; derive user/group/tenant identity from trusted account state, not request parameters. Prefer group-scoped roles and short expirations; unrestricted join/send roles allow access to any group in the hub. Do not log bearer URLs or connection secrets. Broadcasts/group changes/disconnects require approved target scope; service acceptance does not establish every client received/processed a message. The snippets target the stated SDK version and omit complete auth/retry application logic.
 
 ## Core Patterns
 
@@ -189,7 +196,7 @@ import com.azure.messaging.webpubsub.models.WebPubSubClientAccessToken;
 // Basic token
 WebPubSubClientAccessToken token = client.getClientAccessToken(
     new GetClientAccessTokenOptions());
-System.out.println("URL: " + token.getUrl());
+// Return token.getUrl() only to the authenticated authorized client over TLS; never log it.
 
 // With user ID
 WebPubSubClientAccessToken userToken = client.getClientAccessToken(
@@ -245,8 +252,9 @@ boolean hasPermission = client.checkPermission(
 ```java
 asyncClient.sendToAll("Async message!", WebPubSubContentType.TEXT_PLAIN)
     .subscribe(
-        unused -> System.out.println("Message sent"),
-        error -> System.err.println("Error: " + error.getMessage())
+        unused -> { },
+        error -> System.err.println("Error: " + error.getMessage()),
+        () -> System.out.println("Message accepted by service")
     );
 
 asyncClient.sendToGroup("developers", "Group message", WebPubSubContentType.TEXT_PLAIN)
@@ -304,7 +312,7 @@ WEB_PUBSUB_ACCESS_KEY=<your-access-key>
 - "live updates broadcasting"
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Java guide to connect an application to Web PubSub for realtime messages and groups.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

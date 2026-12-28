@@ -4,6 +4,9 @@ description: "Configure and optimize Nx monorepo workspaces. Use when setting up
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/nx-workspace-patterns/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 # Nx Workspace Patterns
@@ -20,7 +23,6 @@ Production patterns for Nx monorepo management.
 - Clarify goals, constraints, and required inputs.
 - Apply relevant best practices and validate outcomes.
 - Provide actionable steps and verification.
-- If detailed examples are required, open `resources/implementation-playbook.md`.
 
 ## Use this skill when
 
@@ -63,6 +65,8 @@ workspace/
 | **shell** | App bootstrapping | `shell-web` |
 
 ## Templates
+
+These examples mix legacy and modern Nx configuration. Pin the workspace Nx/plugin versions and validate against installed schemas; do not copy npmScope/tasksRunnerOptions or generator options across versions blindly. Use environment/secret storage for Nx Cloud tokens, never literal committed accessToken fields. Cache only deterministic tasks with complete input/output declarations; E2E against mutable services can require noncached execution. Affected selection depends on a complete dependency graph and correct base/head: full required suites still apply for policy/shared/unknown changes. Migration commands modify manifests/code and need a clean recoverable topic branch and review.
 
 ### Template 1: nx.json Configuration
 
@@ -142,8 +146,9 @@ workspace/
 
 ### Template 2: Project Configuration
 
+**apps/web/project.json**
+
 ```json
-// apps/web/project.json
 {
   "name": "web",
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
@@ -214,8 +219,9 @@ workspace/
 
 ### Template 3: Module Boundary Rules
 
+**.eslintrc.json**
+
 ```json
-// .eslintrc.json
 {
   "root": true,
   "ignorePatterns": ["**/*"],

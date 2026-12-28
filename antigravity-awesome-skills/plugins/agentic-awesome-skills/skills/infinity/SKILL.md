@@ -4,6 +4,9 @@ description: "Enforces a strict input boundary protocol (detect, classify, filte
 risk: safe
 source: community
 date_added: "2026-06-23"
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/dbe5e9eae73116e5206dcb42c62696091e24601a/LICENSE-CONTENT"
+license_attribution: "Guide submitted by Prince-1652 in PR #733. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # infinity — Input Boundary & Validation Protocol
@@ -145,7 +148,11 @@ If any `UNTRUSTED` or `SEMI-TRUSTED` input reaches logic, storage, or rendering 
 
 ---
 
-## What This Skill Prevents
+## Enforcement limits
+
+Validation is not authorization or injection prevention by itself. Use parameterized SQL, context-specific output encoding, safe path resolution and per-resource authorization at their actual sinks. Preserve raw webhook bytes until signature verification; normalizing or sanitizing first can invalidate authentication. Do not lowercase passwords, opaque tokens or case-sensitive identifiers. Schema validation must include size/resource limits.
+
+## Risks This Skill Helps Reduce
 
 - SQL injection via unvalidated query params
 - Crashes from unexpected API response shapes

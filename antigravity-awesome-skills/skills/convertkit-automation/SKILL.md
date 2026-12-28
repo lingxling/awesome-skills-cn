@@ -4,6 +4,9 @@ description: "Automate ConvertKit (Kit) tasks via Rube MCP (Composio): manage su
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: Apache-2.0
+license_source: "https://github.com/composiohq/awesome-claude-skills/blob/594368e801abaae38ced27706fb6d8387b08f98f/README.md"
+license_attribution: "Adapted for AAS from the Composio guide submitted by sohamganatra in PR #64. Matching publication: https://github.com/composiohq/awesome-claude-skills/blob/594368e801abaae38ced27706fb6d8387b08f98f/convertkit-automation/SKILL.md. See LICENSE."
 ---
 
 # ConvertKit (Kit) Automation via Rube MCP
@@ -18,7 +21,7 @@ Automate ConvertKit (now known as Kit) email marketing operations through Compos
 
 ## Setup
 
-**Get Rube MCP**: Add `https://rube.app/mcp` as an MCP server in your client configuration. No API keys needed — just add the endpoint and it works.
+**Get Rube MCP**: Add `https://rube.app/mcp` as an MCP server in your client configuration. The endpoint must be connected and authenticated according to the host; each service connection still needs its own authorized account and scopes.
 
 
 1. Verify Rube MCP is available by confirming `RUBE_SEARCH_TOOLS` responds
@@ -196,9 +199,11 @@ Kit uses cursor-based pagination:
 | Delete broadcast | KIT_DELETE_BROADCAST | id |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the ConvertKit (Kit) connection in Rube MCP to look up subscribers or manage subscriber tags. Confirm the account and scope before making changes.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.
 - Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
 - Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+Before tagging, unsubscribing or deleting, resolve the exact account, subscriber/tag or broadcast ID and verify the requested scope. Tag changes can trigger automations. Reading campaign data does not authorize sending broadcasts, changing consent or deleting history. After an uncertain write, inspect current state before retrying.

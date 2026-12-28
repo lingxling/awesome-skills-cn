@@ -3,8 +3,21 @@ name: speckit-updater
 description: SpecKit Safe Update
 risk: critical
 source: community
-date_added: "2026-09-04"
+date_added: "2026-03-06"
+license: MIT
+license_source: "https://github.com/notmyself/claude-win11-speckit-update-skill/blob/264d00a719dd8ab88ad396cc27ebf55dbb6e1b72/LICENSE"
+license_attribution: "Adapted for AAS from notmyself/claude-win11-speckit-update-skill (skills/speckit-updater/SKILL.md)."
 ---
+## Supporting material availability
+
+This catalog copy contains the inline guidance below, but does not include the following supporting paths. They are external prerequisites, not bundled files:
+
+- `scripts/update-wrapper.ps1` (entry point)
+- `scripts/update-orchestrator.ps1` (update implementation)
+
+
+Ask for the original supporting material or an existing installation before using a step that depends on these paths; this catalog does not identify a verified download source for them. Resolve each path relative to that installation, inspect its contents, and verify any applicable license and execution prerequisites. Do not run a command or claim a referenced procedure was followed until its required file exists. Do not fabricate the missing scripts or treat an unrelated file with the same name as equivalent. Independent steps fully documented here can proceed within the user’s authorized scope; report any dependent step as unavailable.
+
 
 # SpecKit Safe Update
 

@@ -1,4 +1,5 @@
 import Ajv2020 from 'ajv/dist/2020';
+import evidenceTrace from 'aas-evidence-trace';
 import evidenceSchema from '../../../../schemas/aas-v1/selection-evidence.schema.json';
 
 export const WORKBENCH_MAX_IMPORT_BYTES = 256 * 1024;
@@ -71,7 +72,7 @@ export interface PlanReview {
   };
 }
 
-export interface CatalogIdentity {
+interface CatalogIdentity {
   package: string;
   version: string;
   integrity: string;
@@ -82,7 +83,7 @@ export interface Target {
   scope: 'project' | 'user';
 }
 
-export interface ProjectProfile {
+interface ProjectProfile {
   goals: string[];
   projectType?: string;
   languages: string[];
@@ -90,13 +91,13 @@ export interface ProjectProfile {
   constraints: string[];
 }
 
-export interface Versions {
+interface Versions {
   protocolVersion: string;
   coreVersion: string;
   catalogSchemaVersion: string;
 }
 
-export interface PlanOperation {
+interface PlanOperation {
   kind: 'install' | 'replaceManaged' | 'removeManaged';
   skillId: string;
   sourceTreeDigest: string | null;
@@ -105,7 +106,7 @@ export interface PlanOperation {
   backupRequired: boolean;
 }
 
-export interface PlanOverride {
+interface PlanOverride {
   kind: 'managedDrift';
   skillId: string;
   reasonCodes: string[];
@@ -116,8 +117,8 @@ export type ParsedWorkbenchArtifact =
   | { kind: 'plan'; value: PlanReview }
   | { kind: 'evidence'; value: SelectionEvidenceReview };
 
-export type PairCheckId = 'manifestDigest' | 'catalog' | 'skills' | 'target' | 'profile' | 'evidenceManifest' | 'evidenceCatalog' | 'evidenceSkills';
-export interface WorkbenchPairReview {
+type PairCheckId = 'manifestDigest' | 'catalog' | 'skills' | 'target' | 'profile' | 'evidenceManifest' | 'evidenceCatalog' | 'evidenceSkills';
+interface WorkbenchPairReview {
   status: 'consistent' | 'inconsistent';
   checks: Array<{ id: PairCheckId; label: string; status: 'match' | 'mismatch' }>;
 }
@@ -307,8 +308,8 @@ function parseStack(value: unknown): StackManifestReview {
   return {
     schemaVersion: literal(root.schemaVersion, 2, 'stack.schemaVersion'),
     name,
-    catalog: parseCatalog(root.catalog, 'stack.catalog', 'stack') as CatalogIdentity,
-    targets: targets as Target[],
+    catalog: parseCatalog(root.catalog, 'stack.catalog', 'stack'),
+    targets,
     profile: parseProfile(root.profile, 'stack.profile'),
     skills,
   };
@@ -380,7 +381,7 @@ function parsePlan(value: unknown): PlanReview {
       kind: literal(payload.kind, 'aas.stack-plan.payload', 'plan.payload.kind'),
       versions: parseVersions(payload.versions, 'plan.payload.versions'),
       manifestDigest: digest(payload.manifestDigest, 'plan.payload.manifestDigest'),
-      catalog: parseCatalog(payload.catalog, 'plan.payload.catalog', 'plan') as CatalogIdentity,
+      catalog: parseCatalog(payload.catalog, 'plan.payload.catalog', 'plan'),
       runtime: parseCatalog(payload.runtime, 'plan.payload.runtime', 'runtime') as CatalogIdentity & { closureDigest: string },
       target: parseTarget(payload.target, 'plan.payload.target', true) as Target & { adapterVersion: string; identityDigest: string },
       installedState: {
@@ -517,7 +518,8 @@ export async function verifySelectionEvidence(evidence: SelectionEvidenceReview)
   }
   if (canonicalWorkbenchJson([...mappedSkills].sort()) !== canonicalWorkbenchJson([...payload.selectedSkillIds].sort())) fail('Evidence skill mappings disagree with its selected IDs.');
   const calls = payload.processTrace.calls;
-  if (calls.some((call, index) => index > 0 && call.sequence <= calls[index - 1].sequence)) fail('Evidence trace sequences must be increasing.');
+  const invalidCall = evidenceTrace.traceIssue(payload.processTrace);
+  if (invalidCall) fail(`Evidence trace is inconsistent (${invalidCall.code}).`);
   const composed = calls.find((call) => call.tool === 'compose_stack' && call.output.ok === true
     && call.output.manifestDigest === payload.manifestDigest
     && canonicalWorkbenchJson(call.input.skillIds) === canonicalWorkbenchJson(payload.selectedSkillIds)

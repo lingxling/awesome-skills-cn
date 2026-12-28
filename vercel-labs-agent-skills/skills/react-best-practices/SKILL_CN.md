@@ -145,4 +145,4 @@ rules/bundle-barrel-imports.md
 
 ## 完整编译文档
 
-有关所有规则的完整指南：`AGENTS.md`
+有关所有规则的完整指南：`REFERENCE.md`

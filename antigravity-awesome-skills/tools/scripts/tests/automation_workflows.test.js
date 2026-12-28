@@ -1,491 +1,453 @@
-const assert = require("assert");
-const fs = require("fs");
-const path = require("path");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const os = require("node:os");
+const { createHash } = require("node:crypto");
+const path = require("node:path");
+const { spawnSync } = require("node:child_process");
+const { test } = require("node:test");
+const yaml = require("yaml");
+const root = path.resolve(__dirname,"../../..");
+const read = file => fs.readFileSync(path.join(root,file),"utf8");
+const load = file => yaml.parse(read(`.github/workflows/${file}.yml`));
+const ci = load("ci"), hygiene = load("repo-hygiene"), candidate = load("distribution-candidate"), pages = load("pages"), catalog = load("catalog-distribution");
+const commands = job => (job.steps || []).map(step=>step.run || "").join("\n");
+for (const name of ["pr-policy","pr-evidence","source-validation","artifact-preview"]) assert.ok(ci.jobs[name]);
+assert.equal(ci.on.pull_request.paths,undefined,"required workflows must not be path filtered");
+assert.match(commands(ci.jobs["pr-policy"]), /trusted_root/);
+assert.match(commands(ci.jobs["source-prerequisites"]), /maintenance_validate\.cjs --base "\$BASE_SHA" --head "\$HEAD_SHA"/);
+assert.match(commands(ci.jobs["artifact-preview"]), /manifest/);
+const previewPrerequisites = "needs.pr-policy.result == 'success' && needs.source-validation.result == 'success'";
+assert.equal(ci.jobs["artifact-preview"].if,
+  "always() && !cancelled() && (github.event_name == 'pull_request' || inputs.canonical_sync_pr == true) && " + previewPrerequisites,
+  "artifact preview must run after successful validation even when optional lanes were skipped");
+for (const job of [ci.jobs["main-validation-and-sync"],hygiene.jobs["source-health"]]) {
+  assert.match(commands(job), /maintenance_validate\.cjs/);
+  assert.doesNotMatch(commands(job), /create-pull-request|merge_canonical|git push|sync:repo-state/);
+}
+assert.deepEqual(ci.jobs["main-validation-and-sync"].permissions,{contents:"read"});
+assert.deepEqual(hygiene.permissions,{contents:"read"});
+for (const command of ["distribution:verify","sync:release-state","validate:strict","validate:glossary","validate:references","security:docs","security:scan:strict","plugin-compat:check","bundles:check"])
+  assert.ok(commands(candidate.jobs["prepared-distribution"]).includes(`npm run ${command}`),`candidate must execute ${command}`);
+assert.match(commands(candidate.jobs["prepared-distribution"]), /npm audit --audit-level=high/);
+assert.match(commands(candidate.jobs["prepared-distribution"]), /git diff --exit-code/);
+const testSuite = candidate.jobs["test-suite"];
+const webSite = candidate.jobs["web-site"];
+const gate = candidate.jobs["candidate-ready"];
+const suiteStep = testSuite.steps.find(step => step.run?.includes("npm run test"));
+assert.equal(suiteStep.env.AAS_TEST_CANDIDATE_TARBALL, '${{ runner.temp }}/distribution/package.tgz');
+assert.equal(suiteStep.env.AAS_TEST_CANDIDATE_TARBALL_SHA256, '${{ steps.verify_runtime.outputs.sha256 }}');
+assert.equal(suiteStep.env.AAS_TEST_COHORT_WORKERS, "4");
+assert.doesNotMatch(commands(testSuite), /--shard|app:ci/);
+const siteStep = webSite.steps.find(step => step.run?.includes("npm run app:ci"));
+assert.equal(siteStep.env.VITE_BASE_PATH, "/");
+assert.equal(siteStep.env.SEO_SITE_URL, "https://aaskills.tech");
+assert.match(siteStep.run, /release_parallel_checks\.cjs[^\n]*verifyWeb/);
+assert.doesNotMatch(commands(webSite), /npm run test|package\.tgz/);
+const {commandsFor}=require('../maintenance_validate.cjs');
+assert.deepEqual(commandsFor('test',root),[['npm',['run','test']]]);
+assert.deepEqual(commandsFor('web',root),[['npm',['run','app:install']],['npm',['run','app:ci']]]);
+assert.match(read('tools/scripts/release_parallel_checks.cjs'),/'audit','--audit-level=high'/);
+assert.match(read('tools/scripts/release_parallel_checks.cjs'),/'verify:seo'/);
+assert.match(read('tools/scripts/web_ci.cjs'),/test:coverage/);
+assert.match(read('tools/scripts/web_ci.cjs'),/build:finalize/);
+assert.match(commands(candidate.jobs.runtime),/git merge-base --is-ancestor HEAD origin\/main/);
+assert.match(commands(candidate.jobs.runtime),/distribution_pack\.cjs/,"the candidate must pack through the release-identity-aware packer");
+assert.doesNotMatch(commands(gate), /npm pack|distribution_pack/, "the seal must use the tested runtime bytes");
+assert.deepEqual(candidate.jobs.functional.strategy, {
+  "fail-fast": false,
+  matrix: {
+    include: [
+      { os: "ubuntu-24.04", node: "22.23.1", "job-id": "linux-node-22" },
+      { os: "ubuntu-24.04", node: "24.22.1", "job-id": "linux-node-24" },
+      { os: "windows-2025", node: "22.23.1", "job-id": "windows-node-22" },
+      { os: "windows-2025", node: "24.22.1", "job-id": "windows-node-24" },
+    ],
+  },
+});
+assert.match(commands(candidate.jobs.functional),/distribution_manifest\.cjs verify-runtime/);
+assert.match(commands(candidate.jobs.functional),/run-installed-candidate\.mjs/);
+const pagesCommands = Object.values(pages.jobs).map(commands).join("\n");
+assert.match(pagesCommands,/distribution_fetch\.cjs/);
+assert.doesNotMatch(pagesCommands,/npm run (test|app:build|sync:release-state)|npm pack/);
+assert.deepEqual(pages.on.workflow_dispatch.inputs.deployment_target.options,["release"]);
+assert.match(commands(pages.jobs.build),/\.draft == false/);
+assert.match(commands(pages.jobs.build),/tag_commit[^\n]+GITHUB_SHA/);
+assert.match(commands(pages.jobs.build),/site.tar/);
+assert.equal(catalog.jobs.candidate.if,"github.ref == 'refs/heads/main'");
+assert.doesNotMatch(Object.values(catalog.jobs).map(commands).join("\n"),/npm publish|npm version/);
+assert.match(commands(catalog.jobs.candidate),/catalog_distribution_verify\.cjs/);
+assert.deepEqual(catalog.jobs.deploy.needs,["candidate","publish"]);
+for (const workflow of [ci,hygiene,candidate,pages,catalog]) {
+  for (const job of Object.values(workflow.jobs)) for (const step of job.steps || []) {
+    if (step.uses && !step.uses.startsWith("./")) assert.match(step.uses,/@[a-f0-9]{40}$/,"actions must be immutable");
+    if (step.run) assert.doesNotMatch(step.run,/git push origin (?:main|HEAD)|--admin/);
+  }
+}
+const pkg=JSON.parse(read("package.json"));
+assert.match(pkg.scripts.prepack,/distribution_snapshot/);
+assert.match(pkg.scripts["sync:release-state"],/npm run maintenance:categories -- --check/);
+assert.equal(pkg.scripts.chain, "npm run validate && npm run chain:generate");
+assert.doesNotMatch(pkg.scripts["chain:generate"], /validate|check:warning-budget/);
+for (const name of ["sync:release-state", "sync:repo-state"]) {
+  const steps = pkg.scripts[name].split(" && ");
+  assert.deepEqual(steps.slice(0, 3), ["npm run validate:with-budget", "npm run chain:generate", "npm run sync:web-assets"]);
+  assert.equal(steps.at(-1), "npm run audit:consistency");
+  assert.deepEqual(steps.filter(step => /validate|check:warning-budget|run chain$/.test(step)), ["npm run validate:with-budget"]);
+}
+assert.match(read("tools/scripts/release_workflow.js"),/distribution_snapshot\.cjs.*seal/);
+console.log("Component, snapshot and immutable publication workflow contracts passed");
 
-const repoRoot = path.resolve(__dirname, "..", "..", "..");
-
-function readText(relativePath) {
-  return fs.readFileSync(path.join(repoRoot, relativePath), "utf8").replace(/\r\n/g, "\n");
+const previewPrepared = yaml.parse(fs.readFileSync(path.join(root,".github/workflows/aas-agent-first-preview.yml"),"utf8"));
+assert.match(commands(previewPrepared.jobs.plan),/distribution_snapshot.cjs verify/);
+for (const job of ["candidate","workbench"]) {
+  assert.equal(previewPrepared.jobs[job].needs,"plan");
+  assert.match(previewPrepared.jobs[job].if,/run-preview == 'true'/);
 }
 
-const packageJson = JSON.parse(readText("package.json"));
-const generatedFiles = JSON.parse(readText("tools/config/generated-files.json"));
-const ciWorkflow = readText(".github/workflows/ci.yml");
-const previewWorkflow = readText(".github/workflows/aas-agent-first-preview.yml");
-const hygieneWorkflowForPages = readText(".github/workflows/repo-hygiene.yml");
-const offlineCatalogBuilder = readText("tools/scripts/build-aas-v1-offline-catalog.js");
-const canonicalMergeScript = readText("tools/scripts/merge_canonical_sync_pr.cjs");
-const publishWorkflow = readText(".github/workflows/publish-npm.yml");
-const releaseWorkflowScript = readText("tools/scripts/release_workflow.js");
-const hygieneWorkflowPath = path.join(repoRoot, ".github", "workflows", "repo-hygiene.yml");
+const catalogBootstrap = catalog.jobs.candidate.steps.find(step => step.name === "Verify immutable protected source and catalog compatibility").run;
+assert(catalogBootstrap.indexOf("npm ci --ignore-scripts") >= 0);
+assert(catalogBootstrap.indexOf("npm ci --ignore-scripts") < catalogBootstrap.indexOf("catalog-release"), "install dependencies before loading the schema-backed compatibility verifier");
 
-for (const [name, workflow] of [["main CI", ciWorkflow], ["repo hygiene", hygieneWorkflowForPages]]) {
-  assert.match(
-    workflow,
-    /merge_canonical_sync_pr\.cjs[\s\S]*?--head "\$PR_HEAD" \\\n+\s+--skip-pages/,
-    `${name} canonical sync must retain the [skip pages] marker`,
+for (const [name, job] of Object.entries(ci.jobs)) {
+ for (const step of job.steps || []) {
+  if (!(step.uses || '').startsWith('actions/checkout@')) continue;
+  if (step.with?.['fetch-depth'] === 0 && !step.with['sparse-checkout']) assert.equal(step.with.filter, 'blob:none', name + ': retain full history without eager historical blobs');
+  if (step.with?.['sparse-checkout']) assert.equal(step.with.filter, undefined, 'filter must not override sparse checkout');
+ }
+}
+assert.match(commands(ci.jobs['main-validation-and-sync']), /maintenance_validate\.cjs[^\n]* --parallel/);
+assert.equal(ci.jobs['main-validation-and-sync'].env.AAS_TEST_COHORT_WORKERS, "2");
+assert.match(commands(ci.jobs['source-prerequisites']), /maintenance_validate\.cjs[^\n]* --prerequisites/);
+
+const metadata = load("pr-metadata");
+assert.equal(metadata.jobs["artifact-preview"].if,
+  "always() && !cancelled() && needs.technical-plan.outputs.needed == 'true' && " + previewPrerequisites,
+  "metadata fallback must verify the artifact only for a needed and successful technical plan");
+assert.deepEqual(ci.on.pull_request.types, ["opened", "synchronize", "reopened"]);
+assert.deepEqual(metadata.on.pull_request.types, ["edited", "ready_for_review", "converted_to_draft"]);
+const technicalJobs = ["source-prerequisites", "source-test", "source-web", "source-validation", "artifact-preview"];
+assert.deepEqual(Object.keys(metadata.jobs), ["pr-policy", "pr-evidence", "technical-plan", ...technicalJobs]);
+assert.equal(metadata.concurrency["cancel-in-progress"], false, "metadata corrections must not cancel first technical execution");
+for (const name of technicalJobs) {
+  assert.deepEqual(metadata.jobs[name].steps, ci.jobs[name].steps,
+    "first technical execution retains the same validation steps");
+}
+for (const name of ["source-validation", "artifact-preview"]) {
+  assert.match(metadata.jobs[name].name, /metadata-.*-reuse/, "skipped fallback must never shadow required check names");
+  assert.match(metadata.jobs[name].if, /needs\.technical-plan\.outputs\.needed == 'true'/);
+}
+
+test("Core review gates only protected release PRs and precedes both kinds of distribution", () => {
+  for (const workflow of [ci, metadata]) {
+    const gates = workflow.jobs["pr-policy"].steps.filter(step => step.run?.includes("core_review.cjs"));
+    assert.equal(gates.length, 1);
+    assert.match(gates[0].if, /startsWith\(github.head_ref, 'release\/v'\)/);
+    assert.match(gates[0].run, /assertReviewed\(process.cwd\(\)\).*"\$RUNNER_TEMP\/pr-policy-main\/tools\/scripts\/core_review.cjs"/);
+  }
+  assert.match(commands(candidate.jobs.runtime), /npm run distribution:verify\s+npm run core:review[\s\S]*distribution_pack\.cjs/);
+  assert.match(commands(catalog.jobs.candidate), /npm run check:aas-v1-catalog\s+npm run core:review[\s\S]*catalog_distribution\.cjs/);
+});
+
+test("shared Core changes exercise the compiled Worker before source validation can pass", () => {
+  const { steps } = ci.jobs["source-prerequisites"];
+  const plan = steps.find((step) => step.id === "plan");
+  const worker = steps.find((step) => step["working-directory"] === "apps/core-remote");
+  for (const prefix of ["tools/lib/aas-v1/", "schemas/aas-v1/", "apps/core-remote/"]) {
+    assert.ok(plan.run.includes('startswith("' + prefix + '")'));
+  }
+  assert.match(plan.run, /worker=.*any\(\.paths\[\]/);
+  assert.ok(steps.findIndex((step) => step.run?.includes("--prerequisites")) < steps.indexOf(plan));
+  assert.ok(steps.indexOf(plan) < steps.indexOf(worker));
+  assert.equal(worker.if, "steps.plan.outputs.worker == 'true'");
+  assert.equal(worker["continue-on-error"], undefined);
+  assert.match(worker.run, /npm ci --ignore-scripts[^\n]*\n\s*npm run build\s+npm test/);
+});
+
+test("dedicated PR jobs use the generated exact-head preview and preserve the fast path", () => {
+  const prerequisites = ci.jobs["source-prerequisites"];
+  const { checkPlan, splitComponentChecks } = require("../../lib/maintenance-impact.js");
+  for (const [profile, expected] of [["full", ["test", "web"]], ["web", ["web"]],
+    ["catalog", []], ["editorial", []], ["runtime", []], ["distribution", []]]) {
+    assert.deepEqual(splitComponentChecks(checkPlan(profile)).dedicatedChecks, expected);
+  }
+  assert.equal(prerequisites.needs, "pr-policy");
+  assert.match(commands(prerequisites), /ci_component_lanes\.cjs seal/);
+  const previewUpload = prerequisites.steps.find(step => step.with?.name?.startsWith("pr-preview-"));
+  for (const lane of ["test", "web"]) {
+    const job = ci.jobs[`source-${lane}`];
+    assert.equal(job.needs, "source-prerequisites");
+    assert.equal(job.if, `needs.source-prerequisites.outputs.${lane} == 'true'`);
+    assert.equal(job["runs-on"], "ubuntu-24.04");
+    assert.equal(job.steps[0].with.ref, '${{ github.event.pull_request.head.sha }}');
+    assert.equal(job.steps[0].with["persist-credentials"], false);
+    assert.equal(job["continue-on-error"], undefined);
+    const run = job.steps.find(step => step.run?.includes(`ci_component_lanes.cjs ${lane}`));
+    const download = job.steps.find(step => step.with?.name === previewUpload.with.name);
+    assert.ok(job.steps.indexOf(download) < job.steps.indexOf(run));
+    assert.equal(run.env.HEAD_SHA, job.steps[0].with.ref);
+    if (lane === "test") assert.equal(run.env.AAS_TEST_COHORT_WORKERS, "4");
+  }
+});
+
+test("source-validation accepts only passing required lanes and skipped unplanned lanes", () => {
+  const job = ci.jobs["source-validation"];
+  assert.match(job.if, /always\(\)/);
+  assert.deepEqual(job.needs, ["pr-policy", "source-prerequisites", "source-test", "source-web"]);
+  const gate = job.steps[0];
+  const full = {
+    POLICY_RESULT: "success",
+    PREREQUISITES_RESULT: "success",
+    TEST_PLANNED: "true",
+    TEST_RESULT: "success",
+    WEB_PLANNED: "true",
+    WEB_RESULT: "success",
+    IS_TRUSTED_CANONICAL_SYNC_PR: "false",
+  };
+  const evaluate = overrides => spawnSync("bash", ["-e", "-c", gate.run], {
+    env: { ...process.env, ...full, ...overrides },
+  }).status;
+  assert.equal(evaluate({}), 0);
+  assert.equal(evaluate({ TEST_PLANNED: "false", TEST_RESULT: "skipped" }), 0);
+  assert.equal(evaluate({ TEST_PLANNED: "false", WEB_PLANNED: "false", TEST_RESULT: "skipped", WEB_RESULT: "skipped" }), 0);
+  assert.equal(evaluate({ IS_TRUSTED_CANONICAL_SYNC_PR: "true", TEST_PLANNED: "", WEB_PLANNED: "",
+    TEST_RESULT: "skipped", WEB_RESULT: "skipped" }), 0);
+  for (const result of ["failure", "cancelled", "skipped", ""]) {
+    for (const key of ["POLICY_RESULT", "PREREQUISITES_RESULT", "TEST_RESULT", "WEB_RESULT"]) {
+      assert.equal(evaluate({ [key]: result }), 1, `${key}=${result}`);
+    }
+  }
+  assert.equal(evaluate({ TEST_PLANNED: "false" }), 1);
+  assert.equal(evaluate({ WEB_PLANNED: "" }), 1);
+});
+
+test("the component receipt rejects missing, stale and unsuccessful dedicated evidence", () => {
+  const { checkPlan, splitComponentChecks } = require("../../lib/maintenance-impact.js");
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "aas-component-lanes-"));
+  const baseSha = "a".repeat(40);
+  const headSha = "b".repeat(40);
+  const env = {
+    ...process.env,
+    BASE_SHA: baseSha,
+    HEAD_SHA: headSha,
+    GITHUB_REPOSITORY: "owner/repository",
+    GITHUB_WORKFLOW_SHA: "c".repeat(40),
+    GITHUB_RUN_ID: "100",
+    GITHUB_RUN_ATTEMPT: "2",
+  };
+  const identity = {
+    repository: env.GITHUB_REPOSITORY,
+    head: env.HEAD_SHA,
+    workflow: env.GITHUB_WORKFLOW_SHA,
+    run: env.GITHUB_RUN_ID,
+    attempt: env.GITHUB_RUN_ATTEMPT,
+  };
+  const write = (name, value) => fs.writeFileSync(path.join(directory, name), JSON.stringify(value));
+  const complete = () => spawnSync(process.execPath, ["tools/scripts/ci_component_lanes.cjs", "complete", directory], {
+    cwd: root, env, encoding: "utf8",
+  }).status;
+  try {
+    const checks = checkPlan("full");
+    const { prerequisites } = splitComponentChecks(checks);
+    write("component-validation.json", {
+      baseSha, headSha, profile: "full", passed: true,
+      results: prerequisites.map(check => ({ check, exitCode: 0 })),
+    });
+    write("test.json", { ...identity, result: { check: "test", exitCode: 0 } });
+    assert.equal(complete(), 1);
+    write("web.json", { ...identity, attempt: "1", result: { check: "web", exitCode: 0 } });
+    assert.equal(complete(), 1);
+    write("web.json", { ...identity, result: { check: "web", exitCode: 1 } });
+    assert.equal(complete(), 1);
+    write("web.json", { ...identity, result: { check: "web", exitCode: 0 } });
+    assert.equal(complete(), 0);
+    const receipt = JSON.parse(fs.readFileSync(path.join(directory, "component-validation.json")));
+    assert.deepEqual(receipt.results.map(result => result.check), checks);
+  } finally {
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+});
+assert.deepEqual(metadata.jobs['pr-policy'].steps.slice(1),ci.jobs['pr-policy'].steps,'metadata must retain the exact protected policy implementation');
+assert.deepEqual(metadata.jobs['pr-evidence'].steps,ci.jobs['pr-evidence'].steps);
+assert.match(metadata.jobs['pr-policy'].steps[0].if,/changes.base/);
+assert.match(metadata.jobs['pr-policy'].steps[0].run,/exit 1/);
+assert.notEqual(metadata.concurrency.group,ci.concurrency.group,'body edits must not cancel source validation');
+test("candidate starts its independent lanes early and retains the exact read-only runtime handoff", () => {
+  const { runtime, "prepared-distribution": prepared, functional } = candidate.jobs;
+  for (const job of [runtime, prepared, webSite]) {
+    assert.equal(job.needs, undefined);
+    assert.deepEqual(job.steps.slice(0, 2), runtime.steps.slice(0, 2), "independent jobs must check protected tag ancestry");
+  }
+  for (const job of [testSuite, functional]) assert.equal(job.needs, "runtime");
+  for (const job of [testSuite, webSite]) assert.equal(job["runs-on"], "ubuntu-24.04");
+  assert.doesNotMatch(commands(runtime), /sync:release-state|validate:strict|pip install/);
+  assert.match(commands(runtime), /create-runtime/);
+  assert.doesNotMatch(commands(prepared), /distribution_pack\.cjs/);
+  assert.deepEqual(candidate.permissions, { contents: "read" });
+  const runtimeUpload = runtime.steps.find(step => step.uses?.startsWith("actions/upload-artifact@"));
+  assert.equal(runtimeUpload.with.name, 'runtime-candidate-${{ github.run_attempt }}');
+  assert.equal(runtimeUpload.with.path, '${{ runner.temp }}/distribution/*');
+  assert.equal(runtimeUpload.with["retention-days"], 1);
+  for (const job of [runtime, prepared, testSuite, webSite, functional, gate]) {
+    assert.equal(job.permissions, undefined, "candidate lanes inherit contents: read");
+    if (job !== gate) assert.equal(job.if, undefined);
+    assert.equal(job["continue-on-error"], undefined);
+    for (const step of job.steps) assert.equal(step["continue-on-error"], undefined);
+  }
+  const functionalStep = functional.steps.find(step => step.run?.includes("run-installed-candidate.mjs"));
+  const seal = gate.steps.find(step => step.name === "Seal immutable publication bytes");
+  for (const [job, consumer] of [[testSuite, suiteStep], [functional, functionalStep], [gate, seal]]) {
+    const download = job.steps.find(step => step.uses?.startsWith("actions/download-artifact@"));
+    const verify = job.steps.find(step => step.run?.includes("distribution_manifest.cjs verify-runtime"));
+    assert.deepEqual(download.with, { name: runtimeUpload.with.name, path: '${{ runner.temp }}/distribution' });
+    assert.equal(verify.if, undefined);
+    assert.equal(consumer.if, undefined);
+    assert.ok(job.steps.indexOf(download) < job.steps.indexOf(verify));
+    assert.ok(job.steps.indexOf(verify) < job.steps.indexOf(consumer));
+  }
+
+  const siteUpload = webSite.steps.find(step => step.uses?.startsWith("actions/upload-artifact@"));
+  const siteDownload = gate.steps.find(step => step.with?.name === siteUpload.with.name);
+  const verifySite = gate.steps.find(step => step.name === "Verify exact site handoff");
+  assert.equal(siteUpload.with.name, 'site-candidate-${{ github.run_attempt }}');
+  assert.match(siteUpload.with.path, /site\.tar[^]*site\.manifest/);
+  assert.ok(gate.steps.indexOf(siteDownload) < gate.steps.indexOf(verifySite));
+  assert.ok(gate.steps.indexOf(verifySite) < gate.steps.indexOf(seal));
+  assert.match(seal.run, /distribution_manifest\.cjs create /);
+  const publication = gate.steps.find(step => step.uses?.startsWith("actions/upload-artifact@"));
+  assert.ok(gate.steps.indexOf(seal) < gate.steps.indexOf(publication));
+  assert.equal(publication.if, undefined);
+  assert.equal(publication.with.name, "distribution-candidate");
+  assert.equal(publication.with.path, runtimeUpload.with.path);
+});
+
+test("release checkouts retain required history and preserve functional sparse checkout", () => {
+  assert.equal(
+    load("release-final-verification").jobs.verify.env.AAS_LEGACY_CONCURRENCY,
+    "4",
+    "hosted full live audit must avoid GitHub Pages CDN 503 burst concurrency",
   );
-}
+  for (const workflow of [candidate, pages, load("pages-site"), load("release-final-verification")]) {
+    for (const job of Object.values(workflow.jobs)) {
+      for (const step of job.steps.filter(step => step.uses?.startsWith("actions/checkout@"))) {
+        if (step.with["sparse-checkout"]) {
+          assert.equal(step.with["fetch-depth"], 1);
+          assert.equal(step.with.filter, undefined);
+        } else {
+          assert.equal(step.with["fetch-depth"], 0);
+          assert.equal(step.with.filter, "blob:none");
+        }
+        assert.equal(step.with["persist-credentials"], false);
+      }
+    }
+  }
+});
 
-const prepareReleaseBlock = releaseWorkflowScript.slice(
-  releaseWorkflowScript.indexOf("function prepareRelease"),
-  releaseWorkflowScript.indexOf("function publishRelease"),
-);
+test("sealing rejects stale or altered site handoffs", () => {
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), "aas-site-handoff-"));
+  try {
+    const head = spawnSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" });
+    assert.equal(head.status, 0, head.stderr);
+    const identity = {
+      GITHUB_REPOSITORY: "owner/repo",
+      GITHUB_REF: "refs/tags/v21.11.0",
+      GITHUB_SHA: head.stdout.trim(),
+      GITHUB_RUN_ID: "100",
+      GITHUB_RUN_ATTEMPT: "2",
+    };
+    const site = path.join(temp, "site");
+    fs.mkdirSync(site);
+    const archive = path.join(site, "site.tar");
+    const manifest = path.join(site, "site.manifest");
+    const bytes = "verified website archive";
+    const checksum = createHash("sha256").update(bytes).digest("hex");
+    const writeManifest = overrides => {
+      fs.writeFileSync(manifest, [...Object.values({ ...identity, ...overrides }), checksum, ""].join("\n"));
+    };
+    const step = gate.steps.find(item => item.name === "Verify exact site handoff");
+    const verify = () => {
+      const result = spawnSync("bash", ["-e", "-o", "pipefail", "-c", step.run], {
+        cwd: root, env: { ...process.env, RUNNER_TEMP: temp, ...identity }, encoding: "utf8",
+      });
+      assert.ifError(result.error);
+      return result.status;
+    };
+    fs.writeFileSync(archive, bytes);
+    writeManifest();
+    assert.equal(verify(), 0);
+    for (const [field, value] of Object.entries(identity)) {
+      writeManifest({ [field]: value + "-different" });
+      assert.equal(verify(), 1, `${field} must match the current workflow`);
+    }
+    writeManifest();
+    fs.writeFileSync(archive, "different website archive");
+    assert.equal(verify(), 1, "changed site bytes must block the candidate");
+  } finally {
+    fs.rmSync(temp, { recursive: true, force: true });
+  }
+});
 
-assert.ok(
-  packageJson.scripts["sync:release-state"],
-  "package.json should expose a deterministic release-state sync command",
-);
-assert.ok(
-  packageJson.scripts["check:warning-budget"],
-  "package.json should expose a warning-budget guardrail command",
-);
-assert.ok(
-  packageJson.scripts["check:readme-credits"],
-  "package.json should expose a README credit validation command",
-);
-assert.ok(
-  packageJson.scripts["merge:batch"],
-  "package.json should expose a maintainer merge-batch command",
-);
-assert.ok(
-  packageJson.scripts["audit:maintainer"],
-  "package.json should expose a maintainer audit command",
-);
-assert.ok(
-  packageJson.scripts["sync:web-assets"],
-  "package.json should expose a web-asset sync command for tracked web artifacts",
-);
-assert.match(
-  packageJson.scripts["sync:release-state"],
-  /sync:web-assets/,
-  "sync:release-state should refresh tracked web assets before auditing release drift",
-);
-assert.match(
-  packageJson.scripts["sync:release-state"],
-  /check:warning-budget/,
-  "sync:release-state should enforce the frozen validation warning budget",
-);
-assert.match(
-  packageJson.scripts["sync:release-state"],
-  /chain/,
-  "sync:release-state should rebuild canonical release and plugin state",
-);
-assert.match(packageJson.scripts.chain, /plugin-compat:sync/);
-assert.match(packageJson.scripts.chain, /bundles:sync/);
-const releaseSuiteBlock = releaseWorkflowScript.slice(
-  releaseWorkflowScript.indexOf("function runReleaseSuite"),
-  releaseWorkflowScript.indexOf("function runReleasePreflight"),
-);
-assert.match(
-  releaseSuiteBlock,
-  /sync:release-state[\s\S]*plugin-compat:check[\s\S]*bundles:check/,
-  "every release suite should explicitly prove plugin compatibility and bundle alignment after regeneration",
-);
-assert.match(
-  packageJson.scripts["sync:repo-state"],
-  /sync:web-assets/,
-  "sync:repo-state should refresh tracked web assets before maintainer audits",
-);
-assert.match(
-  packageJson.scripts["sync:repo-state"],
-  /check:warning-budget/,
-  "sync:repo-state should enforce the frozen validation warning budget",
-);
-assert.match(
-  packageJson.scripts.chain,
-  /build:aas-v1-catalog/,
-  "chain should refresh the offline AAS v1 catalog after skill index generation",
-);
-assert.strictEqual(
-  packageJson.scripts["app:install"],
-  "cd apps/web-app && npm ci",
-  "app:install should use npm ci for deterministic web-app installs",
-);
+test("a failed, skipped or cancelled lane blocks publication", () => {
+  assert.deepEqual(gate.needs, ["runtime", "prepared-distribution", "test-suite", "web-site", "functional"]);
+  assert.equal(gate.if, '${{ always() }}', "the gate must run even when a dependency is skipped");
+  assert.equal(gate["continue-on-error"], undefined);
+  const [step] = gate.steps;
+  assert.equal(step.if, undefined);
+  assert.equal(step["continue-on-error"], undefined);
+  const resultVariables = {
+    RUNTIME_RESULT: '${{ needs.runtime.result }}',
+    PREPARED_RESULT: '${{ needs.prepared-distribution.result }}',
+    TEST_RESULT: '${{ needs.test-suite.result }}',
+    WEB_RESULT: '${{ needs.web-site.result }}',
+    FUNCTIONAL_RESULT: '${{ needs.functional.result }}',
+  };
+  assert.deepEqual(step.env, resultVariables);
+  const successful = Object.fromEntries(Object.keys(resultVariables).map(name => [name, "success"]));
+  const executeGate = overrides => {
+    const result = spawnSync("bash", ["-e", "-c", step.run], {
+      env: { ...process.env, ...successful, ...overrides },
+      encoding: "utf8",
+    });
+    assert.ifError(result.error);
+    return result.status;
+  };
+  assert.equal(executeGate({}), 0);
+  for (const name of Object.keys(resultVariables)) {
+    for (const result of ["failure", "skipped", "cancelled", ""]) {
+      assert.equal(executeGate({ [name]: result }), 1, `${name}=${result} must block the candidate`);
+    }
+  }
 
-for (const filePath of [
-  "apps/web-app/public/sitemap.xml",
-  "apps/web-app/public/skills.json.backup",
-  "data/plugin-compatibility.json",
-  "data/aas-v1/",
-  ".agents/plugins/",
-  ".claude-plugin/plugin.json",
-  ".claude-plugin/marketplace.json",
-  "plugins/",
-]) {
-  assert.ok(
-    generatedFiles.derivedFiles.includes(filePath),
-    `generated-files derivedFiles should include ${filePath}`,
-  );
-}
+  const { trustedRun } = require("../distribution_fetch.cjs");
+  const expected = { commit: "a".repeat(40), repository: "owner/repo", tag: "v21.10.0" };
+  const run = {
+    head_sha: expected.commit, head_branch: expected.tag,
+    repository: { full_name: expected.repository }, head_repository: { full_name: expected.repository },
+    path: ".github/workflows/distribution-candidate.yml", event: "push",
+    status: "completed", conclusion: "success", id: 42, run_attempt: 2,
+  };
+  assert.equal(trustedRun(run, expected), true);
+  assert.equal(trustedRun({ ...run, conclusion: "failure" }, expected), false);
+  assert.equal(trustedRun({ ...run, status: "in_progress", conclusion: null }, expected), false);
+});
 
-for (const retiredCoreAsset of [
-  "tools/lib/aas-v1/metadata-overrides.v1.json",
-  "tools/lib/aas-v1/metadata-reviews.v1.json",
-  "tools/lib/aas-v1/review-queue.v1.json",
-]) {
-  assert.ok(
-    !generatedFiles.derivedFiles.includes(retiredCoreAsset),
-    `generated-files should not retain retired Core policy asset ${retiredCoreAsset}`,
-  );
-}
-
-const webAppGitignore = readText("apps/web-app/.gitignore");
-assert.match(
-  webAppGitignore,
-  /^coverage$/m,
-  "web-app coverage output should be ignored so maintainer sync jobs stay clean",
-);
-
-for (const filePath of [
-  "README.md",
-  "package.json",
-  "apps/web-app/index.html",
-  "apps/web-app/public/llms.txt",
-  "docs/users/getting-started.md",
-  "docs/users/bundles.md",
-  "docs/users/claude-code-skills.md",
-  "docs/users/gemini-cli-skills.md",
-  "docs/users/usage.md",
-  "docs/users/visual-guide.md",
-  "docs/users/kiro-integration.md",
-  "docs/maintainers/repo-growth-seo.md",
-  "docs/maintainers/skills-update-guide.md",
-  "docs/integrations/jetski-cortex.md",
-  "docs/integrations/jetski-gemini-loader/README.md",
-]) {
-  assert.ok(
-    generatedFiles.mixedFiles.includes(filePath),
-    `generated-files mixedFiles should include ${filePath}`,
-  );
-}
-
-assert.match(
-  ciWorkflow,
-  /- name: Run repo-state sync[\s\S]*?run: npm run sync:repo-state/,
-  "main CI should use the unified repo-state sync command",
-);
-assert.match(
-  ciWorkflow,
-  /- name: Intake PR change[\s\S]*?git worktree add --detach "\$trusted_root" "\$\{\{ github\.event\.pull_request\.base\.sha \}\}"[\s\S]*?npm ci --ignore-scripts --prefix "\$trusted_root"[\s\S]*?NODE_PATH="\$trusted_root\/node_modules" node "\$trusted_root\/tools\/scripts\/pr_preflight\.cjs"[\s\S]*?--base "\$\{\{ github\.event\.pull_request\.base\.sha \}\}"[\s\S]*?--head "\$\{\{ github\.event\.pull_request\.head\.sha \}\}"[\s\S]*?--check-fork-safety/,
-  "PR policy must install trusted-base dependencies and execute classification against the exact base/head tuple",
-);
-assert.doesNotMatch(
-  ciWorkflow,
-  /NODE_PATH="\$GITHUB_WORKSPACE\/node_modules"/,
-  "PR policy must never load dependencies from the pull-request workspace",
-);
-assert.match(ciWorkflow, /impact_profile: \$\{\{ steps\.intake\.outputs\.impact_profile \}\}/);
-assert.match(
-  ciWorkflow,
-  /GH_TOKEN: \$\{\{ github\.token \}\}/,
-  "main CI should provide GH_TOKEN for contributor synchronization",
-);
-assert.match(
-  ciWorkflow,
-  /main-validation-and-sync:[\s\S]*?concurrency:[\s\S]*?group: canonical-main-sync[\s\S]*?cancel-in-progress: false/,
-  "main validation should serialize canonical sync writers",
-);
-assert.match(
-  ciWorkflow,
-  /pip install -r tools\/requirements\.txt/g,
-  "CI workflows should install Python dependencies from tools/requirements.txt",
-);
-assert.match(
-  ciWorkflow,
-  /main-validation-and-sync:[\s\S]*?- name: Install npm dependencies\n\s+run: npm ci --audit=false[\s\S]*?- name: Audit npm dependencies[\s\S]*?for attempt in 1 2 3; do[\s\S]*?npm audit --audit-level=high --fetch-timeout=60000 --fetch-retries=0[\s\S]*?if \[ "\$attempt" -eq 3 \]; then\n\s+exit 1/,
-  "main CI should avoid a redundant install-time audit and keep three bounded explicit audit attempts fail-closed",
-);
-const ciInstallCommands = ciWorkflow.match(/npm ci[^\n]*/g) || [];
-assert.ok(ciInstallCommands.length >= 6, "main CI should retain its expected deterministic install boundaries");
-assert.ok(
-  ciInstallCommands.every((command) => command.includes("--audit=false")),
-  "CI installs should never duplicate the explicit protected npm audit request",
-);
-for (const workflow of [ciWorkflow, previewWorkflow]) {
-  assert.doesNotMatch(
-    workflow,
-    /actions\/(?:upload|download)-artifact@(?:ea165f8d65b6e75b540449e92b4886f43607fa02|d3f86a106a0bac45b974a628896c90dbdf5c8093)/,
-    "artifact workflows should not regress to the Node 20 action pins",
-  );
-}
-assert.match(ciWorkflow, /actions\/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7\.0\.1/);
-assert.match(ciWorkflow, /actions\/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8\.0\.1/);
-assert.match(previewWorkflow, /actions\/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7\.0\.1/);
-assert.match(previewWorkflow, /actions\/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8\.0\.1/);
-assert.match(
-  previewWorkflow,
-  /candidate:[\s\S]*?run: npm ci --ignore-scripts --audit=false[\s\S]*?workbench:[\s\S]*?npm ci --ignore-scripts --audit=false[\s\S]*?npm run app:install -- --audit=false/,
-  "preview installs should avoid redundant registry audit requests covered by the protected fail-closed audit gate",
-);
-assert.match(
-  previewWorkflow,
-  /workbench:[\s\S]*?npm run plugin-compat:sync[\s\S]*?npm run index[\s\S]*?npm run bundles:sync[\s\S]*?npm run sync:metadata[\s\S]*?npm run catalog[\s\S]*?npm run build:aas-v1-catalog[\s\S]*?npm run sync:web-assets[\s\S]*?npm run app:install[\s\S]*?npm run app:test[\s\S]*?npm run app:build/,
-  "Workbench preview should regenerate source-only canonical data before testing and building the review UI",
-);
-assert.match(
-  ciWorkflow,
-  /source-validation:[\s\S]*?- uses: actions\/checkout@[a-f0-9]{40}[\s\S]*?with:[\s\S]*?fetch-depth: 0/,
-  "source-validation should use an unshallowed checkout so base-branch diffs have a merge base",
-);
-
-const pagesWorkflow = readText(".github/workflows/pages.yml");
-assert.match(
-  pagesWorkflow,
-  /- name: Checkout[\s\S]*?uses: actions\/checkout@[a-f0-9]{40}[\s\S]*?with:[\s\S]*?fetch-depth: 0[\s\S]*?persist-credentials: false/,
-  "Pages should use an unshallowed, credential-free checkout because canonical provenance validation reads git history",
-);
-assert.match(
-  pagesWorkflow,
-  /- name: Checkout[\s\S]*?- name: Verify deployment provenance[\s\S]*?- name: Setup Node/,
-  "Pages should verify deployment provenance before dependency setup or installation",
-);
-assert.match(
-  pagesWorkflow,
-  /deployment_target:[\s\S]*?options:[\s\S]*?- release[\s\S]*?- main[\s\S]*?Verify deployment provenance[\s\S]*?DEPLOYMENT_TARGET[\s\S]*?workflow_dispatch[\s\S]*?refs\/heads\/main[\s\S]*?commits\/main[\s\S]*?GITHUB_REF_TYPE[\s\S]*?expected_tag="v\$\{package_version\}"[\s\S]*?refs\/tags\/\$\{GITHUB_REF_NAME\}\^\{commit\}[\s\S]*?releases\/tags\/\$\{GITHUB_REF_NAME\}[\s\S]*?\.draft == false[\s\S]*?\.published_at[\s\S]*?Verify current main before deployment[\s\S]*?inputs\.deployment_target == 'main'/,
-  "Pages should bind main dispatches to current protected main and release dispatches to the exact published package tag",
-);
-assert.match(
-  ciWorkflow,
-  /artifact-preview:[\s\S]*?actions\/checkout@[a-f0-9]{40}[\s\S]*?fetch-depth: 0[\s\S]*?persist-credentials: false/,
-  "artifact-preview should retain history because canonical provenance generation reads git history",
-);
-assert.match(
-  ciWorkflow,
-  /source-validation:[\s\S]*?ci_artifact_preview\.cjs create[\s\S]*?actions\/upload-artifact@[a-f0-9]{40}[\s\S]*?artifact-preview:[\s\S]*?actions\/download-artifact@[a-f0-9]{40}[\s\S]*?ci_artifact_preview\.cjs" verify-summary/,
-  "normal PR artifact preview must reuse the exact-head manifest produced by source validation",
-);
-assert.doesNotMatch(
-  offlineCatalogBuilder,
-  /buildMetadataOverrides|metadata-overrides|review-queue/,
-  "offline catalog builds should not bind retired Core policy or review assets",
-);
-assert.match(
-  offlineCatalogBuilder,
-  /catalogSchemaVersion:\s*versions\.catalogSchemaVersion/,
-  "offline catalog manifests should bind the explicit catalog schema version",
-);
-assert.match(
-  ciWorkflow,
-  /source-validation:[\s\S]*?- name: Fetch base branch[\s\S]*?run: git fetch origin "\$\{\{ github\.base_ref \|\| 'main' \}\}"/,
-  "source-validation should fetch the PR base branch before changed-skill README credit checks",
-);
-assert.match(
-  ciWorkflow,
-  /- name: Verify README source credits for changed skills[\s\S]*?run: npm run check:readme-credits -- --base "origin\/\$\{\{ github\.base_ref \}\}" --head HEAD/,
-  "PR CI should verify README source credits for changed skills",
-);
-assert.match(
-  ciWorkflow,
-  /source-validation:[\s\S]*?- name: Fetch base branch[\s\S]*?- name: Install npm dependencies[\s\S]*?- name: Verify README source credits for changed skills/,
-  "source-validation should fetch the base branch before running the changed-skill README credit check",
-);
-assert.doesNotMatch(
-  ciWorkflow,
-  /main-validation-and-sync:[\s\S]*?continue-on-error: true/,
-  "main validation should not treat high-severity npm audit findings as non-blocking",
-);
-assert.doesNotMatch(
-  ciWorkflow,
-  /^      - name: Generate index$/m,
-  "main CI should not keep the old standalone Generate index step",
-);
-assert.doesNotMatch(
-  ciWorkflow,
-  /^      - name: Update README$/m,
-  "main CI should not keep the old standalone Update README step",
-);
-assert.doesNotMatch(
-  ciWorkflow,
-  /^      - name: Build catalog$/m,
-  "main CI should not keep the old standalone Build catalog step",
-);
-assert.match(
-  ciWorkflow,
-  /uses: peter-evans\/create-pull-request@[a-f0-9]{40}/,
-  "main CI should publish canonical drift through a pinned pull-request action",
-);
-assert.match(
-  ciWorkflow,
-  /branch: automation\/canonical-repo-state/,
-  "main CI should maintain one fixed canonical-sync branch",
-);
-assert.doesNotMatch(
-  ciWorkflow,
-  /gh workflow run ci\.yml --ref "\$PR_BRANCH" -f canonical_sync_pr=true/,
-  "canonical checks must remain associated with the pull request",
-);
-assert.match(
-  canonicalMergeScript,
-  /actions\/runs\/\$\{run\.id\}\/rerun/,
-  "main CI should restart the PR-associated workflow suppressed for a GITHUB_TOKEN-created PR",
-);
-assert.match(
-  ciWorkflow,
-  /- name: Reproduce canonical-sync PR from main[\s\S]*?GH_TOKEN: \$\{\{ github\.token \}\}[\s\S]*?run: npm run sync:repo-state/,
-  "canonical reproducibility should scope a read token to contributor synchronization",
-);
-assert.doesNotMatch(
-  ciWorkflow,
-  /git push origin (?:HEAD|main)/,
-  "main CI must not push directly to protected main",
-);
-assert.match(
-  ciWorkflow,
-  /git ls-files --others --exclude-standard/,
-  "main CI should fail if canonical sync leaves unmanaged untracked drift",
-);
-assert.match(
-  ciWorkflow,
-  /git diff --name-only/,
-  "main CI should fail if canonical sync leaves unmanaged tracked drift",
-);
-
-assert.ok(fs.existsSync(hygieneWorkflowPath), "repo hygiene workflow should exist");
-
-const hygieneWorkflow = readText(".github/workflows/repo-hygiene.yml");
-assert.match(hygieneWorkflow, /^on:\n  workflow_dispatch:\n  schedule:/m, "repo hygiene workflow should support schedule and manual runs");
-assert.match(
-  hygieneWorkflow,
-  /concurrency:\n\s+group: canonical-main-sync\n\s+cancel-in-progress: false/,
-  "repo hygiene workflow should serialize canonical sync writers with main CI",
-);
-assert.match(
-  hygieneWorkflow,
-  /GH_TOKEN: \$\{\{ github\.token \}\}/,
-  "repo hygiene workflow should provide GH_TOKEN for gh-based contributor sync",
-);
-assert.match(
-  hygieneWorkflow,
-  /pip install -r tools\/requirements\.txt/,
-  "repo hygiene workflow should install Python dependencies from tools/requirements.txt",
-);
-assert.match(
-  hygieneWorkflow,
-  /run: npm audit --audit-level=high/,
-  "repo hygiene workflow should block on high-severity npm audit findings before syncing",
-);
-assert.match(
-  hygieneWorkflow,
-  /run: npm run sync:repo-state/,
-  "repo hygiene workflow should run the unified repo-state sync command",
-);
-assert.match(
-  hygieneWorkflow,
-  /generated_files\.js --include-mixed/,
-  "repo hygiene workflow should resolve and stage the mixed generated files contract",
-);
-assert.match(
-  hygieneWorkflow,
-  /uses: peter-evans\/create-pull-request@[a-f0-9]{40}/,
-  "repo hygiene should publish canonical drift through a pinned pull-request action",
-);
-assert.doesNotMatch(
-  hygieneWorkflow,
-  /gh workflow run ci\.yml --ref "\$PR_BRANCH" -f canonical_sync_pr=true/,
-  "repo hygiene should use the exact PR-associated workflow instead of a redundant dispatch",
-);
-assert.doesNotMatch(
-  hygieneWorkflow,
-  /git push origin (?:HEAD|main)/,
-  "repo hygiene must not push directly to protected main",
-);
-assert.match(
-  hygieneWorkflow,
-  /git ls-files --others --exclude-standard/,
-  "repo hygiene workflow should fail if canonical sync leaves unmanaged untracked drift",
-);
-assert.match(
-  hygieneWorkflow,
-  /git diff --name-only/,
-  "repo hygiene workflow should fail if canonical sync leaves unmanaged tracked drift",
-);
-
-assert.match(publishWorkflow, /run: npm ci/, "npm publish workflow should install dependencies");
-assert.match(
-  publishWorkflow,
-  /node-version: "22\.23\.1"/,
-  "npm publish workflow should use the supported Node 22 runtime",
-);
-assert.match(
-  publishWorkflow,
-  /npm publish --tag next/,
-  "npm prereleases should publish to the next dist-tag",
-);
-assert.match(
-  publishWorkflow,
-  /else[\s\S]*npm publish --tag latest/,
-  "stable npm releases should publish explicitly to latest",
-);
-assert.doesNotMatch(
-  publishWorkflow,
-  /^\s*npm publish\s*$/mu,
-  "npm releases should never publish without an explicit dist-tag",
-);
-assert.match(
-  publishWorkflow,
-  /semver\.test/,
-  "npm releases should fail closed on an invalid package version",
-);
-assert.match(
-  publishWorkflow,
-  /pip install -r tools\/requirements\.txt/,
-  "npm publish workflow should install Python dependencies from tools/requirements.txt",
-);
-assert.match(
-  publishWorkflow,
-  /run: npm audit --audit-level=high/,
-  "npm publish workflow should block on high-severity npm audit findings",
-);
-assert.doesNotMatch(
-  publishWorkflow,
-  /workflow_dispatch/,
-  "npm publish workflow must not expose a manual provenance bypass",
-);
-assert.match(
-  publishWorkflow,
-  /ref: main[\s\S]*git merge-base --is-ancestor "\$tag_commit" "\$main_commit"[\s\S]*git checkout --detach "\$tag_commit"/,
-  "npm publish workflow must verify the release tag against protected main before checking out tag-controlled code",
-);
-assert.match(
-  publishWorkflow,
-  /run: npm run app:install/,
-  "npm publish workflow should install web-app dependencies before building",
-);
-assert.match(
-  publishWorkflow,
-  /run: npm run sync:release-state/,
-  "npm publish workflow should verify canonical release artifacts",
-);
-assert.match(
-  publishWorkflow,
-  /run: git diff --exit-code/,
-  "npm publish workflow should fail if canonical sync would leave release drift",
-);
-assert.match(publishWorkflow, /run: npm run test/, "npm publish workflow should run tests before publish");
-assert.match(publishWorkflow, /run: npm run app:build/, "npm publish workflow should build the app before publish");
-assert.match(
-  releaseWorkflowScript,
-  /runCommand\("npm", \["run", "app:install"\], projectRoot\);[\s\S]*runCommand\("npm", \["run", "app:build"\], projectRoot\);/,
-  "release workflow should install web-app dependencies before building the app",
-);
-assert.ok(
-  prepareReleaseBlock.indexOf('["run", "sync:metadata", "--", "--refresh-volatile"]') <
-    prepareReleaseBlock.indexOf("runReleaseSuite(projectRoot)"),
-  "release preparation should refresh volatile metadata before generating canonical release artifacts",
-);
-assert.match(
-  releaseWorkflowScript,
-  /const releaseBranch = `release\/v\$\{version\}`/,
-  "release preparation should use a protected release branch",
-);
-assert.doesNotMatch(
-  releaseWorkflowScript,
-  /\["push", "origin", "main"\]/,
-  "release tooling must not push directly to protected main",
-);
-assert.match(
-  publishWorkflow,
-  /npm pack --dry-run --json/,
-  "npm publish workflow should dry-run package creation before publishing",
-);
+test("policy keeps complete history and isolates protected tooling from PR files", () => {
+  for (const workflow of [ci, metadata]) {
+    const policy = workflow.jobs["pr-policy"];
+    const checkouts = policy.steps.filter(step => step.uses?.startsWith("actions/checkout@"));
+    assert.equal(checkouts.length, 2);
+    const [full, sparse] = checkouts;
+    assert.equal(full.if, "env.IS_TRUSTED_CANONICAL_SYNC_PR == 'true' || startsWith(github.head_ref, 'release/v')");
+    assert.equal(sparse.if, "env.IS_TRUSTED_CANONICAL_SYNC_PR != 'true' && !startsWith(github.head_ref, 'release/v')");
+    assert.equal(full.with["sparse-checkout"], undefined);
+    assert.equal(sparse.with["sparse-checkout"], "tools\nskills\n");
+    for (const step of checkouts) {
+      assert.equal(step.with["fetch-depth"], 0);
+      assert.equal(step.with["persist-credentials"], false);
+    }
+    const { run: intake, env } = policy.steps.find(step => step.id === "intake");
+    assert.equal(env.RELEASE_BRANCH, "${{ startsWith(github.head_ref, 'release/v') }}");
+    assert.match(intake, /if \[ "\$RELEASE_BRANCH" = true \]; then\s+git worktree add --detach "\$trusted_root" .*github.event.pull_request.base.sha.*\s+else/);
+    assert.match(intake, /worktree add --detach --no-checkout .*github.event.pull_request.base.sha/);
+    assert.match(intake, /sparse-checkout set --cone tools\s+git -C "\$trusted_root" checkout --detach .*github.event.pull_request.base.sha/);
+  }
+});

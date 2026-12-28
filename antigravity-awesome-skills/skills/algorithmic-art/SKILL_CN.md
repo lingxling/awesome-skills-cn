@@ -4,6 +4,9 @@ description: "算法哲学是计算美学运动,之后通过代码来表达。�
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: Apache-2.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/0073bb0b8bba49157c2a20bf6461aea3c4ca16b9/skills/algorithmic-art/LICENSE.txt"
+license_attribution: "Adapted for AAS. See LICENSE.txt for the original terms."
 ---
 
 算法哲学是计算美学运动,之后通过代码来表达。输出 .md 文件(哲学)、.html 文件(交互式查看器)和 .js 文件(生成式算法)。

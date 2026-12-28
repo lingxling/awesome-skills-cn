@@ -2,19 +2,23 @@
 name: favicon
 argument-hint: [path to source image]
 description: Generate favicons from a source image
-allowed-tools: Bash(magick *), Bash(which *), Bash(cp *), Bash(mkdir *)
 context: fork
 risk: critical
 source: community
-date_added: "2026-09-04"
+date_added: "2026-03-06"
 metadata:
   author: Shpigford
   version: "1.0"
+license: MIT
+license_source: "https://github.com/MaTriXy/skills-shpigford/blob/142f6b206bf5d9000cebee9127718d7e7926cf14/LICENSE"
+license_attribution: "Adapted for AAS from Josh Pigford, Shpigford/skills (favicon/SKILL.md). The linked fork preserves the original notice. Retain LICENSE."
 ---
 
 Generate a complete set of favicons from the source image at `$1` and update the project's HTML with the appropriate link tags.
 
 ## When to Use
+
+Use tools already available locally. Confirm the output directory before overwriting icons. If an image tool is missing, describe the dependency and wait for approval before installing it.
 - You need to generate a complete favicon set from a single source image.
 - The task includes placing the assets in the correct framework-specific static directory and updating HTML link tags.
 - You want one workflow that validates the source image, detects the project type, and writes the right favicon outputs.
@@ -79,6 +83,10 @@ Convert the name to title case if needed (e.g., "my-app" → "My App").
 
 Check if the detected static assets directory exists. If not, create it.
 
+## Image and manifest safeguards
+
+Inspect source dimensions/content, not only its extension. Render untrusted SVGs with resource limits and without external resource access; do not copy an unreviewed SVG into the public site. Use a reviewed square canvas/padding so aspect-preserving resize produces the declared square dimensions; inspect all outputs. Generic resized art is not automatically mask-safe: the manifest below uses `any`. Add separate `maskable` icons only after verifying their safe-zone design. Preserve existing manifest fields such as `start_url`, `scope`, `id`, shortcuts and unrelated icons, and adapt URLs to the actual deployment base. See [app icon purposes](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/How_to/Define_app_icons).
+
 ## Step 5: Generate Favicon Files
 
 Run these ImageMagick commands to generate all favicon files. Replace `[STATIC_DIR]` with the detected static assets directory from Step 2.
@@ -134,13 +142,13 @@ Create or update `[STATIC_DIR]/site.webmanifest` with this content (substitute t
       "src": "/web-app-manifest-192x192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "maskable"
+      "purpose": "any"
     },
     {
       "src": "/web-app-manifest-512x512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "maskable"
+      "purpose": "any"
     }
   ],
   "theme_color": "#ffffff",

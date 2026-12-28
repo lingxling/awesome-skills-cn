@@ -4,6 +4,9 @@ description: "Generate comprehensive, maintainable unit tests across languages w
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/unit-testing-test-generate/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 # Automated Unit Test Generation
@@ -31,6 +34,8 @@ The user needs automated test generation that analyzes code structure, identifie
 $ARGUMENTS
 
 ## Instructions
+
+The generator classes below are illustrative scaffolds, not a bundled or complete multi-language generator: helper methods are omitted. Derive expected values, valid/invalid input and exception types from the actual contract; `not None`, broad Exception assertions and guessed UI roles do not establish correctness. Do not generate tests for nonexistent component props or methods.
 
 ### 1. Analyze Code for Test Generation
 
@@ -166,13 +171,13 @@ class JestTestGenerator {
     const tests: TestCase[] = [
       {
         name: `${functionName} returns expected result with valid input`,
-        execution: `const result = ${functionName}(${this.generateMockParams(params)})`,
-        assertions: ['expect(result).toBeDefined()', 'expect(result).not.toBeNull()']
+        execution: `${functionName}(${this.generateMockParams(params)})`,
+        assertions: ['expect(execution).toBeDefined()', 'expect(execution).not.toBeNull()']
       },
       {
         name: `${functionName} handles null input gracefully`,
-        execution: `const result = ${functionName}(null)`,
-        assertions: ['expect(result).toBeDefined()']
+        execution: `${functionName}(null)`,
+        assertions: ['expect(execution).toBeDefined()']
       },
       {
         name: `${functionName} throws error for invalid input`,

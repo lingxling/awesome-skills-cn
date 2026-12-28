@@ -4,6 +4,9 @@ description: "You are an error tracking and observability expert specializing in
 risk: safe
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/error-debugging-error-trace/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 # Error Tracking and Monitoring
@@ -27,6 +30,8 @@ The user needs to implement or improve error tracking and monitoring. Focus on r
 
 ## Requirements
 $ARGUMENTS
+
+Use supplied source/log samples for a static assessment when runtime access is absent; state what remains unverified. The bundled playbook consists of partial sketches with undefined application methods and legacy SDK APIs, not a deployable monitoring system. Inspect installed SDK versions before adapting it. Define a redacted event schema and approved destination before enabling collection; user identity, query strings, exception text, breadcrumbs and arbitrary context can contain secrets. Sending test alerts or enabling production recovery requires the corresponding authorization.
 
 ## Instructions
 

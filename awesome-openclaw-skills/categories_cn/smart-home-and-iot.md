@@ -1,8 +1,8 @@
 # 智能家居与物联网
 
-[← 返回主列表](../README.md#table-of-contents)
+[← 返回主列表](../README_CN.md#目录)
 
-**43 个技能**
+**40 个技能**
 
 - [anova-oven](https://clawskills.sh/skills/dodeja-anova-skill) - 控制 Anova 精准烤箱和精准烹饪器（低温慢煮）
 - [anthropology](https://clawskills.sh/skills/networktheoryappliedresearchinstitute-anthropology) - 一个用于教学的综合 AI 技能。

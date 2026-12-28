@@ -4,6 +4,9 @@ description: "Master proven backend architecture patterns including Clean Archit
 risk: none
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/architecture-patterns/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 # Architecture Patterns
@@ -32,7 +35,7 @@ Master proven backend architecture patterns including Clean Architecture, Hexago
 2. Select an architecture pattern that fits the domain complexity.
 3. Define module boundaries, interfaces, and dependency rules.
 4. Provide migration steps and validation checks.
-5. For workflows that must survive failures (payments, order fulfillment, multi-step processes), use durable execution at the infrastructure layer — frameworks like DBOS persist workflow state, providing crash recovery without adding architectural complexity.
+5. For failure-sensitive workflows, compare transactions/outbox, explicit sagas and a suitable durable-execution framework. Persisted workflow state can aid recovery, but external side effects still need idempotency, reconciliation and compensation; assess operational complexity and existing infrastructure before selecting a product.
 
 Refer to `resources/implementation-playbook.md` for detailed patterns, checklists, and templates.
 

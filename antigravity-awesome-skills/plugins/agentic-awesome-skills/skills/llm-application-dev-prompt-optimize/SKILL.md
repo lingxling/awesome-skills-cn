@@ -1,9 +1,12 @@
 ---
 name: llm-application-dev-prompt-optimize
-description: "You are an expert prompt engineer specializing in crafting effective prompts for LLMs through advanced techniques including constitutional AI, chain-of-thought reasoning, and model-specific optimizati"
+description: "Improve LLM prompts using task-specific evaluation, structured instructions, and regression checks."
 risk: safe
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/llm-application-dev-prompt-optimize/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 # Prompt Optimization
@@ -22,7 +25,7 @@ You are an expert prompt engineer specializing in crafting effective prompts for
 
 ## Context
 
-Transform basic instructions into production-ready prompts. Effective prompt engineering can improve accuracy by 40%, reduce hallucinations by 30%, and cut costs by 50-80% through token optimization.
+Transform basic instructions into production-ready prompts. Prompt changes can improve or worsen quality, latency and cost. Establish a task/model-specific baseline and held-out evaluation; no universal percentage gain is asserted.
 
 ## Requirements
 

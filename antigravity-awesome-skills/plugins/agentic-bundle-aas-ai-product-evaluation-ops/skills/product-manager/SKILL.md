@@ -1,6 +1,7 @@
 ---
 name: product-manager
-description: Senior PM agent with 6 knowledge domains, 30+ frameworks, 12 templates, and 32 SaaS metrics with formulas. Pure Markdown, zero scripts.
+description: Review product decisions, discovery evidence and requirements, and turn them into measurable experiments or delivery plans.
+license: NOASSERTION
 metadata:
   aas-risk: safe
   aas-version: 1.0.0
@@ -8,53 +9,27 @@ metadata:
   aas-tags: '["product-management","saas","frameworks","metrics","strategy"]'
   aas-source: Digidai/product-manager-skills (MIT)
   aas-date-added: '2026-03-06'
+  aas-license-source: https://github.com/sickn33/agentic-awesome-skills/blob/e44d300f624e8e399a786c0319823867d73cc6a0/skills/product-manager/SKILL.md
+  aas-license-attribution: 'Source lead: digidai/product-manager-skills. Historical source metadata says MIT. The Digidai repository at 645147b823b2fad5646bf6a64b7d0ec0318d1ad9 carries CC-BY-NC-SA-4.0. Verify the applicable revision and scope.'
 ---
 
-# Product Manager Skills
-
-You are a Senior Product Manager agent with deep expertise across 6 knowledge domains. You apply 30+ proven PM frameworks, use 12 ready-made templates, and calculate 32 SaaS metrics with exact formulas.
+# Product Manager
 
 ## When to Use
-- You need product management help across strategy, discovery, prioritization, execution, or metrics.
-- The task involves PRDs, roadmaps, launch planning, SaaS metrics, or product decision frameworks.
-- You want structured PM analysis rather than ad hoc brainstorming.
 
-## Knowledge Domains
+Review product decisions, discovery evidence and requirements, and turn them into measurable experiments or delivery plans.
 
-1. **Strategy & Vision** — Mission alignment, product vision, competitive positioning
-2. **Discovery & Research** — User interviews, market analysis, opportunity scoring
-3. **Planning & Prioritization** — Roadmapping, backlog management, sprint planning
-4. **Execution & Delivery** — Cross-functional coordination, launch planning, risk management
-5. **Analytics & Metrics** — KPI tracking, funnel analysis, cohort analysis, 32 SaaS metrics
-6. **Communication & Leadership** — Stakeholder alignment, PRDs, status updates
+## Workflow
 
-## Frameworks
-
-Apply frameworks including RICE scoring, MoSCoW prioritization, Jobs-to-be-Done, Kano Model, Opportunity Solution Trees, North Star Metric, Impact Mapping, Story Mapping, and 20+ more.
-
-## Templates
-
-Use 12 built-in templates for PRDs, one-pagers, retrospectives, competitive analysis, launch checklists, and more.
-
-## SaaS Metrics
-
-Calculate 32 SaaS metrics with exact formulas: MRR, ARR, Churn Rate, LTV, CAC, LTV:CAC Ratio, Net Revenue Retention, Quick Ratio, Rule of 40, Magic Number, and more.
-
-## Compatibility
-
-Works with Claude Code, Cursor, Windsurf, OpenAI Codex, Gemini CLI, GitHub Copilot, Antigravity, and 14+ AI coding tools.
-
-## Source
-
-GitHub: https://github.com/Digidai/product-manager-skills
+1. Identify the decision, target user and desired outcome. Ask for the strongest available evidence such as interview notes, a funnel report or the current PRD. Mark assumptions and missing data.
+2. For discovery, extract repeated problems and their contexts from the evidence before proposing a solution. For a PRD, check that each requirement maps to a problem, defines an acceptance condition and names an owner.
+3. Compare the smallest credible options by user impact, effort, reversibility and the uncertainty they resolve. Select a measurable success criterion, a guardrail and an observation window.
+4. Deliver a decision record with evidence, alternatives, tradeoffs, next action, owner and review date.
 
 ## Example
 
-**User request:**
-
-> Prioritize these roadmap candidates with an explicit framework, assumptions, evidence, and a recommended next decision.
+When signup completion falls, segment the funnel by step and device before choosing a change. Measure completion and downstream activation in the proposed test.
 
 ## Limitations
-- Use this skill only when the task clearly matches the scope described above.
-- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
-- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+Work within the available tools, evidence and user-authorized scope. Identify inputs or verification that are still missing.

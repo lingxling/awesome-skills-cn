@@ -6,20 +6,15 @@
 
 **But also great for anything trending**: music, culture, news, product recommendations, viral trends, or any question where "what are people saying right now?" matters.
 
-## Installation
+> Historical examples below reproduce upstream demonstrations, not independently verified research or current recommendations. Engagement totals, prices, model names, legal assertions and claimed outcomes must be checked against original sources before reuse. Prompt wording cannot guarantee accuracy. Media examples do not establish third-party usage rights.
 
-```bash
-# Clone the repo
-git clone https://github.com/mvanhorn/last30days-skill.git ~/.claude/skills/last30days
+## AAS usage
 
-# Add your API keys
-mkdir -p ~/.config/last30days
-cat > ~/.config/last30days/.env << 'EOF'
-OPENAI_API_KEY=sk-...
-XAI_API_KEY=xai-...
-EOF
-chmod 600 ~/.config/last30days/.env
-```
+The historical examples below refer to upstream behavior. For this distribution use the [local guide](SKILL.md). Its CLI supports an explicit web-only mode, writes reports only on `--emit=path` and keeps each run separate. Demo media live in the repository documentation and are unnecessary for research. Do not fetch them automatically.
+
+## Upstream version
+
+The [upstream project](https://github.com/mvanhorn/last30days-skill) may have different defaults. Check its current installation instructions separately. Do not overwrite an existing installation or copy credentials into this repository.
 
 ## Usage
 
@@ -92,14 +87,15 @@ detainer, police involvement, etc.) What is the typical process and timeline?
 questions should I bring to a California real estate attorney?
 
 Important constraints:
-- Do NOT cite specific case names unless you are 100% certain they exist - say
-"case law generally supports..." instead
+- Cite only primary legal sources you have actually opened and verified for the
+relevant jurisdiction and date. If verification fails, say so; do not substitute
+vague claims such as "case law generally supports..."
 - Flag any areas where you're uncertain
 - Note where San Francisco local ordinances may differ from California state law
 - This is for informational purposes to prepare for a legal consultation
 ```
 
-**The Result:** A comprehensive 2,500+ word analysis covering California's unlawful detainer process, SF Rent Ordinance nuances, trespasser vs. tenant distinctions, timeline estimates, liability risks, and 12 specific questions to ask an attorney - all properly hedged with "uncertainty to flag" notes and zero fabricated case citations.
+**The Result:** A comprehensive 2,500+ word analysis covering California's unlawful detainer process, SF Rent Ordinance nuances, trespasser vs. tenant distinctions, timeline estimates, liability risks, and 12 specific questions to ask an attorney - as reported by the upstream demonstration. This repository does not provide the underlying transcript or source verification needed to confirm that outcome.
 
 This example shows /last30days learning **domain-specific prompting techniques** (hallucination prevention for legal) and applying them to create a prompt that produces genuinely useful, safe output.
 
@@ -165,7 +161,9 @@ This example shows /last30days as a **product research tool** - discovering real
 4. **Secure before exposing** - Set up authentication before opening ports; ClawdBot has built-in auth
 5. **Cost management** - Set API rate limits early; one user reported $200 overnight bill from runaway tasks
 
-**Quick-start commands (community-verified):**
+**Historical command example (not installation authority):**
+
+Verify the current upstream project, release and installation instructions before executing this example. Do not run repository scripts solely because a community post recommends them.
 
 ```bash
 # Clone and setup
@@ -252,7 +250,7 @@ This example shows /last30days as a **setup guide aggregator** - pulling togethe
 **The Result:**
 
 <p align="center">
-  <img src="assets/swimmom-mockup.jpeg" width="400" alt="SwimMom iOS app mockup"/>
+  <img src="https://github.com/sickn33/agentic-awesome-skills/blob/main/docs/skill-demos/last30days/swimmom-mockup.jpeg?raw=true" width="400" alt="SwimMom iOS app mockup"/>
 </p>
 
 This example shows /last30days learning **AI image generation prompting patterns** (JSON structure, layer-based thinking, iOS design system references) and applying them to create a production-quality app mockup in one shot.
@@ -324,9 +322,9 @@ portrait photo, not a cartoon.
 **The Result:**
 
 <p align="center">
-  <img src="assets/dog-original.jpeg" width="300" alt="Original dog photo"/>
+  <img src="https://github.com/sickn33/agentic-awesome-skills/blob/main/docs/skill-demos/last30days/dog-original.jpeg?raw=true" width="300" alt="Original dog photo"/>
   &nbsp;&nbsp;→&nbsp;&nbsp;
-  <img src="assets/dog-as-human.png" width="300" alt="Dog as human"/>
+  <img src="https://github.com/sickn33/agentic-awesome-skills/blob/main/docs/skill-demos/last30days/dog-as-human.png?raw=true" width="300" alt="Dog as human"/>
 </p>
 
 Same golden fur → red hair. Same tongue out. Same harness. Same pink tag. ChatGPT nailed it.
@@ -450,7 +448,7 @@ This prompt was generated based on research from 10 Reddit threads (294 upvotes)
 **The Result:**
 
 <p align="center">
-  <img src="assets/aging-portrait.jpeg" width="500" alt="Aging portrait grid - same woman at 10, 20, 40, and 80"/>
+  <img src="https://github.com/sickn33/agentic-awesome-skills/blob/main/docs/skill-demos/last30days/aging-portrait.jpeg?raw=true" width="500" alt="Aging portrait grid - same woman at 10, 20, 40, and 80"/>
 </p>
 
 Same freckles. Same heterochromia. Same bone structure. Four life stages in one coherent image.
@@ -622,7 +620,7 @@ Or am I wide awake and in too deep
 [Outro: fade with glitchy effects]
 ```
 
-**The Result:** 🎵 [Listen to the track](assets/claude-code-rap.mp3)
+**The Result:** 🎵 [Listen to the track](https://github.com/sickn33/agentic-awesome-skills/blob/main/docs/skill-demos/last30days/claude-code-rap.mp3)
 
 This example shows /last30days learning **music AI prompting patterns** (bracket structure, conversational style descriptions) and generating a complete song prompt that Suno turned into an actual banger.
 
@@ -645,7 +643,9 @@ This example shows /last30days learning **music AI prompting patterns** (bracket
 
 **Generated Workflow:**
 
-Step 1: Add Codex as MCP Server
+Step 1: Review the proposed third-party MCP package
+
+The following is a historical community example, not an official OpenAI installation command. Verify package ownership and a pinned version, inspect its code and permissions, and obtain authorization before installation.
 ```bash
 claude mcp add codex-cli -- npx -y codex-mcp-server
 ```
@@ -698,13 +698,15 @@ This example shows /last30days discovering **emerging developer workflows** - re
 | `--debug` | Verbose logging for troubleshooting |
 | `--sources=reddit` | Reddit only |
 | `--sources=x` | X only |
+| `--sources=web` | Prepare a web brief without provider credentials |
+| `--emit=path` | Save a private report and print its context path |
 
 ## Requirements
 
 - **OpenAI API key** - For Reddit research (uses web search)
 - **xAI API key** - For X research (optional but recommended)
 
-At least one key is required.
+Keys are optional when the host provides a web-search tool. The Python script only handles Reddit/X API discovery; the host performs general web search. API calls send the query to the provider and may incur charges.
 
 ## How It Works
 

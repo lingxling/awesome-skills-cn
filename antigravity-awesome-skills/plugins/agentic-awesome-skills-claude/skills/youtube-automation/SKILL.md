@@ -4,6 +4,9 @@ description: "Automate YouTube tasks via Rube MCP (Composio): upload videos, man
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: Apache-2.0
+license_source: "https://github.com/composiohq/awesome-claude-skills/blob/594368e801abaae38ced27706fb6d8387b08f98f/README.md"
+license_attribution: "Adapted for AAS from the Composio guide submitted by sohamganatra in PR #64. Matching publication: https://github.com/composiohq/awesome-claude-skills/blob/594368e801abaae38ced27706fb6d8387b08f98f/youtube-automation/SKILL.md. See LICENSE."
 ---
 
 # YouTube Automation via Rube MCP
@@ -25,6 +28,10 @@ Automate YouTube operations through Composio's YouTube toolkit via Rube MCP.
 2. Call `RUBE_MANAGE_CONNECTIONS` with toolkit `youtube`
 3. If connection is not ACTIVE, follow the returned auth link to complete Google OAuth
 4. Confirm connection status shows ACTIVE before running any workflows
+
+## Publishing and account boundaries
+
+Verify the exact connected channel and target video/playlist IDs. Upload/public privacy changes, comments and subscriptions require explicit requested effects; use private staging when publication is not authorized. Confirm rights/consent for media and protect private/unlisted links. Read existing metadata before partial updates so omitted mutable fields are not accidentally cleared by an endpoint’s replacement semantics. Track the returned upload/video ID and inspect processing/status before retrying an uncertain upload. Verify current quota costs/limits in live schemas and official YouTube docs; values below are historical examples.
 
 ## Core Workflows
 
@@ -69,7 +76,7 @@ Automate YouTube operations through Composio's YouTube toolkit via Rube MCP.
 
 **Pitfalls**:
 - Search endpoint only returns 'snippet' part; use VIDEO_DETAILS for statistics
-- Search results are capped at 500 total items
+- Search result constraints depend on parameters/account; pagination is not proof of complete channel inventory
 - Search has higher quota cost (100 units) vs list endpoints (1 unit)
 - BATCH video details practical limit is ~50 IDs per call; chunk larger sets
 
@@ -90,7 +97,7 @@ Automate YouTube operations through Composio's YouTube toolkit via Rube MCP.
 - `pageToken`: Pagination token from previous response
 
 **Pitfalls**:
-- Do NOT pass channel IDs ('UC...') as playlist IDs; convert 'UC' to 'UU' for uploads
+- Do NOT pass a channel ID as playlistId; read the uploads playlist ID from channel contentDetails
 - Large playlists require pagination via pageToken; follow nextPageToken until absent
 - items[].id is not the videoId; use items[].snippet.resourceId.videoId
 - Creating duplicate playlist names is allowed; check existing playlists first
@@ -154,7 +161,7 @@ Automate YouTube operations through Composio's YouTube toolkit via Rube MCP.
 **Uploads Playlist**:
 ```
 1. Get channel ID (starts with 'UC')
-2. Replace 'UC' prefix with 'UU' to get uploads playlist ID
+2. Read contentDetails.relatedPlaylists.uploads from the actual channel resource
 3. Use with LIST_PLAYLIST_ITEMS to enumerate all videos
 ```
 
@@ -176,7 +183,7 @@ Automate YouTube operations through Composio's YouTube toolkit via Rube MCP.
 
 **Quota Management**:
 - YouTube API has a daily quota limit (default 10,000 units)
-- Upload = 1600 units; search = 100 units; list = 1 unit
+- Verify per-method quota costs before planning bulk operations; do not assume historical upload/list costs remain current.
 - Prefer list endpoints over search when possible
 - Monitor quota usage to avoid hitting daily limits
 
@@ -219,7 +226,7 @@ Automate YouTube operations through Composio's YouTube toolkit via Rube MCP.
 | Channel activities | YOUTUBE_GET_CHANNEL_ACTIVITIES | (check schema) |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the YouTube connection in Rube MCP to search videos or manage uploads for a selected channel. Confirm the account and scope before making changes.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

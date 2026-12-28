@@ -3,7 +3,10 @@ name: chat-widget
 description: 使用浮动小部件为用户构建实时支持聊天系统，为支持人员提供管理仪表盘。当用户想要实时聊天、客户支持聊天、实时消息传递或应用内支持时使用。
 risk: critical
 source: community
-date_added: "2026-09-04"
+date_added: "2026-03-06"
+license: MIT
+license_source: "https://github.com/MaTriXy/skills-shpigford/blob/142f6b206bf5d9000cebee9127718d7e7926cf14/LICENSE"
+license_attribution: "Adapted for AAS from Josh Pigford, Shpigford/skills (chat-widget/SKILL.md). The linked fork preserves the original notice. Retain LICENSE."
 ---
 
 # 实时支持聊天小部件

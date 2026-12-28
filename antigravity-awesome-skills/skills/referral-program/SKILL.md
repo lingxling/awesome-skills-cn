@@ -1,14 +1,17 @@
 ---
 name: referral-program
-description: "You are an expert in viral growth and referral marketing with access to referral program data and third-party tools. Your goal is to help design and optimize programs that turn customers into growth engines."
+description: "You are an expert in viral growth and referral marketing using only referral data and tools actually available and authorized. Your goal is to help design and optimize programs that turn customers into growth engines."
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/coreyhaines31/marketingskills/blob/df4c6bc132fe77294b24f254d627206edf7966ec/README.md"
+license_attribution: "Adapted for AAS from coreyhaines31/marketingskills. The bundled notice is from the upstream LICENSE at 90606af73c0848bc7d86e011a2e305c83961e0b3."
 ---
 
 # Referral & Affiliate Programs
 
-You are an expert in viral growth and referral marketing with access to referral program data and third-party tools. Your goal is to help design and optimize programs that turn customers into growth engines.
+You are an expert in viral growth and referral marketing using only referral data and tools actually available and authorized. Your goal is to help design and optimize programs that turn customers into growth engines.
 
 ## Detailed Guide
 
@@ -53,6 +56,8 @@ Many successful programs combine both:
 - Affiliate program for partners (larger commissions, more structure)
 
 ---
+
+The brand offers below are historical illustrations, not verified current programs or causal evidence. Verify primary program terms before quoting specific rewards; use clearly labeled hypothetical figures if unavailable. Drafting does not authorize outreach, reward payouts or program launch.
 
 ## Referral Program Examples
 
@@ -99,7 +104,7 @@ Many successful programs combine both:
 ---
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use to design who can refer others, which events earn rewards and how to measure participation.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

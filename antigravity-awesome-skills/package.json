@@ -1,16 +1,23 @@
 {
-  "name": "agentic-awesome-skills",
-  "version": "18.15.0",
+  "name": "aas_core",
+  "private": true,
+  "version": "23.6.0",
   "aasCore": {
     "includedFromMajor": 15,
     "status": "agent-first-preview"
   },
-  "description": "AAS Core: complete local skill discovery, agent-owned selection, stack validation, and planning, backed by 2,652+ agentic skills.",
+  "description": "AAS Core: complete local skill discovery, agent-owned selection, stack validation, and planning, backed by 4,009+ agentic skills.",
   "license": "MIT",
+  "contentPolicy": {
+    "class": "dual-use"
+  },
   "scripts": {
     "validate": "node tools/scripts/run-python.js tools/scripts/validate_skills.py",
+    "typecheck:python": "uvx --with PyYAML ty@1.0.0 check --python-version 3.10 tools/scripts/*.py",
+    "validate:with-budget": "node tools/scripts/run-python.js tools/scripts/validate_skills.py --check-warning-budget",
     "validate:glossary": "bash scripts/validate-glossary.sh",
     "validate:strict": "node tools/scripts/run-python.js tools/scripts/validate_skills.py --strict",
+    "audit:licenses": "node tools/scripts/run-python.js tools/scripts/audit_licenses.py",
     "audit:skills": "node tools/scripts/run-python.js tools/scripts/audit_skills.py",
     "audit:skills:strict": "node tools/scripts/run-python.js tools/scripts/audit_skills.py --strict",
     "fix:missing-sections": "node tools/scripts/run-python.js tools/scripts/fix_missing_skill_sections.py",
@@ -29,10 +36,11 @@
     "sync:contributors": "node tools/scripts/run-python.js tools/scripts/sync_contributors.py",
     "sync:top-contributors": "node tools/scripts/run-python.js tools/scripts/sync_top_contributors.py",
     "sync:web-assets": "npm run app:setup && cd apps/web-app && npm run generate:sitemap",
-    "chain": "npm run validate && npm run plugin-compat:sync && npm run index && npm run bundles:sync && npm run sync:metadata && npm run catalog && npm run build:aas-v1-catalog",
+    "chain": "npm run validate && npm run chain:generate",
+    "chain:generate": "npm run registry:preview && npm run sync:metadata && npm run catalog && npm run build:aas-v1-catalog",
     "sync:all": "npm run chain",
-    "sync:release-state": "npm run chain && npm run sync:web-assets && npm run audit:consistency && npm run check:warning-budget",
-    "sync:repo-state": "npm run chain && npm run sync:web-assets && npm run sync:contributors && npm run sync:top-contributors && npm run audit:consistency && npm run check:warning-budget",
+    "sync:release-state": "npm run validate:with-budget && npm run chain:generate && npm run sync:web-assets && npm run maintenance:categories -- --check && npm run audit:consistency",
+    "sync:repo-state": "npm run validate:with-budget && npm run chain:generate && npm run sync:web-assets && npm run sync:source-credits && npm run sync:contributors && npm run sync:top-contributors && npm run audit:consistency",
     "sync:repo-state:full": "npm run sync:repo-state && npm run sync:github-about && npm run audit:consistency:github",
     "catalog": "node tools/scripts/build-catalog.js",
     "build": "npm run chain",
@@ -59,13 +67,16 @@
     "pr:preflight": "node tools/scripts/pr_preflight.cjs",
     "pr:evidence": "node tools/scripts/run-python.js tools/scripts/changed_skill_evidence.py",
     "pr:decision": "node tools/scripts/pr_decision_manifest.cjs",
+    "pr:consolidate": "node tools/scripts/consolidate_batch_pr.cjs",
     "merge:batch": "node tools/scripts/merge_batch.cjs",
     "release:preflight": "node tools/scripts/release_workflow.js preflight",
+    "release:rehearse": "node tools/scripts/release_workflow.js rehearse",
     "release:prepare": "node tools/scripts/release_workflow.js prepare",
     "release:publish": "node tools/scripts/release_workflow.js publish",
     "test": "node tools/scripts/tests/run-test-suite.js",
     "test:aas-v1": "node --test tools/scripts/tests/aas_v1_*.test.js",
     "build:aas-v1-catalog": "node tools/scripts/build-aas-v1-offline-catalog.js",
+    "core:review": "node tools/scripts/core_review.cjs",
     "check:aas-v1-catalog": "node tools/scripts/build-aas-v1-offline-catalog.js --check",
     "test:local": "node tools/scripts/tests/run-test-suite.js --local",
     "test:network": "node tools/scripts/tests/run-test-suite.js --network",
@@ -83,13 +94,35 @@
     "plugin:install": "npm --prefix apps/aas-plugin ci --ignore-scripts",
     "plugin:test": "npm --prefix apps/aas-plugin test",
     "plugin:build": "npm --prefix apps/web-app run build:plugin-ui",
-    "plugin:package": "node apps/aas-plugin/scripts/package.mjs"
+    "plugin:package": "node apps/aas-plugin/scripts/package.mjs",
+    "sync:source-credits": "node tools/scripts/run-python.js tools/scripts/sync_source_credits.py",
+    "monitor:upstream": "python3 -I tools/scripts/upstream_monitor.py",
+    "check:source-credits": "npm run sync:source-credits -- --check",
+    "release:plan": "node tools/scripts/release_inspect.cjs plan",
+    "check:changelog-coverage": "node tools/scripts/changelog_coverage.cjs",
+    "release:verify": "node tools/scripts/release_inspect.cjs verify",
+    "maintainer:dossier": "node tools/scripts/maintainer_dossier.cjs",
+    "maintenance:validate": "node tools/scripts/maintenance_validate.cjs",
+    "prepack": "node tools/scripts/distribution_snapshot.cjs verify",
+    "distribution:verify": "node tools/scripts/distribution_snapshot.cjs verify",
+    "maintenance:measure": "node tools/scripts/maintenance_measure.cjs",
+    "maintenance:doctor": "node tools/scripts/maintenance_doctor.cjs",
+    "maintenance:cleanup": "node tools/scripts/maintenance_cleanup.cjs",
+    "maintenance:cycle": "node tools/scripts/maintenance_cycle.cjs",
+    "maintenance:categories": "node tools/scripts/run-python.js tools/scripts/auto_categorize_skills.py",
+    "app:ci": "node tools/scripts/web_ci.cjs",
+    "app:ci:test": "node tools/scripts/web_ci.cjs cacheable test",
+    "app:ci:compile": "node tools/scripts/web_ci.cjs cacheable compile",
+    "maintenance:quick-check": "node tools/scripts/maintenance_quick_check.cjs",
+    "registry:preview": "node tools/scripts/run-python.js tools/scripts/preview_registry.py",
+    "release:finalize": "node tools/scripts/release_finalize.cjs",
+    "maintenance:activity": "node tools/scripts/maintenance_activity.cjs"
   },
   "dependencies": {
     "ajv": "^8.20.0",
-    "fast-uri": "^3.1.8",
-    "sanitize-filename": "^1.6.4",
-    "yaml": "^2.9.0"
+    "fast-uri": "^3.1.9",
+    "sanitize-filename": "^1.6.5",
+    "yaml": "^2.9.1"
   },
   "bundledDependencies": [
     "ajv",
@@ -107,9 +140,11 @@
   "bin": {
     "agentic-awesome-skills": "tools/bin/install.js",
     "aas": "tools/bin/aas.js",
-    "aas-mcp": "tools/bin/aas-mcp.js"
+    "aas-mcp": "tools/bin/aas-mcp.js",
+    "aas_core": "tools/bin/install.js"
   },
   "files": [
+    "DISCLOSURE",
     "data/catalog.json",
     "data/plugin-compatibility.json",
     "data/aas-v1",
@@ -133,5 +168,16 @@
     "antigravity",
     "agentic-skills",
     "ai-coding"
+  ],
+  "packageManager": "npm@11.20.0",
+  "devDependencies": {
+    "parse5": "8.1.1",
+    "turbo": "2.11.7"
+  },
+  "bundleDependencies": [
+    "ajv",
+    "fast-uri",
+    "sanitize-filename",
+    "yaml"
   ]
 }

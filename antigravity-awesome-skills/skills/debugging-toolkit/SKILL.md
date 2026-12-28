@@ -1,9 +1,12 @@
 ---
 name: debugging-toolkit
 description: "Use when working with debugging toolkit smart debug (Alias for debugging-toolkit-smart-debug)"
-risk: none
+risk: critical
 source: "alias"
 date_added: "2026-06-02"
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/64ae29ace030d52aa28bfaa084e7e638e06f8f3c/LICENSE-CONTENT"
+license_attribution: "Guide submitted by FrancoStino in PR #647. Only the alias text is covered. Check the target skill separately. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # Debugging Toolkit
@@ -12,7 +15,7 @@ date_added: "2026-06-02"
 
 This skill redirects to `debugging-toolkit-smart-debug`. Load it from the vault:
 
-`skill-libraries/code-quality/debugging-toolkit-smart-debug/SKILL.md`
+`../debugging-toolkit-smart-debug/SKILL.md` relative to this installed skill directory. If that target is not installed, report the missing dependency rather than claiming the alias executed.
 
 ## When to Use
 - Use this skill when working with debugging toolkit smart debug (Alias for debugging-toolkit-smart-debug)

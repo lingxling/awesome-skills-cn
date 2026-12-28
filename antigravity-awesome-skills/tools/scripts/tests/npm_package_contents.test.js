@@ -9,13 +9,33 @@ const repoRoot = path.resolve(__dirname, "..", "..", "..");
 const npmCommand = process.platform === "win32" ? "npm.cmd" : "npm";
 const npmPackOutputLimit = 16 * 1024 * 1024;
 
+function parseNpmPackJson(output) {
+  const parsed = JSON.parse(output);
+  if (Array.isArray(parsed)) return parsed;
+  if (parsed && typeof parsed === "object") {
+    const values = Object.values(parsed);
+    if (values.length && values.every(value => value && typeof value === "object" && !Array.isArray(value))) return values;
+  }
+  throw new Error("Unexpected npm pack JSON schema");
+}
+
+const samplePack = { name: "fixture", files: [], bundled: [] };
+assert.deepStrictEqual(parseNpmPackJson(JSON.stringify([samplePack])), [samplePack]);
+assert.deepStrictEqual(parseNpmPackJson(JSON.stringify({ "fixture@1.0.0": samplePack })), [samplePack]);
+for (const invalid of [null, {}, { fixture: null }, { fixture: "bad" }, 1]) {
+  assert.throws(() => parseNpmPackJson(JSON.stringify(invalid)), /Unexpected npm pack JSON schema/);
+}
+
+const packCache = fs.mkdtempSync(path.join(os.tmpdir(), "aas-npm-pack-test-"));
+process.once("exit",()=>fs.rmSync(packCache,{recursive:true,force:true}));
+
 function runNpmPackDryRunJson(cwd = repoRoot) {
-  const result = spawnSync(npmCommand, ["pack", "--dry-run", "--json"], {
+  const result = spawnSync(npmCommand, ["pack", "--dry-run", "--json", "--ignore-scripts"], {
     cwd,
     encoding: "utf8",
     shell: process.platform === "win32",
     maxBuffer: npmPackOutputLimit,
-    env: { ...process.env, npm_config_cache: path.join(os.tmpdir(), "aas-npm-pack-test-cache") },
+    env: { ...process.env, npm_config_cache: packCache },
   });
 
   if (result.error) {
@@ -26,7 +46,7 @@ function runNpmPackDryRunJson(cwd = repoRoot) {
     throw new Error(result.stderr.trim() || "npm pack --dry-run --json failed");
   }
 
-  return JSON.parse(result.stdout);
+  return parseNpmPackJson(result.stdout);
 }
 
 const packOutput = runNpmPackDryRunJson();
@@ -37,6 +57,9 @@ for (const dependency of ["ajv", "sanitize-filename", "yaml"]) {
 
 const packagedEntries = new Map(packOutput[0].files.map((file) => [file.path, file]));
 const packagedFiles = new Set(packagedEntries.keys());
+
+assert.strictEqual(packageJson.contentPolicy?.class, "dual-use", "package manifest must declare dual-use content");
+assert.ok(packagedFiles.has("DISCLOSURE"), "published package must include the root DISCLOSURE file");
 
 for (const file of packagedFiles) {
   assert.ok(!file.split("/").includes("__pycache__"), `generated Python cache must not ship: ${file}`);
@@ -112,7 +135,7 @@ assert.ok(
 );
 assert.strictEqual(
   packageJson.dependencies?.yaml,
-  "^2.9.0",
+  "^2.9.1",
   "published package must declare yaml as a runtime dependency for the installer",
 );
 assert.strictEqual(
@@ -128,22 +151,10 @@ assert.strictEqual(
   15,
   "published package must declare the first Core-capable major",
 );
-assert.ok(
-  readme.includes(`https://github.com/sickn33/agentic-awesome-skills/blob/v${packageJson.version}/docs/users/aas-core.md`),
-  "published README must link to the AAS Core guide pinned to the exact package release",
-);
-assert.ok(
-  !readme.includes("/blob/main/docs/users/aas-core.md"),
-  "published README must not direct package readers to moving main-branch Core instructions",
-);
-assert.ok(
-  coreGuide.includes(`--package=agentic-awesome-skills@${packageJson.version}`),
-  "AAS Core onboarding must pin the exact published package version",
-);
-assert.ok(
-  !coreGuide.includes("--package=agentic-awesome-skills@latest"),
-  "AAS Core onboarding must not resolve a moving npm dist-tag",
-);
+assert.ok(readme.includes("(docs/users/aas-core.md)"));
+assert.match(coreGuide, /npm publication(?: of `aas_core`)? is permanently disabled/i);
+assert.match(coreGuide, /node "\$AAS_SOURCE\/tools\/bin\/aas\.js" mcp configure/);
+assert.doesNotMatch(coreGuide, /fresh managed (?:AAS )?Core MCP installation is unavailable/i);
 assert.ok(
   !/^\s*--runtime-version\b/m.test(coreGuide),
   "AAS Core onboarding command must derive the runtime version from the manifest catalog identity",

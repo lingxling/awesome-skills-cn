@@ -4,6 +4,9 @@ description: "TypeScript、JavaScript、React 和 Node.js 开发的通用编码�
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/affaan-m/ecc/blob/01ad21b1d44b1b1cffd413d907e52a44c6c8efd4/LICENSE"
+license_attribution: "Adapted for AAS from affaan-m/ecc. Matching licensed revision: https://github.com/affaan-m/ecc/blob/01ad21b1d44b1b1cffd413d907e52a44c6c8efd4/skills/coding-standards/SKILL.md. See LICENSE."
 ---
 
 # 编码标准和最佳实践

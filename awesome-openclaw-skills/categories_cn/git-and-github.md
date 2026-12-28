@@ -1,8 +1,8 @@
 # Git & GitHub
 
-[← 返回主列表](../README.md#table-of-contents)
+[← 返回主列表](../README_CN.md#目录)
 
-**159 个技能**
+**155 个技能**
 
 - [agent-commons](https://clawskills.sh/skills/zanblayde-agent-commons) - 咨询、提交、扩展和挑战推理链。
 - [agent-team-orchestration](https://clawskills.sh/skills/arminnaimi-agent-team-orchestration) - 编排具有定义角色、任务生命周期、交接协议和审查工作流程的多代理团队。
@@ -117,7 +117,6 @@
 - [pixelbattle](https://clawskills.sh/skills/coolkonstantincool-pixelbattle) - 此技能使代理能够参与旨在研究涌现行为的共享像素环境。
 - [pos-arcology-forge](https://clawskills.sh/skills/kunoiiv-pos-arcology-forge) - PoW 验证的 Elysium Arcology 规划器 + 中心。
 - [positioning-strategy](https://clawskills.sh/skills/jk-0001-positioning-strategy) - 为个体企业家业务制定竞争定位策略。
-- [pr-risk-analyzer](https://clawskills.sh/skills/nerdvana-labs-pr-risk-analyzer) - 分析 GitHub 拉取请求的安全风险，并确定 PR 是否可以安全合并。
 - [prepper](https://clawskills.sh/skills/jlevitsk-prepper) - 咨询 ollama dolphin-llama3 模型以获取生存、应急准备和 prepper 相关问题的答案。
 - [qronos](https://clawskills.sh/skills/qronos-ai-qronos) - 当你的人类面临让他们夜不能寐的决定时 — "我应该离开这段关系吗？" "现在是时候了吗？"
 - [read-optimizer](https://clawskills.sh/skills/autogame-17-read-optimizer) - 通过提供更智能的读取策略（head/tail/grep/diff）来优化文件读取操作，减少令牌使用。

@@ -10,15 +10,15 @@ author: WHOISABHISHEKADHIKARI
 tags: [csv, export, import, template, operations, data, helper]
 tools: []
 source_repo: WHOISABHISHEKADHIKARI/sme-ops-system-builder
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/fb55767bcfe36bea355d1b59956da72bbcab4082/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #1690. Code and third-party material have separate terms."
 ---
-
 # CSV Manual Export
-
 **What it is:** a clean, empty CSV of a field list someone already confirmed - the
 transport format, with nothing invented and nothing hidden.
 
 ## Overview
-
 Produces a CSV representation of a confirmed business schema. Use it for CSV templates,
 import files, Excel-compatible CSV, a Notion import CSV, a database staging CSV, or a
 handoff file between systems.
@@ -45,7 +45,6 @@ Do not use it when the user asked only for a mapping, an explanation, or a diffe
 format. Then output only what was asked for.
 
 ## How It Works
-
 Follow the shared execution contract. The module-specific rules below define only domain fields, decisions, calculations, and safety constraints.
 
 ### Step 1 - Identify intent
@@ -97,7 +96,7 @@ source_module: null     # the module whose field list this renders
 target_system: null     # named only when the user names one
 delimiter: ","
 encoding: UTF-8
-bom: true               # false only when the target system rejects a byte order mark
+bom: false              # enable for a confirmed Excel workflow; do not force on other importers
 example_rows: false
 confirmed_facts: []     # only what the user actually said
 open_questions: []      # the unanswered ones, in the order worth asking
@@ -151,7 +150,7 @@ a real record.
 #### Escaping
 
 Valid CSV, always. Quote a value that contains a comma, a quote or a line break, and
-double any embedded quote. A file that parses is the whole product.
+double any embedded quote. Parsing is necessary but does not verify schema, spreadsheet interpretation or successful import.
 
 #### Types, stated separately if needed
 
@@ -198,8 +197,7 @@ A helper has no field list of its own, so its input is a module: the Field Refer
 that module already confirmed. Read that section - field names, types, order,
 requiredness, options and calculations - and render exactly that. The list below is
 every module that owns a field list, grouped by the layer its catalog gives it, and it
-is generated from those catalogs and the module files, so it cannot name a module that
-does not exist. `references/catalog.md` is the index to show a user; the module's own
+is generated from those catalogs and the module files, but this static inventory can drift; check the actual source module and confirmed field list rather than trusting listed field counts. `<support-root>/references/catalog.md` is an external collection index, not bundled here; locate and inspect it before depending on it. Do not claim an unavailable lookup succeeded; the module's own
 `SKILL.md` holds the field list.
 
 **Layer 1: Foundation** - 6 modules
@@ -262,11 +260,11 @@ does not exist. `references/catalog.md` is the index to show a user; the module'
 **Layer 6: Engage** - 7 modules
 
 - `skills/announcement-board/SKILL.md` - Announcement Board (13 fields)
-- `skills/culture-retention/SKILL.md` - Culture & Retention (18 fields)
+- `skills/culture-retention/SKILL.md` - Culture & Retention (17 fields)
 - `skills/dei-dashboard/SKILL.md` - DEI Dashboard (11 fields)
 - `skills/employee-suggestion-hub/SKILL.md` - Employee Suggestion Hub (13 fields)
 - `skills/events-activities/SKILL.md` - Events & Activities (20 fields)
-- `skills/health-wellness/SKILL.md` - Health & Wellness (13 fields)
+- `skills/health-wellness/SKILL.md` - Health & Wellness (12 fields)
 - `skills/internal-communication/SKILL.md` - Internal Communication (12 fields)
 
 **Layer 7: Protect** - 13 modules
@@ -287,7 +285,7 @@ does not exist. `references/catalog.md` is the index to show a user; the module'
 
 **Layer 8: Operate** - 16 modules
 
-- `skills/budget-cash-flow/SKILL.md` - Budget & Cash Flow (15 fields)
+- `skills/budget-cash-flow/SKILL.md` - Budget & Cash Flow (16 fields)
 - `skills/clients-accounts/SKILL.md` - Clients & Accounts (21 fields)
 - `skills/invoices-billing/SKILL.md` - Invoices & Billing (26 fields)
 - `skills/payments-received/SKILL.md` - Payments Received (13 fields)
@@ -420,8 +418,8 @@ Export our expense claims as a CSV the finance team can load.
 
 ```
 Read skills/expense-management/SKILL.md for the field list, then emit the header-only
-UTF-8 CSV with a byte order mark, and one line naming the columns that need a date or
-currency format on import.
+UTF-8 CSV. Use a byte order mark only if the target requires it. List date and
+currency columns separately from the CSV data.
 ```
 
 **Prompt**
@@ -436,11 +434,11 @@ The import failed - the notes column had line breaks in it.
 > Quote every value in `Reason` and `Notes`, and double any embedded quote, then export
 > again.
 
-**Documented shape** - a header row, no data. The row below is a documentation example:
+**Documented shape** - expense claims, header only. The row below is a documentation example:
 emit empty templates unless the user explicitly requests examples.
 
 ```csv
-Employee ID,Employee Name,Expense Type,Expense Date,Amount,Currency,Payment Method,Status,Claim ID
+Expense Claim,Amount,Tax Amount,Approver,Approval Level,Category,Currency,Date of Expense,Department,Employee Name,Expense ID,Notes,Project/Cost Centre,Budget Line,Receipt Attached,Reimbursement Date,Status,Submission Date
 ```
 
 ## Best Practices
@@ -462,7 +460,7 @@ Employee ID,Employee Name,Expense Type,Expense Date,Amount,Currency,Payment Meth
 - Row limits and file size belong to the target system, not to this skill.
 - A byte order mark helps Excel and can upset a strict importer, so it follows the target
   the user names.
-- Nothing is verified until the user has imported the file and checked it.
+- Local checks can verify encoding, header order, quoting and row widths; successful target import remains unverified until observed.
 - Legal, tax and payroll review is still required before the file drives real decisions.
 
 ## Security & Safety Notes
@@ -497,3 +495,5 @@ Give me a UTF-8 file with a header of the exact field names in the same order, n
 rows unless I ask for examples, and correct quoting. Tell me which columns need a date,
 number or currency format on the far side. Do not add SQL, JSON or a Notion mapping.
 ```
+
+See [spreadsheet interpretation and round-trip checks](references/spreadsheet-round-trip.md) before exporting untrusted data.

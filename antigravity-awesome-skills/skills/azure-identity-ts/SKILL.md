@@ -4,6 +4,9 @@ description: "Authenticate to Azure services with various credential types."
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE"
+license_attribution: "Adapted for AAS from microsoft/skills (.github/skills/azure-identity-ts/SKILL.md)."
 ---
 
 # Azure Identity SDK for TypeScript
@@ -58,7 +61,7 @@ const blobClient = new BlobServiceClient(
 );
 ```
 
-**Credential Chain Order:**
+**Historical credential-chain sketch (verify installed SDK version/plugins):**
 1. EnvironmentCredential
 2. WorkloadIdentityCredential
 3. ManagedIdentityCredential
@@ -284,6 +287,8 @@ class CustomCredential implements TokenCredential {
 
 ## Debugging
 
+Use verbose identity logging only in an approved private diagnostic context, redact tenant/account/token-sensitive output and restore the normal log level afterward. Verify the selected identity and tenant; a successful credential chain does not establish that the intended principal was used.
+
 ```typescript
 import { setLogLevel, AzureLogger } from "@azure/logger";
 
@@ -305,7 +310,7 @@ AzureLogger.log = (...args) => {
 6. **Use ChainedTokenCredential** - For custom fallback scenarios
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the TypeScript guide to choose credentials and authenticate an Azure SDK client.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

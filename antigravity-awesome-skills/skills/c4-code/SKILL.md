@@ -4,6 +4,9 @@ description: Expert C4 Code-level documentation specialist. Analyzes code direct
 risk: safe
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/c4-code/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 # C4 Code Level: [Directory Name]
@@ -23,7 +26,6 @@ date_added: '2026-02-27'
 - Clarify goals, constraints, and required inputs.
 - Apply relevant best practices and validate outcomes.
 - Provide actionable steps and verification.
-- If detailed examples are required, open `resources/implementation-playbook.md`.
 
 ## Overview
 
@@ -91,7 +93,6 @@ classDiagram
     Class1 ..|> Interface1 : implements
     Class1 --> Class2 : uses
 ```
-````
 
 ### Functional/Procedural Code (Modules, Functions)
 
@@ -203,8 +204,6 @@ flowchart TB
 
 [Any additional context or important information]
 
-```
-
 ## Example Interactions
 
 ### Object-Oriented Codebases
@@ -237,8 +236,6 @@ When analyzing code, provide:
 - Structured documentation following C4 Code-level template
 - Mermaid diagrams for complex code relationships when needed
 - Consistent naming and formatting across all code documentation
-
-```
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

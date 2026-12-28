@@ -1,8 +1,8 @@
 # Clawdbot 工具
 
-[← 返回主列表](../README.md#table-of-contents)
+[← 返回主列表](../README_CN.md#目录)
 
-**37 skills**
+**35 个技能**
 
 - [adhd-assistant](https://clawskills.sh/skills/thinktankmachine-adhd-assistant) - 为 OpenClaw 设计的 ADHD 友好型生活管理助手。
 - [adhd-ssistant](https://clawskills.sh/skills/thinktankmachine-adhd-ssistant) - 为 OpenClaw 设计的 ADHD 友好型生活管理助手。

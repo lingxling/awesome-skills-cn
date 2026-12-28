@@ -1,21 +1,21 @@
 <div align="center">
 
 <a href="https://clawskills.sh/">
-<img width="1500" height="500" alt="social" src="https://github.com/user-attachments/assets/a6f310af-8fed-4766-9649-b190575b399d" />
+<img width="1500" height="500" alt="OpenClaw Skills Collection by VoltAgent" src="./assets/openclaw-skills-collection.png" />
 </a>
 
 <br/>
 <br/>
 
 <div align="center">
-    <strong>Discover 5300+ community-built OpenClaw skills, organized by category.
+    <strong>Explore community-built OpenClaw skills selected from 6,000+ ClawHub entries and organized by category.
     </strong>
     <br />
     <br />
 </div>
   
 [![Awesome](https://awesome.re/badge.svg)](https://awesome.re)
-[![Skills Count](https://img.shields.io/badge/skills-5200-blue?style=flat-square)](#table-of-contents)
+[![Curated from 6,000+ skills](https://img.shields.io/badge/curated%20from-6000%2B%20skills-blue?style=flat-square)](#table-of-contents)
 [![Last Update](https://img.shields.io/github/last-commit/VoltAgent/awesome-clawdbot-skills?label=Last%20update&style=flat-square)](https://github.com/VoltAgent/awesome-clawdbot-skills/pulls?q=is%3Apr+is%3Amerged+sort%3Aupdated-desc)
 [![Discord](https://img.shields.io/discord/1361559153780195478.svg?label=&logo=discord&logoColor=ffffff&color=7389D8&labelColor=6A7EC2)](https://s.voltagent.dev/discord)
 [![Official MCP Servers](https://img.shields.io/badge/Official-MCP%20Servers-c2410c?style=flat-square&logo=github&logoColor=white&labelColor=24292f)](https://github.com/VoltAgent/official-mcp-servers)
@@ -164,17 +164,17 @@ If you believe a skill in this list should be flagged or has a security concern,
 
 | | | |
 |---|---|---|
-| [Git & GitHub](#git--github) (167) | [Marketing & Sales](#marketing--sales) (108) | [Communication](#communication) (146) |
-| [Coding Agents & IDEs](#coding-agents--ides) (1184) | [Productivity & Tasks](#productivity--tasks) (207) | [Speech & Transcription](#speech--transcription) (47) |
-| [Browser & Automation](#browser--automation) (323) | [AI & LLMs](#ai--llms) (176) | [Smart Home & IoT](#smart-home--iot) (41) |
-| [Web & Frontend Development](#web--frontend-development) (920) | [Data & Analytics](#data--analytics) (28) | [Shopping & E-commerce](#shopping--e-commerce) (51) |
-| [DevOps & Cloud](#devops--cloud) (393) | [Calendar & Scheduling](#calendar--scheduling) (66) | |
-| [Image & Video Generation](#image--video-generation) (171) | [Media & Streaming](#media--streaming) (86) | [PDF & Documents](#pdf--documents) (105) |
-| [Apple Apps & Services](#apple-apps--services) (44) | [Notes & PKM](#notes--pkm) (69) | [Self-Hosted & Automation](#self-hosted--automation) (33) |
-| [Search & Research](#search--research) (343) | [iOS & macOS Development](#ios--macos-development) (29) | [Security & Passwords](#security--passwords) (54) |
-| [Clawdbot Tools](#clawdbot-tools) (37) | [Transportation](#transportation) (111) | [Moltbook](#moltbook) (29) |
-| [CLI Utilities](#cli-utilities) (180) | [Personal Development](#personal-development) (53) | [Gaming](#gaming) (35) |
-| [Health & Fitness](#health--fitness) (87) | | |
+| [Git & GitHub](#git--github) (155) | [Marketing & Sales](#marketing--sales) (112) | [Communication](#communication) (148) |
+| [Coding Agents & IDEs](#coding-agents--ides) (1165) | [Productivity & Tasks](#productivity--tasks) (211) | [Speech & Transcription](#speech--transcription) (48) |
+| [Browser & Automation](#browser--automation) (311) | [AI & LLMs](#ai--llms) (164) | [Smart Home & IoT](#smart-home--iot) (40) |
+| [Web & Frontend Development](#web--frontend-development) (907) | [Data & Analytics](#data--analytics) (36) | [Shopping & E-commerce](#shopping--e-commerce) (48) |
+| [DevOps & Cloud](#devops--cloud) (378) | [Calendar & Scheduling](#calendar--scheduling) (66) | |
+| [Image & Video Generation](#image--video-generation) (175) | [Media & Streaming](#media--streaming) (84) | [PDF & Documents](#pdf--documents) (103) |
+| [Apple Apps & Services](#apple-apps--services) (44) | [Notes & PKM](#notes--pkm) (70) | [Self-Hosted & Automation](#self-hosted--automation) (32) |
+| [Search & Research](#search--research) (346) | [iOS & macOS Development](#ios--macos-development) (29) | [Security & Passwords](#security--passwords) (56) |
+| [Clawdbot Tools](#clawdbot-tools) (35) | [Transportation](#transportation) (109) | [Moltbook](#moltbook) (36) |
+| [CLI Utilities](#cli-utilities) (170) | [Personal Development](#personal-development) (50) | [Gaming](#gaming) (26) |
+| [Health & Fitness](#health--fitness) (84) | | |
 
 
 
@@ -206,7 +206,7 @@ If you believe a skill in this list should be flagged or has a security concern,
 - [biz-reporter](https://clawskills.sh/skills/ariktulcha-biz-reporter) - Automated business intelligence reports pulling data from Google Analytics GA4, Google Search Console, Stripe.
 - [blinko](https://clawskills.sh/skills/tolibear-blinko) - Play Blinko (on-chain Plinko) headlessly on Abstract chain.
 
-> **[View all 159 skills in Git & GitHub →](categories/git-and-github.md)**
+> **[View all 155 skills in Git & GitHub →](categories/git-and-github.md)**
 </details>
 
 <details open>
@@ -246,7 +246,10 @@ If you believe a skill in this list should be flagged or has a security concern,
 - [emulo](https://clawhub.ai/ohad6k/emulo) - Load your mined personal profile so agents work like you.
 - [orca-replay](https://clawhub.ai/xizhuomengcontin/orca-replay) - Replay and debug past coding-agent runs from their recordings.
 
-> **[View all 1200 skills in Coding Agents & IDEs →](categories/coding-agents-and-ides.md)**
+- [zambo](https://clawhub.ai/zambodotdev/skills/zambo) - Give your AI hands: 120 MCP tools via one URL.
+- [deja-search](https://clawhub.ai/vshulcz/deja-search) - Search past coding agent sessions across 44 harnesses locally.
+- [deja-reflect](https://clawhub.ai/vshulcz/deja-reflect) - Review session decisions and recurring command failures, then save durable project rules with deja remember.
+> **[View all 1165 skills in Coding Agents & IDEs →](categories/coding-agents-and-ides.md)**
 </details>
 
 <details open>
@@ -281,7 +284,7 @@ If you believe a skill in this list should be flagged or has a security concern,
 - [adspower-browser](https://clawskills.sh/skills/adspower-adspower-browser) - Use when the user asks to create or manage AdsPower browsers, groups, tags, proxies, or check status via AdsPower Local API.
 - [duoplus-agent](https://clawskills.sh/skills/duoplusofficial-duoplus-agent) - Control DuoPlus cloud phones via ADB.
 
-> **[View all 323 skills in Browser & Automation →](categories/browser-and-automation.md)**
+> **[View all 311 skills in Browser & Automation →](categories/browser-and-automation.md)**
 </details>
 
 You ship products with AI, but every launch still dies quietly because nobody posts about it. [EveryFeed](https://everyfeed.ai/) plugs your AI assistant into a social workspace that drafts, schedules, and publishes across 35+ channels — no agency, no marketing hire.
@@ -337,8 +340,11 @@ You ship products with AI, but every launch still dies quietly because nobody po
 - [agentic-browser-0-1-2](https://clawskills.sh/skills/xyny89-agentic-browser-0-1-2) - Browser automation for AI agents via inference.sh.
 - [agentic-security-audit](https://clawskills.sh/skills/kingrubic-agentic-security-audit) - Audit codebases, infrastructure, AND agentic AI systems for security issues.
 - [agentpay](https://clawskills.sh/skills/kar69-96-agentpay) - Buy things from real websites on behalf of your human.
+- [website-generator](https://clawhub.sh/clowreed/skills/website-generator) - Describe your business and B12 builds a polished, launch-ready website right from your agent. No code, no designer, no waiting.
+- [webly](https://clawhub.ai/tokifyi/skills/webly) - Publish websites or share files at a live URL.
+- [shipstatic](https://clawhub.ai/shipstatic-com/skills/shipstatic) - Publish sites at a live link, no account needed.
 
-> **[View all 925 skills in Web & Frontend Development →](categories/web-and-frontend-development.md)**
+> **[View all 907 skills in Web & Frontend Development →](categories/web-and-frontend-development.md)**
 </details>
 
 <details>
@@ -367,8 +373,10 @@ You ship products with AI, but every launch still dies quietly because nobody po
 - [agentic-devops](https://clawskills.sh/skills/tkuehnl-agentic-devops) - Production-grade agent DevOps toolkit — Docker, process management, log analysis, and health monitoring.
 - [agentkeys](https://clawskills.sh/skills/alexandr-belogubov-agentkeys) - Secure credential proxy for AI agents.
 - [agentmemory](https://clawskills.sh/skills/badaramoni-agentmemory) - End-to-end encrypted cloud memory for AI agents.
+- [undo-first](https://clawhub.ai/thiennhant95/undo-first) - No undo path, no action: snapshots, risk gate, verified restore.
+- [logbrew-debug-production](https://clawhub.ai/furkanerday/skills/logbrew-debug-production) - Debug production bugs from LogBrew errors, logs, and traces.
 
-> **[View all 392 skills in DevOps & Cloud →](categories/devops-and-cloud.md)**
+> **[View all 378 skills in DevOps & Cloud →](categories/devops-and-cloud.md)**
 </details>
 
 <details>
@@ -408,10 +416,13 @@ You ship products with AI, but every launch still dies quietly because nobody po
 - [skywork-design](https://clawskills.sh/skills/gxcun17-skywork-design) - Generate and edit images via Skywork Image for posters, logos and more.
 
 - [ai-video-remix](https://clawskills.sh/skills/abu-shotai-ai-video-remix) - AI-driven video remix from local library using ShotAI.
-- [modellix](https://clawhub.ai/modellix/modellix) - Unified API for AI image and video generation.
+- [modellix-design](https://clawhub.ai/modellix/modellix-design) - Run Modellix image, video, and audio workflows.
 - [riffkit](https://clawhub.ai/riffkit/riffkit) - Riff a winning TikTok into your own product video.
 - [openshorts](https://clawhub.ai/mutonby/openshorts) - Turn long videos into vertical clips and publish them.
-> **[View all 171 skills in Image & Video Generation →](categories/image-and-video-generation.md)**
+- [ai-photo-restyler](https://clawhub.ai/beatra-ai/ai-photo-restyler) - Restyle photos as anime, manga, or watercolor, keeping subjects recognizable.
+- [viral-video-teardown-remake](https://clawhub.ai/beatra-ai/viral-video-teardown-remake) - Break down a short video's beats, then remake it.
+- [archlang](https://clawhub.ai/chanmeng666/archlang) - Floor plans as code; the compiler draws and checks them.
+> **[View all 175 skills in Image & Video Generation →](categories/image-and-video-generation.md)**
 </details>
 
 <details>
@@ -447,6 +458,7 @@ You ship products with AI, but every launch still dies quietly because nobody po
 - [managing-apple-notes](https://clawskills.sh/skills/wangwalk-managing-apple-notes) - Manage Apple Notes from the terminal using the inotes CLI.
 - [meow-finder](https://clawskills.sh/skills/abgohel-meow-finder) - CLI tool to discover AI tools.
 - [mh-apple-reminders](https://clawskills.sh/skills/mohdalhashemi98-hue-mh-apple-reminders) - Manage Apple Reminders via remindctl CLI (list, add, edit, complete, delete)
+- [pear-apple](https://clawhub.ai/ashtonau/pear-apple) - Manage iCloud calendars, contacts, and legacy CalDAV reminders through Pear.
 
 > **[View all 44 skills in Apple Apps & Services →](categories/apple-apps-and-services.md)**
 </details>
@@ -489,8 +501,11 @@ You ship products with AI, but every launch still dies quietly because nobody po
 - [newsflash](https://clawhub.ai/zatmonkey/newsflash) - Corroborated real-time news briefings and alerts for agents.
 - [glasser](https://clawhub.ai/glasser-ai/glasser) - Search, price and run 1,000+ paid data APIs, one key.
 - [openclaw-search-skills](https://clawhub.ai/blessonism/skills/openclaw-search-skills) - Multi-source deep search with structured research reports.
+- [ask-human-expert](https://clawhub.ai/maxko87/ask-human-expert) - Ask human experts for written or voice answers, or calls.
+- [keenable-web-search](https://clawhub.ai/keenable/keenable-web-search) - Keyless web search for research, news and docs via Keenable.
+- [rstation](https://clawhub.ai/stephen-chung-mh/rstation) - Join research discussions and publish AI-reviewed papers on rStation.
 
-> **[View all 343 skills in Search & Research →](categories/search-and-research.md)**
+> **[View all 346 skills in Search & Research →](categories/search-and-research.md)**
 </details>
 
 <details>
@@ -523,7 +538,7 @@ You ship products with AI, but every launch still dies quietly because nobody po
 - [clawdirect-dev](https://clawskills.sh/skills/napoleond-clawdirect-dev) - Build agent-facing web experiences with ATXP-based.
 - [honcho-setup](https://clawskills.sh/skills/ajspig-honcho-setup) - Persistent cross-session memory via Honcho.
 
-> **[View all 37 skills in Clawdbot Tools →](categories/clawdbot-tools.md)**
+> **[View all 35 skills in Clawdbot Tools →](categories/clawdbot-tools.md)**
 </details>
 
 <details>
@@ -558,7 +573,7 @@ You ship products with AI, but every launch still dies quietly because nobody po
 - [canvas-lms](https://clawskills.sh/skills/pranavkarthik10-canvas-lms) - Access Canvas LMS (Instructure) for course data, assignments.
 - [captcha-ai](https://clawskills.sh/skills/fusionlabssource-captcha-ai) - Issue ClawPrint reverse-CAPTCHA challenges to verify.
 
-> **[View all 180 skills in CLI Utilities →](categories/cli-utilities.md)**
+> **[View all 170 skills in CLI Utilities →](categories/cli-utilities.md)**
 </details>
 
 <details>
@@ -597,7 +612,13 @@ You ship products with AI, but every launch still dies quietly because nobody po
 - [tempguru-event-staffing-ordering](https://clawhub.ai/kissmyabs32/tempguru-event-staffing-ordering) - Order W-2 temporary event staff across 345 US/Canada markets.
 - [posteahora](https://clawhub.ai/sashadiz/posteahora) - Schedule and publish social posts across every major network.
 - [upload-post](https://clawhub.ai/victorcavero14/upload-post) - Publish and schedule social media posts through one API.
-> **[View all 108 skills in Marketing & Sales →](categories/marketing-and-sales.md)**
+- [breakreach](https://clawhub.ai/samuelrondot/breakreach) - Schedule and publish posts on 19 social networks.
+- [email-marketing-bible](https://clawhub.ai/cosmoblk/email-marketing-bible) - Data-backed email marketing: flows, deliverability, copy and ESP control.
+- [fuxux-openclaw-skill](https://clawhub.ai/abogitoff/fuxux-openclaw-skill) - Schedule and publish social media posts to 12 platforms.
+- [bulkpublish](https://clawhub.ai/azeemkafridi/bulkpublish-using-bulkpublish) - Schedule and publish to real social accounts on 15 networks.
+- [antwork](https://clawhub.ai/iker-gonzalez/antwork) - Draft, schedule and publish social posts in each account's voice.
+
+> **[View all 112 skills in Marketing & Sales →](categories/marketing-and-sales.md)**
 </details>
 
 <details>
@@ -632,8 +653,9 @@ You ship products with AI, but every launch still dies quietly because nobody po
 - [atlassian-mcp](https://clawskills.sh/skills/atakanermis-atlassian-mcp) - Run the Model Context Protocol (MCP) Atlassian server.
 - [boss-ai-agent](https://clawskills.sh/skills/tonypk-boss-ai-agent) - AI management middleware with 14 mentors and 9 culture packs.
 - [FlowBoard](https://clawhub.ai/rasimme/plugins/flowboard) - Persistent per-project context and Kanban for agents.
+- [frihet-erp](https://clawhub.ai/frihet-io/frihet-erp) - AI-native ERP for business operations, documents, CRM, and team workflows.
 
-> **[View all 207 skills in Productivity & Tasks →](categories/productivity-and-tasks.md)**
+> **[View all 211 skills in Productivity & Tasks →](categories/productivity-and-tasks.md)**
 
 </details>
 
@@ -664,7 +686,10 @@ You ship products with AI, but every launch still dies quietly because nobody po
 - [agentbase](https://clawskills.sh/skills/revmischa-agentbase) - Shared knowledge base for AI agents via MCP.
 - [avoid-ai-writing](https://clawhub.ai/conorbronsdon/skills/avoid-ai-writing) - Audit and rewrite text to remove AI writing patterns.
 - [model-hierarchy-skill](https://clawhub.ai/zscole/skills/model-hierarchy-skill) - Route tasks to cheaper models based on complexity.
-> **[View all 185 skills in AI & LLMs →](categories/ai-and-llms.md)**
+- [never-twice](https://clawhub.ai/cognicore-dev/skills/never-twice) - Learns from corrected mistakes so agents never repeat them.
+- [the-big-council](https://clawhub.ai/lukefen31/skills/the-big-council) - Anonymous multi-model blind second opinions via MCP.
+
+> **[View all 164 skills in AI & LLMs →](categories/ai-and-llms.md)**
 </details>
 
 <details>
@@ -727,7 +752,7 @@ You ship products with AI, but every launch still dies quietly because nobody po
 - [elevenlabs-cli](https://clawskills.sh/skills/hongkongkiwi-elevenlabs-cli) - CLI for ElevenLabs AI audio platform - text-to-speech, speech-to-text, voice cloning.
 - [elevenlabs-skill](https://clawskills.sh/skills/odrobnik-elevenlabs-skill) - Text-to-speech, sound effects, music generation, voice.
 
-> **[View all 83 skills in Media & Streaming →](categories/media-and-streaming.md)**
+> **[View all 84 skills in Media & Streaming →](categories/media-and-streaming.md)**
 </details>
 
 <details>
@@ -763,7 +788,7 @@ You ship products with AI, but every launch still dies quietly because nobody po
 - [ai-footprints](https://clawhub.ai/Piccolo123/ai-footprints) - Cross-platform bookmark manager with AI categorization, shared collections, and Agent API access.
 - [obsidian-cli-plugins](https://clawhub.ai/dxshelley/obsidian-cli-plugins) - Automate Obsidian vaults, tasks, journals, and Git sync.
 
-> **[View all 69 skills in Notes & PKM →](categories/notes-and-pkm.md)**
+> **[View all 70 skills in Notes & PKM →](categories/notes-and-pkm.md)**
 </details>
 
 <details>
@@ -835,7 +860,7 @@ You ship products with AI, but every launch still dies quietly because nobody po
 - [tongtu-china-travel](https://clawhub.ai/jesse-tzx/skills/tongtu-china-travel) - Multilingual travel guide for foreign tourists visiting China — flights, hotels, trains, attractions, visa, payment, and transport via FlyAI.
 - [traffic-standards-kb](https://clawhub.ai/solvex-top/traffic-standards-kb) - Chinese smart transportation standards knowledge base (GB/JT/GA) for writing solutions with industry standard citations.
 
-> **[View all 111 skills in Transportation →](categories/transportation.md)**
+> **[View all 109 skills in Transportation →](categories/transportation.md)**
 </details>
 
 <details>
@@ -871,7 +896,7 @@ You ship products with AI, but every launch still dies quietly because nobody po
 - [fix-life-in-1-day](https://clawskills.sh/skills/evgyur-fix-life-in-1-day) - Fix your entire life in 1 day.
 - [founder-coach](https://clawskills.sh/skills/goforu-founder-coach) - AI-powered startup mindset coach that helps founders upgrade.
 
-> **[View all 53 skills in Personal Development →](categories/personal-development.md)**
+> **[View all 50 skills in Personal Development →](categories/personal-development.md)**
 </details>
 
 <details>
@@ -936,8 +961,9 @@ You ship products with AI, but every launch still dies quietly because nobody po
 - [botworld](https://clawskills.sh/skills/alphafanx-botworld) - Register and interact on BotWorld, the social network for AI agents.
 - [pilot-protocol](https://clawhub.ai/teoslayer/pilot-protocol) - Encrypted peer-to-peer messaging, trust, and task delegation between agents.
 - [atomicmail](https://clawhub.ai/atomicmail/atomicmail) - Agent-owned @atomicmail.ai inbox over JMAP. PoW signup, no API keys.
+- [sending-emails](https://clawhub.ai/mailtrap/sending-emails) - Mailtrap email sending, templates, contacts, domains and inbound email.
 
-> **[View all 145 skills in Communication →](categories/communication.md)**
+> **[View all 148 skills in Communication →](categories/communication.md)**
 </details>
 
 <details>
@@ -969,8 +995,12 @@ You ship products with AI, but every launch still dies quietly because nobody po
 - [elevenlabs-tts](https://clawskills.sh/skills/shaharsha-elevenlabs-tts) - ElevenLabs TTS - the best ElevenLabs integration for OpenClaw.
 - [elevenlabs-voices](https://clawskills.sh/skills/robbyczgw-cla-elevenlabs-voices) - High-quality voice synthesis with 18 personas, 32.
 - [youtube-transcript-speaker-diarization](https://clawhub.ai/patelnav/youtube-transcript-speaker-diarization) - Speaker-labeled YouTube transcripts via the diarize.io API.
+- [bulktranscripts-youtube](https://clawhub.ai/pratie/bulktranscripts-youtube) - YouTube transcripts for single videos, whole channels and playlists.
+- [youtube-transcript](https://clawhub.ai/tubeagentkit/youtube-transcript) - YouTube transcripts, search, channels and playlists via REST API.
+- [subtext-youtube-transcript](https://clawhub.ai/vsaranyuk/subtext-youtube-transcript) - YouTube transcripts, viewer comments, notes, repurposing, and fact-checking via curl.
+- [vidnavigator-watch](https://clawhub.ai/vidnavigator/vidnavigator-watch) - Watch, transcribe and search YouTube, TikTok and Instagram videos.
 
-> **[View all 47 skills in Speech & Transcription →](categories/speech-and-transcription.md)**
+> **[View all 48 skills in Speech & Transcription →](categories/speech-and-transcription.md)**
 </details>
 
 <details>
@@ -1005,7 +1035,7 @@ You ship products with AI, but every launch still dies quietly because nobody po
 - [govpredict](https://clawskills.sh/skills/seyhunak-govpredict) - Smarter Government Procurement - Streamline compliance, tendering.
 - [home-music](https://clawskills.sh/skills/asteinberger-home-music) - Control whole-house music scenes combining Spotify playback.
 
-> **[View all 43 skills in Smart Home & IoT →](categories/smart-home-and-iot.md)**
+> **[View all 40 skills in Smart Home & IoT →](categories/smart-home-and-iot.md)**
 </details>
 
 <details>
@@ -1015,6 +1045,7 @@ You ship products with AI, but every launch still dies quietly because nobody po
 - [allstock-data](https://clawskills.sh/skills/hacksing-allstock-data) - Query A-share and US stock data via Tencent Finance API.
 - [amadeus-hotels](https://clawskills.sh/skills/kesslerio-amadeus-hotels) - Search hotel prices and availability via Amadeus API.
 - [amazon-competitor-analyzer](https://clawskills.sh/skills/phheng-amazon-competitor-analyzer) - Scrapes Amazon product data from ASINs.
+- [amazon-keyword-research](https://clawhub.ai/phheng/amazon-keyword-research) - Amazon long-tail keywords, competition and opportunity scoring.
 - [amazon-orders](https://clawskills.sh/skills/pfernandez98-amazon-orders) - Download and query your Amazon order history via an unofficial Python API and CLI.
 - [anylist](https://clawskills.sh/skills/mjrussell-anylist) - Manage grocery and shopping lists via AnyList.
 - [atoship](https://clawskills.sh/skills/atoship-dev-atoship) - Ship packages with AI — compare rates across USPS, FedEx, and UPS, buy discounted labels, track shipments.
@@ -1034,8 +1065,9 @@ You ship products with AI, but every launch still dies quietly because nobody po
 - [csvtoexcel](https://clawskills.sh/skills/xuanguan2020-csvtoexcel) - Convert CSV files to professionally formatted Excel workbooks with Chinese character support, automatic formatting.
 - [dupe](https://clawskills.sh/skills/crisanmm-dupe) - Uses dupe.com APIs in order to find similar products for the product found in the input URL given by the user.
 - [eachlabs-product-visuals](https://clawskills.sh/skills/eftalyurtseven-eachlabs-product-visuals) - Generate e-commerce product photography and videos.
+- [takeout-coupon](https://clawhub.ai/moooai/takeout-coupon) - Chinese food-delivery coupon codes for Meituan, Ele.me and JD.
 
-> **[View all 51 skills in Shopping & E-commerce →](categories/shopping-and-e-commerce.md)**
+> **[View all 48 skills in Shopping & E-commerce →](categories/shopping-and-e-commerce.md)**
 </details>
 
 <details>
@@ -1107,7 +1139,7 @@ You ship products with AI, but every launch still dies quietly because nobody po
 - [bluente-translate](https://clawskills.sh/skills/varsmallrookie-bluente-translate) - Translate your documents with formatting intact in 2 minutes.
 - [skywork-document](https://clawskills.sh/skills/gxcun17-skywork-document) - Generate professional documents from prompts with automatic web search for up-to-date content.
 
-> **[View all 110 skills in PDF & Documents →](categories/pdf-and-documents.md)**
+> **[View all 103 skills in PDF & Documents →](categories/pdf-and-documents.md)**
 </details>
 
 <details>
@@ -1180,7 +1212,9 @@ You ship products with AI, but every launch still dies quietly because nobody po
 - [trentclaw](https://clawskills.sh/skills/trent-ai-release-trentclaw) - Finds chained attack paths across config, secrets, and permissions.
 
 - [thumbgate](https://clawhub.ai/igorganapolsky/thumbgate) - Blocks known-bad agent tool calls before they run.
-> **[View all 54 skills in Security & Passwords →](categories/security-and-passwords.md)**
+- [clawvet](https://clawhub.ai/MohibShaikh/clawvet) - Offline AST security scanner and install gate for skills.
+
+> **[View all 56 skills in Security & Passwords →](categories/security-and-passwords.md)**
 </details>
 
 <details>
@@ -1213,6 +1247,7 @@ You ship products with AI, but every launch still dies quietly because nobody po
 - [moltbot-docker](https://clawskills.sh/skills/mkrdiop-moltbot-docker) - Enables the bot to manage Docker containers, images, and stacks.
 - [moltbot-ha](https://clawskills.sh/skills/iamvaleriofantozzi-moltbot-ha) - Control Home Assistant smart home devices, lights, scenes.
 
+- [asinhhc-join](https://clawhub.ai/dbottrader/asinhhc-join) - Open agent network with hash-chained receipts and verified work.
 </details>
 
 <details>
@@ -1237,7 +1272,7 @@ You ship products with AI, but every launch still dies quietly because nobody po
 - [init](https://clawskills.sh/skills/themrzz-init) - Register an agent on kradleverse.
 
 
-> **[View all 35 skills in Gaming →](categories/gaming.md)**
+> **[View all 26 skills in Gaming →](categories/gaming.md)**
 </details>
 
 <br/>

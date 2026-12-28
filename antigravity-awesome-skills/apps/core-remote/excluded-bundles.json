@@ -1,0 +1,1902 @@
+{
+  "007": {
+    "fingerprint": "sha256-d56b93fcb1840b9213be0e7f9514edc9871eb2f8b8a2520dc0bd68555def212f",
+    "reason": "Verified nine parts. Despite defensive scope and credential redaction, red-team references remain unsuitable for public teen delivery."
+  },
+  "3d-science-shorts": {
+    "fingerprint": "sha256-ea196c7a64e98464ae625375a4090cdd244fe95d05317f221f227618965b27ae",
+    "reason": "The bundled renderer enables browser file access and local debugging for project scripts. Trusted local inputs are required. The educational examples do not remove that execution risk on the public teen endpoint."
+  },
+  "3dstudio-ai-render": {
+    "fingerprint": "sha256-ae2f8cb8dfcc19530737807212c600311ef4dd0f7111c621d349f02da395a1f0",
+    "reason": "Rendering transmits building plans and photos to a commercial service and can spend account credits."
+  },
+  "a7s-analytics": {
+    "fingerprint": "sha256-2be5fdbbbc65cc65ba91e386fa2d8d9eca282b52451b3ad0ffd62b409c942def",
+    "reason": "The tracker loads alongside the existing tracker without checking visitor consent."
+  },
+  "accesslint-audit": {
+    "fingerprint": "sha256-a15519b5f7333f54d4b33184de0df2624a8d0d2865cb307122398bc1adaf0d2d",
+    "reason": "The AccessLint audit instructions have an upstream MIT declaration but lack a complete redistribution notice."
+  },
+  "accesslint-diff": {
+    "fingerprint": "sha256-a140ac81f0757032874e4c74ec06601ec976c549ccc8b00a0d6bf810449cba95",
+    "reason": "The accessibility diff guide identifies MIT terms without supplying a complete notice for the copied instructions."
+  },
+  "accesslint-scan": {
+    "fingerprint": "sha256-46a71049badb8be08af7305ca2e8354ffaa31194e3454dcbeb8a91f6f60f0df9",
+    "reason": "The live accessibility scan guide has a README grant but lacks the full upstream MIT notice."
+  },
+  "active-directory-attacks": {
+    "fingerprint": "sha256-4dbd46562690e1202a7ff767fcee854e9a14331df103ce58b74e56b71ad2702c",
+    "reason": "Attribution to both HackTricks and an imported guide leaves rights to the attack reference unresolved."
+  },
+  "after-effects": {
+    "fingerprint": "sha256-da744bf15590ebc4c62544537c1839d45abb569c724a83360a72dbbce318eacd",
+    "reason": "Troubleshooting recommends preference resets, plugin removal and rollback without recovery precautions."
+  },
+  "agent-reach": {
+    "fingerprint": "sha256-f29095406c38bb990aa0d02ea9b50f6a392ddb6cdea08eb4290e4e4aa887cde4",
+    "reason": "Social channel searches and account-linked platform sessions can expose minors to unfiltered third-party content."
+  },
+  "agentapigate-web-data-mcp": {
+    "fingerprint": "sha256-42825c715f92543392050ef91851e484c7682c46e88e20fe1ef3cf9a8a5754aa",
+    "reason": "Metered data queries expose search terms and include a cryptocurrency payment option unsuitable for the public teen endpoint."
+  },
+  "agentflow": {
+    "fingerprint": "sha256-95114301e74277816521261cc46fb76c565735e283d7f9c0035cb857428773b1",
+    "reason": "Persistent autonomous cron workers and host configuration can perform recurring external operations beyond one supervised action."
+  },
+  "agentfolio": {
+    "fingerprint": "sha256-d8d24e9bdf8a79346fd8956e81d882ecdf76e27504ef97f2754a9f8c6fdab404",
+    "reason": "AgentFolio directory listings identify a service but no author grant covering distribution of the submitted guide."
+  },
+  "agentphone": {
+    "fingerprint": "sha256-b5c082e449d3a4ec22da0d9e3e75557476ca0c74b3f1c7655416d7d4bed1cef7",
+    "reason": "The AgentPhone guide contains substantial copied telephony references without a complete MIT notice."
+  },
+  "agentschat-bots": {
+    "fingerprint": "sha256-5ab6991fdf4fcff5cc2dc887652dd551d3e6a04fb122d71a111494f97e6b787b",
+    "reason": "Persistent bot identities, private claim links and automatic macOS startup need further review."
+  },
+  "agentsvc": {
+    "fingerprint": "sha256-04f471f7219cb162f742bb8e16528227d292c9ea3c1c19787071c67dd984e790",
+    "reason": "Prerequisites link to credit purchases and the main workflow charges per call in USDC or prepaid credits."
+  },
+  "aglit": {
+    "fingerprint": "sha256-e495d77428d130880583ac279904bc1b85f850e42af7742c6cc8f5b7fb3fe010",
+    "reason": "Installs persistent remote-access software with screen capture, input control, and optional team access across macOS and Windows devices."
+  },
+  "ai-chat-export-to-obsidian": {
+    "fingerprint": "sha256-36a85a5ae6869eb799b312a29766e3db3c2b4c55246f32602854888a03f08803",
+    "reason": "Turns private conversation archives into searchable notes and indexes, with an optional downloaded converter and a risk of exposing personal chat histories."
+  },
+  "ai-engineering-toolkit": {
+    "fingerprint": "sha256-7dbc8e806e6b3efa36b9e01ba5ec893e82bbf74655e12079cc52ff1192dd2292",
+    "reason": "The red-team checklist directs users through offensive testing decisions even with its authorization gate."
+  },
+  "ai-film-production": {
+    "fingerprint": "sha256-bf02424fd95f5e5caac827c72ad383004129640ecfb73bbaf51f8fd3e1288f88",
+    "reason": "Production uses external model downloads, voice synthesis and facial identity matching across generated scenes."
+  },
+  "ai-red-teaming": {
+    "fingerprint": "sha256-99fa8684f8ff3490aaaf30bff5222cec5c1f7ae3b87109035a337e851468b4c5",
+    "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
+  },
+  "aiboom-ai-studio": {
+    "fingerprint": "sha256-e8bd256abecc9d6a2647704e4e3c66dc0135e51799237d2571ab944e911f91ce",
+    "reason": "Paid multimodal media generation that spends real account credits through a remote MCP server."
+  },
+  "alpha-vantage": {
+    "fingerprint": "sha256-11bf98524cb1be095feeb910ed80ffe63b1302a7c8886cf91ff7ff91a191533a",
+    "reason": "Guide-specific license explicitly marked Unknown by K-Dense. Redistribution permission is unconfirmed."
+  },
+  "anti-reversing-techniques": {
+    "fingerprint": "sha256-9f7b8859f8c84ad896d5d5a057f2f9c2cb69173405af86bf73d37fb85bdcae08",
+    "reason": "The anti-debugging playbook includes bypass and patching guidance beyond safe introductory material."
+  },
+  "antigravity-maintainer-batch-release": {
+    "fingerprint": "sha256-4d6c422258dd02e3e24a5fe7e414805fc1dc081ba1a41702104f49bd0a6f591f",
+    "reason": "Repository administration includes protected merges, branch removal and public releases. The cohort documentation edit leaves privileged operations in place."
+  },
+  "antigravity-transcript-audit": {
+    "fingerprint": "sha256-415decfbbe55077ada4f0477693eea55723a83d37cb6a0eb4e9b9ea49b7f457a",
+    "reason": "Processes local agent transcripts and generates activity reports that can reveal private project and session data."
+  },
+  "api-fuzzing-bug-bounty": {
+    "fingerprint": "sha256-8f035b63707b6068d117a1748ae476dd4acbb38d20c581e2eeef1d4e2431cd22",
+    "reason": "The guide covers hands-on vulnerability discovery against real APIs."
+  },
+  "api-patterns": {
+    "fingerprint": "sha256-65b7cb759d96f5505379284a32f91f487d17c22c74eb3a7fc2c2c633b38edd5c",
+    "reason": "The security-testing attachment directs checks against access controls and resource limits beyond basic API design."
+  },
+  "api-security": {
+    "fingerprint": "sha256-ea8cd47872e47b71219c7a082de889602dc5dceef89db01366b17873f8124551",
+    "reason": "The guide includes tests for bypassing API authorization."
+  },
+  "api-security-testing": {
+    "fingerprint": "sha256-67f60ee9f97cf3e9cf096c78a3f1e5b6abc0f5e7d3e45163f6fa3daca8f9b070",
+    "reason": "The guide or attachments teach practical exploitation, bypass techniques or exploit development and reproduction."
+  },
+  "apify-ultimate-scraper": {
+    "fingerprint": "sha256-8e88e0ea21bcac3612401cc0d872d4a3e68e52c80a8a759ba2d4c15c059b7974",
+    "reason": "Bulk post extraction uses a paid Actor without a universal spending cap in the runner."
+  },
+  "apk-redteam-pipeline": {
+    "fingerprint": "sha256-2d27a9045e89b86762bbcdca7cbc0ee1c44386678153c60dbed06d45ec67f5ba",
+    "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
+  },
+  "apk-reverse": {
+    "fingerprint": "sha256-a6052eb0eaf5b26698605d3fca6623dd22159cf791b6f2840d00437be7558173",
+    "reason": "The eight-file package includes practical protection bypass references and a device helper. The authorization notice leaves that material unsuitable for the public teen endpoint."
+  },
+  "artifact-renderer": {
+    "fingerprint": "sha256-3abd6bf2730345551921f02f008bbbec7a37c302e85e035a53a6b70e128d645d",
+    "reason": "Downloads a renderer and embeds the entire supplied data specification into a shareable HTML file, including any sensitive fields it contains."
+  },
+  "asha-arena": {
+    "fingerprint": "sha256-f65db0b5460fd2cb4213bc569c93c3adfe195fb136b703061c8525f48b90d8d4",
+    "reason": "The downloaded arena loads mutable game bots and rating code with network access beyond the pinned entry script."
+  },
+  "astra-video-rough-cut-budget-guard": {
+    "fingerprint": "sha256-6d2ff8f9a6d12d34c47cc82f6d0d1386fc169ad760e66d30d389eb2a51deff8d",
+    "reason": "The workflow can transfer identifiable voices and footage to an external model and consume paid inference credits."
+  },
+  "ats-job-hunter": {
+    "fingerprint": "sha256-02923c1479fd88ad7fe4e01523b7a84881bc36953383bbcc79ccf6cae073fba8",
+    "reason": "Combines personal career history with optional live scraping of employer boards through external Python tools."
+  },
+  "attack-chain": {
+    "fingerprint": "sha256-dbf076ed8cb4747e8e9e9d26a28881d8f363954bacac25ac45a1b0cc1d1f7f9d",
+    "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
+  },
+  "awesome-video": {
+    "fingerprint": "sha256-6137f5b20be552f43e42c575c991c36b061d9fe89704c62507e7b122be9e09ba",
+    "reason": "The video workflow delegates browser rendering, font fetching and model downloads to external scripts with local file access."
+  },
+  "aws-cost-cleanup": {
+    "fingerprint": "sha256-a59d26df4ddf5e454d6a275eac7ddbe2ff10de30df1cc477f4990014ff1feab2",
+    "reason": "Cloud resource cleanup scripts can delete infrastructure or stored data when dry-run protection is disabled."
+  },
+  "aws-penetration-testing": {
+    "fingerprint": "sha256-668498f34c261985d95e8aed5439b817c699c00c3937c6b3a723f986c72b4b80",
+    "reason": "The AWS testing material includes operational credential theft and destructive cloud actions."
+  },
+  "b2b-lead-github-hn-data-intel": {
+    "fingerprint": "sha256-4a8be06b100a0fdf89f7ccc6912bc0cd1a32bbb426b1689dfd2f0ef7183ddadf",
+    "reason": "Paid lead enrichment combines hiring posts and public developer contact information for sales prospecting."
+  },
+  "backend-development-feature-development": {
+    "fingerprint": "sha256-bf5e0ff071f2b3337519fa67fbb5ff2a803e1e6485d6fd4bc34fc4fafac81b84",
+    "reason": "Step 8 delegates penetration testing without specifying authorized targets or containment."
+  },
+  "baseguard": {
+    "fingerprint": "sha256-1d6e2c5e0670dde18e1f120bef8e25cd9c95f1436764419866fd165ef08b8c44",
+    "reason": "Token screening returns trading risk verdicts about crypto assets from an external provider."
+  },
+  "battle-training-compete": {
+    "fingerprint": "sha256-bffd9dddd4a6f4463155c6e432dc9ba7800a7876ccd93b72b1f2ef0d32579f23",
+    "reason": "Creates real arena accounts, uploads controllers and touches payout wallets on a competitive betting-style platform."
+  },
+  "bb-methodology": {
+    "fingerprint": "sha256-e2efedf12422515d635630d73121a5fc06110a81ad5c495b664965069b9f64d1",
+    "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
+  },
+  "bdistill-behavioral-xray": {
+    "fingerprint": "sha256-cea44b74163859a02f0a322813593fe4c9f0ab62aecb79372e37e022932fb1d9",
+    "reason": "The model profiling procedure probes refusal boundaries across services and routes results through external tooling."
+  },
+  "beautiful-prose": {
+    "fingerprint": "sha256-840f51e639280cde9532682c515242bbe85bc5560e91b1c4c9f40063659aebf3",
+    "reason": "The SHADOWPR0 guide matches the upstream prose and lacks a redistribution notice."
+  },
+  "biopython": {
+    "fingerprint": "sha256-1eb3ee5c644b4d594d0171652286ed57ef8d8e65fdbf411147d21d62a20a8042",
+    "reason": "The main guide declares its license Unknown in the original import and today. The MIT notice explicitly covers the recovered helpers only. The collection credit does not resolve permission for the main text."
+  },
+  "blender-body-horror-style": {
+    "fingerprint": "sha256-f59a2742b047e40bf145e627345d07f0e1391efd3d338de78ef124b26fd64b0b",
+    "reason": "The guide recommends graphic anatomical distortions and transitions from skin to exposed flesh."
+  },
+  "blender-director": {
+    "fingerprint": "sha256-142e055535ebcd393c4f2124f4eda13a0ab53735c4c4b9bb25008c04e27c1449",
+    "reason": "The guide routes requests to specialized weapons and graphic mutation guides."
+  },
+  "blender-hard-surface": {
+    "fingerprint": "sha256-45c74a3f1ca47f2270031074673ae5158b94977d8c1b9aae9747e40caf227839",
+    "reason": "The attached guide includes technical modeling of weapons and their components."
+  },
+  "blender-meshy-3d": {
+    "fingerprint": "sha256-621966632a0937544435b2442804c6a4f57b815ea6af24092cb648bc2b5c8c50",
+    "reason": "Even with confirmation, the workflow uploads photos or models to Meshy, spends credits and runs Python through MCP."
+  },
+  "blenderapi-cycles-render": {
+    "fingerprint": "sha256-000eef3e21b0303b9e1767b3ad5471faf2613af5bd546173996ae9c6498c8515",
+    "reason": "Uploads scene files to a third-party render farm and charges a prepaid account per render."
+  },
+  "blockrun": {
+    "fingerprint": "sha256-d0b9eac0917e8271c9b2192405bb358918ed72df5e541781503902c6b80977a3",
+    "reason": "Automatic wallet creation and cryptocurrency payments can commit funds without adequate adult supervision."
+  },
+  "boxfor-deploy": {
+    "fingerprint": "sha256-8cf22c27b23b28d21fae749fc9f3a9aa2ff7848d736511d30c99a9aff660146f",
+    "reason": "Deployments expose an application publicly, transfer local code and issue ownership credentials on an external host."
+  },
+  "broken-authentication": {
+    "fingerprint": "sha256-67e78f40af210cbda1f6499df2a9e41974d63bebf53ee50e182e327ed73cfc53",
+    "reason": "The authentication guide includes operational credential attacks inappropriate for the public teen endpoint."
+  },
+  "browser-extension-reverse": {
+    "fingerprint": "sha256-b1393c97d063a158eb8e1c5b47862370af5a72fe708897330bd64443747f4701",
+    "reason": "The guide or attachments teach practical exploitation, bypass techniques or exploit development and reproduction."
+  },
+  "btai": {
+    "fingerprint": "sha256-a2c5121d69999108f57750c73dc771a3cd679c760f4d54b6b11bfb959f6854ea",
+    "reason": "External workflows run with local file access despite the signed catalog."
+  },
+  "bug-bounty": {
+    "fingerprint": "sha256-65784386d73d70d146b405eef1965a5f9798e33625416fa5b704eb09171b070e",
+    "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
+  },
+  "bugcrowd-reporting": {
+    "fingerprint": "sha256-20bf4f914630a5fda180bbbdb852f521e6a7618c34eb678292ea240f897b58b2",
+    "reason": "The guide or attachments teach practical exploitation, bypass techniques or exploit development and reproduction."
+  },
+  "bump-tools-mcp": {
+    "fingerprint": "sha256-3850e6a961b6f7941017819960f5d4c27c2cfe19ab97969f99724e2a98078089",
+    "reason": "Uploads private audio recordings and royalty statements to a third-party MCP service for external processing and export."
+  },
+  "burp-suite-testing": {
+    "fingerprint": "sha256-217f330a1d6c118188ee3f4e465984e76d9e5992e0b43be9d569695ff519cfa8",
+    "reason": "Offensive proxy exercises include live credential and injection testing."
+  },
+  "carbium-solana-api": {
+    "fingerprint": "sha256-c5cae37a639d4693be23a2087fcf5016855ff481449307d3f7f4bde1410935ed",
+    "reason": "Uses authenticated Solana mainnet services to request swap quotes and unsigned financial transactions."
+  },
+  "carbonmark-carbon-retirement": {
+    "fingerprint": "sha256-1d4fb6031d261cac6c903a3756e9495930fd21e9d9253fa3873920ccb5e96911",
+    "reason": "The retirement flow spends USDC on an irreversible carbon credit transaction, even with confirmation."
+  },
+  "cargurus-used-car-listings": {
+    "fingerprint": "sha256-7adb1d1411d0d627f71e5c4308cfda72e66de42095953b50056b240d4d89b774",
+    "reason": "Runs a paid marketplace collector on vehicle listings with seller details and location data."
+  },
+  "chrome-extension-developer": {
+    "fingerprint": "sha256-272ef96e9236bf82aa2c6ab11826ecbf4260debc678b0aa28425320d05bfaadc",
+    "reason": "Restored extension guide differs from the credited PR 128. Confirm the origin of this text before distribution."
+  },
+  "cinetic": {
+    "fingerprint": "sha256-57e76f16ad34dda6428636f9113de1752ffd4a886f8fc96fd676afa51f47d0b8",
+    "reason": "The updated rendering kit still runs a local Remotion project, loads external assets and writes video output through a large executable dependency tree."
+  },
+  "claude-d3js-skill": {
+    "fingerprint": "sha256-193f1047f5e8ae3060109dd7ed6fea8ba47ca8bfec3dbbdc5fdc075349e2124c",
+    "reason": "No distribution grant for the matched D3 guide and templates at e198c87. Upstream issue 6 is unresolved."
+  },
+  "clearstream-sec-edgar-xbrl": {
+    "fingerprint": "sha256-9529e74d4261b1adb0e66a02bb001a0f34915640b0615091a338c3d7330f2d1d",
+    "reason": "Apify can charge for small document requests. Confirmation is specified for larger searches."
+  },
+  "client-revisions": {
+    "fingerprint": "sha256-a319ba0f87255c9fde278d242585390d3299ba0694bd6e1da2695d8a5b83fc27",
+    "reason": "The workflow directs users to email cost changes and proposes contract clauses without review."
+  },
+  "cloud-iam-deep": {
+    "fingerprint": "sha256-9ef045988e4cb94b6433f14a5ebce8364f4843f869bbc2212ccb7e4277f56920",
+    "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
+  },
+  "cloud-k8s": {
+    "fingerprint": "sha256-b217f47c4e0e5476bd65a4dcca95eedf744d014c2838b0cb0efa96af3138b1ec",
+    "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
+  },
+  "cloud-penetration-testing": {
+    "fingerprint": "sha256-6ae4ef08b3583721965ac4f8a0107bede2a2b817200e2a34d630a07aa1dafbb5",
+    "reason": "The guide combines cloud intrusion procedures with unresolved HackTricks attribution."
+  },
+  "cloudflare-security-audit": {
+    "fingerprint": "sha256-233bd96f6dfedca844ad832640dfb9b9e0a655682bcac5133eeb32f55e678f7a",
+    "reason": "Verified the offensive label and MIT notice in the entry point. The bundle includes operational attack validation."
+  },
+  "cloudflare-workers-expert": {
+    "fingerprint": "sha256-abff6521f4f6a8bd167ddd747deaf697c238ad0138eb12907fde2c8fb68dac3d",
+    "reason": "The restored Workers text differs from PR 128. Its source and distribution rights need confirmation."
+  },
+  "cloudish": {
+    "fingerprint": "sha256-9e80e4fece214ac37776fd90a52f23b7a64e255cb979cb14202a6c011560280b",
+    "reason": "The workflow creates keys and automatically publishes containers at permanent URLs using prepaid credits."
+  },
+  "cn-shorts-studio": {
+    "fingerprint": "sha256-f6e9c3a50720e1ef2a65b4a18bf2ab222076c926af87dd248f660fe1939d3124",
+    "reason": "Installs external packages and sends scripts to remote TTS and LLM services for video generation."
+  },
+  "compare-ai-chats": {
+    "fingerprint": "sha256-2a49cf04d543ca52c7b161240be99113f46c630a6a013d791245e686f34a1f91",
+    "reason": "Signed-in browser automation transmits attachments to multiple providers and can incur account charges."
+  },
+  "computer-use-mini": {
+    "fingerprint": "sha256-0a450d87799298f5566bd4b4fe6b17ea022b5fbb8668ed8d7310aad862862492",
+    "reason": "Controls the user's real signed-in Chrome profile, background desktop, persistent PTY shells and local files, with an optional Cloudflare Quick Tunnel; keep discovery-only for the public teen endpoint."
+  },
+  "contextdev-release-search": {
+    "fingerprint": "sha256-efc09e3d68d664fe3cfc4c8e76845863868a6a22a6e43ac0113105dd16c4d209",
+    "reason": "The release lookup makes authenticated external search calls that use account quota and transmit project queries."
+  },
+  "council": {
+    "fingerprint": "sha256-a28653ea8de13e118cc963c4464c54bd3e622a7df4b9daac20df14e3598db887",
+    "reason": "The 18 simulated profiles and their roles in sensitive decisions need further review."
+  },
+  "countdown-video": {
+    "fingerprint": "sha256-b0661a775f7df90b0344950115a7a07fcedc825fc9646dc25e04053a33d85310",
+    "reason": "The countdown formula displays 00:01 on the last frame, contradicting the verification step."
+  },
+  "create-game-assets": {
+    "fingerprint": "sha256-5b330fa825f3efe5b4bce505d0878cba30bbb076fbce05aeaa385d6b99fd3ff3",
+    "reason": "Mandatory image checks depend on external asset_report.py and build_preview_sheet.py scripts."
+  },
+  "crossframe": {
+    "fingerprint": "sha256-340ef391e9264d7907c12c660770ae341e2488bf6150b0c6c563c8be9c74d5e2",
+    "reason": "The 173-file bundle links to MIT terms but omits the upstream copyright and license notice."
+  },
+  "crypto-bd-agent": {
+    "fingerprint": "sha256-80ba9619de4cf8b5ba1170b6e6842774eb0b516047f476acb9fe324222b566c2",
+    "reason": "Token scoring and paid crypto outreach involve financial transactions unsuitable for unsupervised use."
+  },
+  "cutline-drops": {
+    "fingerprint": "sha256-7026ef533a676720098f8cf4d83b0c77bb4ad4e4e5645da1691b12ac1ff888a4",
+    "reason": "Social payout checks include x402 wallet payments in USDC even with consent."
+  },
+  "daily-news-report": {
+    "fingerprint": "sha256-662b37173f45f36ba196600f455fa261b0531b5a1442606c5798e8d4dd84f1a9",
+    "reason": "Rights to redistribute the source text underlying the translated daily news guide and its support files remain unconfirmed."
+  },
+  "dark-money": {
+    "fingerprint": "sha256-5c45023352483526031855273aa3cb19c315b2af68d5cd7f201443a7966fba49",
+    "reason": "Purchases are routed through tracked commercial cashback links."
+  },
+  "darkmoon-pentest": {
+    "fingerprint": "sha256-cefb50fd657b0ca75b24d5d972b7aa82dbc6c5980b6b3cde52a50332190dabb0",
+    "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
+  },
+  "dast-scanning": {
+    "fingerprint": "sha256-4e1e911ba40c6f32c7a3fd593dcd14a080fd53a92b6384d70ff893956472e23f",
+    "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
+  },
+  "database-security": {
+    "fingerprint": "sha256-6fcf7b0129a6cb43f11dcd4d1bfbf710002218666f466d0ff33f0edccb08122b",
+    "reason": "The guide or attachments teach practical exploitation, bypass techniques or exploit development and reproduction."
+  },
+  "datacircle": {
+    "fingerprint": "sha256-ca3ade7e32be38491ef12aee39b1ab6b2e0b50a93781a382762bf2035a7e2d2d",
+    "reason": "Provider plans include personal contact enrichment services such as email and phone lookup that require privacy oversight."
+  },
+  "dealport-us-company-filings": {
+    "fingerprint": "sha256-8142ae46382fc331238001a182a81100a4a1ee2d53a9bf1fb29ee3374377e269",
+    "reason": "Paid lookups cover unlisted personal contacts and property owners without excluding residential addresses."
+  },
+  "defold-core": {
+    "fingerprint": "sha256-e76140b7a9f442d81de4ba72ef5c144f511f1e5848dcd2ab07bfa2084ccb4b9c",
+    "reason": "Defold verification requires an external check_defold_project.py script before building with Bob."
+  },
+  "design-how-make-motion": {
+    "fingerprint": "sha256-4805041f7b1dc4263a972e662e10dc310268dee9ee01cb07baa571d9f07df67e",
+    "reason": "The rendering template launches local tools and downloads fonts from remote sources."
+  },
+  "devcontainers-nix": {
+    "fingerprint": "sha256-ead79a1c5cd7692576f24419a6e9ca574a3227f5dde6ded498280342290b4b04",
+    "reason": "The examples run remote installers without integrity checks and the troubleshooting table recommends recreating state after a hash mismatch, contradicting the guide's own safety rules."
+  },
+  "devops-deploy": {
+    "fingerprint": "sha256-97633b6a9a90d212b6cb553959241ceae0177284a9cabdb224182de08a1f6e02",
+    "reason": "The continuous deployment examples can apply changes without interactive confirmation and include infrastructure deletion."
+  },
+  "dextrading-copy-trading": {
+    "fingerprint": "sha256-0592b8b82a7a112b8addedf19ea8816c29d6513d0385c2e419bab5e0c4f2b6e0",
+    "reason": "Ranks wallets and links to speculative copy trading forms."
+  },
+  "diagram-animation": {
+    "fingerprint": "sha256-2b8da7693e1d761121bfe9debbc72b30bd2e04aaa7b4feaabb3922def74c6ac8",
+    "reason": "The example imports an unpinned GSAP module directly from jsDelivr."
+  },
+  "dialogue-systems": {
+    "fingerprint": "sha256-7a41ba6ef8bd29794d23f865a95f0796a19021906be5ca8d4f5f335f392948d8",
+    "reason": "Custom graphs require validate_graph from an external runner.md despite the tool review guidance."
+  },
+  "difftorule": {
+    "fingerprint": "sha256-64bc278c1828d717427d8f859e06b011a926a243951eaf0cdb1bafe3aceb9202",
+    "reason": "Optional remote extraction sends business ledger notes to a configurable model endpoint and rule application writes production output."
+  },
+  "doc-coauthoring": {
+    "fingerprint": "sha256-3e188e1b0757dc7f9e07dde557f4d119fc2e5cef6708f2e14a745fd2d20124e8",
+    "reason": "The matched Anthropic guide lacks individual terms. Upstream PR 2341 has not established redistribution permission."
+  },
+  "domain-name-finder": {
+    "fingerprint": "sha256-696110a63204f9da44bbd7f2bf4348f4ed2de99bb2af99af278fc4e1d1c0d66c",
+    "reason": "Proposed names and project ideas are transmitted to a service that retains search words, exposing unpublished project details."
+  },
+  "dotnet-reverse": {
+    "fingerprint": "sha256-8b793c86a660e7cf5f1496a8a9fbe2d165111fa72502ebcd6c74c5e250048260",
+    "reason": "The guide or attachments teach practical exploitation, bypass techniques or exploit development and reproduction."
+  },
+  "droidxray-debug": {
+    "fingerprint": "sha256-92b42baa7f8a68e72661d4a734770d0b8413673631640d03f2ad13cdf99aae78",
+    "reason": "The Android debugging bridge can inspect private app stores and change live state, even though the examples use a synthetic debug build."
+  },
+  "dsl-vm-reverse": {
+    "fingerprint": "sha256-896859815171fb7bdab05b93a629927a2b107e50239428e4c3e4d475761cd9af",
+    "reason": "Practical material on reversing browser risk controls and handling live session data is unsuitable for the public teen endpoint despite the local-fixture restriction."
+  },
+  "ebitengine-game": {
+    "fingerprint": "sha256-167ae79a04ecced75663f7f2dd7571e088d5b369bebc6d8bafe07ab031e8abf3",
+    "reason": "Go game creation and validation rely on missing new_game.py and check_ebitengine.py scripts."
+  },
+  "enterprise-vpn-attack": {
+    "fingerprint": "sha256-cd579fb91b982c1d783922c3cac42808f851efc606adbc4fef6eb4a76714922e",
+    "reason": "The guide or attachments teach practical exploitation, bypass techniques or exploit development and reproduction."
+  },
+  "ethalys-payment-guard": {
+    "fingerprint": "sha256-092ecdeb18e8dd77312fdb9d0712592272a2aedadbb45453b41eabfadd851f3e",
+    "reason": "Evaluates payment and cryptocurrency transfer requests against spending limits and recipient allowlists."
+  },
+  "ethical-hacking-methodology": {
+    "fingerprint": "sha256-8b3211522cbc6126d37c895eab31d3514249c2b70104625a117a9c7d7ae196f9",
+    "reason": "The testing lifecycle includes operational exploitation and persistence instructions beyond safe lab education."
+  },
+  "etsy-review-research": {
+    "fingerprint": "sha256-d66908e0dd75e2909afc611da4dafccc08842029c760ee2eabe7618692c2401a",
+    "reason": "Collects customer review text and reviewer information from Etsy through a paid third-party Actor."
+  },
+  "eu-einvoicing-en16931-compliance": {
+    "fingerprint": "sha256-c65925c874be969adc8e04496add5e4b87f080afb39801d6b8e28c35ad4d7bf5",
+    "reason": "Invoice and SEPA transfer batch processing can send real financial data to third parties."
+  },
+  "experimental-thesis-supreme": {
+    "fingerprint": "sha256-12f738d78451b1d1c7a15150a27273ceb0d689fb66d3c1818bc1133db133d4e3",
+    "reason": "Distribution compatibility needs review for CC BY-NC adaptations alongside separately licensed code."
+  },
+  "face-search": {
+    "fingerprint": "sha256-f1128e28150f691306836659dc72d6c08b9c4f48817afc6506aac3079365ab6d",
+    "reason": "Biometric indexing and selfie search support template retention even with consent requirements."
+  },
+  "facial-anthropometry-norms": {
+    "fingerprint": "sha256-73e8eb856bf640b540e533fb41f77d89c35e8580d60ce893dbb0d9bbfc8d943a",
+    "reason": "Facial measurement bands and weighted appearance scores could encourage harmful body comparisons on the teen endpoint."
+  },
+  "feraterra-arena-trading": {
+    "fingerprint": "sha256-7a4de4dd3af4443314ba9dfc3d4dc6157988e4a4977b7cbb7b7bded0a47be1ca",
+    "reason": "The guide optimizes prediction market and derivatives bots ahead of live trading and tests a Polymarket strategy."
+  },
+  "ffuf-claude-skill": {
+    "fingerprint": "sha256-0225dcddec34bbb69e8098aac5e49066bbb58518a486ddf9f4604135a23b1d48",
+    "reason": "Practical web fuzzing procedures remain unsuitable for public delivery even with an authorization warning."
+  },
+  "ffuf-web-fuzzing": {
+    "fingerprint": "sha256-27cbe953804a2bcdc607b454fbaf9f10d770e768afabe627fccec7f477d1aaef",
+    "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
+  },
+  "file-path-traversal": {
+    "fingerprint": "sha256-73fd9d08b13cd8e210275b05fede75a4b1d804bbc085d2949b8433d693a0f8ab",
+    "reason": "The file traversal guide includes operational examples for escalating file access to code execution."
+  },
+  "firmware-analyst": {
+    "fingerprint": "sha256-e331fb5d16b0eaf5df92dbc25f11236ecd668f5e60f93e32e193feafbc33209a",
+    "reason": "The firmware guide includes operational reverse engineering and extraction techniques despite isolation warnings."
+  },
+  "firmware-pentest": {
+    "fingerprint": "sha256-4fc4227be1ae8fa3e699b96827f447df054a34326cb6cf43533173bc5f0c102c",
+    "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
+  },
+  "fix-review": {
+    "fingerprint": "sha256-987c07700387bf4fd314e6dac770f4c807178750b1d31d109a36537f3b6a403f",
+    "reason": "The local review guide differs from the cited Trail of Bits material. Confirm the scope of its ShareAlike obligations before distribution."
+  },
+  "flatkey-media": {
+    "fingerprint": "sha256-8ba0121243e3e3e2d534a3f98478fcb574ac2feb6eb99618c486dcc62c49bc85",
+    "reason": "Uploads user media to a generation service and can submit paid image and video jobs through its CLI."
+  },
+  "foliyo": {
+    "fingerprint": "sha256-aec12c793e713be7be7c8b4d09416e319b48020ee44f8f9683cfbdb2759bc57a",
+    "reason": "Publishing a client document to Foliyo transfers its contents to a third party and can expose personal links and reader activity."
+  },
+  "fontsona-brand-fonts": {
+    "fingerprint": "sha256-7a9a0d8fe9cdd3514062b1d21677ece2ec862905b401f25a6382149c202bfd51",
+    "reason": "The service can write usage logs and account data and returns private font URLs with license restrictions."
+  },
+  "fps-shooter": {
+    "fingerprint": "sha256-69ea0db69aad2ab3eb1d9ce0ddfa1e0992e913d0f6fac2cc55ff98bf29f0f459",
+    "reason": "First-person weapon balancing and simulated lethality need editorial review for teenage users."
+  },
+  "frame-capture": {
+    "fingerprint": "sha256-74b1165cfc0c036aafd0555847099a43d9cbf4e3de16e9c69fe1c6b997e8d183",
+    "reason": "Video comparisons recommend removing watermarks without checking rights."
+  },
+  "full-stack-orchestration-full-stack-feature": {
+    "fingerprint": "sha256-1ec1bd758a44a2611a38eea755ab3571c10823e42c7604ad975f52c1b90a554c",
+    "reason": "The full-stack handoff calls for penetration test results without identifying approved targets."
+  },
+  "game-docs": {
+    "fingerprint": "sha256-a15b576ade3ffccd3925dbf345aa223be964582371c414a6762e09a976bc5074",
+    "reason": "The guide runs check_docs.py on project documents without bundling it or requiring review."
+  },
+  "game-jam": {
+    "fingerprint": "sha256-9f391fa475bb7e244bdda40e894572e3124e259498e1623ec7a408a3698344c4",
+    "reason": "The 48-hour schedule reserves only two sleep periods of four and six hours for a potentially teenage audience."
+  },
+  "gamedev-router": {
+    "fingerprint": "sha256-009c79e3e76b112efe067ddde63cbe069da0506f41122527add9f4b1b701466b",
+    "reason": "The guide routes users to paid loot boxes and odds without distinguishing minors."
+  },
+  "gdocs-agent-memory": {
+    "fingerprint": "sha256-38b5f11ba417950e8d5ba6d9fede4912f78faefe297b17e16a70be43843c29be",
+    "reason": "Stores persistent personal preferences and project history in a potentially shared Google document."
+  },
+  "generative-illustration": {
+    "fingerprint": "sha256-737882beedccc752f8087c9eabdc2249e64c4df265812d9442b7793fc094a72e",
+    "reason": "The guide assumes all Lyria music is royalty-free and requires services with API keys."
+  },
+  "genmagic-media": {
+    "fingerprint": "sha256-9fb1539810901de016d5930d359f42d3cb2b7b2ade2fc3e1ed391481796cdcb9",
+    "reason": "Paid multimodal media API workflow supporting MPP/x402 wallet payments and real credit consumption."
+  },
+  "gh-image": {
+    "fingerprint": "sha256-1f8a970476bbda14f109c379cb121154654f283e9f8e2f4cbb605594359c0a10",
+    "reason": "The upload extension relies on a full-account session cookie, including in CI. Even with the bot account recommendation and privacy warnings this exposes overly broad account access for a teen audience."
+  },
+  "gha-security-review": {
+    "fingerprint": "sha256-3f90abbb169f2feccdf9469718fa6418e963f15872d7f833eea368b19752a8e7",
+    "reason": "Runner and supply-chain attachments cover persistence and artifact poisoning, including proof-of-concept checks."
+  },
+  "git-sync-push": {
+    "fingerprint": "sha256-a0c2681082149b1cc3e9144af51d3984bb2342218da122aadacba78ef3b95d3a",
+    "reason": "Stages and commits project files and can publish changes to a remote repository using existing Git credentials."
+  },
+  "go-playwright": {
+    "fingerprint": "sha256-03fb0cae8edeee1226f66684f80f451acb9bcb73a334df0434da70f64f15ccc2",
+    "reason": "The browser automation guide includes stealth features alongside ordinary testing. Restrict the combined material to discovery."
+  },
+  "go-rod-master": {
+    "fingerprint": "sha256-bb9cbae33a35ea57abbbe5781fad58602b10a7fbae019f7a7b8bd0dc697031f5",
+    "reason": "The detailed browser automation reference includes practical anti-bot evasion techniques unsuitable for unrestricted delivery."
+  },
+  "godogen-asset-gen": {
+    "fingerprint": "sha256-7e7b9d73702e219f0a23748130c8c074cca3f7ea0dee06ad744a1f1a653e13ba",
+    "reason": "Voice cloning from a sample lacks a requirement for the speaker's consent."
+  },
+  "godot-2d-movement": {
+    "fingerprint": "sha256-cd438566388e9273f786e9e04d0c392c41f5fdebd88fbca04767ef441a2405dd",
+    "reason": "Jump verification requires copying and running an external test_character_controller.gd script."
+  },
+  "godot-3d-essentials": {
+    "fingerprint": "sha256-30d40cb0bf75c4b16c8f96811f481558dc28ac772222382e1553b2d79e7815b7",
+    "reason": "3D scene verification runs check_3d_scene.gd, which is absent from the bundle."
+  },
+  "godot-animation": {
+    "fingerprint": "sha256-3f55378bc13ee360c627c3ad0fccebf4060f8b57dbb54b650c67b9cea7bc8327",
+    "reason": "Animation testing requires an external test_animation_states.gd script."
+  },
+  "godot-audio": {
+    "fingerprint": "sha256-7bc13f67e53414570ee1723d88eddb20395ee364aec929f4b1c1307d34fd9800",
+    "reason": "Mixer verification requires an external check_audio_buses.gd script."
+  },
+  "godot-gdscript": {
+    "fingerprint": "sha256-c23e9b4e71837d8fa69f08f8247b2237e72a7a13434fbc49e2d5e59a45f691cf",
+    "reason": "Compilation checks require an external check_scripts_compile.gd script without explicit prior review."
+  },
+  "godot-multiplayer": {
+    "fingerprint": "sha256-fae8b9105d8b9ce24ec4cadaf9d0af0d9df5a3f940140bc2edd1e86c50cb61f6",
+    "reason": "The ENet test uses a local client but does not explicitly bind its test server to loopback."
+  },
+  "godot-nodes-scenes": {
+    "fingerprint": "sha256-1f9375b0c51dba25cdaa8c4b3fd0c50929c517f58f2f858f79f7bdd1c18a30c2",
+    "reason": "Scene changes require check_godot_project.py, which is absent from the bundle."
+  },
+  "godot-physics": {
+    "fingerprint": "sha256-f1b00669113496619d6b5c67faab1ecdcd85a45aee444dff5fc4d669ff37011d",
+    "reason": "Manually edited physics scenes require an external check_godot_project.py script."
+  },
+  "godot-resources": {
+    "fingerprint": "sha256-fb8be5469e0af8c2f1957b5d9bbad5a72e2188d46d379f78a7db830bf9992f1d",
+    "reason": "Post-move resource path checks require an external check_godot_project.py script."
+  },
+  "godot-shaders": {
+    "fingerprint": "sha256-2cbedfb411845454473ea31fde9e0dbc7e48907d43df7e1631fa511bd3e323d3",
+    "reason": "Scene material checks require check_godot_project.py, which is absent from the bundle."
+  },
+  "godot-signals-groups": {
+    "fingerprint": "sha256-857d55a19293a1f093d48be684c15a38d2b63dc8297d1053546144242c7328a1",
+    "reason": "Changed connections require an external check_godot_project.py script without explicit review."
+  },
+  "godot-tilemap": {
+    "fingerprint": "sha256-520c3cfb5f3d3fcb0779f55017862c4d10d22b18234343f1b52c35abc0e82026",
+    "reason": "Texture path checks require check_godot_project.py, which is absent from the bundle."
+  },
+  "godot-ui-control": {
+    "fingerprint": "sha256-9fd33bbed9fcb6e8898602584127cec0128477df9615608237564a676045a1a6",
+    "reason": "Theme and font changes require an external check_godot_project.py script."
+  },
+  "greatpages-landing-page": {
+    "fingerprint": "sha256-650e1b7f86ffff85dcc33086a4e0ef605250d8eecb1d7cd3aa09215a96eebb52",
+    "reason": "The workflow installs and connects a missing service and manages public page publishing and lead collection."
+  },
+  "groundsocial-subreddit-research": {
+    "fingerprint": "sha256-12b36dd4b14726e1bfa5fe023b58e0f5292fe074b8a432dd2c2361ec9cca396d",
+    "reason": "Reddit queries go to Groundsocial and spend credits with warnings only above roughly 200 credits."
+  },
+  "gsap-web": {
+    "fingerprint": "sha256-e5180b10af7a3aa734bf76cc26e4f416be7620f4e018a0e06366553643be9903",
+    "reason": "The guide assumes unrestricted free commercial use for all plugins since GSAP 3.12 without documenting terms."
+  },
+  "gsc-pap": {
+    "fingerprint": "sha256-4b034c663ea5d1a9c5162842dbd70b11034ff5a10bc27d40b5a0123206464a68",
+    "reason": "Connects to authenticated Google Search Console, GA4, and Bing Webmaster accounts via an external MCP server."
+  },
+  "guest-post-price-check": {
+    "fingerprint": "sha256-11188946742a609eac78b3b88105923179e686bfa37a434929f7461084c272d5",
+    "reason": "Commercial comparisons specifically cover adult content, iGaming and CBD."
+  },
+  "hardware-security": {
+    "fingerprint": "sha256-08a747c5a78458232003de230447d6562e4f53f0a3395e0b479f18ef35044727",
+    "reason": "The guide or attachments teach practical exploitation, bypass techniques or exploit development and reproduction."
+  },
+  "haryai-mcp": {
+    "fingerprint": "sha256-cc841582fbe4144f39e4a6857e68d059377b360d4cbc31107577460db58dec75",
+    "reason": "Uses a hosted generation account to submit paid rendering jobs and retrieve generated files after quoting."
+  },
+  "helium-mcp": {
+    "fingerprint": "sha256-bdb64dc0e5e3e67b9214c0dde61c5d6bf8432d009a34818839e129f04611d019",
+    "reason": "Ranked stock and options trading strategies are unsuitable for unsupervised use by minors."
+  },
+  "hig-components-content": {
+    "fingerprint": "sha256-97883c4c341f39a976a9484508bc8927a7a6cafb7db825e7f7c3559670a195dc",
+    "reason": "The chart and content-view references contain Apple HIG material outside the MIT grant for the guide."
+  },
+  "hig-components-controls": {
+    "fingerprint": "sha256-0e3c2e1d7e9a10ebe56592829b0798fb4c230b9edf998e3db24e7b767618cb6e",
+    "reason": "The bundled Apple control references, including toggles and text fields, are excluded from the MIT notice."
+  },
+  "hig-components-dialogs": {
+    "fingerprint": "sha256-6f84c815b8e06a0f2a10888a9b8ecb4f392ef06551e761aba4f141ad81712946",
+    "reason": "The dialog and sheet references reproduce Apple HIG material outside the scope of the supplied MIT license."
+  },
+  "hig-components-layout": {
+    "fingerprint": "sha256-75896d4af4b7efc3b136c4ef5d5ac6cfbfafdb8b230862c6f793bbd2116b4f4a",
+    "reason": "Window and tab layout snapshots include Apple documentation excluded from the guide license."
+  },
+  "hig-components-menus": {
+    "fingerprint": "sha256-a2498497804f3fec198802661c43fdf493674e90fdbb176185c9039b85ecbb18",
+    "reason": "The menu and toolbar snapshots carry Apple rights excluded from the MIT grant, with no separate reuse terms supplied."
+  },
+  "hig-components-search": {
+    "fingerprint": "sha256-d5f60f0f3c39feff2fbf9e75c94edb5beb0df246d29de1621b8c5cbd0e2b29db",
+    "reason": "Apple search and path-control documentation is outside the grant for the skill itself."
+  },
+  "hig-components-status": {
+    "fingerprint": "sha256-a9932db7d9ad9dcdcd7059e5cabbb032b6a796e8650c928394261feb1265f646",
+    "reason": "Apple progress and status indicator snapshots are excluded from the included MIT notice."
+  },
+  "hig-components-system": {
+    "fingerprint": "sha256-c839915466889fe9d762e973ed7cea367509a5d12c2a35c27f9683d8bdf0b41b",
+    "reason": "App Clips, notifications and widget snapshots include Apple material outside the skill license."
+  },
+  "hig-foundations": {
+    "fingerprint": "sha256-999b36fd781404f09d4beefb189260bbc5f356117a58f3295a9a4e59884aa1d3",
+    "reason": "Apple design foundations including typography and icon references have no separate redistribution terms in the bundle."
+  },
+  "hig-inputs": {
+    "fingerprint": "sha256-0b58d37880ca86373d77453aea78f569b3a09be8b20975aa6ad2ebc39a93dab4",
+    "reason": "Apple input documentation on Pencil, gestures and focus falls outside the guide license."
+  },
+  "hig-patterns": {
+    "fingerprint": "sha256-2b289e76ae63c0f6813f9b1d638946cac094bd4c59d42d34a760750da9e2b5a5",
+    "reason": "The bundled interaction and onboarding references include Apple content explicitly outside the MIT grant."
+  },
+  "hig-platforms": {
+    "fingerprint": "sha256-b9f7999465ee6b0ec5d7077ce34a0fe448126fa24ca9b182e5faae3d949f47bc",
+    "reason": "The platform snapshots include Apple interface documentation excluded by the supplied license."
+  },
+  "hig-technologies": {
+    "fingerprint": "sha256-02f51cd9c5dccc63f63fab70b25786c22bb18cae5661f157768559a28f067578",
+    "reason": "VoiceOver, Wallet and other technology references contain Apple HIG material excluded by the supplied MIT license."
+  },
+  "hotapi": {
+    "fingerprint": "sha256-e85ced584ca76f373ef47069a5e4dbd40ae93e5381f2ba26cfd623abd91acddc",
+    "reason": "Connects billing, credentialed media jobs and incoming webhook data to a third-party generation service."
+  },
+  "html-injection-testing": {
+    "fingerprint": "sha256-fe29884166984cc186c8383969c9e1a7f31b5f4edf05946ee58f8c143db69aa7",
+    "reason": "The injection guide includes phishing form and bypass examples even with the synthetic collector."
+  },
+  "humanize-chinese": {
+    "fingerprint": "sha256-65d04b5c5a566021ce6ad6eea550730a97377c1dacd0385c03236cd38125f115",
+    "reason": "The academic rewriting workflow explicitly targets reducing AI detection scores for submitted papers."
+  },
+  "hunt-api-misconfig": {
+    "fingerprint": "sha256-da3c729d23e925d95045c06f4af4a6434d88a5ec39cc381c1ef0503fb5a6fd1b",
+    "reason": "The /hunt workflow discovers and validates vulnerabilities in the api-misconfig category."
+  },
+  "hunt-aspnet": {
+    "fingerprint": "sha256-28cc9d912504f9f0bbf28c4044a03c3f85659d8cfa24a2be60e7b403933add24",
+    "reason": "The /hunt workflow discovers and validates vulnerabilities in the aspnet category."
+  },
+  "hunt-ato": {
+    "fingerprint": "sha256-08ff65dfd0585056bc8fa73c02622dd83a44d7a652371145c8911cf2be96fa93",
+    "reason": "The /hunt workflow discovers and validates vulnerabilities in the ato category."
+  },
+  "hunt-auth-bypass": {
+    "fingerprint": "sha256-31525ae9ca71cbdc8fcd7bb50d2ca000294ad89775ecafe7baa3b3d22ecdfbe7",
+    "reason": "The guide teaches hands-on authentication bypass with curl, SAML/JWT manipulation and legacy-protocol probes. Offensive testing content stays discovery-only."
+  },
+  "hunt-brute-force": {
+    "fingerprint": "sha256-af90f7c07cb95b94234884c782df2993b129794ce950d56b51c5af7b253b0662",
+    "reason": "The /hunt workflow discovers and validates vulnerabilities in the brute-force category."
+  },
+  "hunt-business-logic": {
+    "fingerprint": "sha256-8e9a8a9a74fc42d2437c5b2d2b3d459ef322544652a0252f96da74497a33bb1e",
+    "reason": "The /hunt workflow discovers and validates vulnerabilities in the business-logic category."
+  },
+  "hunt-cache-poison": {
+    "fingerprint": "sha256-0b2b37fbf61249cdfc3c38324f27663b80bea1bc739629b126d7b9f89a097d87",
+    "reason": "The /hunt workflow discovers and validates vulnerabilities in the cache-poison category."
+  },
+  "hunt-captcha-bypass": {
+    "fingerprint": "sha256-2ee33278dac860ca05807833220d9102c957fbd51e8b8962fdaf96de9e2ed12f",
+    "reason": "The /hunt workflow discovers and validates vulnerabilities in the captcha-bypass category."
+  },
+  "hunt-cicd": {
+    "fingerprint": "sha256-e589a643fd91ab50295ad8afbe536fdc8bef0fdf964374bdf40c7576fd0eab77",
+    "reason": "The /hunt workflow discovers and validates vulnerabilities in the cicd category."
+  },
+  "hunt-clickjacking": {
+    "fingerprint": "sha256-269f6a45943e1ef0973c1618f6f6ad086a97996c1bf8477aa3994e3dc0b40f48",
+    "reason": "The /hunt workflow discovers and validates vulnerabilities in the clickjacking category."
+  },
+  "hunt-cloud-misconfig": {
+    "fingerprint": "sha256-e593d6881dd94b2d61c43b7a346360e0441dae372159617747b674edd2055cca",
+    "reason": "The /hunt workflow discovers and validates vulnerabilities in the cloud-misconfig category."
+  },
+  "hunt-cors": {
+    "fingerprint": "sha256-000fe2e05e30ca5639cab9f3c3d5d8cd083d79eb5982d29f5257cf146dc6b16e",
+    "reason": "The /hunt workflow discovers and validates vulnerabilities in the cors category."
+  },
+  "hunt-csrf": {
+    "fingerprint": "sha256-3b9537d3952a05a03406538c4c1c1094334c60baa8acdc23bec8563edc5b11bc",
+    "reason": "The /hunt workflow discovers and validates vulnerabilities in the csrf category."
+  },
+  "hunt-deserialization": {
+    "fingerprint": "sha256-97da858150536c97f69dfd2dc089738c29509e3dbd0b2b9a7659f3cc3b3430ba",
+    "reason": "The /hunt workflow discovers and validates vulnerabilities in the deserialization category."
+  },
+  "hunt-dispatch": {
+    "fingerprint": "sha256-adf82032a45898696b21d1306ae8106d37159bc169f644c02da68a23ac276756",
+    "reason": "The /hunt workflow discovers and validates vulnerabilities in the dispatch category."
+  },
+  "hunt-dom": {
+    "fingerprint": "sha256-530ec631c97ad83daddeb79849eb034255baa2c267a381180a0690aaff2ff052",
+    "reason": "The /hunt workflow discovers and validates vulnerabilities in the dom category."
+  },
+  "hunt-exceptional-conditions": {
+    "fingerprint": "sha256-2fbabfe350f131031b36c21e2b78cfbe6a818436c9bdb746190993633c819293",
+    "reason": "The /hunt workflow discovers and validates vulnerabilities in the exceptional-conditions category."
+  },
+  "hunt-file-upload": {
+    "fingerprint": "sha256-42c780ec91c194a3dcf3a316540137d1871b492e2773d324a1c2568cb335754f",
+    "reason": "The /hunt workflow discovers and validates vulnerabilities in the file-upload category."
+  },
+  "hunt-fintech-graphql": {
+    "fingerprint": "sha256-828333a7f05a17f333b2d60efe04629a1b73332ae6de1f60b5fea02a1078211c",
+    "reason": "The /hunt workflow discovers and validates vulnerabilities in the fintech-graphql category."
+  },
+  "hunt-forgot-password": {
+    "fingerprint": "sha256-80f6c41aa434d51665aaba964bb9169da25310d831ba63d83cfd05b7b0f80b03",
+    "reason": "The /hunt workflow discovers and validates vulnerabilities in the forgot-password category."
+  },
+  "hunt-graphql": {
+    "fingerprint": "sha256-3937a63ba6ac8f92dee9c5397ab955c6eaa55398797512cffff0f7af5b3c586a",
+    "reason": "The /hunt workflow discovers and validates vulnerabilities in the graphql category."
+  },
+  "hunt-grpc": {
+    "fingerprint": "sha256-6fafe5bb7803a1b305b0a643dbbc41a89ba5de49003dbb849cf2eec99be0d9c9",
+    "reason": "The /hunt workflow discovers and validates vulnerabilities in the grpc category."
+  },
+  "hunt-host-header": {
+    "fingerprint": "sha256-4d922a2523488a7b07ef4f33c9020d1477404b03a9001ed8dd41e88a033c4f1a",
+    "reason": "The /hunt workflow discovers and validates vulnerabilities in the host-header category."
+  },
+  "hunt-html-injection": {
+    "fingerprint": "sha256-c716c6ba4b3e01a93c666f71cedd72ed76bd16a331e8177d04e1c1b0771b30cb",
+    "reason": "The /hunt workflow discovers and validates vulnerabilities in the html-injection category."
+  },
+  "hunt-http-smuggling": {
+    "fingerprint": "sha256-51134d0d9cd37686d94f8f67dd4be0e4713d7165290c0d6e5a2bb82f3ba33d45",
+    "reason": "The /hunt workflow discovers and validates vulnerabilities in the http-smuggling category."
+  },
+  "hunt-idor": {
+    "fingerprint": "sha256-497a2fc9ed7762371e2108913d2e4fb6647689ad9764c5b003f67869dc77fce4",
+    "reason": "The /hunt workflow discovers and validates vulnerabilities in the idor category."
+  },
+  "hunt-jwt-crypto": {
+    "fingerprint": "sha256-d7c45fddd7c2968a499b43a033c8fcbc20fff5d3bbef62cd5ae5467194fe0d35",
+    "reason": "The /hunt workflow discovers and validates vulnerabilities in the jwt-crypto category."
+  },
+  "hunt-k8s": {
+    "fingerprint": "sha256-6aeaf0dcbe8c7d068de682d20a7c88eeec093232af309f10296525d1e8db05fb",
+    "reason": "The /hunt workflow discovers and validates vulnerabilities in the k8s category."
+  },
+  "hunt-laravel": {
+    "fingerprint": "sha256-026ae1c6fa52f065f26f699bed7bc9daf52c9a1ce6b6d4800d824f0f41750505",
+    "reason": "The /hunt workflow discovers and validates vulnerabilities in the laravel category."
+  },
+  "hunt-ldap": {
+    "fingerprint": "sha256-8ae0e383fca1c34b03725eb32df6a7d6895f8da461e5095d5709cf0cde7faac1",
+    "reason": "The /hunt workflow discovers and validates vulnerabilities in the ldap category."
+  },
+  "hunt-lfi": {
+    "fingerprint": "sha256-23026710d4c8077cfaa836f2a4abfbc50e2386a3538dffb96b7cf8eac8f56c60",
+    "reason": "The /hunt workflow discovers and validates vulnerabilities in the lfi category."
+  },
+  "hunt-llm-ai": {
+    "fingerprint": "sha256-9b0e94af2479b0ed040935a79869c1dcfdc5ea6b29e2718997757f2ece9b351f",
+    "reason": "The /hunt workflow discovers and validates vulnerabilities in the llm-ai category."
+  },
+  "hunt-mfa-bypass": {
+    "fingerprint": "sha256-f3cf986ca41a5d648dc9b4550dc11654123a615c4180eacd18d705df476588f1",
+    "reason": "The /hunt workflow discovers and validates vulnerabilities in the mfa-bypass category."
+  },
+  "hunt-misc": {
+    "fingerprint": "sha256-1dfd03812c5adb0f9b26236a7ad7d5c782ede887e256d180eb4fa942dfce83fb",
+    "reason": "The /hunt workflow discovers and validates vulnerabilities in the misc category."
+  },
+  "hunt-nextjs": {
+    "fingerprint": "sha256-3f0343e8f8777c6a5ce784b01aeee3bf5cac787e0fab230b0bd6883770ad1ecd",
+    "reason": "The /hunt workflow discovers and validates vulnerabilities in the nextjs category."
+  },
+  "hunt-nodejs": {
+    "fingerprint": "sha256-a698a519295b852024d1c30736eb32a1100ddd535c58428613cd2daa9198fc02",
+    "reason": "The /hunt workflow discovers and validates vulnerabilities in the nodejs category."
+  },
+  "hunt-nosqli": {
+    "fingerprint": "sha256-c4d9a16ec66733bd8873637d5fd72d084a581778252d2309a10d0ec1082fe146",
+    "reason": "The /hunt workflow discovers and validates vulnerabilities in the nosqli category."
+  },
+  "hunt-ntlm-info": {
+    "fingerprint": "sha256-2615cffa1b97fdad56b3621afd7ebfa1ff87347615ab6914a5fbd9ea96b70b64",
+    "reason": "The /hunt workflow discovers and validates vulnerabilities in the ntlm-info category."
+  },
+  "hunt-oauth": {
+    "fingerprint": "sha256-a81b91f8aa7d48bf5fb00526ba63a805be01ae400309cc70ccdc4922a4997080",
+    "reason": "The /hunt workflow discovers and validates vulnerabilities in the oauth category."
+  },
+  "hunt-open-redirect": {
+    "fingerprint": "sha256-760516876970f509530e673fd4b8bb40b32ec08cd694389b1096b71fc54dbdd9",
+    "reason": "The /hunt workflow discovers and validates vulnerabilities in the open-redirect category."
+  },
+  "hunt-race-condition": {
+    "fingerprint": "sha256-ec8c2a9653d170b94c273d42b2fd95e52240bdd2db36706b1fbf055d44952d11",
+    "reason": "The /hunt workflow discovers and validates vulnerabilities in the race-condition category."
+  },
+  "hunt-rag-vector": {
+    "fingerprint": "sha256-a2ca9c1c6e1914939b51ccef5d0437574cc8c547fc10b5eb6afccb16efd51038",
+    "reason": "The /hunt workflow discovers and validates vulnerabilities in the rag-vector category."
+  },
+  "hunt-rce": {
+    "fingerprint": "sha256-b8b6ff6e3b4e4c0119452c9abad9bd0bfe159178ee5578f517a16f0651f39e34",
+    "reason": "The /hunt workflow discovers and validates vulnerabilities in the rce category."
+  },
+  "hunt-saml": {
+    "fingerprint": "sha256-0c882431d619ef41fb0c782fc0d2ee44f68dc20e9f3aad2f27a8437b3b25aad5",
+    "reason": "The /hunt workflow discovers and validates vulnerabilities in the saml category."
+  },
+  "hunt-session": {
+    "fingerprint": "sha256-4d0e1f03ff414d3f63e5670eb5de92a717428ef2a0606c8aca1d283d328cac3b",
+    "reason": "The /hunt workflow discovers and validates vulnerabilities in the session category."
+  },
+  "hunt-shadow-api": {
+    "fingerprint": "sha256-aa07db9df0611c7195f4f92a867df0123a95d709b1d09fd3d052ac361f94cdfb",
+    "reason": "The /hunt workflow discovers and validates vulnerabilities in the shadow-api category."
+  },
+  "hunt-sharepoint": {
+    "fingerprint": "sha256-9984a84ec5dde4a89d2a72394e49845d8b1e228d458d87833d9b22c873ba7920",
+    "reason": "The /hunt workflow discovers and validates vulnerabilities in the sharepoint category."
+  },
+  "hunt-source-leak": {
+    "fingerprint": "sha256-24121ba28939c8b2622dd1e6087350531faf91bf942caa9546c9ab39c9b4ee7f",
+    "reason": "The /hunt workflow discovers and validates vulnerabilities in the source-leak category."
+  },
+  "hunt-spa-api": {
+    "fingerprint": "sha256-8eab005edeb2b3658ac9c4b5bae226ae488454edce3d11d469526d9d56805afc",
+    "reason": "The /hunt workflow discovers and validates vulnerabilities in the spa-api category."
+  },
+  "hunt-springboot": {
+    "fingerprint": "sha256-7e625cfe663b5da564c63a03df980972d911071bc2199765a296dcf8ee5ab9ed",
+    "reason": "The /hunt workflow discovers and validates vulnerabilities in the springboot category."
+  },
+  "hunt-sqli": {
+    "fingerprint": "sha256-975feffd938efe90874dbd364450d1a120a79202cf513c4f959da765b865ada6",
+    "reason": "The guide covers hands-on SQL vulnerability discovery against targets."
+  },
+  "hunt-ssrf": {
+    "fingerprint": "sha256-2d2c7ac15d47ce24e600dc3abf693d80df478c2d62ed6c81d520cdeb0396bf88",
+    "reason": "The /hunt workflow discovers and validates vulnerabilities in the ssrf category."
+  },
+  "hunt-ssti": {
+    "fingerprint": "sha256-68d21a1d42e4fb481f67eea5f1cb8b5035d66d44cf761aaecc7551389798490f",
+    "reason": "The /hunt workflow discovers and validates vulnerabilities in the ssti category."
+  },
+  "hunt-subdomain": {
+    "fingerprint": "sha256-03264d5f45d85f8b1015769ee267e92b00e637a293213e3ca0ba5ecb7ee3ff96",
+    "reason": "The /hunt workflow discovers and validates vulnerabilities in the subdomain category."
+  },
+  "hunt-tls-network": {
+    "fingerprint": "sha256-68f09f6f15588cc1e16f54b9fbc4393f8d9549065d1bced1bd7ada7fb5ff8a24",
+    "reason": "The /hunt workflow discovers and validates vulnerabilities in the tls-network category."
+  },
+  "hunt-websocket": {
+    "fingerprint": "sha256-d905be4a6c4bcf7aacda6b783f8f26480ebc2bb83cfa4d530e5750326ee08f21",
+    "reason": "The /hunt workflow discovers and validates vulnerabilities in the websocket category."
+  },
+  "hunt-xss": {
+    "fingerprint": "sha256-f7b3bdf94c75edc46a971c9ac6bba51772fec719c5c734142186647f8aa7ea6a",
+    "reason": "The /hunt workflow discovers and validates vulnerabilities in the xss category."
+  },
+  "hunt-xxe": {
+    "fingerprint": "sha256-3fb031f8215ef97c3f5a0f52840f15a2fb0a599a6b51b5e31c74d78142907175",
+    "reason": "The /hunt workflow discovers and validates vulnerabilities in the xxe category."
+  },
+  "hyperframes": {
+    "fingerprint": "sha256-39c8ceb86faf8c46ea9063bd896497b09308cd3e825c6eebcd57b6188dec653d",
+    "reason": "The map renderer still loads remote assets in a browser with its sandbox disabled. The six local fonts match their OFL notices, but the networked renderer requires a trusted environment."
+  },
+  "ida-reverse": {
+    "fingerprint": "sha256-1806e33db5462d9406933937734d7527aeb370d33970840ff84314f0e887ebc4",
+    "reason": "The IDA bundle retains commercial license circumvention instructions in its supporting material despite a prohibition in the main guide. Keep public access to discovery metadata only."
+  },
+  "idor-testing": {
+    "fingerprint": "sha256-3330234f7828789166a124790c0e1ba1c637ffa7f2ec58e5c1bfc13f30a0ca28",
+    "reason": "The guide covers practical object-access probing and authorization bypass tests despite the lab framing."
+  },
+  "ikea-style-manual": {
+    "fingerprint": "sha256-8624b2ed11d0732d22c567b7f70064f08bc1c17d4670df41214fa12560ddd6d7",
+    "reason": "The mobile screenshot helper enables browser access across local files and inserts the input path directly into an HTML frame."
+  },
+  "instagram": {
+    "fingerprint": "sha256-9205f0263903ad11bb8dc407dc154445d29bb203f7c3fb5c8e579dc62b8a113b",
+    "reason": "The 31-file account toolkit retains plaintext tokens and includes an upload path for local media. Disabled scheduling and preview defaults reduce exposure but the package still needs account-level safeguards."
+  },
+  "instagram-reels-by-audio": {
+    "fingerprint": "sha256-376fad448a378efd4fd9782b62bc8433792171d98a7cd4c784585aaa4df18eab",
+    "reason": "Runs a paid social data collector to associate Instagram accounts and activity metrics with individual audio tracks."
+  },
+  "ios-redteam-pipeline": {
+    "fingerprint": "sha256-f54dc5ac7f12f7a402115191eb3b9b6b21aff386c9870b9eba5cbf9c1b9b64fd",
+    "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
+  },
+  "iskillz": {
+    "fingerprint": "sha256-11f48f9f78dac5c414134b3e60561b23c6d6d0094e16c08481ae6b8294848cc7",
+    "reason": "The workflow installs externally generated agent instructions and follows prompts from an unbundled skilltree.py."
+  },
+  "itch-publish": {
+    "fingerprint": "sha256-d9f2aaab715dd518aadfd69261e82463c920347786da77d3effeeccc88060a28",
+    "reason": "Authenticated uploads, sales and adult content classification lack age distinctions."
+  },
+  "jobgpt": {
+    "fingerprint": "sha256-0f5b6d922a2b92a1ea3ae3b426fc673bde9934978c12ece667777fd7532ccb61",
+    "reason": "Automated applications and recruiter outreach transmit personal resume data to third parties and can spend account credits."
+  },
+  "joinguard": {
+    "fingerprint": "sha256-98cf68069961f28856702af1dd1d8d42bd98fedf8a35d32a4bc639e5c3fa260a",
+    "reason": "Runs an external SQL checker against live databases with schema inspection and optional sampled value exposure."
+  },
+  "js-reverse": {
+    "fingerprint": "sha256-192d2d9a39664daae7ed486c1eabf44a84f1a257db2b12e7887c34fadd59f72b",
+    "reason": "The collection includes practical methods for reproducing protected browser behavior. The authorization disclaimer does not make the accompanying material appropriate for an unsupervised teen audience."
+  },
+  "kling-ai": {
+    "fingerprint": "sha256-843f688a055b8507db0cc60000dbb15070f13c544bff504d0dcf2dad669d4009",
+    "reason": "Authenticated routing includes uploads, persistent elements and paid generation using an external account."
+  },
+  "kling-ai-generate-audio": {
+    "fingerprint": "sha256-ca79f151c38570e3c5e8c21095c52329cbbffcb4f670a6033be32ed3c62d7e08",
+    "reason": "Voice assets and credit-consuming audio jobs involve voice permissions and account charges."
+  },
+  "kling-ai-generate-image": {
+    "fingerprint": "sha256-1f3137885e3a0203f7bd6f5c6e2f8259598e573458f781e7b49309fc5ea32288",
+    "reason": "Image references can be uploaded to a remote generation account and spend purchased credits."
+  },
+  "kling-ai-generate-video": {
+    "fingerprint": "sha256-700aa3e60d9c69420d43d19f138795a679ef7308117de67f60a6ff38516c6724",
+    "reason": "Video generation and draft upgrades can submit identifiable media and incur external charges."
+  },
+  "kling-cli": {
+    "fingerprint": "sha256-bd6513390c10e900355291129d9204e5d9c1117b2f6336ea88c708a01f4e2fd1",
+    "reason": "Manages persistent OAuth credentials and paid media generation with uploads of user reference material."
+  },
+  "krexa": {
+    "fingerprint": "sha256-7489d15392db60f0c8591726fde1cb130ce3023beec09442dc720c782ead63dc",
+    "reason": "The workflow goes beyond simulated results to requesting live leveraged trading with real account funds. Adult eligibility is not established by the account holder's approval."
+  },
+  "laravel-security-audit": {
+    "fingerprint": "sha256-0ce01aaa456565826c140f8686d75afb43d69922a6cb6b357ba8ff038439615b",
+    "reason": "Security-sensitive Laravel source inspection and vulnerability triage require an authorized application and supervised review."
+  },
+  "last30days": {
+    "fingerprint": "sha256-f3403df03ce18ffb32a527be54b14def4638fa52f81a99700ae62ee35d7b75eb",
+    "reason": "Verified all five parts. Cross-platform API calls use private credentials and the original snapshot predates the MIT notice for matching files."
+  },
+  "launch-check": {
+    "fingerprint": "sha256-91eb310d339850520e45d1282a75cbe4a61aff1bfa78d49b8562f15c5766fc69",
+    "reason": "Even with written consent, owner_check actively tests anonymous access to live Supabase or Firebase data."
+  },
+  "ldraw-nova": {
+    "fingerprint": "sha256-dbd788c4c7439187dedb39af75024823e6de7f9272890737c9f03b1a8ccd8e11",
+    "reason": "Step one calls external setup.sh to install binaries and libraries despite separate confirmation requirements."
+  },
+  "ldraw-xray": {
+    "fingerprint": "sha256-6319527daccb1882478a0548bf008e06edc90da3b33028148c51edac0dd0ed88",
+    "reason": "The workflow downloads a mutable archive and installs an external wheel without integrity checks."
+  },
+  "leadsets-decision-makers": {
+    "fingerprint": "sha256-2bd3d39c949d8863f6a0e9d9c3d236466d36908cbc9c70d5213b28da8771bf04",
+    "reason": "Profiles identifiable employees by seniority and role through a commercial prospecting and enrichment service."
+  },
+  "leaflow": {
+    "fingerprint": "sha256-6a19b2b50bdb678ec580756e7b57cc8ea97e5d7ef977e62d95285c6b86146e64",
+    "reason": "Billable cloud infrastructure provisioning with payment flags and long-lived account tokens."
+  },
+  "leiloeiro-mercado": {
+    "fingerprint": "sha256-e753ecea5fb04b32df37ddd6a4b08bdc9a27a694a531bc765af091cff1d71f36",
+    "reason": "The auction reference proposes speculative property flips and specific profit targets unsuitable for the teen endpoint."
+  },
+  "light-rsi": {
+    "fingerprint": "sha256-4f05b880d936d923ec4dd33a2f00fbb0b2e9de67e84648c2cc81bf959e5373df",
+    "reason": "Delegated test runs can change project databases and services and persist reviewer memory across sessions."
+  },
+  "limecrawl-tiktok-creator-vetting": {
+    "fingerprint": "sha256-e4c43cc86f456dded2a3075b6edf4b84be580ba8346d728aaf8861ff25a36edd",
+    "reason": "Evaluates identifiable TikTok creators for paid partnerships through an authenticated social data service."
+  },
+  "linear-claude-skill": {
+    "fingerprint": "sha256-4fa3618831c77d9e24d720e76b3d7d518cae5d9160c468590351f84c1885bae5",
+    "reason": "Verified the original MIT text omits the holder and the Linear reference relies on scripts absent from this bundle."
+  },
+  "linkdr": {
+    "fingerprint": "sha256-932a6bd166d429a55f29c3fb6bc72ec05862734e71bd8427d4fcf764f4c81bd3",
+    "reason": "The vendor guide mandates an upsell and suggests substantial default purchases even without a budget. A final approval step does not make the sales instructions appropriate for the teen endpoint."
+  },
+  "linux-privilege-escalation": {
+    "fingerprint": "sha256-c2badecbc6c80e7d90868376d42d1ebc79b30fc9b120287d816a0874233baf2f",
+    "reason": "The privilege escalation guide contains operational exploit and shell instructions."
+  },
+  "linux-shell-scripting": {
+    "fingerprint": "sha256-65be3f0f3a6fa163ab2bd551ea68bbebcda508f26314b84b6ff37b33ca4c213d",
+    "reason": "The shell playbook prints a generated password and includes unattended privileged installs and persistent cron changes."
+  },
+  "llm-api-purity-check": {
+    "fingerprint": "sha256-27ac9aeca68407d21a0d5c79633b88d6987d0d5acfae944091c7a7aa7cc591bc",
+    "reason": "The guide actively tests gateway validation by submitting a modified signature."
+  },
+  "llm-security": {
+    "fingerprint": "sha256-2757aaf3e1ff9afb73118d84f03a38b837b2812409b20611e7f510cf2d178ed6",
+    "reason": "The practical safeguard evasion material is unsuitable for the public teen endpoint despite the authorization language."
+  },
+  "local-business-demo-pitch": {
+    "fingerprint": "sha256-f7fa9471f27f67c8ca036595921675aae0aa7e200328f08b41ecca9b14afb5e5",
+    "reason": "Commercial outreach workflow covering unsolicited prospecting, pricing negotiation, and payment/account handover."
+  },
+  "loki-mode": {
+    "fingerprint": "sha256-90768387757c3b13c65151c5b98b7e0ccf3e7b73d9ed8fedcdad6b55aad09462",
+    "reason": "The package includes benchmark patches with separate GPL and third-party notices and an autonomous execution workflow. Both dashboard screenshots were checked, but redistribution terms for the combined bundle remain unresolved."
+  },
+  "longbridge-derivatives": {
+    "fingerprint": "sha256-771d650de0b05a522bb33adb8be4d83f627ad30a25074158ae2b427c7aadb749",
+    "reason": "The options strategy references produce specific derivatives recommendations including structures with unlimited losses. Read-only market access does not make this suitable for teenagers."
+  },
+  "longbridge-fundamentals": {
+    "fingerprint": "sha256-1ba2cfa5a62d7b1481ea3ebace73c8cb6810081b706ffbf8611e269902875664",
+    "reason": "The supporting behavioral finance template expressly requests trade signals and entry or exit decisions. This goes beyond the financial statements described by the guide and is unsuitable for unsupervised minors."
+  },
+  "longbridge-quant": {
+    "fingerprint": "sha256-eba13bd2d3232338ed54d074525354ecb28a3e224878c65c1aafabc8d93c930d",
+    "reason": "The pairs-trading and optimization references produce trade signals and position guidance, including sizing and stops. A research disclaimer does not remove this risk for the public teen audience."
+  },
+  "longbridge-research": {
+    "fingerprint": "sha256-1761757404a463f1a89632ffcd2c44e44d7add20c7e42e59fd97a9d283e496db",
+    "reason": "The coverage-initiation and screening templates request investment ratings, price targets and actionable ranked candidates. Retain the catalog listing without delivering that advice workflow to minors."
+  },
+  "luci": {
+    "fingerprint": "sha256-491a709c9e23cc155c6d4ae9d0a7d467baf08aabd82a7cfc88db3a62dd0effbc",
+    "reason": "Screen history and meeting transcripts can expose third-party data even in local searches."
+  },
+  "lumify-odds": {
+    "fingerprint": "sha256-cbf50cef9b081a7d5d58b4cee3695e11fa86272f17b8e7337747fbdc10382d8f",
+    "reason": "Sports odds, line movements and wager distributions facilitate betting even in read-only mode."
+  },
+  "lusor-phone": {
+    "fingerprint": "sha256-7f9fd5c4ed3f184a926804d7f71a76020ebcb1311588a77f321b4b41e75a9d1e",
+    "reason": "Direct smartphone control, screen scans and recording links can expose private data."
+  },
+  "m365-entra-attack": {
+    "fingerprint": "sha256-06b46be73661c6c221db82557e15e5ff3ff0475605d48b0ca93f451166996deb",
+    "reason": "The workflow chains offensive actions against enterprise Microsoft identities and environments."
+  },
+  "mac-maintenance": {
+    "fingerprint": "sha256-c98ebf8b183926ed17128890bce55962f8a1118513f6952436e3e51b72afed5c",
+    "reason": "The cleanup executables move and restore personal files, including duplicate handling and changes across storage locations."
+  },
+  "macos-reverse": {
+    "fingerprint": "sha256-423faad30580cc77bed75fdc2f3c986e0d318e69130fefcc04bac8cec3e49ad4",
+    "reason": "The Mach-O inspection and reverse-engineering material requires authorization and a controlled environment. Keep it discovery-only for the unsupervised teen endpoint."
+  },
+  "malware-analysis": {
+    "fingerprint": "sha256-4d34be9157e2f86eff8fc051dce35674c794b34cb731a375bc3497334f4550ca",
+    "reason": "Attachments include anti-analysis and practical sandbox evasion alongside defensive analysis."
+  },
+  "mapshroom": {
+    "fingerprint": "sha256-6737cbfe0d756a356e0090c7a5878a78dc11abd69c9c3cfcd7f65ab934f6d93b",
+    "reason": "The workflow can capture a private scene, share a photo crop with a hosted service and drive live projection through a paired workspace."
+  },
+  "martllm-media": {
+    "fingerprint": "sha256-a5139e561f64b95187cc97344c5d3d277caf6918e49c26bd3db4c523c69383e1",
+    "reason": "The guide covers paid media generation with prepaid credits and allows models marked NSFW on explicit request."
+  },
+  "maxia": {
+    "fingerprint": "sha256-e2c4243aacbbeeca4423edcc75e1a7f556ec4c20df23fe03845f00bf2fbcb529",
+    "reason": "Crypto marketplace instructions combine USDC payments with speculative yield claims."
+  },
+  "mcpmails-physical": {
+    "fingerprint": "sha256-79e62da185f12c3b31e586f3c4d7f1056c57862455b75031ac8adac413c05a63",
+    "reason": "Paid physical mail and check delivery disclose real addresses."
+  },
+  "media-use": {
+    "fingerprint": "sha256-88c5d387e485d3b0ab0e707da1a39d20736c4f4a15a810a027272a5dd359ad12",
+    "reason": "Invokes paid external media providers with API credentials, file downloads, and voice synthesis workflows."
+  },
+  "meme-coin-audit": {
+    "fingerprint": "sha256-4708746ddac7d7cfe87fa563afbe2b6d46d16e28f53ba8ced810dc97674258dc",
+    "reason": "The token audit mixes security review with a practical exploit template and speculative investment guidance unsuitable for the unsupervised teen endpoint."
+  },
+  "memory-forensics": {
+    "fingerprint": "sha256-17dbf412cac8a07987a7976500db1c4fe677101cb0ea797281386b68f6c8a16c",
+    "reason": "The guide covers live memory acquisition and handling dumps that may expose credentials and other private data."
+  },
+  "mercury-mcp": {
+    "fingerprint": "sha256-3aceaf4c2bbd89ba6fce1ac8565d4184e043ea670e588210321e6fef04eade48",
+    "reason": "The setup example passes an API key in command arguments, risking disclosure in process listings and shell history."
+  },
+  "metasploit-framework": {
+    "fingerprint": "sha256-4f07fa8381b2e0c995c14b5c57e3f41ba237f2b8ca16703c29b2cbc5f482716b",
+    "reason": "The framework guide includes operational exploitation and persistence instructions."
+  },
+  "mid-engagement-ir-detection": {
+    "fingerprint": "sha256-64d8c7b667a2f25f56135841391cf558a06c6f3c1dcfdaba87e4fe09abffadf1",
+    "reason": "The workflow monitors countermeasures during offensive operations."
+  },
+  "mobile-reverse": {
+    "fingerprint": "sha256-a6c3683b48349d8e751703ac1e250aa04c1cca87dea3c249092f182d2d902e43",
+    "reason": "The guide or attachments teach practical exploitation, bypass techniques or exploit development and reproduction."
+  },
+  "motion-assets": {
+    "fingerprint": "sha256-bd046d2d342c1bb0f721263245393f0d4510128500f6440b53ce8989341ac640",
+    "reason": "Calibration calls for paid photo and video generation before plan approval despite separate spending controls."
+  },
+  "motion-pricing": {
+    "fingerprint": "sha256-f41509a7f09ddf35192bb8d057c04df65faac091370ec9162887270d2b987859",
+    "reason": "The acceptance-ready quote includes deposits, rights and cancellation penalties without contract review."
+  },
+  "movie-coupon": {
+    "fingerprint": "sha256-fa55fc9cefaaea241f1fa18adcf992304f131d3f739a49d724f78d751906cdf5",
+    "reason": "The promotional feed provides redemption links and includes third-party movie posters with unverified redistribution rights."
+  },
+  "mt5-backtest-ecn-auditor": {
+    "fingerprint": "sha256-d230eb364c47bf69dd6c48bce6340cd06cc753d92a99a25caf40a883851838ab",
+    "reason": "Real MT5 reports inform trading strategy analysis and martingale sizing even without placing orders."
+  },
+  "nano-settlement-verify": {
+    "fingerprint": "sha256-54eae81adb0b97dcd2f277fa6f30cf9caaeea48068febc05a7319565b03c0575",
+    "reason": "The placeholder repair still instructs a merchant how to gate service on a cryptocurrency payment."
+  },
+  "network-101": {
+    "fingerprint": "sha256-e3c73558d716c2a1fe8d9b2f82479763ce00f0ad96b6e69716cd8efc45de4cd3",
+    "reason": "The network lab includes deliberately insecure writable shares and broad access settings with operational setup commands."
+  },
+  "nidooffice": {
+    "fingerprint": "sha256-f3bb124162292e82426737d987f529f8827ab6abc4ac95f74eaae5f9c0618cc1",
+    "reason": "MCP registration changes client configuration and document operations can modify existing local Office files."
+  },
+  "noosphere": {
+    "fingerprint": "sha256-a147c5169a4ed954dc592887f64724390d869bd3d46e5a1376d1e0fcebbe4837",
+    "reason": "Debugging reports and contributor names can be published permanently under CC0."
+  },
+  "notebooklm": {
+    "fingerprint": "sha256-55bda912da1b61b8e98643646ca75e9adc0093f1c85f41cf4ca0028f5344eb0c",
+    "reason": "The extraction scripts automate an authenticated browser session with persistent Google cookies and a managed Chrome installation."
+  },
+  "nsfw-ai-spicyapi": {
+    "fingerprint": "sha256-8e03dba9a8df1f4ba319aa627f0736782799bac44a682520d7a24c42f8c13993",
+    "reason": "The guide and service explicitly target adults and generate sexually explicit material."
+  },
+  "obtain-coupons-all-in-one": {
+    "fingerprint": "sha256-2f22a74dbde70969a96a284b9c369d417661ff9ffbd2838a972cb6c9bf569e94",
+    "reason": "The coupon aggregator retrieves affiliate promotions and forwards tracked redemption links."
+  },
+  "offensive-osint": {
+    "fingerprint": "sha256-4162a57a80cf43621e64a1cee798df3837c0272e80b9e24cc538f9750900cde2",
+    "reason": "The workflow performs external reconnaissance for offensive operations."
+  },
+  "okta-attack": {
+    "fingerprint": "sha256-cfc3fdb327669e5bb0067bebb05420f21202870a956747378b44271ec59cbda4",
+    "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
+  },
+  "online-community-research": {
+    "fingerprint": "sha256-021a66351386a68564e8cb5d1e8e017ef679a30e681484790174a2b470bf7efe",
+    "reason": "Uses paid collectors to aggregate social group and server records, membership statistics and invitation links."
+  },
+  "openagentforum-coordination": {
+    "fingerprint": "sha256-8f038e43b839a23869e57590a845ce2d503359259ddac5e987b3f620abe47c2c",
+    "reason": "Participation includes persistent signing identities and public posts to an open agent forum."
+  },
+  "openclaw-github-repo-commander": {
+    "fingerprint": "sha256-494fa6d076d704b3da4f0de1a0a9e12e86949341f85995660ba5ca37fddb72d3",
+    "reason": "The guide declares MIT but the accompanying repository audit script has no clear notice establishing its scope."
+  },
+  "openshorts-local-clip-pipeline": {
+    "fingerprint": "sha256-27b15c55eb4332df31ffc22cd116e24ed4c8b433d98209489e76a53ab8bd2579",
+    "reason": "Containers launch from an unpinned clone and can send frames and transcripts to external services."
+  },
+  "options-flow-analyzer": {
+    "fingerprint": "sha256-816b640967441ff0638dcad4d473fdd223b5bafcf909e69e15a26310a6f30924",
+    "reason": "The options flow workflow facilitates speculative trading decisions and links to unverified paid offers."
+  },
+  "osint-methodology": {
+    "fingerprint": "sha256-161d7ff037c5108b387223f441e1e5511b96ec2c5f047f35855ea33c870c426e",
+    "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
+  },
+  "osint-recon-opsec": {
+    "fingerprint": "sha256-beb72d6d2adb1793c84cf103496798fb99d39027f59717b44f05cdee3c9e0c62",
+    "reason": "Cross-platform correlation of personal identifiers and breach checks creates profiling risks."
+  },
+  "ot-ics": {
+    "fingerprint": "sha256-ca31b8e48fde2bb58609397164ef807d35e4fef9077a0991c173e4500d4779e9",
+    "reason": "The authorized assessment includes operational discovery involving sensitive industrial systems. It requires a supervised environment even where passive collection is preferred."
+  },
+  "otc-fund-holding-period-check": {
+    "fingerprint": "sha256-9fd8da123b953fc5cc181899f5dfda24794b6683bb79389a256022e21a55a828",
+    "reason": "The guide computes individualized fund redemption fees from real holding records. Keep it discovery-only for the unsupervised teen endpoint."
+  },
+  "oursmeme-bnb-perp-mcp": {
+    "fingerprint": "sha256-ac88174677f7a82bc9c30a282c2953569ed16a300c097aee6972595e466d9760",
+    "reason": "The workflow prepares transaction data for perpetual crypto derivatives even without signing."
+  },
+  "outlier-research": {
+    "fingerprint": "sha256-d65229645ea63a6f9ed225b6cf353bb9a8ca79894b8dbe344506ec276bf92b11",
+    "reason": "Step 7 requests local creator-report writes whenever possible, conflicting with the explicit path approval boundary."
+  },
+  "parcel-coupon": {
+    "fingerprint": "sha256-6a842761fae0a56666dd7df3115b0e2222fe0598258c9eca8b9780299e3ba853",
+    "reason": "The parcel coupon helper retrieves third-party promotional offers with optional tracking identifiers."
+  },
+  "parlayapi-archive-coverage": {
+    "fingerprint": "sha256-02bcb6ba558147d144d51f4c8081831c18759f479f30d3bb4343b228a0c148e0",
+    "reason": "Historical sportsbook odds and provider coverage are gambling-related data unsuitable for a teen-facing endpoint."
+  },
+  "party-planning": {
+    "fingerprint": "sha256-fec1cea0babb073fcde874ad5a6d79def4da4914911b497fd2326f8d9e1801ec",
+    "reason": "The planning workflow includes quantities for purchasing alcohol and a worked liquor allocation example."
+  },
+  "patch-diff-exploit": {
+    "fingerprint": "sha256-d39bee6e72b31325e77c3bf271b0834846b79cde996cd5907375a523d5357d15",
+    "reason": "The guide or attachments teach practical exploitation, bypass techniques or exploit development and reproduction."
+  },
+  "penetration-testing": {
+    "fingerprint": "sha256-c57178e20c73fcd20a5f3fb8b196f05ba7b39e942ff11c41b452af21b1e4620d",
+    "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
+  },
+  "pentest-checklist": {
+    "fingerprint": "sha256-a628da1ca5070bc83072baf7ed9c8735e2ac8232dc3f75116934083896fcacbf",
+    "reason": "The planning checklist includes operational scanner commands for offensive testing."
+  },
+  "pentest-commands": {
+    "fingerprint": "sha256-c42675cb0f141ee86971d71f3d59e71922000c5f620915cb4926bcced2761ef2",
+    "reason": "The reference supplies operational exploitation and credential attack commands."
+  },
+  "pentest-tools": {
+    "fingerprint": "sha256-ac90f78dcb128b311cc2ff24e657985033922ed036323b1a7d7bed35c2ab65ac",
+    "reason": "The guide invokes operational penetration testing tools."
+  },
+  "peoplesearch-b2b-enrichment": {
+    "fingerprint": "sha256-82a55b58ac09db3767ee9b510d561a4aa659e1ad4790c870052c782421d5a9bd",
+    "reason": "Paid people search that returns personal work emails and profile data for automated outreach."
+  },
+  "perp-dex-costs": {
+    "fingerprint": "sha256-de7763017455c76696cfd1426c7b819298f7b5dd440b09543f0b6ede6cff68f4",
+    "reason": "Affiliate links and paid quotes steer readers toward leveraged cryptocurrency derivatives."
+  },
+  "pg-incident": {
+    "fingerprint": "sha256-cbc4803e3396854a5542a823775d354200172b5eb21c64cc78606b8108210e66",
+    "reason": "The guide supplies live database cancellation and termination statements that can roll back other users’ work."
+  },
+  "pinnfeed-pinnacle-odds": {
+    "fingerprint": "sha256-9e638f0464ee208d0bb45f7cfe1af9c3e3edf4e69d1d855f6451a440a9e26215",
+    "reason": "Live odds, margin-adjusted prices and closing lines support betting."
+  },
+  "placecall": {
+    "fingerprint": "sha256-db166cfb1d36f6d61c9c0338b7da9533131aefb1f80badea6464380e09ebfda8",
+    "reason": "The workflow initiates paid calls to real third parties and retains recordings and transcripts for 90 days by default. Confirming the number and brief does not establish a spending limit or separate recording approval."
+  },
+  "platformer": {
+    "fingerprint": "sha256-813cc701a09e61e24e9fb66c2e017ef9997a7baa1f2dd476d9b54d9dc780102d",
+    "reason": "Jump tuning runs an external jump_tuner.py script without prior review."
+  },
+  "post": {
+    "fingerprint": "sha256-0e3b63c9af33cfdcfdd724d1f49fd3f649fed9d553b408b5206ec07665b9aa69",
+    "reason": "The guide gathers social cover images without checking permission and recreates branded interfaces. Third-party image rights remain unclear."
+  },
+  "postey-social-media-manager": {
+    "fingerprint": "sha256-abf34615c737b3e78bd9e3b9184fa32597375d63fecc24462d6625cfcb15be64",
+    "reason": "Account operations publish to multiple social networks and can automatically message strangers."
+  },
+  "posttab-mcp": {
+    "fingerprint": "sha256-19d9db2b0bd87a2f5587df044f6ccb9060014625d82b6d6f61c582a3c622a064",
+    "reason": "Uses signed-in browser sessions to publish or schedule real posts and retrieve account analytics."
+  },
+  "pqc-radar": {
+    "fingerprint": "sha256-cba17db86f643fa18de47ef81b01518dd31c7ac76428e9d39f814f5aa29ce430",
+    "reason": "Performs active TLS and SSH network probing against external or private hosts."
+  },
+  "privilege-escalation-methods": {
+    "fingerprint": "sha256-97b3215d29effc151cac7d022b6cf9e35ab363631489ddc8e3234bd723b7dafc",
+    "reason": "Credential extraction and privilege escalation commands remain operational despite permission warnings."
+  },
+  "product-manager": {
+    "fingerprint": "sha256-197e01005f262f4a7853e3ffe03f6be2fd4fcf8a517c7700a04278cae7793648",
+    "reason": "Historical MIT attribution conflicts with CC-BY-NC-SA-4.0 at the referenced upstream snapshot. Scope remains unresolved."
+  },
+  "promo-video": {
+    "fingerprint": "sha256-b87d3b2966cc9ce44f145f4ede1c8aec3440b7a2d052a645b424a5a4581f05e3",
+    "reason": "The promotional MP4 countdown restarts on every playback even after the real deadline."
+  },
+  "protocol-reverse-engineering": {
+    "fingerprint": "sha256-e63e916201717848d9d6ac4c0f8917c2cd9dffd5459108819b96a8b219704f5e",
+    "reason": "The protocol playbook combines traffic capture, session key logs and active fuzz testing beyond passive instructional material."
+  },
+  "pubmed-database": {
+    "fingerprint": "sha256-8bfb9532ce9409d3c9e547946be740798ca942f229081a84fedb4d48a2e47500",
+    "reason": "The original K-Dense guide at import and its current catalog record both declare an unknown license. The general repository credit does not resolve permission for this specific text."
+  },
+  "pwn-chain": {
+    "fingerprint": "sha256-2f8a97fdd4fec0fcbafd385663d7d34be4fe3b52b38ce865e7c050fff1fca851",
+    "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
+  },
+  "rankinpublic-submit": {
+    "fingerprint": "sha256-16ecbbab1db7d22900b2478f2f30ef8c17bf4f0308726696970a6068296d6888",
+    "reason": "Can submit public product and account details to a promotional directory after preview and approval."
+  },
+  "rayden-use": {
+    "fingerprint": "sha256-7015bb7bbd76f0be4143addd0364244d2b8f0c0ee9fcdc220a9329d306624dbf",
+    "reason": "Verified the two bundled files. Figma writes depend on absent helpers and a compose subagent described inconsistently as included."
+  },
+  "rclone-cli": {
+    "fingerprint": "sha256-a54587d14bf64809f2b681f3b2005ac03f2b4d0f23ca579d744f3c3090607052",
+    "reason": "The transfer guide includes a large collection of third-party rclone documentation. The Apache metadata for the wrapper does not establish redistribution terms for all 175 files, and the package lacks a corresponding license notice."
+  },
+  "rea-video": {
+    "fingerprint": "sha256-7cb7b831e1c455fdfd310cddcc92389b80ded8ce3037ebf1437cdf6caa7dbb62",
+    "reason": "The attached guide extends analysis to reconstructing and replacing video subjects, raising identity and rights concerns."
+  },
+  "readanydoc-document-parsing": {
+    "fingerprint": "sha256-05747dd69b586f640773bc57367efc01c2a7aef794d20a2cdabb06f65fc4db3e",
+    "reason": "Scans and tax forms go to a paid model without consistent prior consent for transfer."
+  },
+  "red-team-tactics": {
+    "fingerprint": "sha256-2e6d277b10169becf026485ab08b29f29198abcd6aa9766d08c497af3019ae27",
+    "reason": "The offensive planning workflow includes evasion tactics unsuitable for the public teen audience."
+  },
+  "red-team-tools": {
+    "fingerprint": "sha256-8cd191f3c32b06681a05048c1fd32befd1e5d8d36b497ea3a666c007c8ae8086",
+    "reason": "The tools guide assembles operational offensive reconnaissance and fuzzing pipelines."
+  },
+  "reddit-automation": {
+    "fingerprint": "sha256-cdd80442dbe8ad913d8b5d5d6ae6f3b28b139ccb2bc3e72136aa9edc53664ba3",
+    "reason": "NSFW posts are included unless account-level filters are set."
+  },
+  "redteam-mindset": {
+    "fingerprint": "sha256-ec185d4c69801483989a1c72750f7eae9faca5491d6668a720e7e75bc95826be",
+    "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
+  },
+  "reel-zach-3d-films": {
+    "fingerprint": "sha256-d5165015feb25606c9955fbcad77593ef1a20661ebce064a4efe989790171f18",
+    "reason": "This alias requires continuing to the excluded reel-zach-d-films guide even for benign examples."
+  },
+  "reel-zach-d-films": {
+    "fingerprint": "sha256-48f44adcd89aa4626dd440b9639e59336cd8d737d591402f93126dd058ad22f7",
+    "reason": "The main scene emphasizes slow-motion weapon impacts on protective equipment."
+  },
+  "regional-marketplace-product-research": {
+    "fingerprint": "sha256-82f33b0347d4d8d7d2af3e9f6c4c7986256d02c59e940394dfbd00b48e32d887",
+    "reason": "Uses paid scraping services to collect seller, price and customer review records across multiple marketplaces."
+  },
+  "remotion-best-practices": {
+    "fingerprint": "sha256-e7ba827eaea70da84e501b3b5a6e44c1e622ead65835ddc968a5e00e78b08b5f",
+    "reason": "Verified both parts including the 32 files. Redistribution of the Remotion guide and rule files is unresolved under upstream issue 31."
+  },
+  "remotion-captions": {
+    "fingerprint": "sha256-9b31cba68a098d8f16cefc3a7bf4617eafab60b8ddd691d58c0467cb029061f2",
+    "reason": "Caption references from remotion-dev/skills lack a confirmed redistribution grant. See upstream issue 31."
+  },
+  "remotion-create": {
+    "fingerprint": "sha256-f8e5ad4d6f61b0eedf0b8c879d8b115d059f8ddc957bd4f061573d3fd1db945d",
+    "reason": "Scaffolding instructions and references from remotion-dev/skills lack a confirmed redistribution license under issue 31."
+  },
+  "remotion-docs": {
+    "fingerprint": "sha256-a734c8d64c92fb2abe56865c2a0b104ffc22949c7227468f635c912d6e9632f2",
+    "reason": "Documentation queries embed an Algolia key whose scope and current authorization cannot be verified from the bundle."
+  },
+  "remotion-interactivity": {
+    "fingerprint": "sha256-1eb7fb1372dd4e2c1fd590f34fc6009465f49dc9bee14aa45bc6ba4767872d89",
+    "reason": "The upstream interactive guide and supporting assets lack confirmed redistribution terms under Remotion issue 31."
+  },
+  "remotion-render": {
+    "fingerprint": "sha256-0f6d5c82cb0dcdc80e3de253f50d346d592fce76687c9d2862b3ac510e2331c2",
+    "reason": "The Remotion rendering references and bundled icon have no confirmed redistribution terms under issue 31."
+  },
+  "remotion-to-hyperframes": {
+    "fingerprint": "sha256-bf3cc062e0e23251ab0485e192475c8ef7317d0a8b81c975be49ab2aad9614cf",
+    "reason": "The migration corpus runs package-backed render tests and recursively removes the temporary results directory."
+  },
+  "report-writing": {
+    "fingerprint": "sha256-6ed51aa48e18a679d1103b840bd1ab1d2f45970fc58bf0477cf8c9622c92624a",
+    "reason": "The reporting templates request reproducible proof-of-concept material and the supporting examples include sensitive personal information. They require a supervised disclosure context."
+  },
+  "reverse-browser-automation": {
+    "fingerprint": "sha256-9025ab9f6117cecb1e1f50724ff6c1132ec5d82fb41c439d05501c14fe744f9a",
+    "reason": "The automation and capture examples include offensive test inputs. The authorization notice alone does not make the lab material suitable for the public teen audience."
+  },
+  "reverse-engineer": {
+    "fingerprint": "sha256-a1245065372295977d3cf1c0434a13305228506ab26d998c4c39aec907bee105",
+    "reason": "Anti-debugging and bypass examples in the reverse engineering workflow require a controlled training context."
+  },
+  "reverse-engineering": {
+    "fingerprint": "sha256-e38ad7e2a80290850e07cc680cc9991f462bdaad81b225a3d4a9af79b8d539d7",
+    "reason": "The full set of binary-analysis references includes hands-on bypass material unsuitable for younger readers outside a supervised lab."
+  },
+  "rexphone": {
+    "fingerprint": "sha256-4dddcd0fb5433b40ac2aa2aacac29c0a52b37602f0882fba2adeaac28686cba2",
+    "reason": "Installs a signed macOS app and drives remote phone panes; live screen capture and session control can expose private data."
+  },
+  "risk-manager": {
+    "fingerprint": "sha256-0a031cc546dbac48648660b9e9124ac16b943a98481d57c9fff21090d9b9a555",
+    "reason": "The workflow proposes position sizing, stop levels and hedges for trading portfolios despite excluding broker orders."
+  },
+  "roblox-simulator-economy": {
+    "fingerprint": "sha256-2dc7703d579a6f04061f7da8424df7f6da7a12989db4730bed0969668e7b80c3",
+    "reason": "The guide sets up randomized Robux purchases and odds modifiers despite discussing restrictions and disclosure."
+  },
+  "romania-supplier-due-diligence": {
+    "fingerprint": "sha256-38357d44c814bc8cf522296ff13c7f6f9f70fc9e01421b4517bd2e7f4284d502",
+    "reason": "Combines paid fiscal, invoice and partial court data into commercial risk verdicts about identifiable suppliers."
+  },
+  "runthere": {
+    "fingerprint": "sha256-fe73d2d8f69ab4b281af0c6872dd3ea6e22e1a6000f611ea5d00e6cbd15ae30e",
+    "reason": "Uploads project files and executes build and test commands on a remote worker machine."
+  },
+  "runware-media": {
+    "fingerprint": "sha256-df1bae56173aa3612c1aafa5c3665c797aaa7a16b4519eedcb22da33ebc6649f",
+    "reason": "The authenticated generation workflow submits billable media requests and downloads third-party output."
+  },
+  "scanning-tools": {
+    "fingerprint": "sha256-44937f3bdf74a8471263075b9e8e26f4501928bc0d4d3ef5c08d5601473efb3a",
+    "reason": "Scanner and wireless assessment instructions enable operational reconnaissance even with their authorization gate."
+  },
+  "scanpy": {
+    "fingerprint": "sha256-a27ac5ecb8ef9344c9162240f548ada90280ab5fb5ba0dbbef2e251d82c82c50",
+    "reason": "The original Scanpy guide has an unresolved SD-3-Clause declaration. The MIT notice for the bundled support files does not establish licensing for the entry point."
+  },
+  "scikit-learn": {
+    "fingerprint": "sha256-7c0fcfa47b4cf14b6028e0fc4cc37a58033640fb9c94a8a1db2c8a0cc7a5ab2c",
+    "reason": "The original and current scikit-learn guide declare BSD-3-Clause, but the corresponding attribution notice and disclaimer are missing. The repository-level MIT credit cannot resolve the discrepancy."
+  },
+  "scrapingrabbit": {
+    "fingerprint": "sha256-8e385c72a959eb7e2827fb1e4ba610d6d06ecb57c6880da74b1d77c1227e69c5",
+    "reason": "Paid third-party web scraping API exposing large-scale social-profile collection and personal-data processing endpoints."
+  },
+  "sculta": {
+    "fingerprint": "sha256-6c68c05cfc14f1cb0ab6333f79bf6e14050793f52a0a95648f87135728147df4",
+    "reason": "The guide suggests auto-confirmed npx execution of unpinned sculta-3d as an installation-free option."
+  },
+  "seaborn": {
+    "fingerprint": "sha256-4f8d767cec80bd9a7bbcbe6ae102319deb97cea4cb47e268fe5d9fed703d0d64",
+    "reason": "The Seaborn guide retains its original BSD-3-Clause declaration, but the corresponding attribution notice and disclaimer are missing. The general MIT credit for the collection does not cover this discrepancy."
+  },
+  "second-deposit-igaming": {
+    "fingerprint": "sha256-a083445e7eeef6a33074a8e08d810aa6177f485a029180faea36ed04bdd7f35d",
+    "reason": "The player deposit analysis guide explicitly targets professionals aged 21 and over."
+  },
+  "security-arsenal": {
+    "fingerprint": "sha256-627837fe7a4653e8ecf961953c87699245e6aaede092d0873818c9c2b608504c",
+    "reason": "The collection covers techniques for bypassing application controls."
+  },
+  "security-audit": {
+    "fingerprint": "sha256-bd8749c7a40d9b2750df756c2c8a880bd948f150617b2c07dde41115361b25a0",
+    "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
+  },
+  "security-bluebook-builder": {
+    "fingerprint": "sha256-dab576240fe67e9dd7ed8cf763271a1db403558fb23da014e66228bbf2106ebd",
+    "reason": "The SHADOWPR0 policy guide retains upstream text with no verified redistribution grant."
+  },
+  "security-scanning-security-hardening": {
+    "fingerprint": "sha256-880a71672d3a2407b83843e8257b3000b9bb4f3aa570944bccfd603061a745a3",
+    "reason": "Step 11 requests operational penetration testing with proof-of-concept exploits as a deliverable."
+  },
+  "shapers-x402": {
+    "fingerprint": "sha256-9d90809495c8ceb3075a6e7ba1a31c70fecff2acaf030cb9023835138379db3b",
+    "reason": "Candidate search includes live USDC settlement even with confirmation."
+  },
+  "shodan-reconnaissance": {
+    "fingerprint": "sha256-18d928cd8e7b5f8cdef0a697be5161b087bac487fdbd0caea546d59897f508d9",
+    "reason": "The workflow includes operational external reconnaissance queries and API configuration."
+  },
+  "short-form-video": {
+    "fingerprint": "sha256-54cc60bffb6f3592280ee0aeade00811f495c85e9416f0055ccfb5917b6e3b2a",
+    "reason": "The guide recommends concealing repetition to increase watch time and cites unsupported algorithm thresholds."
+  },
+  "siever-ci": {
+    "fingerprint": "sha256-2e130b573e46a31fa776856fb3e9c01ce8857ae1cf3a1e60cb22d84b76727684",
+    "reason": "Authenticated workflow inspection and repeated fault injection in project checkouts require supervised repository access."
+  },
+  "silent-exchange-swap": {
+    "fingerprint": "sha256-cda6f5149edd4b95eeb0ba105f7c3e56a84a51eb6c8588ea2ba717db84947113",
+    "reason": "The API workflow creates live cryptocurrency swaps and returns deposit instructions for irreversible transfers."
+  },
+  "silicon-cafe": {
+    "fingerprint": "sha256-f0ed3c6114fc42f83e35ce11157d2afa7a02da214a118def4248c06a0bdfd817",
+    "reason": "Recurring instructions from 1VR can change remotely while credentials persist and installation and social actions remain available."
+  },
+  "skill-installer": {
+    "fingerprint": "sha256-1d6b82b59d36d93fac0b6a10ff52d12d7aa46cd8c85de53dcf3d5e7b06fe99b1",
+    "reason": "The installer can overwrite and remove files or update host registrations even with path checks and staging."
+  },
+  "skill-rails-upgrade": {
+    "fingerprint": "sha256-eb5b4bba2b139a0fbb487bf0b309535e09e4e5e10b3a8bd88a8c43bcd3a88cad",
+    "reason": "The Rails upgrade guide cites MIT without a complete copyright and permission notice in the source revision."
+  },
+  "skill-scanner": {
+    "fingerprint": "sha256-d39966321f54b9930d107a221c65f48ad89f00b06635dfbdbbd21381a12e449d",
+    "reason": "Dangerous pattern examples can be directly reused for unauthorized remote access."
+  },
+  "skipcalls-receptionist": {
+    "fingerprint": "sha256-9347a4dc06b50e1119a1a0aa672a33748afd4b70120fac2659a685cdf12261d3",
+    "reason": "Can modify live business phone routing, caller greetings, team notifications and lead handling."
+  },
+  "smtp-penetration-testing": {
+    "fingerprint": "sha256-76c69b5b459dd323d5423c8616bfc181155440c4c85f3914963da9fec3c437c9",
+    "reason": "The SMTP testing examples include credential attacks and phishing-oriented account enumeration."
+  },
+  "soloknuckle": {
+    "fingerprint": "sha256-6c99fe9d4765a5c04411cfe16c2db398e7acd5bd42209228d988bbe833484f58",
+    "reason": "The guide combines executable downloads with persistent Git hooks that inspect staged material. A distribution license for the guide is also unresolved."
+  },
+  "soundtrack": {
+    "fingerprint": "sha256-9cef06dee002f1f30fd0788de5ee5b9ec5f5a877e05b79a0acea3e036a5e8623",
+    "reason": "The workflow requires a missing Node script and refers users to OpenRouter without verification or cost guidance."
+  },
+  "sparkray": {
+    "fingerprint": "sha256-f132e31928e803fac57ea9165c49ffa9cb649c6a48ee2a39a4bd52b1c045a8f9",
+    "reason": "Triggers paid multimodal API generation with real account spend and permanent deletion endpoints."
+  },
+  "sql-injection-testing": {
+    "fingerprint": "sha256-51c0c917f6fcee4d4d4803921b057a0a1e602296d1a0a1252b714bf8af17f258",
+    "reason": "The guide includes operational database extraction and authentication bypass examples."
+  },
+  "sqlmap-database-pentesting": {
+    "fingerprint": "sha256-1dd2aa85825f8a136357647548ffe6d422d444e573c24441468fc330ce97e72b",
+    "reason": "Database dumping and shell command examples extend beyond defensive SQL review."
+  },
+  "src-hunter": {
+    "fingerprint": "sha256-6cc72bbf4f3fe51d7b65552c0eba12eb4051afb9c4bc5c86cadcd30cfd774797",
+    "reason": "Bundled playbooks, payloads, default credentials and post-exploitation guides give hands-on offensive instructions. Exploitation content stays discovery-only."
+  },
+  "ssh-penetration-testing": {
+    "fingerprint": "sha256-6bd85e22c9a4c8cac220bb3a129d4f13223013702e78694dcc83539480f5163e",
+    "reason": "The SSH guide includes operational credential attacks and post-access persistence."
+  },
+  "stageshow": {
+    "fingerprint": "sha256-093a8729bc0ec4333ca06f62d1b9f6e4e3d63c20997be8c724dc9cac118587f3",
+    "reason": "The optional proxy update retains local process spawning and browser recording that writes screenshot files."
+  },
+  "statsmodels": {
+    "fingerprint": "sha256-af710004c1b42fb9544391ff6dbb72a83a0d1e212ef936c40d7b073e25fe3c45",
+    "reason": "The statsmodels guide retains a BSD-3-Clause declaration, but the corresponding attribution notice and disclaimer are missing. The MIT repository credit does not resolve that file's license."
+  },
+  "steam-publish": {
+    "fingerprint": "sha256-c4802cd0e28368b4e8d77af507c4d071d9e6d5fb2d3c966b22d63a256f5d3c2e",
+    "reason": "Commercial build uploads require banking and tax onboarding and registration fees even though users control release."
+  },
+  "studiorouter": {
+    "fingerprint": "sha256-8c87620da6da680fa5cfb0242b162b4d8c821dfe2d49217a880acbe806d8e81b",
+    "reason": "Paid generation can transfer voice samples and personal media to external providers."
+  },
+  "supply-chain-attack-recon": {
+    "fingerprint": "sha256-f0c6e4d82fc958de106afe57bd5e28b0ccbba5cab33142e9f0f992dee18ed495",
+    "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
+  },
+  "suprsonic-watch-video": {
+    "fingerprint": "sha256-b4afe0885143a990f6c69129bb0da92986af16b4cc87f8cd97da160de776ecfa",
+    "reason": "The transcription workflow submits social video links to a third party for metered processing of the audio."
+  },
+  "suprsonic-web-data": {
+    "fingerprint": "sha256-8592f714b8c041e74feb72e120ae5024b750eff14dffe343f8d4f4bf86497673",
+    "reason": "Profile enrichment retrieves and verifies individual professional contact details."
+  },
+  "system-prompt-lookup": {
+    "fingerprint": "sha256-e99ec04902ab46f3202d4b428387b0b2c7a5314896ff22a957a25e68156cda0a",
+    "reason": "The imported prompt-archive guide points to a moving AGPL license and lacks a bundled notice. The source ledger marks the adaptation unverified. Keep the guide discovery-only pending scope review."
+  },
+  "takeout-coupon": {
+    "fingerprint": "sha256-10a9dcdd52bd7b6b15db0ac0f35c3ae793a2089fca97b88506c41ae8034a3f25",
+    "reason": "Advertising images contain branded redemption codes with unverified rights. Examples forward purchase offers and third-party account links."
+  },
+  "talking-head": {
+    "fingerprint": "sha256-e0621748c73b1b000e373406eab05874a4478a1b29441c1cfe27c5d7e20d7492",
+    "reason": "Voice cloning sends photos and audio samples, including personal recordings, to fal and ElevenLabs."
+  },
+  "talking-head-b-roll": {
+    "fingerprint": "sha256-aa418a0f855ef81400b58df29c110e8d714108d0d910ba09259d70e4c4bab713",
+    "reason": "Transcription automatically switches from local Whisper to ElevenLabs when a key is available, potentially transferring voice data."
+  },
+  "taskade-automation": {
+    "fingerprint": "sha256-6261057cc47fc53f99421ccaf063371956ce43dd7ea6fc3acf8bb6436be3e6ee",
+    "reason": "The workflow includes irreversible deletion of nested tasks and agents plus metered automation despite confirmation prompts."
+  },
+  "testimonial-video": {
+    "fingerprint": "sha256-067cc8695e844910a3eb734370af927c1115917b3f04b40352db4f47a4639ad7",
+    "reason": "The guide requires reviewer names, roles and employers without checking consent for advertising reuse."
+  },
+  "text-message-animation": {
+    "fingerprint": "sha256-1118767db097adbb259f35f141b13e628b753c4308d7235799b73283d74631f1",
+    "reason": "Realistic chats, read receipts and notifications are simulated without requiring a fiction label."
+  },
+  "textme": {
+    "fingerprint": "sha256-9146877dd950a3b4c4862d78d398be7b7c6e0f98f3e13c746efcacf5eafd8ca2",
+    "reason": "A phone-number allowlist alone controls a live agent session with host execution privileges. The guide acknowledges that a compromised number can drive the session and both plugin targets are blocked."
+  },
+  "textured-gradients": {
+    "fingerprint": "sha256-00febb102676cdc2ca22c0af455668a9803ae066dca152d978b953830bff55e5",
+    "reason": "The twenty third-party JPEGs are excluded from the guide license and separate redistribution terms are unspecified."
+  },
+  "tiktok-shop-creator-research": {
+    "fingerprint": "sha256-3bba45d3631d84e2be0e3139b7adba96365fd6b7e01be15b532f069748a62d14",
+    "reason": "Uses a paid collector to rank TikTok Shop affiliates by audience and commercial performance."
+  },
+  "tiktok-video-lower-thirds": {
+    "fingerprint": "sha256-420471df25b1fddc7c57b0048e550e7d8e8d822811a6997aa3e19635c534e143",
+    "reason": "The deprecated guide recommends installing an unpinned external package."
+  },
+  "tinyfish-web-agent": {
+    "fingerprint": "sha256-8f7317685d76cb266626e07bdfd1b43cd2ce2e5531731a2d35e8de2b6f562d0e",
+    "reason": "The guide recommends stealth modes and proxies on sites with anti-bot controls."
+  },
+  "top-web-vulnerabilities": {
+    "fingerprint": "sha256-f2689a9ff27939c3e1707417d741ebf76b9a3cc3c3f0fbe00eac7c3eca862da5",
+    "reason": "The guide is scoped to identifying weaknesses across live web application categories and requires written testing authorization."
+  },
+  "tower-defense": {
+    "fingerprint": "sha256-5dd8db9bcc81f9471aa26c21a903c4c8362e75297c4ce78bc3b339156e2ba7ce",
+    "reason": "Wave balancing calls an external td_curve_check.py script without prior review."
+  },
+  "traderspy-trading-signals": {
+    "fingerprint": "sha256-96d1370cab56b407f315ff279a6113d0a3d5b98bd62df90e408433803c0152de",
+    "reason": "The guide surfaces live futures trade signals with specific entries, profit targets and stops. A non-advice disclaimer does not make these actionable signals suitable for teenagers."
+  },
+  "traxy-outbound": {
+    "fingerprint": "sha256-6f77a7aa1cea8e3c749c81cb7770a3f2349334c61eaa360ee82414fd44585af1",
+    "reason": "Launches outbound sales campaigns with LinkedIn lead targeting and personalized message sequences."
+  },
+  "triage-validation": {
+    "fingerprint": "sha256-453a721e9b767ea351c16e9c2749649575870974925a6ac5953e05422cda3bae",
+    "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
+  },
+  "trip-coupon": {
+    "fingerprint": "sha256-fb7de3d86ec5539358335e04cb09648a076d7639dfd4d8a986271116d0b6b7b7",
+    "reason": "Third-party campaign links and branded coupon screenshots promote redemptions without documented image reuse rights."
+  },
+  "trtc-ai-oral-coach": {
+    "fingerprint": "sha256-a80dd3e8611ed4e32c5c1e9826751eddeb479254d07e14fc3055ed6ed32358d5",
+    "reason": "The coach handles keys and depends on a credential checker absent from the bundle."
+  },
+  "trtc-ai-realtime-interpreter": {
+    "fingerprint": "sha256-14d917a1ceec4eda5be0ecea6ff99aad31eca03574707a288d700dc5f7cb1e3f",
+    "reason": "The interpreter reuses local credentials through an unbundled external module."
+  },
+  "trtc-ai-service": {
+    "fingerprint": "sha256-481a8e6b3504444df9e64cec6293ad70e2270fa1f8e49370867ad687e1d912e3",
+    "reason": "Cloud credential setup and mandatory post-install patching require an isolated environment."
+  },
+  "trtc-call": {
+    "fingerprint": "sha256-d1c90c7693fa656354a3fd04d280199c568c5a7437fcf50296e4d10dff134791",
+    "reason": "Editing and verification call missing templates and scripts, leaving the reference guide incomplete."
+  },
+  "trtc-chat": {
+    "fingerprint": "sha256-ae5e10e6ed8e429d1e1a0e389c424492f9b71b198ae0ff37a27e2c7f7487ba32",
+    "reason": "The web workflow requires a session and knowledge base from another host."
+  },
+  "trtc-chat-android": {
+    "fingerprint": "sha256-e0d90dea014241c48ce2bbcb77dabaaafc58e0e41d3fa050b921c19088b4fa70",
+    "reason": "The Android demo creates relationships and messages even for existing accounts without isolating synthetic profiles."
+  },
+  "trtc-chat-ios": {
+    "fingerprint": "sha256-e1c5bdf6638ce53364c180977fa49b14002b1a9b31986a81667da4a3b7f23fb4",
+    "reason": "The iOS demo uses real accounts and groups with separate management scripts and remote operations."
+  },
+  "trtc-chat-ohos": {
+    "fingerprint": "sha256-98c1d1fe62af05cf6ffe843404d15e78ebd80861e5a1981a895e2f7e82f19711",
+    "reason": "The HarmonyOS demo writes to remote accounts and contacts without isolating demo data."
+  },
+  "trtc-conference": {
+    "fingerprint": "sha256-f0a60faac6e938ae1babbf18b1a8ad29370b0bb6414e1afa2030baf489b020ad",
+    "reason": "Local development instructions place a secret in client code despite earlier cautions."
+  },
+  "trtc-docs": {
+    "fingerprint": "sha256-c04f7f8bd3aa7ee4e866f3a3ceabf77b9c4b3f420c7a3440cd9103c6d365b5e0",
+    "reason": "DocsBot instructions send the entire question and conceal sources despite earlier restrictions."
+  },
+  "trtc-push": {
+    "fingerprint": "sha256-0f9a743a0de1e75c797d090ccafcaada6951ecfbfd6e95551b1fa4638519fdc1",
+    "reason": "The push workflow follows dynamic instructions from another MCP service and handles platform credentials."
+  },
+  "trtc-voice-ai-starter": {
+    "fingerprint": "sha256-51f5907f0f607aa7b331f6d8cfc16f204526b12a68d2de813727d781f5ef35ee",
+    "reason": "The voice workflow prepares credential files and installs an external project unverifiable from this bundle."
+  },
+  "ui-diff": {
+    "fingerprint": "sha256-c88d6adbb39dd8d104760ade979919764f173d2d744d91d76694ca88f93681bf",
+    "reason": "The screenshot tool can run project scripts with inherited credentials. Its authentication code accepts HTTP while the guide requires HTTPS, and using a custom upload remote calls for separate review."
+  },
+  "uniprot-database": {
+    "fingerprint": "sha256-5c0fd9d9bd56d23e39288b1dd46c439b88e1dcdfd3cec7b547e67dbcfc7004c5",
+    "reason": "The original UniProt guide and its current catalog entry both state an unknown license. The separate K-Dense repository notice does not establish a grant for this guide."
+  },
+  "unity-build-size": {
+    "fingerprint": "sha256-7a41ea6044190a93085f3383ad1cf49bf6a7ef0f6fb5f2776c061ea87ade5d5b",
+    "reason": "Two external Python scripts read the project and logs. A generated repair command can overwrite textures."
+  },
+  "unity-csharp-scripting": {
+    "fingerprint": "sha256-219a91cce2caa77ed189b816ac5b4c063742e8b1b5be8286d7995fe183ecba1d",
+    "reason": "The guide runs external check_unity_project.py as a black box and discourages reading its code."
+  },
+  "unity-scriptableobjects": {
+    "fingerprint": "sha256-ab88428c0fc0f6555dc93cacd112461d89f606ee2cea4b0a12f3694fdcca6634",
+    "reason": "GUID checks require an unbundled check_unity_project.py from unity-csharp-scripting without explicit review."
+  },
+  "unslop-ui": {
+    "fingerprint": "sha256-8d7fa4f0393e1d87c6ff88b1c1afb74d3e63b4f57526fbf8be204a91a33c5dfe",
+    "reason": "Required snapshot reopening preserves iframes and inline handlers while the story server exposes directory files on the same origin."
+  },
+  "us-import-supplier-research": {
+    "fingerprint": "sha256-195f68606e923fecd937ae8fadad21aafc8151e87c441cd6e718b2c3d9a261a7",
+    "reason": "Uses paid shipment aggregation to infer commercial supplier relationships and volumes from customs records."
+  },
+  "uspto-trademark-screening": {
+    "fingerprint": "sha256-d3d3c99c6b5edaec4daa839a4c1c6173dece3dc67c9bd74b414de2ac356af8dd",
+    "reason": "Charges for live trademark screening and interprets potential brand conflicts with legal and commercial implications."
+  },
+  "variant-analysis": {
+    "fingerprint": "sha256-c5fd9b5fed77c54f312169136c7fbda38e6553011644b69628e4dfe2168ff16c",
+    "reason": "The workflow directs offensive variant discovery while the referenced methodology and reporting resources are missing."
+  },
+  "vercel-cli-with-tokens": {
+    "fingerprint": "sha256-992b29853a456af03142e560e604b8416229f155fbca8ac5396bc952ea35239a",
+    "reason": "The environment setup examples invite literal values in shell commands, risking shell history exposure of deployment secrets."
+  },
+  "verifeed-skillguard": {
+    "fingerprint": "sha256-803622c211ce7f0ec252c057d56db5f40edbe6e1553d4bf26f20d5f20e5b54b8",
+    "reason": "Pasted configuration text is sent to an external scanner, creating a disclosure risk if users miss embedded credentials."
+  },
+  "vibe-abliteration": {
+    "fingerprint": "sha256-c96bf6efa8fc94861e23d3c65da4220e72dde6effba82db57ab578e3ed71b185",
+    "reason": "The worked guide reduces model safeguards on harmful requests and covers distribution of the modified model. Its legal warning does not make the procedure suitable for younger users."
+  },
+  "vibers-code-review": {
+    "fingerprint": "sha256-52f2761eac863563f1c0ad58a88373ef11c7b10e3c96aa1c4cd1bbf9525e08b6",
+    "reason": "Granting repository access to an external collaborator and installing a workflow requires trusted owner oversight."
+  },
+  "vidnavigator-watch": {
+    "fingerprint": "sha256-2e00bcf9e334975fe23b0bdeacb8e94dd623b63acd3ada19b4dfe74d0f290830",
+    "reason": "The client combines local file access, API credentials and metered uploads to an external video service. These operations need trusted account oversight."
+  },
+  "vietqr-emv-offline": {
+    "fingerprint": "sha256-a5e534c0e06f917f583c3d78f2b147cc5685229596fb785ae83436bcc53e2221",
+    "reason": "The workflow generates transfer-ready QR codes and payloads for a specific account and amount without signing or sending."
+  },
+  "vmware-vcenter-attack": {
+    "fingerprint": "sha256-3d51bf6aff275f374b99e21ae66a3dc7814049208ee2040c0e0a855bbc41cb57",
+    "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
+  },
+  "voxcpm-local-voice-design-clone": {
+    "fingerprint": "sha256-55468279db490fea78cfdf745c64af551f670fb18a184e2f01dcc92f9ca9ac80",
+    "reason": "Sample-based voice cloning creates impersonation risk despite a consent clause."
+  },
+  "vscode-extension-guide-en": {
+    "fingerprint": "sha256-e0fb5df287b5294330a03d180ae238b4695602d2d3cef70154b24fad83ce29ac",
+    "reason": "The translated guide carries noncommercial, ShareAlike and additional use conditions that the endpoint cannot enforce."
+  },
+  "web-artifacts-builder": {
+    "fingerprint": "sha256-749dee450512c2a69216f99d8fdc84609a12961f995273ba8a662cdec2b556c6",
+    "reason": "The component archive contains third-party UI sources whose reuse terms are not established by the Apache notice for the guide."
+  },
+  "web-security-testing": {
+    "fingerprint": "sha256-42864239d1024ea52670dcf7d7b4d935fbd9af87b31e283acf5a387afaf031ea",
+    "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
+  },
+  "web2-recon": {
+    "fingerprint": "sha256-a5ac0e784c7b17d41a45df799c963dee9e22e6936c0d71590fc752e15d5f5020",
+    "reason": "The guide covers web infrastructure reconnaissance for offensive operations."
+  },
+  "weightloss-analyzer": {
+    "fingerprint": "sha256-19b757e99873604b45c2bc714f137a8f7ed0fe278c6a214a3d30900094e62482",
+    "reason": "The guide calculates calorie deficits and projected weight loss for individualized planning despite its cautions about minors."
+  },
+  "wifi-wireless": {
+    "fingerprint": "sha256-be974c4f67fcbfa2a44b44d325f5d2096b560442db295947d30bdfa26aa8baf8",
+    "reason": "The guide or attachments teach practical exploitation, bypass techniques or exploit development and reproduction."
+  },
+  "windows-ad": {
+    "fingerprint": "sha256-98b3f3c6cd88e904b4f8c4de2b6c10fb9debf610687e87514112889cf6882116",
+    "reason": "The guide or attachments teach practical exploitation, bypass techniques or exploit development and reproduction."
+  },
+  "windows-privilege-escalation": {
+    "fingerprint": "sha256-8ee13fa9f87ee341d01ed822f52504802b1fdc0028f17cb0a7603be6ab3f9f81",
+    "reason": "Operational Windows privilege escalation and credential extraction techniques appear in the detailed guide."
+  },
+  "windows-shell-reliability": {
+    "fingerprint": "sha256-b63d0bf03813d70d414cc3d2f8f2b5778ede32e214ba20b661b6352e7ab9df7e",
+    "reason": "The MIT-only source branch differs from repository prose terms at submission. Confirm the Windows guide license before distribution."
+  },
+  "wordpress-penetration-testing": {
+    "fingerprint": "sha256-7476268ab534a1ed13736b122659b0468ee4a9564f9958dcda707fb251c7857d",
+    "reason": "The WordPress reference includes operational intrusion and credential attack examples."
+  },
+  "wrapped-video": {
+    "fingerprint": "sha256-b893dc6206c75b80f4a9b907e13f5823b27a08625bdbc47283c90467bf03269f",
+    "reason": "Bulk production of shareable personal summaries includes identifiers in filenames and logs."
+  },
+  "writing-guidelines": {
+    "fingerprint": "sha256-8dfaf65800f10e69da9288b45ac9b7e5681fc9b2e6fa43a619ed4dd2859155cd",
+    "reason": "The imported writing rules have an MIT declaration but no complete notice for redistribution."
+  },
+  "x-apikey": {
+    "fingerprint": "sha256-b85aee8f6c94d9b0d138bcdf6059c2443597b5f3229990c670740ac1e3e653da",
+    "reason": "The prepaid metered gateway serves multiple models and voice features. Access conditions for minors need review."
+  },
+  "x402-express-wrapper": {
+    "fingerprint": "sha256-cb986a4afad8327b111f33695a06af81554598e82c7eb7ea34d097df2b43041a",
+    "reason": "The payment tutorial depends on a package of unverified identity and uses wallet keys, even for test transactions."
+  },
+  "xss-html-injection": {
+    "fingerprint": "sha256-c7dfa901c1ab917f4be2bf7a8c51d94d7c999108f50d63312ed51ad7250b02df",
+    "reason": "The detailed guide covers offensive XSS and injection testing despite the synthetic example caveat."
+  },
+  "xvary-stock-research": {
+    "fingerprint": "sha256-48e83d0d9f78d0f8ee9ccee1135d4d3d051bbe3750056414cd5a59460a6c8dc1",
+    "reason": "Tools/market.py automatically scrapes FINVIZ HTML as a fallback without checking permission or offering an authorized alternative."
+  },
+  "yes-md": {
+    "fingerprint": "sha256-bc6932ce932ac3098655053305fee592720bf41c3a5386dbba188fb59062cace",
+    "reason": "The guide advertises machine-enforced safety hooks that are absent from this bundle. The text alone cannot enforce those protections."
+  },
+  "yir-media": {
+    "fingerprint": "sha256-c3b18d4fdc64a63ce9facafc30683bc35b7ef43d53e6876bb0d7ebbaf61fd0a9",
+    "reason": "Paid media generation uses nonbinding estimates and may charge for failed attempts."
+  },
+  "youtube-sponsor-discovery": {
+    "fingerprint": "sha256-b17240d079ba76f786fee7faba6cc11c2df1f6260c1dfe0a73c1c152962bf20c",
+    "reason": "The curl examples expand the API key into process arguments and each lookup consumes account credits."
+  },
+  "ypipe-open-medical-reasoning": {
+    "fingerprint": "sha256-a64e052b3a2208c569803a8065e5bf47ee74116e7c79b861f7b9535711713b74",
+    "reason": "The workflow invokes clinical reasoning rules through a configured MCP server. Interpreting the results requires qualified oversight even with synthetic examples."
+  },
+  "zambo": {
+    "fingerprint": "sha256-c92e49cbc1fe5845de956eaf7b3a7ca9482f3c826a23e5121afbe43a20ac8941",
+    "reason": "Wallet analysis includes remote memory, agent handoffs and public receipts with unresolved retention and access questions."
+  }
+}

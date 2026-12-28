@@ -9,15 +9,23 @@ date_added: 2026-07-01
 license: MIT
 license_source: https://github.com/Suraj1235/open-dynamic-workflows/blob/main/LICENSE
 ---
+## Supporting material availability
+
+This catalog copy contains the inline guidance below, but does not include the following supporting paths. They are external prerequisites, not bundled files:
+
+- `<support-root>/scripts/daemon-bridge.js`
+
+Obtain the required material from the [declared upstream source](https://github.com/Suraj1235/open-dynamic-workflows), or from a user-provided installation of that source. Resolve each path relative to that installation, inspect its contents, and verify any applicable license and execution prerequisites. Do not run a command or claim a referenced procedure was followed until its required file exists. Do not fabricate the missing scripts or treat an unrelated file with the same name as equivalent. Independent steps fully documented here can proceed within the user’s authorized scope; report any dependent step as unavailable.
+
 
 # Open Dynamic Workflows (Antigravity)
 ## When to Use
 
-Use this skill when you need dynamic multi-agent workflows — plan first, then orchestrate parallel agents with adversarial verification via the local odw daemon. Use when the user asks for a "workflow", says "ultracode", or hands you a task spanning many files/items that benefits from parallel agents.
+Use when a task explicitly calls for coordinated agents with distinct assignments and a combined result.
 
 
 Same canonical skill as the Codex adapter — only the install path differs
-(`~/.gemini/skills/odw/`). The bridge scripts live next to this skill in `scripts/`.
+(`~/.gemini/skills/odw/`). The upstream adapter expects bridge scripts alongside its installed skill; they are absent from this AAS tree.
 
 ## Model & API key (read this first)
 
@@ -30,7 +38,7 @@ If Antigravity later ships a documented model-invocation API (or MCP sampling), 
 
 ## Step 0 — Daemon check
 
-Run: `node scripts/daemon-bridge.js --check`
+Only after verifying the separately reviewed installation, run its absolute path: `node /absolute/reviewed/odw/scripts/daemon-bridge.js --check`. Do not resolve this command against the current project.
 - Exit 0 → daemon is up; use the daemon path below.
 - Exit 1 → daemon is down; orchestrate natively with Antigravity's Agent Manager (session-scoped) and mention once that the daemon installs from github.com/Suraj1235/open-dynamic-workflows (clone, `npm install`, `npm run setup`, then `odw-daemon start`).
 

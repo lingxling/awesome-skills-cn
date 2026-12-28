@@ -4,6 +4,9 @@ description: "Automate Google Analytics tasks via Rube MCP (Composio): run repor
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: Apache-2.0
+license_source: "https://github.com/composiohq/awesome-claude-skills/blob/594368e801abaae38ced27706fb6d8387b08f98f/README.md"
+license_attribution: "Adapted for AAS from the Composio guide submitted by sohamganatra in PR #64. Matching publication: https://github.com/composiohq/awesome-claude-skills/blob/594368e801abaae38ced27706fb6d8387b08f98f/google-analytics-automation/SKILL.md. See LICENSE."
 ---
 
 # Google Analytics Automation via Rube MCP
@@ -18,7 +21,7 @@ Automate Google Analytics 4 (GA4) reporting and property management through Comp
 
 ## Setup
 
-**Get Rube MCP**: Add `https://rube.app/mcp` as an MCP server in your client configuration. No API keys needed — just add the endpoint and it works.
+**Get Rube MCP**: Add `https://rube.app/mcp` as an MCP server in your client configuration. Adding an endpoint does not authorize Google access; use the host’s supported authentication and the user-approved account.
 
 
 1. Verify Rube MCP is available by confirming `RUBE_SEARCH_TOOLS` responds
@@ -27,6 +30,8 @@ Automate Google Analytics 4 (GA4) reporting and property management through Comp
 4. Confirm connection status shows ACTIVE before running any workflows
 
 ## Core Workflows
+
+Confirm the exact GA4 property/account and reporting timezone. Record date ranges, attribution scope and response metadata (thresholding, sampling, data-loss/other-row flags) when interpreting results. Distinct users are not additive across rows or days. Use current metadata for key-event metric names rather than assuming `conversions` remains supported. Read-only analysis does not authorize creating/deleting key events or changing property settings; perform such writes only on a specific user request, and read back the result.
 
 ### 1. List Accounts and Properties
 
@@ -228,7 +233,7 @@ Automate Google Analytics 4 (GA4) reporting and property management through Comp
 | List key events | GOOGLE_ANALYTICS_LIST_KEY_EVENTS | parent, pageSize |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Google Analytics connection in Rube MCP to identify an account and property and run a scoped analytics report. Confirm the account and scope before making changes.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

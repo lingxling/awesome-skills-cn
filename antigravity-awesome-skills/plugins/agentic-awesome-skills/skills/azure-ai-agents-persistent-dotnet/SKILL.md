@@ -4,6 +4,9 @@ description: Azure AI Agents Persistent SDK for .NET. Low-level SDK for creating
 risk: critical
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE"
+license_attribution: "Adapted for AAS from microsoft/skills (.github/skills/azure-ai-agents-persistent-dotnet/SKILL.md)."
 ---
 
 # Azure.AI.Agents.Persistent (.NET)
@@ -51,6 +54,8 @@ PersistentAgentsClient
 ```
 
 ## Core Workflow
+
+Pin compatible package versions and verify the linked SDK signatures; fragments use project-defined helper functions and are not a complete application. Confirm endpoint/deployment, authorized tool actions, upload scope and budget before runs. Use a finite cancellation deadline for polling/streaming and distinguish completed, failed, cancelled, expired and requires-action states before reading a final answer. Validate/allowlist each function name and typed argument set before execution; never execute raw model arguments as code or SQL. Delete only resources created by the current run in a finally block, preserving needed evidence.
 
 ### 1. Create Agent
 
@@ -306,7 +311,7 @@ await client.Files.DeleteFileAsync(file.Id);
 
 ## Best Practices
 
-1. **Always dispose clients** — Use `using` statements or explicit disposal
+1. **Reuse SDK clients** according to the installed SDK lifetime guidance; do not assume every client implements IDisposable
 2. **Poll with appropriate delays** — 500ms recommended between status checks
 3. **Clean up resources** — Delete threads and agents when done
 4. **Handle all run statuses** — Check for `RequiresAction`, `Failed`, `Cancelled`
@@ -350,7 +355,7 @@ catch (RequestFailedException ex)
 | Samples | https://github.com/Azure/azure-sdk-for-net/tree/main/sdk/ai/Azure.AI.Agents.Persistent/samples |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the .NET guide to manage persistent agent threads, runs and tool results.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

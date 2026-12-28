@@ -3,7 +3,10 @@ name: apify-ecommerce
 description: "使用 Apify 的电商抓取工具(E-commerce Scraping Tool)，从任意电商平台提取产品数据、价格、评论和卖家信息。"
 risk: critical
 source: community
-date_added: "2026-09-04"
+date_added: "2026-03-01"
+license: Apache-2.0
+license_source: "https://github.com/apify/agent-skills/blob/64aa987a6c6d1609a09aa6ed717c5ba8687e1392/README.md"
+license_attribution: "Adapted from apify/agent-skills (skills/apify-ecommerce/SKILL.md). See LICENSE for terms."
 ---
 
 # 电商数据提取

@@ -5,6 +5,9 @@ description: Expert in designing and building autonomous AI agents. Masters tool
 risk: none
 source: vibeship-spawner-skills (Apache 2.0)
 date_added: 2026-02-27
+license: Apache-2.0
+license_source: "https://github.com/vibeforge1111/vibeship-spawner-skills/blob/70b2e1062fc6a38fce854226c27097a87732cb5f/README.md"
+license_attribution: "Adapted from vibeforge1111/vibeship-spawner-skills for AAS. See LICENSE for the upstream terms."
 ---
 
 # AI Agents Architect
@@ -193,7 +196,7 @@ see. Silent failures become loud failures later.
 Recommended fix:
 
 Explicit error handling:
-- Return error messages to agent
+- Return bounded redacted error categories and recovery context to the agent
 - Include error type and recovery hints
 - Let agent retry or choose alternative
 - Log errors for debugging
@@ -226,7 +229,7 @@ Selective memory:
 
 Severity: MEDIUM
 
-Situation: Giving agent 20+ tools for flexibility
+Situation: Giving an agent an unmeasured large tool surface for flexibility
 
 Symptoms:
 - Wrong tool selection

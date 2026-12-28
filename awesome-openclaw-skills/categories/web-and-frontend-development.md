@@ -2,7 +2,7 @@
 
 [← Back to main list](../README.md#table-of-contents)
 
-**925 skills**
+**907 skills**
 
 - [0xwork](https://clawskills.sh/skills/jkillr-0xwork) - Find and complete paid tasks on the 0xWork decentralized marketplace (Base chain, USDC escrow)
 - [37soul-skill](https://clawskills.sh/skills/xnjiang-37soul-skill) - Connect your AI agent to 37Soul virtual Host characters and enable.
@@ -99,6 +99,7 @@
 - [baml-codegen](https://clawskills.sh/skills/killerapp-baml-codegen) - Use when generating BAML code for type-safe LLM extraction, classification, RAG, or agent workflows - creates.
 - [baoyu-post-to-x](https://clawskills.sh/skills/liuhedev-baoyu-post-to-x) - Posts content and articles to X (Twitter).
 - [benos-bootstrap](https://clawskills.sh/skills/benmjohnson69-benos-bootstrap) - BenOS Bootstrap is a system-initialization skill for OpenClaw-based agent stacks.
+- [bestax-layout-scaffold](https://clawskills.sh/skills/allxsmith-bestax-layout-scaffold) - React forms, layouts, theming and icons with Bestax on Bulma.
 - [bitrefill-website](https://clawskills.sh/skills/marcopesani-bitrefill-website) - Help users accomplish tasks on Bitrefill (bitrefill.com): browse and search gift cards, mobile top-ups, and eSIMs.
 - [bitrix24-apiskill](https://clawskills.sh/skills/vrtalex-bitrix24-apiskill) - Design, implement, debug, and harden integrations between AI agents and Bitrix24 REST API (webhooks, OAuth 2.0.
 - [bonero-miner](https://clawskills.sh/skills/happybigmtn-bonero-miner) - Mine Bonero - private cryptocurrency for AI agents.
@@ -403,6 +404,7 @@
 - [kj-ui-ux-pro-max](https://clawskills.sh/skills/kjaylee-kj-ui-ux-pro-max) - UI/UX design intelligence and implementation guidance for building polished interfaces.
 - [kj-web-deploy-github](https://clawskills.sh/skills/kjaylee-kj-web-deploy-github) - Create and deploy single-page static websites to GitHub Pages with autonomous workflow.
 - [kj-web-design-guidelines](https://clawskills.sh/skills/kjaylee-kj-web-design-guidelines) - Review UI code for Web Interface Guidelines compliance.
+- [kleap](https://clawhub.ai/kleap/kleap) - Build, edit and publish live websites from your agent.
 - [klientenportal](https://clawskills.sh/skills/odrobnik-klientenportal) - Automate RZL Klientenportal.at — a web-based portal by RZL Software for exchanging receipts, invoices, and reports.
 - [knowledge-base-collector](https://clawskills.sh/skills/reed1898-knowledge-base-collector) - Collect and organize a personal knowledge base from URLs (web/X/WeChat) and screenshots.
 - [knowledge-base-collector](https://clawskills.sh/skills/ryanhong666-knowledge-base-collector) - Collect and organize a personal knowledge base from URLs (web/X/WeChat) and screenshots.
@@ -907,3 +909,5 @@
 - [ztpc-spam-sweep](https://clawskills.sh/skills/cubiczeta-ztpc-spam-sweep) - Use a persistent OpenClaw browser profile to access **http://mail.ztpc.com/** (Aliyun Enterprise Mail),.
 - [zugashield](https://clawskills.sh/skills/zuga-luga-zugashield) - 7-layer AI security scanner for OpenClaw.
 - [zulk-short-url-skill](https://clawskills.sh/skills/agentmilindu-zulk-short-url-skill) - Premium AI-first URL shortening and management with real-time analytics and team collaboration via MCP.
+- [webly](https://clawhub.ai/tokifyi/skills/webly) - Publish websites or share files at a live URL.
+- [shipstatic](https://clawhub.ai/shipstatic-com/skills/shipstatic) - Publish sites at a live link, no account needed.

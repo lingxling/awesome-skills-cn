@@ -1,0 +1,25 @@
+{
+  "name": "obsidian",
+  "version": "1.2.4",
+  "description": "Work with local Obsidian vaults using the Obsidian CLI and skills for Markdown, Bases, Canvas, Sync and Publish, web extraction, and templates.",
+  "author": {
+    "name": "Obsidian",
+    "url": "https://obsidian.md/"
+  },
+  "homepage": "https://obsidian.md/",
+  "repository": "https://github.com/obsidianmd/obsidian-skills",
+  "license": "MIT",
+  "keywords": [
+    "obsidian",
+    "markdown",
+    "bases",
+    "canvas",
+    "pkm",
+    "notes"
+  ],
+  "icon": "./assets/icon.png",
+  "documentationUrl": "https://obsidian.md/help/skills",
+  "supportUrl": "https://obsidian.md/help/resources",
+  "privacyPolicyUrl": "https://obsidian.md/privacy",
+  "termsOfServiceUrl": "https://obsidian.md/terms"
+}

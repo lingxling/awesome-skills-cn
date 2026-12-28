@@ -4,6 +4,9 @@ description: "Configure mutual TLS (mTLS) for zero-trust service-to-service comm
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/mtls-configuration/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 # mTLS Configuration
@@ -20,7 +23,6 @@ Comprehensive guide to implementing mutual TLS for zero-trust service mesh commu
 - Clarify goals, constraints, and required inputs.
 - Apply relevant best practices and validate outcomes.
 - Provide actionable steps and verification.
-- If detailed examples are required, open `resources/implementation-playbook.md`.
 
 ## Use this skill when
 
@@ -65,6 +67,10 @@ Root CA (Self-signed, long-lived)
             │
             └── Cross-cluster certs
 ```
+
+## Configuration boundaries
+
+These fragments are version-specific, not a complete mesh/PKI deployment. Validate installed CRDs and proxy/ambient mode first. cert-manager Certificate/Issuer resources alone do not wire Istio’s signer; use a supported reviewed integration. A Linkerd Server governs inbound policy, not outbound external TLS; put supported outbound skip annotations on workload pod templates, not a Service. Excluding metrics/ports weakens protection and needs a reviewed network/auth policy. mTLS authenticates peers but authorization still requires allowed identities. Protect CA keys outside version control, plan overlapping trust rotation/rollback and verify both accepted and rejected identities before enforcing strict mode.
 
 ## Templates
 
@@ -260,6 +266,9 @@ spec:
     matchLabels:
       app: spire-agent
   template:
+    metadata:
+      labels:
+        app: spire-agent
     spec:
       containers:
         - name: spire-agent
@@ -311,7 +320,8 @@ istioctl proxy-config secret deploy/my-app -o json | \
   jq '.dynamicActiveSecrets[0].secret.tlsCertificate.certificateChain.inlineBytes' | \
   tr -d '"' | base64 -d | openssl x509 -text -noout # security-allowlist: local certificate inspection
 
-# Force certificate rotation
+# An authorized restart may obtain a new workload certificate, but is not
+# a general CA/certificate rotation procedure and disrupts workloads.
 kubectl rollout restart deployment/my-app
 
 # Check Linkerd identity
@@ -351,7 +361,7 @@ linkerd viz tap deploy/my-app --to deploy/my-backend
 ### Don'ts
 - **Don't disable mTLS** - For convenience in production
 - **Don't ignore cert expiry** - Automate rotation
-- **Don't use self-signed certs** - Use proper CA hierarchy
+- **Don't trust arbitrary self-signed leaf certs** - A managed root CA may be self-signed; validate the intended trust chain and workload identity
 - **Don't skip verification** - Verify the full chain
 
 ## Resources

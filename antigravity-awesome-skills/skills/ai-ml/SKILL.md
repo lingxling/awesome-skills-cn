@@ -5,6 +5,9 @@ category: workflow-bundle
 risk: safe
 source: personal
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/6dd1307be6462397eff16f34aeff282eac93cbc3/LICENSE"
+license_attribution: "Original guide by munir-abbasi, included in PR #121. Retain the MIT notice in LICENSE. Later AAS additions and referenced material have separate terms."
 ---
 
 # AI/ML Workflow Bundle
@@ -22,6 +25,10 @@ Use this workflow when:
 - Developing ML pipelines
 - Adding AI features to applications
 - Setting up AI observability
+
+## Selection and completion
+
+Select only phases needed for the requested product; this workflow does not authorize delegation, hosted calls, deployment, background jobs or external messages. Read the actual selected skill and available tool schema. Define task-level quality, retrieval/source checks, data permissions, latency/currency limits and failure recovery before implementation. Verify each used capability in the target environment; unchecked checklist items are not completed because an instruction exists.
 
 ## Workflow Phases
 

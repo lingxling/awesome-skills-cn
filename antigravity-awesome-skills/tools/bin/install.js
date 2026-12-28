@@ -1,12 +1,17 @@
 #!/usr/bin/env node
 
+const { createHash } = require("node:crypto");
 const { spawnSync } = require("child_process");
 const path = require("path");
 const fs = require("fs");
 const os = require("os");
 const sanitizeFilename = require("sanitize-filename");
-const { getRealPath, isPathInside, resolveSafeRealPath } = require("../lib/symlink-safety");
+const { terminalText } = require("../lib/terminal-text");
+const { assertSafeInstallAncestors, getRealPath, isPathInside, resolveSafeRealPath } = require("../lib/symlink-safety");
 const { listSkillIdsRecursive, readSkill } = require("../lib/skill-utils");
+const { normalizeCategory } = require("../lib/aas-v1/normalize");
+const { readSkillFileBytes } = require("../lib/aas-v1/skill-files");
+const { npmPackageForVersion } = require("../lib/aas-v1/npm-package");
 const packageMetadata = require("../../package.json");
 
 const REPO = "https://github.com/sickn33/agentic-awesome-skills.git";
@@ -20,7 +25,8 @@ const EXACT_VERSION_PATTERN = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9
 
 function resolveDir(p) {
   if (!p) return null;
-  const s = p.replace(/^~($|\/)/, HOME + "$1");
+  const homePrefix = process.platform === "win32" ? /^~(?=$|[\\/])/ : /^~(?=$|\/)/;
+  const s = p.replace(homePrefix, () => HOME);
   // Resolve the path exactly once. For relative input the resolved path
   // already contains the working directory, so joining the extracted
   // segments against cwd again would duplicate it.
@@ -45,12 +51,14 @@ function parseArgs(argv = process.argv.slice(2)) {
   let pathArg = null;
   let versionArg = null;
   let tagArg = null;
+  let commitArg = null;
   let riskArg = null;
   let categoryArg = null;
   let tagsArg = null;
   let skillsArg = null;
   let versionInfo = false;
   let dryRun = false;
+  let migrateClone = false;
   let installAll = false;
   let auditOnly = false;
   let cursor = false,
@@ -67,7 +75,7 @@ function parseArgs(argv = process.argv.slice(2)) {
       versionInfo = true;
       continue;
     }
-    if (["--path", "--release", "--tag", "--risk", "--category", "--tags", "--skills"].includes(a[i])) {
+    if (["--path", "--release", "--tag", "--commit", "--risk", "--category", "--tags", "--skills"].includes(a[i])) {
       const value = a[i + 1];
       if (!value || value.startsWith("--")) {
         throw new Error(`Option ${a[i]} requires a value.`);
@@ -75,11 +83,16 @@ function parseArgs(argv = process.argv.slice(2)) {
       if (a[i] === "--path") pathArg = value;
       if (a[i] === "--release") versionArg = value;
       if (a[i] === "--tag") tagArg = value;
+      if (a[i] === "--commit") commitArg = value;
       if (a[i] === "--risk") riskArg = value;
       if (a[i] === "--category") categoryArg = value;
       if (a[i] === "--tags") tagsArg = value;
       if (a[i] === "--skills") skillsArg = value;
       i += 1;
+      continue;
+    }
+    if (a[i] === "--migrate-clone") {
+      migrateClone = true;
       continue;
     }
     if (a[i] === "--dry-run") {
@@ -130,12 +143,14 @@ function parseArgs(argv = process.argv.slice(2)) {
     pathArg,
     versionArg,
     tagArg,
+    commitArg,
     riskArg,
     categoryArg,
     tagsArg,
     skillsArg,
     versionInfo,
     dryRun,
+    ...(migrateClone ? { migrateClone } : {}),
     installAll,
     auditOnly,
     cursor,
@@ -150,8 +165,9 @@ function parseArgs(argv = process.argv.slice(2)) {
 
 function getTargets(opts) {
   const targets = [];
+  if (opts.migrateClone && !opts.pathArg) throw new Error("--migrate-clone requires --path");
   if (opts.pathArg) {
-    return [{ name: "Custom", path: resolveDir(opts.pathArg) }];
+    return [{ name: "Custom", path: resolveDir(opts.pathArg), migrateClone: opts.migrateClone }];
   }
   if (opts.cursor) {
     targets.push({ name: "Cursor", path: path.join(HOME, ".cursor", "skills") });
@@ -191,10 +207,12 @@ function printHelp() {
   console.log(`
 agentic-awesome-skills — installer
 
-  npx agentic-awesome-skills [install] [options]
+  node tools/bin/install.js --tag <tag> [install] [options] --dry-run
 
-  Fetches a verified release into temporary storage, then copies selected skills.
+  Fetches a GitHub release into temporary storage, then copies selected skills.
   Requires Git with partial clone and sparse-checkout support (Git 2.25+).
+  Every install, including dry runs, requires --skills, an effective
+  --risk/--category/--tags filter, or explicit --all before cloning.
 
 Options:
   --cursor       Install to ~/.cursor/skills (Cursor)
@@ -206,30 +224,32 @@ Options:
   --agy          Install to ~/.gemini/antigravity-cli/skills (Antigravity CLI slash commands)
   --path <dir>   Install to <dir> (default: ~/.agents/skills)
   --risk <csv>     Install only skills matching these risk labels
-  --category <csv> Install only skills matching these categories
-  --tags <csv>     Install only skills matching these tags
+  --category <csv> Filter by category IDs from the selected release's catalog
+  --tags <csv>     Match any included tag. Technology filters like tech-blender
+                   require a release index with technology assignments
   --skills <csv>   Set exact managed skill names, ids, or nested skill paths
   --all            Explicitly select the complete catalog, including offensive/unknown skills
-  --dry-run        Preview installs/updates/removals for every target without writing
+  --migrate-clone  Allow moving an existing Git checkout at an explicit --path into recovery
+  --dry-run        Preview additions, replacements, and managed removals for every target without writing
   --version        Print the installer version
-  --release <ver>  Install an exact npm release and verify its published Git commit
-  --tag <tag>      Clone an explicitly unverified mutable Git tag or branch
+  --release <ver>  Legacy only: verify a previously published npm release
+  --tag <tag>      Fetch a GitHub tag or branch
+  --commit <sha>   Required to install from --tag unless the package already pins the full Git SHA
 
 Examples:
-  npx agentic-awesome-skills --skills brainstorming --dry-run
-  npx agentic-awesome-skills audit --skills brainstorming
-  npx agentic-awesome-skills --cursor --risk safe,none
-  npx agentic-awesome-skills --all --dry-run
-  npx agentic-awesome-skills --kiro --skills brainstorming
-  npx agentic-awesome-skills --antigravity --skills brainstorming --dry-run
-  npx agentic-awesome-skills --antigravity --risk safe,none
-  npx agentic-awesome-skills --agy --skills brainstorming
-  npx agentic-awesome-skills --path .agents/skills --category development,backend --risk safe,none
-  npx agentic-awesome-skills --path .agents/skills --tags debugging,typescript-legacy-
-  npx agentic-awesome-skills --codex --skills frontend-design,game-development/2d-games --dry-run
-  npx agentic-awesome-skills --release 4.6.0 --skills brainstorming
-  npx agentic-awesome-skills --path ./my-skills --skills brainstorming
-  npx agentic-awesome-skills --claude --codex --skills brainstorming
+  node tools/bin/install.js --tag ${DEFAULT_RELEASE_REF} --skills brainstorming --dry-run
+  node tools/bin/install.js audit --tag ${DEFAULT_RELEASE_REF} --skills brainstorming
+  node tools/bin/install.js --tag ${DEFAULT_RELEASE_REF} --cursor --risk safe,none --dry-run
+  node tools/bin/install.js --tag ${DEFAULT_RELEASE_REF} --all --dry-run
+  node tools/bin/install.js --tag ${DEFAULT_RELEASE_REF} --kiro --skills brainstorming --dry-run
+  node tools/bin/install.js --tag ${DEFAULT_RELEASE_REF} --antigravity --skills brainstorming --dry-run
+  node tools/bin/install.js --tag ${DEFAULT_RELEASE_REF} --antigravity --risk safe,none --dry-run
+  node tools/bin/install.js --tag ${DEFAULT_RELEASE_REF} --agy --skills brainstorming --dry-run
+  node tools/bin/install.js --tag ${DEFAULT_RELEASE_REF} --path .agents/skills --category development,backend --risk safe,none --dry-run
+  node tools/bin/install.js --tag ${DEFAULT_RELEASE_REF} --path .agents/skills --tags debugging,typescript-legacy- --dry-run
+  node tools/bin/install.js --tag ${DEFAULT_RELEASE_REF} --codex --skills frontend-design,game-development/2d-games --dry-run
+  node tools/bin/install.js --tag ${DEFAULT_RELEASE_REF} --path ./my-skills --skills brainstorming --dry-run
+  node tools/bin/install.js --tag ${DEFAULT_RELEASE_REF} --claude --codex --skills brainstorming --dry-run
 `);
 }
 
@@ -241,7 +261,7 @@ function uniqueValues(values) {
   return [...new Set(values.filter(Boolean))];
 }
 
-function parseSelectorArg(raw) {
+function parseSelectorArg(raw, normalize = normalizeFilterValue) {
   const include = [];
   const exclude = [];
 
@@ -252,16 +272,19 @@ function parseSelectorArg(raw) {
   for (const token of raw.split(",")) {
     const normalized = normalizeFilterValue(token);
     if (!normalized) continue;
-    if (normalized.endsWith("-") && normalized.length > 1) {
-      exclude.push(normalized.slice(0, -1));
-      continue;
-    }
-    include.push(normalized);
+    const negated = normalized.endsWith("-") && normalized.length > 1;
+    const value = normalize(negated ? normalized.slice(0, -1) : normalized);
+    if (!value) throw new Error("Empty filter value after normalization.");
+    (negated ? exclude : include).push(value);
   }
 
   const excludeValues = uniqueValues(exclude);
+  const includeValues = uniqueValues(include);
+  const allowed = includeValues.filter((value) => !excludeValues.includes(value));
   return {
-    include: uniqueValues(include).filter((value) => !excludeValues.includes(value)),
+    // Keep an unsatisfiable positive restriction if every requested value was
+    // excluded. An empty include list would select everything else.
+    include: allowed.length ? allowed : includeValues,
     exclude: excludeValues,
   };
 }
@@ -286,7 +309,7 @@ function hasActiveSelector(selector) {
 function buildInstallSelectors(opts) {
   return {
     risk: parseSelectorArg(opts.riskArg),
-    category: parseSelectorArg(opts.categoryArg),
+    category: parseSelectorArg(opts.categoryArg, normalizeCategory),
     tags: parseSelectorArg(opts.tagsArg),
   };
 }
@@ -295,14 +318,49 @@ function hasInstallSelectors(selectors) {
   return Object.values(selectors).some(hasActiveSelector);
 }
 
+function buildExplicitSelectionMessage() {
+  return [
+    "An explicit skill selection is required before cloning or changing files.",
+    "",
+    "Use --skills with one or more exact skill names, ids, or nested paths,",
+    "an effective --risk, --category, or --tags filter, or --all.",
+    "",
+    "Examples:",
+    `  node tools/bin/install.js --tag ${DEFAULT_RELEASE_REF} --skills brainstorming --dry-run`,
+    `  node tools/bin/install.js --tag ${DEFAULT_RELEASE_REF} --risk safe,none --dry-run`,
+    `  node tools/bin/install.js --tag ${DEFAULT_RELEASE_REF} --all --dry-run`,
+  ].join("\n");
+}
+
 function assertExplicitInstallSelection(opts, selectors, requestedSkills) {
+  const hasSelectionOption = opts.skillsArg != null
+    || opts.riskArg != null
+    || opts.categoryArg != null
+    || opts.tagsArg != null;
   const hasSelection = hasInstallSelectors(selectors) || requestedSkills.length > 0;
-  if (opts.installAll && hasSelection) {
+  if (opts.installAll && (hasSelection || hasSelectionOption)) {
     throw new Error("--all cannot be combined with --skills, --risk, --category, or --tags.");
   }
   if (opts.auditOnly && requestedSkills.length === 0) {
     throw new Error("The audit command requires --skills with one or more exact skill ids.");
   }
+  if (opts.skillsArg != null && requestedSkills.length === 0) {
+    throw new Error("--skills must be a comma-separated list of non-empty exact skill names, ids, or paths.");
+  }
+  // Never turn a cancelled positive selection into an exclusion-only request.
+  for (const [name, selector] of Object.entries(selectors)) {
+    const raw = opts[name + "Arg"];
+    const hasPositive = raw?.split(",").some((token) => !token.trim().endsWith("-"));
+    const effectivePositive = selector.include.some((value) => !selector.exclude.includes(value));
+    if (raw != null && (!hasActiveSelector(selector) || (hasPositive && !effectivePositive))) {
+      throw new Error("An explicit skill selection is required. Check empty or conflicting --" + name + " filters.");
+    }
+  }
+  if (opts.auditOnly || opts.installAll || hasSelection) return;
+  if (getTargets(opts).some((target) => target.name === "Antigravity")) {
+    throw new Error(buildAntigravitySelectionMessage());
+  }
+  throw new Error(buildExplicitSelectionMessage());
 }
 
 function buildAntigravitySelectionMessage() {
@@ -313,27 +371,20 @@ function buildAntigravitySelectionMessage() {
     "",
     "Recommended: ask a Codex or Claude agent with the read-only AAS Core MCP configured to inspect your project, search the complete catalog, and choose the exact skill IDs you need. Then have the agent preview the direct install with:",
     "",
-    "  npx agentic-awesome-skills --antigravity --skills skill-id-1,skill-id-2 --dry-run",
+    `  node tools/bin/install.js --tag ${DEFAULT_RELEASE_REF} --antigravity --skills skill-id-1,skill-id-2 --dry-run`,
     "",
     "Copyable agent prompt:",
-    "  Inspect this project and use the AAS MCP to search the complete catalog and choose the exact relevant skill IDs. Replace the example IDs and run npx agentic-awesome-skills --antigravity --skills skill-id-1,skill-id-2 --dry-run. Show me the plan and do not install the complete catalog.",
+    `  Inspect this project and use the AAS MCP to search the complete catalog and choose the exact relevant skill IDs. Replace the example IDs and run node tools/bin/install.js --tag ${DEFAULT_RELEASE_REF} --antigravity --skills skill-id-1,skill-id-2 --dry-run. Show me the plan and do not install the complete catalog.`,
     "",
-    "The agent chooses the IDs; AAS MCP validates them without installing. After reviewing the dry run, repeat the generated command without --dry-run.",
+    "The agent chooses the IDs. AAS MCP validates them without installing. Verify the release SHA, preview with --commit <full-sha>, then keep the pin and remove --dry-run only after approval.",
     "",
-    "AAS Core setup: https://github.com/sickn33/agentic-awesome-skills/blob/main/docs/users/aas-core.md",
+    "Existing AAS Core installations: https://github.com/sickn33/agentic-awesome-skills/blob/main/docs/users/aas-core.md",
     "",
     "If you intentionally accept the Antigravity context and crash-loop risk, use:",
-    "  npx agentic-awesome-skills --antigravity --all",
+    `  node tools/bin/install.js --tag ${DEFAULT_RELEASE_REF} --antigravity --all --dry-run`,
     "",
     "Recovery: https://github.com/sickn33/agentic-awesome-skills/blob/main/docs/users/windows-truncation-recovery.md",
   ].join("\n");
-}
-
-function assertAntigravityInstallSelection(opts, targets, selectors, requestedSkills) {
-  if (opts.auditOnly || opts.installAll) return;
-  if (requestedSkills.length > 0 || hasInstallSelectors(selectors)) return;
-  if (!targets.some((target) => target.name === "Antigravity")) return;
-  throw new Error(buildAntigravitySelectionMessage());
 }
 
 function buildRiskSummary(repoRoot, installEntries) {
@@ -344,13 +395,6 @@ function buildRiskSummary(repoRoot, installEntries) {
     summary[risk] = (summary[risk] || 0) + 1;
   }
   return Object.fromEntries(Object.entries(summary).sort(([left], [right]) => left.localeCompare(right)));
-}
-
-function printImplicitFullInstallWarning(riskSummary) {
-  console.warn("\nWARNING: no skill selection was supplied, so the complete catalog will be installed for backward compatibility.");
-  console.warn(`Risk summary: ${Object.entries(riskSummary).map(([risk, count]) => `${risk}=${count}`).join(", ")}`);
-  console.warn("This can include offensive and unknown-risk skills. Prefer --skills, --risk, --category, or --tags.");
-  console.warn("Use audit --skills <ids> and --dry-run to inspect content and the write plan before installation.\n");
 }
 
 function matchesScalarSelector(value, selector) {
@@ -384,31 +428,32 @@ function matchesArraySelector(values, selector) {
 function matchesInstallSelectors(skill, selectors) {
   return (
     matchesScalarSelector(skill.risk, selectors.risk) &&
-    matchesScalarSelector(skill.category, selectors.category) &&
+    matchesArraySelector([skill.category && normalizeCategory(skill.category), skill.formerCategory], selectors.category) &&
     matchesArraySelector(skill.tags, selectors.tags)
   );
 }
 
 function assertSafeDestinationPath(dest, destRoot) {
   const rootPath = path.resolve(destRoot);
+  assertSafeInstallAncestors(path.dirname(rootPath));
   const destPath = path.resolve(dest);
   const relative = path.relative(rootPath, destPath);
   if (relative.startsWith("..") || path.isAbsolute(relative)) {
     throw new Error(`Refusing destination outside install root: ${dest}`);
   }
 
-  if (fs.existsSync(rootPath) && fs.lstatSync(rootPath).isSymbolicLink()) {
+  const root = fs.lstatSync(rootPath, { throwIfNoEntry: false });
+  if (root?.isSymbolicLink()) {
     throw new Error(`Refusing symlinked install root: ${destRoot}`);
   }
 
-  const realRoot = fs.existsSync(rootPath) ? getRealPath(rootPath) : rootPath;
+  const realRoot = root ? getRealPath(rootPath) : rootPath;
   let current = rootPath;
   for (const part of relative.split(path.sep).filter(Boolean)) {
     current = path.join(current, part);
-    if (!fs.existsSync(current)) {
-      break;
-    }
-    if (fs.lstatSync(current).isSymbolicLink()) {
+    const component = fs.lstatSync(current, { throwIfNoEntry: false });
+    if (!component) break;
+    if (component.isSymbolicLink()) {
       throw new Error(`Refusing unsafe destination symlink component: ${current}`);
     }
     if (!isPathInside(realRoot, getRealPath(current))) {
@@ -431,7 +476,7 @@ function copyRecursiveSync(
     : src;
 
   if (!resolvedSource) {
-    console.warn(`  Skipping symlink outside cloned skills root: ${src}`);
+    console.warn(`  Skipping symlink outside cloned skills root: ${terminalText(src)}`);
     return;
   }
 
@@ -447,7 +492,7 @@ function copyRecursiveSync(
   ) {
     return;
   }
-  if (fs.existsSync(dest) && fs.lstatSync(dest).isSymbolicLink()) {
+  if (fs.lstatSync(dest, { throwIfNoEntry: false })?.isSymbolicLink()) {
     throw new Error(`Skipping unsafe destination symlink: ${dest}`);
   }
   assertSafeDestinationPath(dest, destRoot);
@@ -493,7 +538,7 @@ function replaceManagedEntry(
   const stageRoot = fs.mkdtempSync(path.join(targetRoot, ".antigravity-stage-"));
   const stagedEntry = path.join(stageRoot, "entry");
   const backupEntry = path.join(stageRoot, "previous");
-  let movedPreviousEntry = false;
+  let preservePreviousEntry = false;
 
   try {
     copyRecursiveSync(
@@ -511,39 +556,54 @@ function replaceManagedEntry(
     if (fs.existsSync(dest)) {
       assertSafeDestinationPath(dest, targetRoot);
       fs.renameSync(dest, backupEntry);
-      movedPreviousEntry = true;
+      preservePreviousEntry = true;
     }
     fs.mkdirSync(path.dirname(dest), { recursive: true });
     fs.renameSync(stagedEntry, dest);
-    if (movedPreviousEntry) {
+    if (preservePreviousEntry) {
       fs.rmSync(backupEntry, { recursive: true, force: true });
+      preservePreviousEntry = false;
     }
   } catch (error) {
-    if (movedPreviousEntry && fs.existsSync(backupEntry) && !fs.existsSync(dest)) {
-      fs.renameSync(backupEntry, dest);
+    if (preservePreviousEntry) {
+      try {
+        // Even a dangling symlink belongs to the concurrent writer: do not replace it.
+        const destinationExists = fs.lstatSync(dest, { throwIfNoEntry: false });
+        if (destinationExists) throw new Error("destination is occupied");
+        fs.renameSync(backupEntry, dest);
+        preservePreviousEntry = false;
+      } catch (restoreError) {
+        throw new Error(
+          `${error.message}. Restore failed: ${restoreError.message}. Previous content retained at ${backupEntry}; recover it before retrying.`,
+          { cause: error },
+        );
+      }
     }
     throw error;
   } finally {
-    fs.rmSync(stageRoot, { recursive: true, force: true });
+    if (!preservePreviousEntry) fs.rmSync(stageRoot, { recursive: true, force: true });
   }
 }
 
 /** Copy contents of repo's skills/ into target so each skill is target/skill-name/ (for Claude Code etc.). */
-function resolveExactSkillSelections(repoSkills, skillEntries, requestedSkills = []) {
+function resolveExactSkillSelections(repoSkills, skillEntries, requestedSkills = [], selectedMetadata) {
   if (requestedSkills.length === 0) {
     return null;
   }
 
-  const skills = skillEntries.map((skillId) => readSkill(repoSkills, skillId));
+  // Index only requested aliases. A skill can match the same alias in all three fields.
+  const matchesBySelector = new Map(requestedSkills.map((key) => [key, []]));
+  for (const skillId of skillEntries) {
+    const skill = readSkill(repoSkills, skillId);
+    const basename = path.basename(skill.id);
+    matchesBySelector.get(skill.id)?.push(skill);
+    if (skill.name !== skill.id) matchesBySelector.get(skill.name)?.push(skill);
+    if (basename !== skill.id && basename !== skill.name) matchesBySelector.get(basename)?.push(skill);
+  }
+
   const resolvedEntries = new Set();
-
   for (const requestedSkill of requestedSkills) {
-    const matches = skills.filter((skill) => (
-      skill.name === requestedSkill ||
-      skill.id === requestedSkill ||
-      path.basename(skill.id) === requestedSkill
-    ));
-
+    const matches = matchesBySelector.get(requestedSkill);
     if (matches.length === 0) {
       throw new Error(`Unknown skill requested by --skills: ${requestedSkill}`);
     }
@@ -554,9 +614,48 @@ function resolveExactSkillSelections(repoSkills, skillEntries, requestedSkills =
     }
 
     resolvedEntries.add(matches[0].id);
+    selectedMetadata?.set(matches[0].id, matches[0]);
   }
 
   return resolvedEntries;
+}
+
+// A cone checkout includes the release's root index. Use only its editorial
+// facets, keyed by directory. Inventory, risk and author tags still come
+// from the selected skill tree, including nested skills and older releases.
+function readInstallFacets(root) {
+  const categories = new Map();
+  const file = "skills_index.json";
+  if (!fs.lstatSync(path.join(root, file), { throwIfNoEntry: false })) return categories;
+  const rows = JSON.parse(readSkillFileBytes(root, file, 32 * 1024 * 1024));
+  if (!Array.isArray(rows)) throw new Error("Invalid skills_index.json");
+  for (const row of rows) {
+    if (typeof row?.path !== "string" || !row.path.startsWith("skills/") || categories.has(row.path)) {
+      throw new Error("Invalid or duplicate category entry in skills_index.json");
+    }
+    // Older indexes list only paths, names and descriptions. Keep the
+    // directory reserved for duplicate detection and use its frontmatter.
+    if (row.category == null && row.former_category === undefined && row.technologies === undefined) {
+      categories.set(row.path, null);
+      continue;
+    }
+    if (typeof row.category !== "string" || !row.category.trim()) {
+      throw new Error("Invalid or duplicate category entry in skills_index.json");
+    }
+    if (row.former_category !== undefined && (typeof row.former_category !== "string" ||
+        !/^[a-z0-9][a-z0-9&-]{0,63}$/.test(row.former_category))) {
+      throw new Error("Invalid retired category in skills_index.json");
+    }
+    if (row.technologies !== undefined && (!Array.isArray(row.technologies) ||
+        row.technologies.some((id) => typeof id !== "string" || id.length > 59 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) ||
+        new Set(row.technologies).size !== row.technologies.length)) {
+      throw new Error("Invalid technology entry in skills_index.json");
+    }
+    categories.set(row.path, {
+      category: row.category, formerCategory: row.former_category, tags: (row.technologies ?? []).map((id) => `tech-${id}`),
+    });
+  }
+  return categories;
 }
 
 function getInstallEntries(tempDir, selectors = buildInstallSelectors({}), requestedSkills = []) {
@@ -566,16 +665,32 @@ function getInstallEntries(tempDir, selectors = buildInstallSelectors({}), reque
   }
 
   const skillEntries = listSkillIdsRecursive(repoSkills);
-  const selectedEntries = resolveExactSkillSelections(repoSkills, skillEntries, requestedSkills);
-  const filteredEntries = skillEntries.filter((skillId) => (
-    (!selectedEntries || selectedEntries.has(skillId)) &&
-    (!hasInstallSelectors(selectors) || matchesInstallSelectors(readSkill(repoSkills, skillId), selectors))
-  ));
+  const hasFilters = hasInstallSelectors(selectors);
+  const selectedMetadata = hasFilters && requestedSkills.length ? new Map() : null;
+  const selectedEntries = resolveExactSkillSelections(repoSkills, skillEntries, requestedSkills, selectedMetadata);
+  const technologyFilter = [...selectors.tags.include, ...selectors.tags.exclude].some((tag) => tag.startsWith("tech-"));
+  const needsFacets = hasActiveSelector(selectors.category) || technologyFilter;
+  const facets = needsFacets ? readInstallFacets(tempDir) : null;
+  const filteredEntries = skillEntries.filter((skillId) => {
+    if (selectedEntries && !selectedEntries.has(skillId)) return false;
+    if (!hasFilters) return true;
+    const skill = selectedMetadata?.get(skillId) ?? readSkill(repoSkills, skillId);
+    const entry = facets?.get(`skills/${skillId}`);
+    return matchesInstallSelectors(entry ? {
+      ...skill, ...entry, tags: [...(skill.tags || []), ...entry.tags],
+    } : skill, selectors);
+  });
 
-  if ((selectedEntries || hasInstallSelectors(selectors)) && filteredEntries.length === 0) {
-    throw new Error("No skills matched the requested --skills/--risk/--category/--tags selection.");
+  if ((selectedEntries || hasFilters) && filteredEntries.length === 0) {
+    const hint = technologyFilter && !Array.from(facets.values()).some(entry => entry?.tags.length)
+      ? " This release index has no technology assignments. Preview exact IDs with --skills and --dry-run." : "";
+    throw new Error("No skills matched the requested --skills/--risk/--category/--tags selection." + hint);
   }
 
+  if (!selectedEntries && hasFilters && filteredEntries.length === skillEntries.length
+      && Object.values(selectors).every((selector) => !selector.include.length)) {
+    throw new Error("Exclusions matched no skills. Check the filters or explicitly request --all.");
+  }
   const entries = [...filteredEntries];
   if (fs.existsSync(path.join(tempDir, "docs"))) {
     entries.push("docs");
@@ -636,9 +751,9 @@ function auditSkillEntries(repoRoot, installEntries) {
         const lines = buffer.toString("utf8").split(/\r?\n/);
         lines.forEach((line, index) => {
           const categories = AUDIT_PATTERNS.filter(([, pattern]) => pattern.test(line)).map(([name]) => name);
-          if (categories.length > 0) {
-            findings.push({ file: relativePath, line: index + 1, categories, text: line.trim().slice(0, 240) });
-          }
+          // Source lines may contain credentials, terminal controls or instructions
+          // addressed to the agent reading the audit. Report only their location.
+          if (categories.length > 0) findings.push({ file: relativePath, line: index + 1, categories });
         });
       }
       return { skill: normalizeInstallEntry(entry), findings };
@@ -649,15 +764,16 @@ function printAuditReport(report, ref) {
   console.log("\nStatic pre-install audit. No skill content was executed or installed.");
   console.log(`Ref: ${ref || "default release"}`);
   for (const skill of report) {
-    console.log(`\n${skill.skill}: ${skill.findings.length} review signal(s)`);
+    console.log(`\n${terminalText(skill.skill)}: ${skill.findings.length} review signal(s)`);
     if (skill.findings.length === 0) {
       console.log("  No command, network, credential, filesystem, privilege, binary, or symlink signals found.");
       continue;
     }
     for (const finding of skill.findings) {
-      const location = finding.line ? `${finding.file}:${finding.line}` : finding.file;
-      console.log(`  [${finding.categories.join(", ")}] ${location}`);
-      console.log(`    ${finding.text}`);
+      const file = JSON.stringify(finding.file);
+      const location = finding.line ? `${file}:${finding.line}` : file;
+      console.log(`  [${finding.categories.join(", ")}] ${terminalText(location)}`);
+      if (finding.text) console.log(`    ${terminalText(finding.text)}`);
     }
   }
   console.log("\nReview every signal and every external source before installation. This static report is not a guarantee of safety.");
@@ -696,7 +812,7 @@ function normalizeInstallEntry(entry) {
   }
   const parts = normalized.split(/[\\/]+/);
   if (
-    path.isAbsolute(normalized) ||
+    path.isAbsolute(normalized) || terminalText(normalized) !== normalized ||
     /[\\/]{2,}/.test(normalized) ||
     parts.some((part) => !part || part === "." || part === "..")
   ) {
@@ -714,7 +830,7 @@ function normalizeSourceEntry(entry) {
   }
   const parts = entry.split(/[\\/]+/);
   if (
-    path.isAbsolute(entry) ||
+    path.isAbsolute(entry) || terminalText(entry) !== entry ||
     /[\\/]{2,}/.test(entry) ||
     parts.some((part) => !part || part === "." || part === "..")
   ) {
@@ -751,7 +867,7 @@ function resolveInstallManifestPath(targetPath) {
   return manifestPath;
 }
 
-function readInstallManifest(targetPath) {
+function readInstallManifest(targetPath, strict = false) {
   const manifestPath = resolveInstallManifestPath(targetPath);
   if (!fs.existsSync(manifestPath)) {
     return [];
@@ -772,12 +888,14 @@ function readInstallManifest(targetPath) {
     }
     if (length > MAX_INSTALL_MANIFEST_BYTES) throw new Error("Manifest exceeds the size limit");
     const parsed = JSON.parse(bytes.subarray(0, length).toString("utf8"));
-    if (!parsed || !Array.isArray(parsed.entries)) {
+    if (!parsed || !Array.isArray(parsed.entries) || (strict && parsed.entries.some(e => typeof e !== "string"))) {
+      if (strict) throw new Error("Invalid manifest entries");
       return [];
     }
     return parsed.entries.filter((entry) => typeof entry === "string");
   } catch (error) {
-    console.warn(`  Ignoring invalid install manifest at ${manifestPath}`);
+    if (strict) throw new Error("Cannot safely update with an unreadable manifest", { cause: error });
+    console.warn(`  Ignoring invalid install manifest at ${terminalText(manifestPath)}`);
     return [];
   } finally {
     if (fd !== null) {
@@ -821,15 +939,39 @@ function writeInstallManifest(targetPath, installEntries) {
     resolveInstallManifestPath(targetPath);
     fs.renameSync(stagedManifest, manifestPath);
   } finally {
-    fs.rmSync(stageRoot, { recursive: true, force: true });
+    try { fs.rmSync(stageRoot, { recursive: true, force: true }); }
+    catch (error) { console.warn("Manifest staging cleanup failed at " + terminalText(stageRoot) + ": " + terminalText(error.message)); }
+  }
+}
+
+// Preserve the freshly installed descendants of a deselected parent.
+function removeExceptSelected(targetPath, entry, next, parents) {
+  if (next.has(entry)) return;
+  const candidate = resolveManagedPath(targetPath, entry);
+  if (!candidate) throw new Error("Invalid managed path");
+  assertSafeDestinationPath(candidate, targetPath);
+  if (!parents.has(entry)) {
+    fs.rmSync(candidate, { recursive: true, force: true });
+    return;
+  }
+  if (!fs.lstatSync(candidate).isDirectory()) throw new Error("Missing selected subtree");
+  for (const child of fs.readdirSync(candidate)) {
+    if (child.includes("\\")) throw new Error("Unsupported filename in managed subtree");
+    removeExceptSelected(targetPath, path.join(entry, child), next, parents);
   }
 }
 
 function pruneRemovedEntries(targetPath, previousEntries, installEntries) {
   const next = new Set(installEntries.map(normalizeInstallEntry));
+  const parents = new Set();
+  for (const selected of next) {
+    for (let p = path.dirname(selected); p !== "."; p = path.dirname(p)) {
+      parents.add(p);
+    }
+  }
   const normalizedPrevious = normalizeManifestEntries(previousEntries);
   for (const entry of normalizedPrevious.invalid) {
-    console.warn(`  Skipping unsafe managed entry path from manifest: ${entry}`);
+    console.warn(`  Skipping unsafe managed entry path from manifest: ${terminalText(entry)}`);
   }
   for (const normalizedEntry of normalizedPrevious.entries) {
     if (next.has(normalizedEntry)) {
@@ -837,12 +979,12 @@ function pruneRemovedEntries(targetPath, previousEntries, installEntries) {
     }
     const candidate = resolveManagedPath(targetPath, normalizedEntry);
     if (!candidate) {
-      console.warn(`  Skipping unsafe managed entry path from manifest: ${normalizedEntry}`);
+      console.warn(`  Skipping unsafe managed entry path from manifest: ${terminalText(normalizedEntry)}`);
       continue;
     }
     assertSafeDestinationPath(candidate, targetPath);
-    fs.rmSync(candidate, { recursive: true, force: true });
-    console.log(`  Removed stale managed entry: ${normalizedEntry}`);
+    removeExceptSelected(targetPath, normalizedEntry, next, parents);
+    console.log(`  Removed stale managed entry: ${terminalText(normalizedEntry)}`);
   }
 }
 
@@ -863,8 +1005,7 @@ function ensureTargetIsDirectory(targetPath) {
       // Fall through to the error below for dangling links or non-directory targets.
     }
   }
-  console.error(`  Install path exists but is not a directory: ${targetPath}`);
-  process.exit(1);
+  throw new Error(`Install path exists but is not a directory: ${targetPath}`);
 }
 
 function isSafeGitRef(ref) {
@@ -902,10 +1043,12 @@ function normalizeExactReleaseVersion(version) {
 }
 
 function resolveInstallVersion(opts) {
-  if (opts.tagArg) {
-    return null;
+  if (opts.tagArg || !opts.versionArg) return null;
+  const version = normalizeExactReleaseVersion(opts.versionArg);
+  if (Number(version.split(".", 1)[0]) >= 22) {
+    throw new Error(`AAS ${version} is distributed through GitHub. Use --tag v${version}.`);
   }
-  return normalizeExactReleaseVersion(opts.versionArg || packageMetadata.version);
+  return version;
 }
 
 function resolveNpmInvocation(args, runtime = {}) {
@@ -929,7 +1072,7 @@ function resolvePublishedGitHead(version, spawn = spawnSync, runtime = {}) {
   const exactVersion = normalizeExactReleaseVersion(version);
   const npmArgs = [
     "view",
-    `${packageMetadata.name}@${exactVersion}`,
+    `${npmPackageForVersion(exactVersion)}@${exactVersion}`,
     "gitHead",
     "--json",
     "--registry",
@@ -950,8 +1093,17 @@ function resolvePublishedGitHead(version, spawn = spawnSync, runtime = {}) {
   }
 
   let gitHead;
+  const rawGitHead = String(result.stdout || "").trim();
+  if (!rawGitHead) {
+    throw new Error(
+      `Unable to resolve npm release identity for ${exactVersion}: `
+      + `the published metadata has no gitHead. This release cannot verify --release installs; `
+      + `use --tag v${exactVersion} only if you accept an unverifiable ref, or report it at `
+      + `${REPO.replace(/\.git$/, "")}/issues.`,
+    );
+  }
   try {
-    gitHead = JSON.parse(result.stdout);
+    gitHead = JSON.parse(rawGitHead);
   } catch {
     throw new Error(`Unable to resolve npm release identity for ${exactVersion}: invalid registry response`);
   }
@@ -988,7 +1140,7 @@ function assertClonedReleaseIdentity(actualGitHead, expectedGitHead, ref) {
   }
   if (actualGitHead !== expectedGitHead) {
     throw new Error(
-      `Release identity mismatch for ${ref}: cloned ${actualGitHead}, npm published ${expectedGitHead}. `
+      `Release identity mismatch for ${ref}: cloned ${actualGitHead}, expected ${expectedGitHead}. `
       + "The Git ref may have been moved; refusing to install unreviewed content.",
     );
   }
@@ -1019,61 +1171,170 @@ function resolveInstallRef(opts) {
   return version ? `v${version}` : DEFAULT_RELEASE_REF;
 }
 
-function installForTarget(
-  tempDir,
-  target,
-  selectors = buildInstallSelectors({}),
-  installEntries = null,
-  requestedSkills = [],
-) {
-  // Resolve all selection errors before creating or changing the target.
-  const resolvedInstallEntries = installEntries || getInstallEntries(tempDir, selectors, requestedSkills);
-
-  if (fs.existsSync(target.path)) {
-    ensureTargetIsDirectory(target.path);
-    const targetStats = fs.lstatSync(target.path);
-    if (targetStats.isSymbolicLink()) {
-      console.error(
-        `  Refusing to migrate or update through symlinked target: ${target.path}`,
-      );
-      console.error("  Choose a real directory path, or replace the symlink manually before retrying.");
-      process.exit(1);
-    }
-    const gitDir = path.join(target.path, ".git");
-    if (fs.existsSync(gitDir)) {
-      console.log(`  Migrating from full-repo install to skills-only layout…`);
-      const backupPath = `${target.path}_backup_${Date.now()}`;
-      try { 
-        fs.cpSync(target.path, backupPath, { recursive: true });
-        fs.rmSync(target.path, { recursive: true, force: true });
-        console.log(`  ⚠️  Safety Backup created at: ${backupPath}`);
-        fs.mkdirSync(target.path, { recursive: true, mode: targetStats.mode });
-      } catch (err) {
-        console.error(`  Migration Error: ${err.message}`);
-        process.exit(1);
-      }
-    } else {
-      console.log(`  Updating existing install at ${target.path}…`);
-    }
-  } else {
-    const parent = path.dirname(target.path);
-    if (!fs.existsSync(parent)) {
-      try {
-        fs.mkdirSync(parent, { recursive: true });
-      } catch (e) {
-        console.error(`  Cannot create parent directory: ${parent}`, e.message);
-        process.exit(1);
-      }
-    }
-    fs.mkdirSync(target.path, { recursive: true });
+// A lock is never stolen. A crashed writer leaves plan.json and the original
+// directory entries for offline reconciliation before the next update.
+function sameInstallTree(a, b) {
+  const x = fs.lstatSync(a, { throwIfNoEntry: false });
+  const y = fs.lstatSync(b, { throwIfNoEntry: false });
+  if (!x || !y) return !x && !y;
+  if (x.isSymbolicLink() || y.isSymbolicLink()) throw new Error("Unexpected link during update");
+  if (x.isFile() && y.isFile()) {
+    return x.size === y.size && (x.mode & 0o777) === (y.mode & 0o777)
+      && fs.readFileSync(a).equals(fs.readFileSync(b));
   }
+  if (!x.isDirectory() || !y.isDirectory()) return false;
+  const names = fs.readdirSync(a);
+  return names.length === fs.readdirSync(b).length &&
+    names.every(name => sameInstallTree(path.join(a, name), path.join(b, name)));
+}
 
-  const managedEntries = getManagedEntries(resolvedInstallEntries, target);
-  const previousEntries = readInstallManifest(target.path);
-  installSkillsIntoTarget(tempDir, target.path, resolvedInstallEntries);
-  pruneRemovedEntries(target.path, previousEntries, managedEntries);
-  writeInstallManifest(target.path, managedEntries);
-  console.log(`  ✓ Installed to ${target.path}`);
+// Do not roll back an already committed manifest over a concurrent user save.
+function fileSeal(root, file) {
+  const full = path.join(root, file);
+  assertSafeDestinationPath(full, root);
+  if (!fs.lstatSync(full).isFile()) throw new Error("Non-regular destination");
+  return createHash("sha256").update(fs.readFileSync(full)).digest("hex");
+}
+
+function updateLockedTarget(target, tempDir, resolvedInstallEntries, lock, state) {
+  const desired = getManagedEntries(resolvedInstallEntries);
+  const previous = readInstallManifest(target, true);
+  const prior = normalizeManifestEntries(previous);
+  if (prior.invalid.length) throw new Error("Cannot safely update with unsafe manifest entries");
+  const paths = new Set([...prior.entries, ...desired]);
+  const incoming = path.join(lock, "incoming");
+  fs.mkdirSync(incoming);
+  installSkillsIntoTarget(tempDir, incoming, resolvedInstallEntries);
+  const entries = [];
+  for (const entry of paths) {
+    const dest = path.resolve(target, entry);
+    if (entry.split(path.sep)[0] === INSTALL_MANIFEST_FILE) throw new Error("Reserved manifest path");
+    assertSafeDestinationPath(dest, target);
+    let ancestor = path.dirname(entry);
+    while (ancestor !== "." && !paths.has(ancestor)) ancestor = path.dirname(ancestor);
+    if (ancestor !== ".") continue;
+    const staged = path.join(incoming, entry);
+    if (sameInstallTree(dest, staged)) {
+      // The entire root, including selected children, is already installed.
+      fs.rmSync(staged, { recursive: true, force: true });
+      continue;
+    }
+    entries.push({ entry, old: fs.existsSync(dest), next: fs.existsSync(staged) });
+  }
+  const manifest = resolveInstallManifestPath(target);
+  const oldManifest = fs.existsSync(manifest) ? fs.readFileSync(manifest) : null;
+  if (!entries.length && oldManifest &&
+      JSON.stringify([...previous].sort()) === JSON.stringify([...desired].sort())) return;
+
+  fs.writeFileSync(path.join(lock, "plan.json"), JSON.stringify({
+    entries, desired, previous: oldManifest?.toString("base64") ?? null,
+  }), { flag: "wx", mode: 0o600 });
+
+  const expected = new Map();
+  for (const file of fs.readdirSync(incoming, { recursive: true })) {
+    if (fs.lstatSync(path.join(incoming, file)).isFile()) expected.set(file, fileSeal(incoming, file));
+  }
+  const moved = [];
+  try {
+    for (const item of entries) {
+      const dest = path.join(target, item.entry);
+      const old = path.join(lock, "originals", item.entry);
+      assertSafeDestinationPath(dest, target);
+      const change = { dest, old, item, installed: false };
+      if (item.old) {
+        fs.mkdirSync(path.dirname(old), { recursive: true });
+        fs.renameSync(dest, old);
+      }
+      moved.push(change);
+      if (fs.lstatSync(dest, { throwIfNoEntry: false })) throw new Error("Destination changed: " + dest);
+      if (item.next) {
+        fs.mkdirSync(path.dirname(dest), { recursive: true });
+        fs.renameSync(path.join(incoming, item.entry), dest);
+        change.installed = true;
+      }
+    }
+    resolveInstallManifestPath(target);
+    const current = fs.existsSync(manifest) ? fs.readFileSync(manifest) : null;
+    if (oldManifest ? !current?.equals(oldManifest) : current !== null) {
+      throw new Error("Manifest changed during update");
+    }
+    writeInstallManifest(target, desired);
+  } catch (error) {
+    state.restoring = true;
+    for (const { dest, old, item, installed } of moved.reverse()) {
+      if (!item.old && !installed) continue;
+      assertSafeDestinationPath(dest, target);
+      if (fs.lstatSync(dest, { throwIfNoEntry: false })) {
+        const partial = path.join(lock, "interrupted", item.entry);
+        fs.mkdirSync(path.dirname(partial), { recursive: true });
+        fs.renameSync(dest, partial);
+      }
+      if (item.old) fs.renameSync(old, dest);
+    }
+    state.restoring = false;
+    throw error;
+  }
+  try {
+    for (const [file, hash] of expected) {
+      if (fileSeal(target, file) !== hash) console.warn("File changed during update; kept current bytes: " + terminalText(file));
+    }
+  } catch (error) { console.warn("Committed; verify changed files: " + terminalText(error.message)); }
+}
+
+function installForTarget(tempDir, target, selectors = buildInstallSelectors({}), installEntries = null, requestedSkills = []) {
+  const resolved = installEntries || getInstallEntries(tempDir, selectors, requestedSkills);
+  const root = path.resolve(target.path);
+  if (path.dirname(root) === root) throw new Error("Refusing filesystem root");
+  assertSafeInstallAncestors(path.dirname(root));
+  fs.mkdirSync(path.dirname(root), { recursive: true });
+  const lock = root + ".aas-update-lock";
+  try { fs.mkdirSync(lock, { mode: 0o700 }); }
+  catch (error) {
+    if (error.code !== "EEXIST") throw error;
+    throw new Error("Update locked. Check active writer or recover from " + lock);
+  }
+  const state = { restoring: false };
+  try {
+    if (fs.lstatSync(root, { throwIfNoEntry: false })?.isSymbolicLink()) {
+      throw new Error("Refusing to migrate or update through symlinked target: " + root);
+    }
+    ensureTargetIsDirectory(root);
+    const clone = path.join(lock, "previous-clone");
+    const gitMarker = fs.lstatSync(path.join(root, ".git"), { throwIfNoEntry: false });
+    if (gitMarker) {
+      if (!gitMarker.isDirectory()) throw new Error("Cannot migrate a linked Git checkout");
+      if (target.migrateClone !== true) throw new Error("Git checkout protected. Review --dry-run, then use --path with --migrate-clone.");
+      fs.renameSync(root, clone);
+      console.warn("Previous repository moved to " + terminalText(clone));
+    }
+    try {
+      fs.mkdirSync(root, { recursive: true });
+      updateLockedTarget(root, tempDir, resolved, lock, state);
+    } catch (error) {
+      if (!state.restoring && fs.existsSync(clone)) {
+        state.restoring = true;
+        if (fs.existsSync(root)) fs.renameSync(root, path.join(lock, "partial-clone"));
+        fs.renameSync(clone, root);
+        state.restoring = false;
+      }
+      throw error;
+    }
+    console.log(`  ✓ Installed to ${terminalText(root)}`);
+  } finally {
+    if (state.restoring) {
+      console.warn("Restore incomplete; target locked for recovery at " + terminalText(lock));
+    } else if (["originals", "interrupted", "previous-clone", "partial-clone"].some(
+      name => fs.existsSync(path.join(lock, name)),
+    )) {
+      // Retain original inodes, including writes through an already open editor.
+      console.warn("Recovery files retained in " + terminalText(lock));
+      const archive = fs.mkdtempSync(root + ".aas-history-");
+      fs.renameSync(lock, path.join(archive, "recovery"));
+      console.warn("Recovery directory moved to " + terminalText(archive));
+    } else {
+      fs.rmSync(lock, { recursive: true, force: true });
+    }
+  }
 }
 
 function isOpenCodeStylePath(targetPath) {
@@ -1110,7 +1371,7 @@ function getPostInstallMessages(targets, selectors = buildInstallSelectors({})) 
     messages.push(baseMessage);
     if (!hasInstallSelectors(selectors)) {
       messages.push(
-        "Example: npx agentic-awesome-skills --path .agents/skills --category development,backend --risk safe,none",
+        `Example: node tools/bin/install.js --tag ${DEFAULT_RELEASE_REF} --path .agents/skills --category development,backend --risk safe,none --dry-run`,
       );
     }
   }
@@ -1119,11 +1380,12 @@ function getPostInstallMessages(targets, selectors = buildInstallSelectors({})) 
 }
 
 function buildDryRunTargetPlan(target, installEntries) {
+  assertSafeInstallAncestors(path.dirname(path.resolve(target.path)));
   const desiredEntries = uniqueValues(getManagedEntries(installEntries, target)).sort();
-  const targetExists = fs.existsSync(target.path);
+  const stats = fs.lstatSync(target.path, { throwIfNoEntry: false });
+  const targetExists = Boolean(stats);
 
-  if (targetExists) {
-    const stats = fs.lstatSync(target.path);
+  if (stats) {
     if (stats.isSymbolicLink()) {
       throw new Error(`Refusing to preview through symlinked target: ${target.path}`);
     }
@@ -1135,11 +1397,26 @@ function buildDryRunTargetPlan(target, installEntries) {
   const previous = normalizeManifestEntries(readInstallManifest(target.path));
   const desiredSet = new Set(desiredEntries);
   const remove = previous.entries.filter((entry) => !desiredSet.has(entry));
+  const additions = [];
+  const replacements = [];
 
   // Match the apply-time destination checks without creating any path. This
   // makes the preview fail before a later install could encounter a symlinked
   // managed destination or an unsafe stale manifest entry.
-  for (const entry of [...desiredEntries, ...remove]) {
+  for (const entry of desiredEntries) {
+    const candidate = resolveManagedPath(target.path, entry);
+    if (!candidate) {
+      throw new Error(`Refusing unsafe managed entry in dry-run plan: ${entry}`);
+    }
+    assertSafeDestinationPath(candidate, target.path);
+    const destinationExists = fs.lstatSync(candidate, { throwIfNoEntry: false });
+    if (destinationExists) {
+      replacements.push(entry);
+    } else {
+      additions.push(entry);
+    }
+  }
+  for (const entry of remove) {
     const candidate = resolveManagedPath(target.path, entry);
     if (!candidate) {
       throw new Error(`Refusing unsafe managed entry in dry-run plan: ${entry}`);
@@ -1152,6 +1429,8 @@ function buildDryRunTargetPlan(target, installEntries) {
     path: target.path,
     targetExists,
     replacesRepositoryClone: targetExists && fs.existsSync(path.join(target.path, ".git")),
+    additions,
+    replacements,
     installOrUpdate: desiredEntries,
     remove,
     ignoredUnsafeManifestEntries: previous.invalid,
@@ -1171,25 +1450,33 @@ function printDryRunPlan(plan) {
   console.log(`Ref: ${plan.ref}`);
   console.log(`Exact skill set (${plan.skills.length}):`);
   for (const skill of plan.skills) {
-    console.log(`  ${skill}`);
+    console.log(`  ${terminalText(skill)}`);
   }
   console.log("Target mutation plans:");
   for (const target of plan.targets) {
-    console.log(`  ${target.name}: ${target.path}`);
+    console.log(`  ${terminalText(target.name)}: ${terminalText(target.path)}`);
     console.log(`    target: ${target.targetExists ? "existing directory" : "will be created"}`);
     if (target.replacesRepositoryClone) {
-      console.log("    migration: existing repository clone will be backed up and replaced");
+      console.log("    migration: moving a repository requires --path and --migrate-clone");
     }
+    console.log("    existing different or removed files may create a private sibling backup");
     console.log(`    install/update managed entries (${target.installOrUpdate.length}):`);
-    for (const entry of target.installOrUpdate) {
-      console.log(`      ${entry}`);
+    const additions = target.additions || [];
+    const replacements = target.replacements || [];
+    console.log(`      additions (${additions.length}):`);
+    for (const entry of additions) {
+      console.log(`        ${terminalText(entry)}`);
     }
-    console.log(`    remove stale managed entries (${target.remove.length}):`);
+    console.log(`      replacements (${replacements.length}):`);
+    for (const entry of replacements) {
+      console.log(`        ${terminalText(entry)}`);
+    }
+    console.log(`    remove stale managed entries (${target.remove.length}) (managed removals):`);
     for (const entry of target.remove) {
-      console.log(`      ${entry}`);
+      console.log(`      ${terminalText(entry)}`);
     }
     for (const entry of target.ignoredUnsafeManifestEntries) {
-      console.log(`    ignored unsafe manifest entry: ${entry}`);
+      console.log(`    ignored unsafe manifest entry: ${terminalText(entry)}`);
     }
   }
 }
@@ -1199,7 +1486,7 @@ function main() {
   try {
     opts = parseArgs();
   } catch (error) {
-    console.error(`Error: ${error.message}`);
+    console.error(`Error: ${terminalText(error.message)}`);
     process.exitCode = 1;
     return;
   }
@@ -1208,17 +1495,20 @@ function main() {
   try {
     requestedSkills = parseExactSkillArg(opts.skillsArg);
   } catch (error) {
-    console.error(`Error: ${error.message}`);
+    console.error(`Error: ${terminalText(error.message)}`);
     process.exitCode = 1;
     return;
   }
   let ref;
   let releaseVersion;
   try {
+    if (opts.commitArg && (!opts.tagArg || opts.versionArg || !FULL_GIT_SHA_PATTERN.test(opts.commitArg))) {
+      throw new Error("--commit requires a full lowercase Git SHA, an explicit --tag, and no --release.");
+    }
     ref = resolveInstallRef(opts);
     releaseVersion = resolveInstallVersion(opts);
   } catch (error) {
-    console.error(`Error: ${error.message}`);
+    console.error(`Error: ${terminalText(error.message)}`);
     process.exitCode = 1;
     return;
   }
@@ -1245,7 +1535,7 @@ function main() {
   try {
     targets = opts.auditOnly ? [] : getTargets(opts);
   } catch (error) {
-    console.error(`Error: ${error.message}`);
+    console.error(`Error: ${terminalText(error.message)}`);
     process.exitCode = 1;
     return;
   }
@@ -1256,28 +1546,34 @@ function main() {
     process.exit(1);
   }
 
-  try {
-    assertAntigravityInstallSelection(opts, targets, selectors, requestedSkills);
-  } catch (error) {
-    console.error(`Error: ${error.message}`);
-    process.exitCode = 1;
-    return;
+  let expectedGitHead = opts.commitArg;
+  if (!releaseVersion && ref === DEFAULT_RELEASE_REF && FULL_GIT_SHA_PATTERN.test(packageMetadata.gitHead || "")) {
+    expectedGitHead ||= packageMetadata.gitHead;
   }
-
-  let expectedGitHead = null;
   if (releaseVersion) {
     try {
       console.log(`Resolving npm release identity for ${releaseVersion}…`);
       expectedGitHead = resolvePublishedGitHead(releaseVersion);
     } catch (error) {
-      console.error(`Error: ${error.message}`);
+      console.error(`Error: ${terminalText(error.message)}`);
       process.exitCode = 1;
       return;
     }
-  } else {
+  } else if (!expectedGitHead && !opts.tagArg) {
+    console.error(`This checkout has no packaged release commit. Select a GitHub release with --tag ${DEFAULT_RELEASE_REF}.`);
+    process.exitCode = 1;
+    return;
+  } else if (!expectedGitHead && !opts.dryRun && !opts.auditOnly) {
+    console.error(
+      "Installation requires --commit <full-sha> with --tag. Run --dry-run, verify the commit "
+      + "against the trusted release, and keep that exact pair for the preview and installation.",
+    );
+    process.exitCode = 1;
+    return;
+  } else if (!expectedGitHead) {
     console.warn(
-      "WARNING: --tag selects a mutable Git ref and skips npm release-identity verification. "
-      + "Prefer --release <version> for a fail-closed install.",
+      "WARNING: --tag selects a mutable Git ref and has no expected commit. "
+      + "Use --commit with the full Git SHA from the release to verify the checkout.",
     );
   }
 
@@ -1289,16 +1585,18 @@ function main() {
       console.log(`Cloning repository at ${ref}…`);
     }
     run("git", buildCloneArgs(REPO, tempDir, ref));
+    const clonedGitHead = resolveClonedGitHead(tempDir);
     if (expectedGitHead) {
       try {
-        const clonedGitHead = resolveClonedGitHead(tempDir);
         assertClonedReleaseIdentity(clonedGitHead, expectedGitHead, ref);
         console.log(`Verified release commit ${clonedGitHead}.`);
       } catch (error) {
-        console.error(`Error: ${error.message}`);
+        console.error(`Error: ${terminalText(error.message)}`);
         process.exitCode = 1;
         return;
       }
+    } else {
+      console.log("Unverified checkout: " + clonedGitHead + ". After independent review, pin this version with --commit " + clonedGitHead + ".");
     }
 
     // Materialize the complete canonical tree only after verifying the release.
@@ -1313,13 +1611,14 @@ function main() {
     try {
       installEntries = getInstallEntries(tempDir, selectors, requestedSkills);
     } catch (error) {
-      console.error(`Error: ${error.message}`);
+      console.error(`Error: ${terminalText(error.message)}`);
       process.exitCode = 1;
       return;
     }
 
-    if (!opts.installAll && requestedSkills.length === 0 && !hasInstallSelectors(selectors)) {
-      printImplicitFullInstallWarning(buildRiskSummary(tempDir, installEntries));
+    if (opts.installAll) {
+      const risks = buildRiskSummary(tempDir, installEntries);
+      console.warn("Full catalog risk summary: " + Object.entries(risks).map(([risk, count]) => terminalText(risk) + "=" + count).join(", "));
     }
 
     if (opts.auditOnly) {
@@ -1333,7 +1632,7 @@ function main() {
     try {
       dryRunPlan = buildDryRunPlan(ref, targets, installEntries);
     } catch (error) {
-      console.error(`Error: ${error.message}`);
+      console.error(`Error: ${terminalText(error.message)}`);
       process.exitCode = 1;
       return;
     }
@@ -1343,9 +1642,12 @@ function main() {
       return;
     }
 
+    if (dryRunPlan.targets.some(item => item.replacesRepositoryClone) && !opts.migrateClone) {
+      throw new Error("Git checkout protected. Review --dry-run, then use --path with --migrate-clone.");
+    }
     console.log(`\nInstalling for ${targets.length} target(s):`);
     for (const target of targets) {
-      console.log(`\n${target.name}:`);
+      console.log(`\n${terminalText(target.name)}:`);
       installForTarget(tempDir, target, selectors, installEntries);
     }
 
@@ -1353,7 +1655,7 @@ function main() {
       console.log(`\n${message}`);
     }
   } catch (error) {
-    console.error(`Error: ${error.message}`);
+    console.error(`Error: ${terminalText(error.message)}`);
     process.exitCode = 1;
   } finally {
     try {
@@ -1380,13 +1682,16 @@ if (require.main === module) {
 }
 
 module.exports = {
+  assertSafeDestinationPath,
+  resolveInstallManifestPath,
+  assertSafeInstallAncestors,
   copyRecursiveSync,
   replaceManagedEntry,
   getPostInstallMessages,
+  getTargets,
   buildCloneArgs,
   buildDryRunPlan,
   buildDryRunTargetPlan,
-  assertAntigravityInstallSelection,
   assertExplicitInstallSelection,
   auditSkillEntries,
   buildRiskSummary,
@@ -1407,7 +1712,6 @@ module.exports = {
   printDryRunPlan,
   parseArgs,
   resolveDir,
-  printImplicitFullInstallWarning,
   printAuditReport,
   pruneRemovedEntries,
   readInstallManifest,

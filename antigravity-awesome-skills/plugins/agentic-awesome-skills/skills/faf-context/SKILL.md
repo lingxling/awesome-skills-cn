@@ -13,7 +13,7 @@ license_source: https://github.com/Wolfe-Jam/faf-skills/blob/main/LICENSE
 # FAF Context — Give the AI What It Needs
 ## When to Use
 
-Use this skill when you need get your project to 100% ✪ AI-readiness, fast — the AI auto-detects your stack and only asks for what it can't know (your goal and the human "why"). Least typing, maximum context. For time-conscious builders; feeds into faf-expert for depth.
+Use to check which project context is missing from a .faf file before handing work to an AI tool.
 
 
 **AI writes its best code when it has your project's context. This skill helps you hand it over — fast, and to 100%.**
@@ -45,6 +45,10 @@ The 6 Ws are "the underivable half" — but you almost never write all six from 
 **So the fast path is: write one sharp goal, confirm the seeds, fill `why` + `when`. → 100%.**
 
 > **"Sometimes 3 Ws is enough. Sometimes the goal alone is enough."** A great goal sentence + auto-detection can carry who/what/where/how on their own — leaving you two small answers. The better your goal, the less you type.
+
+## Execution and interpretation
+
+FAF’s score measures declared slot completeness, not truth, security or universal AI readiness. Verify detected facts against the project. The CLI is not bundled: inspect its installed version and network/file effects. Preview and preserve existing instructions before `faf sync`; never overwrite AGENTS.md or CLAUDE.md without reviewing the exact diff.
 
 ## The fastest path to 100% ✪
 

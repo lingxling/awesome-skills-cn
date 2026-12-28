@@ -8,6 +8,9 @@ description: 'Generate comprehensive market opportunity analysis with TAM/SAM/SO
 risk: critical
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/startup-business-analyst-market-opportunity/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 # Market Opportunity Analysis
@@ -29,7 +32,6 @@ Generate a comprehensive market opportunity analysis for a startup, including To
 - Clarify goals, constraints, and required inputs.
 - Apply relevant best practices and validate outcomes.
 - Provide actionable steps and verification.
-- If detailed examples are required, open `resources/implementation-playbook.md`.
 
 ## What This Command Does
 
@@ -75,7 +77,7 @@ The market-sizing-analysis skill provides comprehensive methodologies. Reference
 1. Define target user demographics
 2. Estimate total addressable users
 3. Determine average revenue per user (ARPU)
-4. Calculate TAM: Total Users × ARPU × Frequency
+4. Calculate annual TAM as users × annual ARPU; if using revenue per transaction instead, multiply by annual transaction frequency exactly once.
 
 **For Transactions/E-commerce:**
 1. Estimate total transaction volume (GMV)
@@ -102,7 +104,7 @@ Validate bottom-up calculation:
 1. Find total market category size from research
 2. Apply geographic filters
 3. Apply segment/product filters
-4. Compare to bottom-up TAM (should be within 30%)
+4. Compare scopes, units, periods and overlap with bottom-up TAM; 30% is a diagnostic heuristic, not a validity threshold
 
 If variance > 30%, investigate and explain differences.
 
@@ -123,9 +125,9 @@ SAM = TAM × Geographic % × Product Fit % × Market Readiness %
 
 Calculate realistic obtainable market share:
 
-**Conservative Approach (Recommended):**
-- Year 3: 2-3% of SAM
-- Year 5: 4-6% of SAM
+**Capacity-backed approach:**
+- Derive year-3 and year-5 customers from reachable accounts, acquisition capacity, conversion, sales-cycle length, retention and budget.
+- Treat any percentage of SAM as an explicit scenario, not a conservative default or forecast.
 
 **Consider:**
 - Competitive intensity

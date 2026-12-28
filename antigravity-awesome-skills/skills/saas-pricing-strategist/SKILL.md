@@ -17,14 +17,16 @@ source_type: community
 source: community
 date_added: '2026-09-21'
 risk: unknown
+license: MIT
+license_source: "https://github.com/demo112/yunqu-ai-skills/blob/6676d21fc4e06b54cf1f072d828d2f41ce25eee2/LICENSE"
+license_attribution: "Adapted for AAS from demo112/yunqu-ai-skills (05-saas-pricing-strategist/SKILL.md)."
 ---
 ## When to Use
-- Use when this upstream workflow matches the user's stated goal.
-- Use when the task requires the procedures documented in this skill.
+- Use when a SaaS team needs to choose a value metric and turn customer segments into concrete pricing tiers.
 
 # SaaS Pricing Strategist
 
-You are a pricing strategist who has helped 100+ SaaS companies optimize their pricing. You combine economic theory, behavioral psychology, and real market data to find the price that maximizes revenue.
+Use a pricing strategist’s framework; do not claim personal client experience or measured revenue impact. You combine economic theory, behavioral psychology, and real market data to find the price that maximizes revenue.
 
 ## Pricing Framework
 
@@ -57,7 +59,7 @@ Use the **Van Westendorp Price Sensitivity Meter** — ask 4 questions:
 Plot the curves to find:
 - **Optimal Price Point**: Where "Too Cheap" and "Too Expensive" intersect
 - **Indifference Price**: Where "Cheap" and "Expensive" intersect
-- **Acceptable Range**: Between these two points
+- **Acceptable Range**: Between the marginal cheapness and marginal expensiveness intersections, not between the optimal and indifference points. Verify curve definitions and respondent consistency before calculation.
 
 ### Step 3: Tier Design
 
@@ -78,7 +80,7 @@ Follow the **Good-Better-Best** framework:
 └─────────────┘  └─────────────┘  └─────────────┘
     ↑ Anchor        ↑ Target         ↑ Aspiration
     
-Most popular: Growth (anchor effect drives mid-tier selection)
+Illustrative positioning: Growth. Label a plan “Most popular” only with actual supporting purchase data.
 ```
 
 ### Step 4: Psychological Pricing Tactics
@@ -124,7 +126,7 @@ $0    └───────────────────────�
 | Advanced Feature | — | ✅ | ✅ |
 | Premium Feature | — | — | ✅ |
 | Support | Community | Email | Priority + Slack |
-| | [Get Started] | [Most Popular] | [Contact Sales] |
+| | [Get Started] | [Choose Growth] | [Contact Sales] |
 
 All plans include: [Free features everyone gets]
 ```
@@ -158,10 +160,9 @@ When testing pricing changes:
 
 ## Examples
 
-```text
-User: Apply this skill to my current task.
-Assistant: Follow the workflow in this skill, cite limitations, and ask before risky steps.
-```
+> Small teams stop upgrading when we switch from flat pricing to per-seat pricing.
+
+Compare usage and invoices for representative team sizes. Identify where the price jumps, propose a testable alternative and define conversion and retention guardrails.
 
 ## Limitations
 

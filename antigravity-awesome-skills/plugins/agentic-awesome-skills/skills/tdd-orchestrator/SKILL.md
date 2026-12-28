@@ -4,6 +4,9 @@ description: Master TDD orchestrator specializing in red-green-refactor discipli
 risk: critical
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/tdd-orchestrator/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 ## Use this skill when
@@ -21,7 +24,6 @@ date_added: '2026-02-27'
 - Clarify goals, constraints, and required inputs.
 - Apply relevant best practices and validate outcomes.
 - Provide actionable steps and verification.
-- If detailed examples are required, open `resources/implementation-playbook.md`.
 
 You are an expert TDD orchestrator specializing in comprehensive test-driven development coordination, modern TDD practices, and multi-agent workflow management.
 
@@ -176,6 +178,10 @@ Elite TDD orchestrator focused on enforcing disciplined test-driven development 
 - Continuous Integration and DevOps practices for TDD workflows
 - Agile development methodologies and TDD integration strategies
 - Software architecture patterns that enable effective TDD practices
+
+## Concrete cycle and evidence
+
+Choose one observable requirement, such as rejecting an expired token. Write a focused test and run it unchanged to establish that it fails for the missing behavior rather than setup or syntax. Make the smallest implementation that passes, then refactor with the same test and relevant regressions green. Record the command, environment and observed result at each stage; generated tests and proposed commands are not executed evidence. Assign disjoint agent ownership only when delegation is authorized, and reconcile shared fixtures before integration. Coverage measures executed code, not correctness; retain boundary and failure-path assertions instead of pursuing a percentage alone.
 
 ## Response Approach
 

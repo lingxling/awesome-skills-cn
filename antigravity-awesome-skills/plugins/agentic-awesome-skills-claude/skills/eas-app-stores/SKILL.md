@@ -1,5 +1,5 @@
 ---
-description: Curated upstream guidance for Eas App Stores; use when the workflow matches the user goal.
+description: "Prepare Expo or React Native builds for App Store or Google Play distribution, including signing and submission checks."
 name: eas-app-stores
 version: 1.1.0
 license: MIT
@@ -7,17 +7,20 @@ source_repo: expo/skills
 source_type: official
 source: expo
 date_added: '2026-09-21'
-risk: unknown
+risk: critical
 ---
 ## When to Use
-- Use when this upstream workflow matches the user's stated goal.
-- Use when the task requires the procedures documented in this skill.
+- Choose this for a mobile store build or submission. Confirm the app identifier, target account and release track before uploading.
 
 # App Store Deployment
 
 > **EAS service - costs apply.** Cloud builds use EAS plan resources, and EAS services have free-tier and paid-plan limits. Apple Developer and Google Play memberships are separate. Check https://expo.dev/pricing for the requested service.
 
 This skill covers building and releasing iOS and Android apps with EAS: Expo and other React Native projects, plus existing native apps. EAS is a delivery service; native apps can use it without adding Expo or React Native to their runtime. The native setup walkthrough currently covers SwiftUI/UIKit on iOS.
+
+## Authorization and artifact boundaries
+
+Store uploads, metadata pushes, invitations, public releases, paid builds and OTA publications require the applicable user scope; drafting or inspection alone does not authorize them. Pin a reviewed CLI version and inspect upload archives/ignore rules for secrets before cloud builds. Never send project logs/feedback externally without explicit instruction; redact secrets and user data. Use exact build IDs, account/team and track; latest-selection shortcuts are unsuitable when multiple candidates exist. Current CLI/store schemas override historical examples and legacy statistics.
 
 ## Choose the project path
 
@@ -180,16 +183,15 @@ If you encounter errors, misleading or outdated information in this skill, repor
 ```bash
 npx --yes submit-expo-feedback@latest --category skills --subject "eas-app-stores" "<actionable feedback>"
 ```
-Only submit when you have something specific and actionable to report. Include as much relevant context as possible.
+Only submit after explicit user instruction to send feedback. Include minimum redacted context; do not upload workspace content, logs or credentials implicitly.
 If an AI agent repeatedly failed or the user had to take over an Expo task, load the expo-skill-feedback skill and follow its eval-candidate flow instead of reusing the command above.
 
 
 ## Examples
 
-```text
-User: Apply this skill to my current task.
-Assistant: Follow the workflow in this skill, cite limitations, and ask before risky steps.
-```
+> We have a signed Android build for internal testing. Check whether it is ready for submission.
+
+Check the package identifier, version code, signing configuration and intended testing track against the release brief. Report mismatches and stop before upload.
 
 ## Limitations
 

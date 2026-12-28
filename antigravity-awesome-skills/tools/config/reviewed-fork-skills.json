@@ -28,6 +28,127 @@
         "skills/cline-pilot/.gitignore",
         "skills/cline-pilot/README.md"
       ]
+    },
+    {
+      "pr": 1838,
+      "base_repository": "sickn33/agentic-awesome-skills",
+      "head_repository": "stas4000/agentic-awesome-skills",
+      "skill_root": "skills/tastegate",
+      "reviewed_head": "6c644174654c778e4ccaefc29124515189ab422e",
+      "tree_oid": "a0c276935ee6b3f608d22a663a83ce0fd2b91702"
+    },
+    {
+      "pr": 1838,
+      "base_repository": "sickn33/agentic-awesome-skills",
+      "head_repository": "stas4000/agentic-awesome-skills",
+      "skill_root": "skills/what-could-break",
+      "reviewed_head": "6c644174654c778e4ccaefc29124515189ab422e",
+      "tree_oid": "42db8ca5bd1cd664b4bdf3908205f554d20fd0c3"
+    },
+    {
+      "pr": 1944,
+      "base_repository": "sickn33/agentic-awesome-skills",
+      "head_repository": "moooai/agentic-awesome-skills-sickn33",
+      "skill_root": "skills/movie-coupon",
+      "reviewed_head": "86d016467f0b4810dc526cca2d8dbc4d73f8e2d0",
+      "tree_oid": "55936e835827e850806385a9493ceec3a74e4785"
+    },
+    {
+      "pr": 1944,
+      "base_repository": "sickn33/agentic-awesome-skills",
+      "head_repository": "moooai/agentic-awesome-skills-sickn33",
+      "skill_root": "skills/obtain-coupons-all-in-one",
+      "reviewed_head": "86d016467f0b4810dc526cca2d8dbc4d73f8e2d0",
+      "tree_oid": "01bcabb11e4d3db27d0e6cca2d9c738bd1347f8d"
+    },
+    {
+      "pr": 1944,
+      "base_repository": "sickn33/agentic-awesome-skills",
+      "head_repository": "moooai/agentic-awesome-skills-sickn33",
+      "skill_root": "skills/parcel-coupon",
+      "reviewed_head": "86d016467f0b4810dc526cca2d8dbc4d73f8e2d0",
+      "tree_oid": "ae6a829d1c62f8f61b76ad8e4dca63cfa8e7deeb"
+    },
+    {
+      "pr": 1944,
+      "base_repository": "sickn33/agentic-awesome-skills",
+      "head_repository": "moooai/agentic-awesome-skills-sickn33",
+      "skill_root": "skills/takeout-coupon",
+      "reviewed_head": "86d016467f0b4810dc526cca2d8dbc4d73f8e2d0",
+      "tree_oid": "22ae60a5abff767344288f4bf471232fd06bdda5"
+    },
+    {
+      "pr": 1944,
+      "base_repository": "sickn33/agentic-awesome-skills",
+      "head_repository": "moooai/agentic-awesome-skills-sickn33",
+      "skill_root": "skills/trip-coupon",
+      "reviewed_head": "86d016467f0b4810dc526cca2d8dbc4d73f8e2d0",
+      "tree_oid": "9396c76c66fed335823d2e4fad2a51677dee82c4"
+    },
+    {
+      "pr": 1938,
+      "base_repository": "sickn33/agentic-awesome-skills",
+      "head_repository": "UmarSiddiqui/agentic-awesome-skills",
+      "skill_root": "skills/obsess",
+      "reviewed_head": "524865fea3039c387779895e2999a030b5d1e94a",
+      "tree_oid": "198d6b6bb47c8e5e3798665e98b550ad51dce0f4"
+    },
+    {
+      "pr": 1939,
+      "base_repository": "sickn33/agentic-awesome-skills",
+      "head_repository": "huyanxius/agentic-awesome-skills",
+      "skill_root": "skills/logo-to-stickers",
+      "reviewed_head": "2f1a82193081e820cd2076dc43503a2945028a4d",
+      "tree_oid": "93622c694de6b4743eb0e1d33b4b984357e6c2e0"
+    },
+    {
+      "pr": 1943,
+      "base_repository": "sickn33/agentic-awesome-skills",
+      "head_repository": "berkantay/openhook-agentic-awesome-skills",
+      "skill_root": "skills/openhook",
+      "reviewed_head": "97655e3dbc61258dde9d50d0823b574ecb970fb8",
+      "tree_oid": "6528a68f95d521292a48b49911ba362b93ab50e1"
+    },
+    {
+      "pr": 1965,
+      "base_repository": "sickn33/agentic-awesome-skills",
+      "head_repository": "moez552/agentic-awesome-skills",
+      "skill_root": "skills/outreachgenie-list-audit",
+      "reviewed_head": "f60dc4014843482de29c771809d3d266ad928012",
+      "tree_oid": "f6b368e01714bea44d7599643e41ef3011f7b9fd"
+    },
+    {
+      "pr": 1968,
+      "base_repository": "sickn33/agentic-awesome-skills",
+      "head_repository": "JaclynFitzpatrick/agentic-awesome-skills",
+      "skill_root": "skills/project-memory-log",
+      "reviewed_head": "ca54fb20815f57e5e96a5b3acbb2c5d214facdda",
+      "tree_oid": "2d64633b10968daa12ecda8a86506e1be1964dce"
+    },
+    {
+      "pr": 1979,
+      "base_repository": "sickn33/agentic-awesome-skills",
+      "head_repository": "wu736139669/agentic-awesome-skills",
+      "skill_root": "skills/goal-instruction-writer",
+      "reviewed_head": "0c3870bf3b0c5cdf7da2487a5c02899283a06ce1",
+      "tree_oid": "bf1a90f3e01ff06c17236d04212e1ac44ef170c8",
+      "reviewed_support_paths": [
+        "skills/goal-instruction-writer/agents/openai.yaml",
+        "skills/goal-instruction-writer/walkthrough.md"
+      ]
+    },
+    {
+      "pr": 2064,
+      "base_repository": "sickn33/agentic-awesome-skills",
+      "head_repository": "cis2042/agentic-awesome-skills",
+      "skill_root": "skills/product-design-harness",
+      "reviewed_head": "aff9032c3a77967e35f0daaeea4319bf4743d88d",
+      "tree_oid": "101425c81cd004a124964ee5c53958496df06c17",
+      "reviewed_support_paths": [
+        "skills/product-design-harness/resources/scripts/check_override.py",
+        "skills/product-design-harness/resources/scripts/check_review.py",
+        "skills/product-design-harness/resources/scripts/jev_gate.py"
+      ]
     }
   ]
 }

@@ -6,12 +6,13 @@ import json
 import re
 import sys
 from collections.abc import Mapping
-from datetime import date, datetime
 from pathlib import Path
+from typing import TypedDict
 
 import yaml
 
 from _project_paths import find_repo_root
+from _yaml_loader import normalize_yaml_value, safe_load
 from git_change_records import read_change_records, read_path
 
 
@@ -20,23 +21,13 @@ SOURCE_REPO_PATTERN = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 VALID_SOURCE_TYPES = {"official", "community", "self"}
 
 
-def normalize_yaml_value(value):
-    if isinstance(value, Mapping):
-        return {key: normalize_yaml_value(val) for key, val in value.items()}
-    if isinstance(value, list):
-        return [normalize_yaml_value(item) for item in value]
-    if isinstance(value, (date, datetime)):
-        return value.isoformat()
-    return value
-
-
 def parse_frontmatter(content: str) -> dict[str, object]:
     match = re.search(r"^---\s*\n(.*?)\n?---(?:\s*\n|$)", content, re.DOTALL)
     if not match:
         return {}
 
     try:
-        parsed = yaml.safe_load(match.group(1)) or {}
+        parsed = safe_load(match.group(1)) or {}
     except yaml.YAMLError:
         return {}
 
@@ -46,7 +37,7 @@ def parse_frontmatter(content: str) -> dict[str, object]:
     return dict(parsed)
 
 
-def normalize_repo_slug(value: str | None) -> str | None:
+def normalize_repo_slug(value: object) -> str | None:
     if not isinstance(value, str):
         return None
 
@@ -121,7 +112,38 @@ def classify_source(metadata: dict[str, object]) -> str | None:
     return None
 
 
-def collect_reports(base_dir: str | Path, base_ref: str, head_ref: str) -> dict[str, object]:
+def credit_sets_for_head(root, head_oid, skill_files, readme_text):
+    readme_credit_sets = extract_credit_repos(readme_text)
+    ledger_blob = read_path(root, head_oid, "data/source-credits.json")
+    generated_credits = ledger_blob is not None
+    if generated_credits:
+        from sync_source_credits import load_ledger, render_sections, TITLES
+        ledger = load_ledger(ledger_blob.decode("utf-8"))
+        changed_metadata = []
+        for skill_path in skill_files:
+            blob = read_path(root, head_oid, skill_path)
+            if blob is not None:
+                changed_metadata.append((skill_path[len("skills/"):-len("/SKILL.md")], parse_frontmatter(blob.decode("utf-8"))))
+        preview = render_sections(ledger, changed_metadata)
+        readme_credit_sets = extract_credit_repos("\n".join("### " + TITLES[k] + "\n" + v for k,v in preview.items()))
+
+    return readme_credit_sets, generated_credits
+
+
+class CreditsReport(TypedDict):
+    generated_credits_preview: bool
+    base_oid: str
+    head_oid: str
+    change_records: list[dict[str, object]]
+    changed_files: list[str]
+    skill_files: list[str]
+    checked_skills: list[dict[str, object]]
+    warnings: list[str]
+    errors: list[str]
+    readme_credits: dict[str, list[str]]
+
+
+def collect_reports(base_dir: str | Path, base_ref: str, head_ref: str) -> CreditsReport:
     root = Path(base_dir)
     base_oid, head_oid, records = read_change_records(root, base_ref, head_ref, merge_base=True)
     changed_files = sorted(
@@ -143,7 +165,7 @@ def collect_reports(base_dir: str | Path, base_ref: str, head_ref: str) -> dict[
     )
     readme_blob = read_path(root, head_oid, "README.md")
     readme_text = (readme_blob or b"").decode("utf-8", "replace")
-    readme_credit_sets = extract_credit_repos(readme_text)
+    readme_credit_sets, generated_credits = credit_sets_for_head(root, head_oid, skill_files, readme_text)
 
     warnings: list[str] = []
     errors: list[str] = []
@@ -204,6 +226,7 @@ def collect_reports(base_dir: str | Path, base_ref: str, head_ref: str) -> dict[
         # required attribution instead of reporting duplicate noise.
 
     return {
+        "generated_credits_preview": generated_credits,
         "base_oid": base_oid,
         "head_oid": head_oid,
         "change_records": [record.to_dict() for record in records],
@@ -219,7 +242,7 @@ def collect_reports(base_dir: str | Path, base_ref: str, head_ref: str) -> dict[
     }
 
 
-def check_readme_credits(base_dir: str | Path, base_ref: str, head_ref: str) -> dict[str, object]:
+def check_readme_credits(base_dir: str | Path, base_ref: str, head_ref: str) -> CreditsReport:
     return collect_reports(base_dir, base_ref, head_ref)
 
 

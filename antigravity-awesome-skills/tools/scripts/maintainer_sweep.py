@@ -6,12 +6,16 @@ Advisory orchestration only — does not merge or satisfy skill review.
 from __future__ import annotations
 
 import argparse
+from collections.abc import Mapping, Sequence
+from concurrent.futures import ThreadPoolExecutor
 import json
+import os
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
-from typing import Any
+from typing import Any, TypedDict
 
 from _project_paths import find_repo_root
 from maintainer_audit import build_audit_summary
@@ -38,24 +42,31 @@ SKILL_REVIEW_ALIASES = (
 )
 
 
-def run_git(repo: Path, *args: str) -> str:
+DEFAULT_SUBPROCESS_TIMEOUT = 60
+DEFAULT_MAX_ACTION_PAGES = 3
+MAX_ACTION_PAGES_LIMIT = 10
+
+
+def run_git(repo: Path, *args: str, timeout: int = DEFAULT_SUBPROCESS_TIMEOUT) -> str:
     result = subprocess.run(
         ["git", *args],
         cwd=str(repo),
         check=True,
         capture_output=True,
         text=True,
+        timeout=timeout,
     )
     return result.stdout.strip()
 
 
-def run_gh(repo: Path, *args: str) -> str:
+def run_gh(repo: Path, *args: str, timeout: int = DEFAULT_SUBPROCESS_TIMEOUT) -> str:
     result = subprocess.run(
         ["gh", *args],
         cwd=str(repo),
         check=True,
         capture_output=True,
         text=True,
+        timeout=timeout,
     )
     return result.stdout
 
@@ -77,7 +88,42 @@ def main_alignment(repo: Path) -> dict[str, Any]:
     }
 
 
-def list_open_prs_with_checks(repo: Path, limit: int) -> list[dict[str, Any]]:
+def fetch_bounded_action_required_runs(
+    repo: Path,
+    max_pages: int = DEFAULT_MAX_ACTION_PAGES,
+) -> tuple[list[dict[str, Any]], bool]:
+    bounded_pages = max(1, min(int(max_pages), MAX_ACTION_PAGES_LIMIT))
+    collected: list[dict[str, Any]] = []
+    truncated = False
+    for page in range(1, bounded_pages + 1):
+        raw = json.loads(
+            run_gh(
+                repo,
+                "api",
+                f"repos/{{owner}}/{{repo}}/actions/runs?status=action_required&per_page=100&page={page}",
+            )
+        )
+        if not isinstance(raw, dict):
+            raise ValueError("Unexpected GitHub Actions runs payload")
+        page_runs = raw.get("workflow_runs") or []
+        if not isinstance(page_runs, list):
+            raise ValueError("Unexpected workflow_runs list")
+        collected.extend(page_runs)
+        total_count = raw.get("total_count")
+        if len(page_runs) < 100:
+            break
+        if page == bounded_pages and (
+            not isinstance(total_count, int) or len(collected) < total_count
+        ):
+            truncated = True
+    return collected, truncated
+
+
+def list_open_prs_with_checks(
+    repo: Path,
+    limit: int,
+    max_action_pages: int = DEFAULT_MAX_ACTION_PAGES,
+) -> list[dict[str, Any]]:
     output = run_gh(
         repo,
         "pr",
@@ -87,11 +133,29 @@ def list_open_prs_with_checks(repo: Path, limit: int) -> list[dict[str, Any]]:
         "--limit",
         str(limit),
         "--json",
-        "number,title,headRefOid,isDraft,mergeable,statusCheckRollup",
+        "number,title,body,headRefOid,baseRefOid,headRefName,headRepository,isDraft,mergeable,statusCheckRollup",
     )
     parsed = json.loads(output)
     if not isinstance(parsed, list):
         raise ValueError("Unexpected gh pr list output")
+    workflow_runs, truncated = fetch_bounded_action_required_runs(repo, max_pages=max_action_pages)
+    for pr in parsed:
+        pr["approval_runs"] = [
+            {"id": run["id"], "url": run.get("html_url")}
+            for run in workflow_runs
+            if run.get("head_sha") == pr.get("headRefOid")
+            and (
+                any(item.get("number") == pr.get("number") for item in run.get("pull_requests", []))
+                or (
+                    run.get("head_branch") == pr.get("headRefName")
+                    and str((run.get("head_repository") or {}).get("full_name", "")).lower()
+                    == str((pr.get("headRepository") or {}).get("nameWithOwner", "")).lower()
+                    and bool((pr.get("headRepository") or {}).get("nameWithOwner"))
+                )
+            )
+        ]
+        if truncated:
+            pr["approval_runs_truncated"] = True
     return parsed
 
 
@@ -129,7 +193,25 @@ def find_rollup_status(
     return "failed"
 
 
-def summarize_pr_checks(pr: dict[str, Any]) -> dict[str, Any]:
+class CheckSummary(TypedDict):
+    checks: dict[str, str]
+    skill_review: str | None
+    manual_review_required: bool
+    ci_ready: bool
+    merge_ready_hint: bool
+
+
+class SweepPullRequest(TypedDict):
+    number: int | str | None
+    title: str | None
+    headRefOid: str | None
+    isDraft: bool | None
+    mergeable: str | None
+    summary: CheckSummary
+    approval_runs: list[dict[str, Any]]
+
+
+def summarize_pr_checks(pr: dict[str, Any]) -> CheckSummary:
     rollup = pr.get("statusCheckRollup") or []
     if not isinstance(rollup, list):
         rollup = []
@@ -138,7 +220,6 @@ def summarize_pr_checks(pr: dict[str, Any]) -> dict[str, Any]:
         checks[label] = find_rollup_status(rollup, (label,)) or "missing"
     skill_status = find_rollup_status(rollup, SKILL_REVIEW_ALIASES)
     ci_ready = all(checks[name] == "success" for name in REQUIRED_CI_CHECKS)
-    skill_required = skill_status != "missing"
     skill_ready = skill_status in ("success", "missing")
     merge_ready_hint = (
         ci_ready
@@ -149,6 +230,11 @@ def summarize_pr_checks(pr: dict[str, Any]) -> dict[str, Any]:
     return {
         "checks": checks,
         "skill_review": skill_status,
+        "manual_review_required": any(
+            "manual-review-required" in str(entry.get("name", ""))
+            and str(entry.get("conclusion", "")).upper() == "SUCCESS"
+            for entry in rollup
+        ),
         "ci_ready": ci_ready,
         "merge_ready_hint": merge_ready_hint,
     }
@@ -194,7 +280,7 @@ def merge_dry_run_by_pr(merge_dry_runs: list[dict[str, Any]]) -> dict[int, int]:
 
 
 def build_next_actions(
-    pull_requests: list[dict[str, Any]],
+    pull_requests: Sequence[Mapping[str, Any]],
     jev: dict[str, Any] | None,
     merge_dry_runs: list[dict[str, Any]],
     ci_evidence: dict[int, dict[str, Any]],
@@ -226,10 +312,20 @@ def build_next_actions(
             reasons = changed.get("reasons") or []
             if reasons:
                 detail_parts.append(reasons[0])
-        elif any(checks.get(name) in ("pending", "failed", "missing") for name in REQUIRED_CI_CHECKS):
+        elif any(checks.get(name) == "failed" for name in REQUIRED_CI_CHECKS):
+            action = "repair_ci"
+            detail_parts.append(",".join(k for k in REQUIRED_CI_CHECKS if checks.get(k) == "failed"))
+        elif pr.get("approval_runs"):
+            action = "review_and_approve_workflows"
+            detail_parts.append(",".join(str(run["id"]) for run in pr["approval_runs"]))
+        elif any(checks.get(name) == "missing" for name in REQUIRED_CI_CHECKS):
+            action = "investigate_missing_ci"
+            detail_parts.append(",".join(k for k in REQUIRED_CI_CHECKS if checks.get(k) == "missing"))
+        elif any(checks.get(name) == "pending" for name in REQUIRED_CI_CHECKS):
             action = "wait_ci"
-            failing = [k for k in REQUIRED_CI_CHECKS if checks.get(k) != "success"]
-            detail_parts.append(",".join(failing))
+        elif summary.get("manual_review_required"):
+            action = "review_exact_head"
+            detail_parts.append(head)
         elif skill_review == "pending":
             action = "wait_skill_review"
         elif skill_review == "failed":
@@ -266,7 +362,11 @@ def build_next_actions(
         "resolve_conflicts": 0,
         "fix_evidence_blockers": 1,
         "merge_dry_run_blocked": 2,
-        "wait_ci": 3,
+        "repair_ci": 2,
+        "review_and_approve_workflows": 3,
+        "investigate_missing_ci": 3,
+        "review_exact_head": 4,
+        "wait_ci": 5,
         "wait_skill_review": 4,
         "repair_skill_review": 5,
         "inspect_first": 6,
@@ -280,15 +380,15 @@ def build_next_actions(
 
 
 def select_prs_for_ci_evidence(
-    pull_requests: list[dict[str, Any]],
+    pull_requests: Sequence[Mapping[str, Any]],
     jev: dict[str, Any] | None,
     limit: int,
-) -> list[dict[str, Any]]:
+) -> list[Mapping[str, Any]]:
     if limit <= 0:
         return []
     jev_scores = jev_urgency_by_pr(jev)
 
-    def rank(pr: dict[str, Any]) -> tuple[int, float, int]:
+    def rank(pr: Mapping[str, Any]) -> tuple[int, float, int]:
         summary = pr.get("summary") or {}
         hot = 0 if jev_scores.get(int(pr["number"]), 0) >= 15 else 1
         ci = 0 if summary.get("ci_ready") else 1
@@ -396,6 +496,17 @@ def parse_args() -> argparse.Namespace:
         default=8,
         help="Max PRs to download pr-evidence artifacts for (default 8)",
     )
+    parser.add_argument(
+        "--max-action-pages",
+        type=int,
+        default=DEFAULT_MAX_ACTION_PAGES,
+        help=f"Bounded pages (100/page) of action_required runs to scan (default {DEFAULT_MAX_ACTION_PAGES}, max {MAX_ACTION_PAGES_LIMIT})",
+    )
+    parser.add_argument(
+        "--jev-cache-dir",
+        type=Path,
+        help="Optional private advisory cache directory forwarded to maintainer:jev-batch",
+    )
     parser.add_argument("--json", action="store_true", help="Machine-readable output")
     parser.add_argument(
         "--benchmark",
@@ -416,6 +527,7 @@ def build_sweep_payload(repo: Path, args: argparse.Namespace) -> dict[str, Any]:
             cwd=str(repo),
             check=False,
             capture_output=True,
+            timeout=DEFAULT_SUBPROCESS_TIMEOUT,
         )
     timings["fetch"] = ms_since(t0)
 
@@ -431,8 +543,12 @@ def build_sweep_payload(repo: Path, args: argparse.Namespace) -> dict[str, Any]:
         raise RuntimeError("Authenticated `gh` is required for maintainer:sweep")
 
     t0 = time.perf_counter()
-    pr_rows = list_open_prs_with_checks(repo, args.max_prs)
-    enriched = []
+    max_action_pages = getattr(args, "max_action_pages", DEFAULT_MAX_ACTION_PAGES)
+    pr_rows = list_open_prs_with_checks(repo, args.max_prs, max_action_pages=max_action_pages)
+    payload["action_required_runs_truncated"] = any(
+        bool(pr.get("approval_runs_truncated")) for pr in pr_rows
+    )
+    enriched: list[SweepPullRequest] = []
     for pr in pr_rows:
         summary = summarize_pr_checks(pr)
         enriched.append(
@@ -443,6 +559,7 @@ def build_sweep_payload(repo: Path, args: argparse.Namespace) -> dict[str, Any]:
                 "isDraft": pr.get("isDraft"),
                 "mergeable": pr.get("mergeable"),
                 "summary": summary,
+                "approval_runs": pr.get("approval_runs", []),
             },
         )
     payload["pull_requests"] = enriched
@@ -451,17 +568,43 @@ def build_sweep_payload(repo: Path, args: argparse.Namespace) -> dict[str, Any]:
     payload["jev"] = None
     if not args.skip_jev and resolve_api_key():
         t0 = time.perf_counter()
-        code, stdout, stderr = run_npm_script(
-            repo,
-            "maintainer:jev-batch",
-            [
+        inventory_fd, inventory_name = tempfile.mkstemp(prefix="aas-pr-inventory-", suffix=".json")
+        try:
+            os.chmod(inventory_name, 0o600)
+            shared_inventory = [
+                {
+                    "number": pr.get("number"),
+                    "title": pr.get("title") or "",
+                    "body": pr.get("body") or "",
+                    "headRefOid": pr.get("headRefOid"),
+                    "baseRefOid": pr.get("baseRefOid"),
+                }
+                for pr in pr_rows
+            ]
+            with os.fdopen(inventory_fd, "w", encoding="utf-8") as handle:
+                json.dump(shared_inventory, handle)
+            jev_args = [
                 "--max-skills",
                 str(args.max_skills),
                 "--max-prs",
                 str(args.max_prs),
+                "--pr-inventory",
+                inventory_name,
                 "--json",
-            ],
-        )
+            ]
+            jev_cache_dir = getattr(args, "jev_cache_dir", None)
+            if jev_cache_dir:
+                jev_args.extend(["--cache-dir", str(jev_cache_dir)])
+            code, stdout, stderr = run_npm_script(
+                repo,
+                "maintainer:jev-batch",
+                jev_args,
+            )
+        finally:
+            try:
+                os.unlink(inventory_name)
+            except OSError:
+                pass
         timings["jev_batch"] = ms_since(t0)
         jev_data = parse_jev_batch_json(stdout) if code == 0 else None
         payload["jev"] = jev_data or {"error": stderr or stdout, "exit_code": code}
@@ -471,19 +614,22 @@ def build_sweep_payload(repo: Path, args: argparse.Namespace) -> dict[str, Any]:
     payload["ci_evidence"] = {}
     if not args.skip_ci_evidence and args.max_ci_evidence > 0:
         t0 = time.perf_counter()
-        for pr in select_prs_for_ci_evidence(enriched, payload.get("jev"), args.max_ci_evidence):
-            n = int(pr["number"])
-            head = str(pr["headRefOid"])
-            payload["ci_evidence"][n] = fetch_ci_evidence_summary(repo, n, head)
+        selected = select_prs_for_ci_evidence(enriched, payload.get("jev"), args.max_ci_evidence)
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            reads = {
+                int(pr["number"]): pool.submit(fetch_ci_evidence_summary, repo, int(pr["number"]), str(pr["headRefOid"]))
+                for pr in selected
+            }
+            payload["ci_evidence"] = {number: future.result() for number, future in reads.items()}
         timings["ci_evidence"] = ms_since(t0)
 
     payload["merge_dry_runs"] = []
     if not args.skip_merge_dry_run and args.max_merge_dry_run > 0:
         t0 = time.perf_counter()
         candidates = [
-            pr["number"]
+            number
             for pr in enriched
-            if pr["summary"]["merge_ready_hint"] and pr.get("number") is not None
+            if pr["summary"]["merge_ready_hint"] and (number := pr.get("number")) is not None
         ][: args.max_merge_dry_run]
         for pr_number in candidates:
             payload["merge_dry_runs"].append(run_merge_batch_dry_run(repo, int(pr_number)))
@@ -580,6 +726,15 @@ def main() -> int:
 
     return 0
 
+
+
+def terminal_safe(value):
+    import unicodedata
+    return ''.join(f"\\u{ord(c):04x}" if unicodedata.category(c) in {'Cc', 'Cf'} and c not in '\n\t' else c for c in str(value))
+
+_raw_print = print
+def print(*values, **kwargs):
+    _raw_print(*(terminal_safe(value) for value in values), **kwargs)
 
 if __name__ == "__main__":
     raise SystemExit(main())

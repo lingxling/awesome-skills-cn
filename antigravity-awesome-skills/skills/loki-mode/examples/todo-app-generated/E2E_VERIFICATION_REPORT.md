@@ -1,3 +1,5 @@
+> Archived upstream inspection report, not current E2E, security, dependency-audit or production certification. The original report did not run servers and contains stale/contradictory claims. Current source review found API-envelope integration, accessibility and exposure defects; rerun build, tests and browser flows in a disposable local environment before relying on this example.
+
 # End-to-End (E2E) Verification Report
 **Task ID:** task-018 (eng-qa e2e-test)
 **Test Date:** 2026-01-02
@@ -81,8 +83,10 @@ src/index.ts(2,18): error TS2307: Cannot find module 'cors' or its corresponding
 ```
 Fix: Add `@types/cors` to devDependencies
 ```json
-"devDependencies": {
-  "@types/cors": "^2.8.14"
+{
+  "devDependencies": {
+    "@types/cors": "^2.8.14"
+  }
 }
 ```
 
@@ -308,20 +312,21 @@ db.run('...', function(this: any, err: Error | null) { ... this.lastID ... })
 ## 6. Dependencies Verification
 
 ### Backend Dependencies
+
+Historical snapshot. The proposed addition of `@types/cors` is shown separately above.
 ```json
 {
   "dependencies": {
-    "express": "^4.18.2",      ✓ Web framework
-    "cors": "^2.8.5",            ✓ Cross-origin handling
-    "better-sqlite3": "^9.0.0"   ✓ Synchronous SQLite driver
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "better-sqlite3": "^9.0.0"
   },
   "devDependencies": {
     "typescript": "^5.3.0",
     "ts-node": "^10.9.1",
     "@types/express": "^4.17.20",
     "@types/node": "^20.10.0",
-    "@types/better-sqlite3": "^7.6.8",
-    "MISSING: @types/cors": "^2.8.14"   <- NEEDS TO BE ADDED
+    "@types/better-sqlite3": "^7.6.8"
   }
 }
 ```
@@ -330,16 +335,16 @@ db.run('...', function(this: any, err: Error | null) { ... this.lastID ... })
 ```json
 {
   "dependencies": {
-    "react": "^19.2.3",       ✓ Latest React version
-    "react-dom": "^19.2.3"    ✓ React DOM bindings
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3"
   },
   "devDependencies": {
-    "@types/react": "^19.2.7",      ✓ React types
-    "@types/react-dom": "^19.2.3",  ✓ React DOM types
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^4.7.0",
     "@vitejs/plugin-react-swc": "^3.11.0",
     "typescript": "^5.9.3",
-    "vite": "^6.4.1"          ✓ Modern build tool
+    "vite": "^6.4.1"
   }
 }
 ```

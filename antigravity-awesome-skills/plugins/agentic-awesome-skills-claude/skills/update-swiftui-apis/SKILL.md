@@ -13,7 +13,7 @@ license_source: https://github.com/AvdLee/SwiftUI-Agent-Skill/blob/main/LICENSE
 # Update SwiftUI APIs
 ## When to Use
 
-Use this skill when you need scan Apple's SwiftUI documentation for deprecated APIs and update the SwiftUI Expert Skill with modern replacements. Use when asked to "update latest APIs", "refresh deprecated SwiftUI APIs", "check for new SwiftUI deprecations", "scan for API changes", or after a new iOS/Xcode...
+Use when checking a SwiftUI project for deprecated APIs and planning replacements compatible with its deployment target.
 
 
 Systematically scan Apple's developer documentation via the Sosumi MCP, identify deprecated SwiftUI APIs and their modern replacements, and update `swiftui-expert-skill/references/latest-apis.md`.
@@ -24,6 +24,8 @@ Systematically scan Apple's developer documentation via the Sosumi MCP, identify
 - Write access to this repository (or a fork)
 
 ## Workflow
+
+This catalog bundles the scan manifest, not `swiftui-expert-skill/references/latest-apis.md`. Locate the user-authorized target installation/repository before editing; never invent that file or modify an unrelated skill with a similar name. MCP tool names are examples: use available official Apple documentation tools or primary pages, and record the method actually used rather than claiming Sosumi attribution when unavailable. Distinguish deprecation OS version from replacement availability, check all target platforms/deployment minima and preserve compatible fallbacks. Commit/PR steps apply only when authorized and must follow the target repository's workflow.
 
 ### 1. Understand current coverage
 

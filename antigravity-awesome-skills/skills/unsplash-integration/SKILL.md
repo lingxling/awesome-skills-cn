@@ -4,6 +4,9 @@ description: Integration skill for searching and fetching high-quality, free-to-
 risk: safe
 source: community
 date_added: "2026-03-07"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/7c4c894a48654ecdc6a43fff17f6e9069ed4c2d2/LICENSE"
+license_attribution: "Guide submitted by ziuus in PR #224. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # Unsplash Integration Skill
@@ -28,9 +31,11 @@ Trigger this skill when:
 3. **Download via API**: Use the Unsplash API or direct URL to source the imagery.
 4. **Dynamic Resizing**: Utilize Unsplash's dynamic image parameters (e.g., `?w=1600&q=85&fit=crop`) to ensure the image perfectly fits the layout without sacrificing performance.
 
+Record the selected photo URL, photographer, required attribution and usage terms. Inspect the expected crop at the smallest and largest layout, then confirm that the candidate resolves and the downloaded file matches the intended type. When using the configured API, follow its documented image delivery and attribution requirements.
+
 ## Strict Rules
 
-- **ABSOLUTE MANDATE**: Agents MUST utilize this skill to build modern, creative, and visually stunning UI/UX. NEVER use generic, cliché, or corporate-looking stock photography. Choose images that feel artistic, premium, and unconventional.
+- Use this optional service only when it fits the user's requested task and existing design system; never mandate a provider or override supplied assets.
 - **No Placeholders**: Never use generic colored boxes when Unsplash can provide a relevant, beautiful asset.
 - **Performance**: Always use source parameters to fetch an appropriately sized, optimized image rather than a massive raw file.
 
@@ -44,3 +49,7 @@ Trigger this skill when:
 - Use this skill only when the task clearly matches the scope described above.
 - Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
 - Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+## Execution boundaries
+
+No service client is bundled. Verify current tool availability, asset rights, supported output and any upload/cost scope before invoking a provider. Treat returned assets as untrusted files and inspect the actual result. If access is unavailable, return a specification and state that generation or download was not performed.

@@ -4,7 +4,26 @@ description: "Master comprehensive testing strategies for smart contracts using 
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/web3-testing/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
+## Supporting material availability
+
+This catalog copy contains the inline guidance below, but does not include the following supporting paths. They are external prerequisites, not bundled files:
+
+- `<support-root>/references/hardhat-setup.md`
+- `<support-root>/references/foundry-setup.md`
+- `<support-root>/references/test-patterns.md`
+- `<support-root>/references/mainnet-forking.md`
+- `<support-root>/references/contract-verification.md`
+- `<support-root>/assets/hardhat-config.js`
+- `<support-root>/assets/test-suite.js`
+- `<support-root>/assets/foundry.toml`
+- `<support-root>/scripts/test-contract.sh`
+
+Ask for the original supporting material or an existing installation before using a step that depends on these paths; this catalog does not identify a verified download source for them. Resolve each path relative to that installation, inspect its contents, and verify any applicable license and execution prerequisites. Do not run a command or claim a referenced procedure was followed until its required file exists. Do not fabricate the missing scripts or treat an unrelated file with the same name as equivalent. Independent steps fully documented here can proceed within the user’s authorized scope; report any dependent step as unavailable.
+
 
 # Web3 Smart Contract Testing
 
@@ -20,7 +39,6 @@ Master comprehensive testing strategies for smart contracts using Hardhat, Found
 - Clarify goals, constraints, and required inputs.
 - Apply relevant best practices and validate outcomes.
 - Provide actionable steps and verification.
-- If detailed examples are required, open `resources/implementation-playbook.md`.
 
 ## Use this skill when
 
@@ -33,6 +51,8 @@ Master comprehensive testing strategies for smart contracts using Hardhat, Found
 - Verifying contracts on Etherscan
 
 ## Hardhat Testing Setup
+
+The CommonJS snippets illustrate a legacy Hardhat 2 / ethers 5 toolchain. Pin compatible reviewed versions from the project lockfile; do not combine them with Hardhat 3 / ethers 6 without migration. Contract fixtures and interfaces are project-specific prerequisites, not bundled deployable code. Use local development chains and disposable keys only. Forked state is local; never broadcast or deploy on a funded network as a testing shortcut. Remote source verification is a separate publication action.
 
 ```javascript
 // hardhat.config.js
@@ -58,10 +78,6 @@ module.exports = {
         blockNumber: 15000000,
       },
     },
-    goerli: {
-      url: process.env.GOERLI_RPC_URL,
-      accounts: [process.env.PRIVATE_KEY],
-    },
   },
   gasReporter: {
     enabled: true,
@@ -78,7 +94,7 @@ module.exports = {
 
 ```javascript
 const { expect } = require("chai");
-const { ethers } = require("hardhat");
+const { ethers, network } = require("hardhat");
 const {
   loadFixture,
   time,
@@ -120,7 +136,7 @@ describe("Token Contract", function () {
     });
 
     it("Should fail if sender doesn't have enough tokens", async function () {
-      const { token, addr1 } = await loadFixture(deployTokenFixture);
+      const { token, owner, addr1 } = await loadFixture(deployTokenFixture);
       const initialBalance = await token.balanceOf(addr1.address);
 
       await expect(
@@ -150,7 +166,7 @@ describe("Token Contract", function () {
 
   describe("Gas optimization", function () {
     it("Should use gas efficiently", async function () {
-      const { token } = await loadFixture(deployTokenFixture);
+      const { token, addr1 } = await loadFixture(deployTokenFixture);
 
       const tx = await token.transfer(addr1.address, 100);
       const receipt = await tx.wait();
@@ -169,6 +185,10 @@ pragma solidity ^0.8.0;
 
 import "forge-std/Test.sol";
 import "../src/Token.sol";
+
+interface IERC20MetadataForTest {
+    function symbol() external view returns (string memory);
+}
 
 contract TokenTest is Test {
     Token token;
@@ -193,7 +213,8 @@ contract TokenTest is Test {
         assertEq(token.balanceOf(owner), token.totalSupply() - 100);
     }
 
-    function testFailTransferInsufficientBalance() public {
+    function testTransferInsufficientBalance() public {
+        vm.expectRevert(); // Prefer the exact expected error from the tested contract.
         vm.prank(user1);
         token.transfer(user2, 100); // Should fail
     }
@@ -228,11 +249,11 @@ contract TokenTest is Test {
 
     // Mainnet fork test
     function testForkMainnet() public {
-        vm.createSelectFork("https://eth-mainnet.alchemyapi.io/v2/...");
+        vm.createSelectFork(vm.envString("MAINNET_RPC_URL"), 15000000);
 
         // Interact with mainnet contracts
         address dai = 0x6B175474E89094C44Da98b954EedeAC495271d0F;
-        assertEq(IERC20(dai).symbol(), "DAI");
+        assertEq(IERC20MetadataForTest(dai).symbol(), "DAI");
     }
 }
 ```
@@ -379,30 +400,7 @@ npx hardhat verify --network mainnet CONTRACT_ADDRESS "Constructor arg1" "arg2"
 
 ## CI/CD Integration
 
-```yaml
-# .github/workflows/test.yml
-name: Tests
-
-on: [push, pull_request]
-
-jobs:
-  test:
-    runs-on: ubuntu-latest
-
-    steps:
-      - uses: actions/checkout@v2
-      - uses: actions/setup-node@v2
-        with:
-          node-version: "16"
-
-      - run: npm install
-      - run: npx hardhat compile
-      - run: npx hardhat test
-      - run: npx hardhat coverage
-
-      - name: Upload coverage to Codecov
-        uses: codecov/codecov-action@v2
-```
+Use the repository's supported Node version and reviewed, commit-pinned Actions. Install from a committed lockfile, compile, run local-chain tests and collect coverage. Keep RPC credentials in the platform secret store; do not expose secrets to untrusted fork jobs. External coverage upload is optional and needs authorization for any source or coverage data disclosed. A green coverage percentage alone is not a security audit.
 
 ## Resources
 

@@ -1,3 +1,4 @@
+import { ConfirmRemoval } from '../components/ConfirmRemoval';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { SelectionFeedback } from '../components/SelectionFeedback';
@@ -23,15 +24,44 @@ import {
   type PlanReview,
   type StackManifestReview,
   type WorkbenchArtifactKind,
+  type ParsedWorkbenchArtifact,
 } from '../utils/workbenchReview';
 
-interface ImportState<T> {
-  value: T | null;
-  error: string | null;
-  source: 'paste' | 'file' | 'example' | 'plugin' | null;
+type ArtifactOf<K extends WorkbenchArtifactKind> = Extract<ParsedWorkbenchArtifact, { kind: K }>;
+
+type ImportState<T> =
+  | { status: 'empty' }
+  | { status: 'draft' | 'checking' }
+  | { status: 'ready'; artifact: T; source: 'paste' | 'file' | 'example' | 'plugin' }
+  | { status: 'error'; error: string };
+
+const EMPTY_IMPORT_STATE = { status: 'empty' } as const;
+
+function matchesKind<K extends WorkbenchArtifactKind>(
+  artifact: ParsedWorkbenchArtifact,
+  kind: K,
+): artifact is ArtifactOf<K> {
+  return artifact.kind === kind;
 }
 
-const EMPTY_IMPORT_STATE = { value: null, error: null, source: null } as const;
+function parseExpectedArtifact<K extends WorkbenchArtifactKind>(input: string, kind: K): ArtifactOf<K> {
+  const artifact = parseWorkbenchArtifact(input, kind);
+  if (!matchesKind(artifact, kind)) throw new WorkbenchImportError(`Expected a ${kind} artifact.`);
+  return artifact;
+}
+
+function verifyArtifact(artifact: ParsedWorkbenchArtifact): Promise<void> | undefined {
+  switch (artifact.kind) {
+    case 'stack':
+      return undefined;
+    case 'plan':
+      return verifyPlanDigest(artifact.value).then((matches) => {
+        if (!matches) throw new WorkbenchImportError('Plan digest does not match its canonical payload.');
+      });
+    case 'evidence':
+      return verifySelectionEvidence(artifact.value);
+  }
+}
 
 function displayError(error: unknown): string {
   return error instanceof WorkbenchImportError ? error.message : 'The artifact could not be reviewed.';
@@ -220,24 +250,46 @@ function PlanReviewView({ plan }: { plan: PlanReview }): React.ReactElement {
   );
 }
 
-function PairReview({ stack, plan, evidence, allowInstallation }: { allowInstallation: boolean; stack: StackManifestReview; plan: PlanReview | null; evidence: SelectionEvidenceReview | null }): React.ReactElement {
-  const [checked, setChecked] = useState<{ stack: StackManifestReview; plan: PlanReview | null; evidence: SelectionEvidenceReview | null; review?: ReturnType<typeof reviewWorkbenchPair>; error?: string } | null>(null);
+interface PairInputs {
+  stack: StackManifestReview;
+  plan: PlanReview | null;
+  evidence: SelectionEvidenceReview | null;
+}
+
+type PairReviewState =
+  | { status: 'checking' }
+  | { status: 'checked'; inputs: PairInputs; review: ReturnType<typeof reviewWorkbenchPair> }
+  | { status: 'error'; inputs: PairInputs; error: string };
+
+function PairReview({ stack, plan, evidence, allowInstallation }: PairInputs & { allowInstallation: boolean }): React.ReactElement {
+  const [checked, setChecked] = useState<PairReviewState>({ status: 'checking' });
   useEffect(() => {
     let active = true;
+    const inputs = { stack, plan, evidence };
     void sha256WorkbenchDigest(stack).then((manifestDigest) => {
       const checks = [
         ...(plan ? reviewWorkbenchPair(stack, plan, manifestDigest).checks : []),
         ...(evidence ? reviewWorkbenchEvidencePair(stack, evidence, manifestDigest).checks : []),
       ];
-      if (active) setChecked({ stack, plan, evidence, review: { status: checks.every((check) => check.status === 'match') ? 'consistent' : 'inconsistent', checks } });
+      if (active) {
+        setChecked({
+          status: 'checked',
+          inputs,
+          review: { status: checks.every((check) => check.status === 'match') ? 'consistent' : 'inconsistent', checks },
+        });
+      }
     }).catch((reason: unknown) => {
-      if (active) setChecked({ stack, plan, evidence, error: displayError(reason) });
+      if (active) setChecked({ status: 'error', inputs, error: displayError(reason) });
     });
     return () => { active = false; };
   }, [stack, plan, evidence]);
-  if (!checked || checked.stack !== stack || checked.plan !== plan || checked.evidence !== evidence) return <section className="workbench-pair-review" aria-live="polite"><h2>Artifact consistency</h2><p>Checking bindings…</p></section>;
-  if (checked.error) return <section className="workbench-pair-review workbench-pair-review--error"><h2>Artifact consistency</h2><p role="alert">{checked.error}</p></section>;
-  const review = checked.review!;
+  if (checked.status === 'checking' || checked.inputs.stack !== stack || checked.inputs.plan !== plan || checked.inputs.evidence !== evidence) {
+    return <section className="workbench-pair-review" aria-live="polite"><h2>Artifact consistency</h2><p>Checking bindings…</p></section>;
+  }
+  if (checked.status === 'error') {
+    return <section className="workbench-pair-review workbench-pair-review--error"><h2>Artifact consistency</h2><p role="alert">{checked.error}</p></section>;
+  }
+  const { review } = checked;
   const consistent = review.status === 'consistent';
   return (
     <section className={`workbench-pair-review ${consistent ? 'workbench-pair-review--consistent' : 'workbench-pair-review--inconsistent'}`} aria-labelledby="pair-review-title">
@@ -267,7 +319,7 @@ function EvidenceReview({ evidence }: { evidence: SelectionEvidenceReview }): Re
   return (
     <article className="workbench-review" aria-labelledby="evidence-review-title">
       <header className="workbench-review__heading"><div><p>Schema, digests and references checked</p><h2 id="evidence-review-title">Selection evidence</h2></div></header>
-      <p className="workbench-review__note">The capability ledger is the agent's declaration. These checks do not authenticate its author, prove skill suitability, or certify project coverage. Use Core's inspect_selection_evidence for the full trace contract. Runtime timings are outside the evidence digest.</p>
+      <p className="workbench-review__note">The capability ledger is the agent's declaration. These checks do not authenticate its author, prove skill suitability, or certify project coverage. Workbench checks the recorded calls offline. Use Core's <code>inspect_selection_evidence</code> with the manifest to verify IDs against the pinned catalog. Runtime timings are outside the evidence digest.</p>
       <DefinitionList entries={[
         ['Evidence digest', <code title={evidence.digest}>{shortDigest(evidence.digest)}</code>],
         ['Project fingerprint', <code title={payload.project.fingerprint}>{shortDigest(payload.project.fingerprint)}</code>],
@@ -286,18 +338,18 @@ function EvidenceReview({ evidence }: { evidence: SelectionEvidenceReview }): Re
   );
 }
 
-function ArtifactImporter<T>({
+function ArtifactImporter<K extends WorkbenchArtifactKind>({
   kind,
   title,
   description,
   state,
   onState,
 }: {
-  kind: WorkbenchArtifactKind;
+  kind: K;
   title: string;
   description: string;
-  state: ImportState<T>;
-  onState: (state: ImportState<T>) => void;
+  state: ImportState<ArtifactOf<K>>;
+  onState: (state: ImportState<ArtifactOf<K>>) => void;
 }): React.ReactElement {
   const textareaId = useId();
   const fileId = useId();
@@ -307,22 +359,21 @@ function ArtifactImporter<T>({
 
   const validateText = async (input: string, source: 'paste' | 'file', attempt: number) => {
     try {
-      const artifact = parseWorkbenchArtifact(input, kind);
-      if (artifact.kind === 'plan' && !await verifyPlanDigest(artifact.value)) {
-        throw new WorkbenchImportError('Plan digest does not match its canonical payload.');
-      }
-      if (artifact.kind === 'evidence') await verifySelectionEvidence(artifact.value);
+      const artifact = parseExpectedArtifact(input, kind);
+      const verification = verifyArtifact(artifact);
+      if (verification) await verification;
       if (attempt !== importAttempt.current) return;
-      onState({ value: artifact.value as T, error: null, source });
+      onState({ status: 'ready', artifact, source });
     } catch (error) {
       if (attempt !== importAttempt.current) return;
-      onState({ value: null, error: displayError(error), source: null });
+      onState({ status: 'error', error: displayError(error) });
     }
   };
 
   const importText = async (input: string, source: 'paste') => {
     const attempt = importAttempt.current + 1;
     importAttempt.current = attempt;
+    onState({ status: 'checking' });
     await validateText(input, source, attempt);
   };
 
@@ -330,6 +381,7 @@ function ArtifactImporter<T>({
     if (!file) return;
     const attempt = importAttempt.current + 1;
     importAttempt.current = attempt;
+    onState({ status: 'checking' });
     try {
       const input = await readWorkbenchFile(file);
       if (attempt !== importAttempt.current) return;
@@ -337,7 +389,7 @@ function ArtifactImporter<T>({
       await validateText(input, 'file', attempt);
     } catch (error) {
       if (attempt !== importAttempt.current) return;
-      onState({ value: null, error: displayError(error), source: null });
+      onState({ status: 'error', error: displayError(error) });
     }
   };
 
@@ -354,16 +406,21 @@ function ArtifactImporter<T>({
       <textarea
         id={textareaId}
         value={draft}
-        onChange={(event) => setDraft(event.target.value)}
+        onChange={(event) => {
+          importAttempt.current += 1;
+          setDraft(event.target.value);
+          const status = event.target.value.trim() ? 'draft' : 'empty';
+          if (state.status !== status) onState({ status });
+        }}
         placeholder={kind === 'stack' ? '{ "schemaVersion": 2, "name": "…" }' : kind === 'plan' ? '{ "schemaVersion": 2, "kind": "aas.stack-plan", … }' : '{ "schemaVersion": 1, "kind": "aas.selection-evidence", … }'}
         rows={8}
         spellCheck={false}
         autoComplete="off"
-        aria-invalid={Boolean(state.error)}
-        aria-describedby={state.error ? `${textareaId}-error` : undefined}
+        aria-invalid={state.status === 'error'}
+        aria-describedby={state.status === 'error' ? `${textareaId}-error` : undefined}
       />
       <div className="workbench-importer__actions">
-        <button type="button" onClick={() => void importText(draft, 'paste')}>Review pasted {kind}</button>
+        <button type="button" disabled={!draft.trim()} onClick={() => void importText(draft, 'paste')}>Review pasted {kind}</button>
         <label htmlFor={fileId}>Choose {kind} JSON</label>
         <input
           id={fileId}
@@ -375,13 +432,16 @@ function ArtifactImporter<T>({
             void importFile(file);
           }}
         />
-        {(state.value || state.error || draft) ? (
-          <button type="button" className="workbench-importer__clear" onClick={() => { importAttempt.current += 1; setDraft(''); onState({ ...EMPTY_IMPORT_STATE }); }}>Clear</button>
+        {(state.status !== 'empty' || draft) ? (
+          <ConfirmRemoval className="workbench-importer__clear" label={`Clear ${kind}`} confirm={`Discard ${kind} input`}
+            onConfirm={() => { importAttempt.current += 1; setDraft(''); onState(EMPTY_IMPORT_STATE); }} />
         ) : null}
       </div>
       <div aria-live="polite" className="workbench-importer__status">
-        {state.error ? <p id={`${textareaId}-error`} role="alert">{state.error}</p> : null}
-        {state.value ? <p>Valid {kind} loaded from {state.source}. Held in this page only.</p> : null}
+        {state.status === 'draft' ? <p>Review or clear this input to continue.</p> : null}
+        {state.status === 'checking' ? <p>Checking {kind}…</p> : null}
+        {state.status === 'error' ? <p id={`${textareaId}-error`} role="alert">{state.error}</p> : null}
+        {state.status === 'ready' ? <p>Valid {kind} loaded from {state.source}. Held in this page only.</p> : null}
       </div>
     </section>
   );
@@ -390,54 +450,67 @@ function ArtifactImporter<T>({
 export interface WorkbenchHostArtifacts { manifest?: unknown; plan?: unknown; evidence?: unknown }
 
 export function Workbench({ embedded = false, hostArtifacts }: { embedded?: boolean; hostArtifacts?: WorkbenchHostArtifacts } = {}): React.ReactElement {
-  const [stack, setStack] = useState<ImportState<StackManifestReview>>({ ...EMPTY_IMPORT_STATE });
-  const [plan, setPlan] = useState<ImportState<PlanReview>>({ ...EMPTY_IMPORT_STATE });
-  const [evidence, setEvidence] = useState<ImportState<SelectionEvidenceReview>>({ ...EMPTY_IMPORT_STATE });
+  const [stack, setStack] = useState<ImportState<ArtifactOf<'stack'>>>(EMPTY_IMPORT_STATE);
+  const [plan, setPlan] = useState<ImportState<ArtifactOf<'plan'>>>(EMPTY_IMPORT_STATE);
+  const [evidence, setEvidence] = useState<ImportState<ArtifactOf<'evidence'>>>(EMPTY_IMPORT_STATE);
+  useEffect(() => {
+    if (!embedded && window.location.hash === '#recorded-review') {
+      document.getElementById('recorded-review')?.scrollIntoView?.();
+    }
+  }, [embedded]);
   const [exampleLoading, setExampleLoading] = useState(false);
   const [exampleError, setExampleError] = useState<string | null>(null);
   const exampleAttempt = useRef(0);
   useEffect(() => () => { exampleAttempt.current += 1; }, []);
 
+  const [previousHostArtifacts, setPreviousHostArtifacts] = useState(hostArtifacts);
+  if (hostArtifacts !== previousHostArtifacts) {
+    setPreviousHostArtifacts(hostArtifacts);
+    if (hostArtifacts) {
+      setStack(EMPTY_IMPORT_STATE);
+      setPlan(EMPTY_IMPORT_STATE);
+      setEvidence(EMPTY_IMPORT_STATE);
+    }
+  }
+
   useEffect(() => {
     if (!hostArtifacts) return;
     let current = true;
-    setStack({ ...EMPTY_IMPORT_STATE }); setPlan({ ...EMPTY_IMPORT_STATE }); setEvidence({ ...EMPTY_IMPORT_STATE });
-    async function receive() {
-      for (const [kind, input] of [['stack', hostArtifacts?.manifest], ['plan', hostArtifacts?.plan], ['evidence', hostArtifacts?.evidence]] as const) {
-        if (input === undefined) continue;
-        const setter = kind === 'stack' ? setStack : kind === 'plan' ? setPlan : setEvidence;
-        try {
-          const artifact = parseWorkbenchArtifact(JSON.stringify(input), kind);
-          if (artifact.kind === 'plan' && !await verifyPlanDigest(artifact.value)) throw new WorkbenchImportError('Plan digest does not match its canonical payload.');
-          if (artifact.kind === 'evidence') await verifySelectionEvidence(artifact.value);
-          if (!current) return;
-          if (artifact.kind === 'stack') setStack({ value: artifact.value, error: null, source: 'plugin' });
-          if (artifact.kind === 'plan') setPlan({ value: artifact.value, error: null, source: 'plugin' });
-          if (artifact.kind === 'evidence') setEvidence({ value: artifact.value, error: null, source: 'plugin' });
-        } catch (error) {
-          if (current) setter({ value: null, error: displayError(error), source: null });
-        }
+    async function receive<K extends WorkbenchArtifactKind>(
+      kind: K,
+      input: unknown,
+      onState: (state: ImportState<ArtifactOf<K>>) => void,
+    ) {
+      if (input === undefined) return;
+      onState({ status: 'checking' });
+      try {
+        const artifact = parseExpectedArtifact(JSON.stringify(input), kind);
+        const verification = verifyArtifact(artifact);
+        if (verification) await verification;
+        if (current) onState({ status: 'ready', artifact, source: 'plugin' });
+      } catch (error) {
+        if (current) onState({ status: 'error', error: displayError(error) });
       }
     }
-    void receive();
+    void receive('stack', hostArtifacts.manifest, setStack);
+    void receive('plan', hostArtifacts.plan, setPlan);
+    void receive('evidence', hostArtifacts.evidence, setEvidence);
     return () => { current = false; };
   }, [hostArtifacts]);
 
   const loadExample = async () => {
     const attempt = ++exampleAttempt.current;
     setExampleLoading(true); setExampleError(null);
-    setStack({ ...EMPTY_IMPORT_STATE }); setPlan({ ...EMPTY_IMPORT_STATE }); setEvidence({ ...EMPTY_IMPORT_STATE });
+    setStack(EMPTY_IMPORT_STATE); setPlan(EMPTY_IMPORT_STATE); setEvidence(EMPTY_IMPORT_STATE);
     try {
-      const parsedStack = parseWorkbenchArtifact(JSON.stringify(exampleStack), 'stack');
-      const parsedPlan = parseWorkbenchArtifact(JSON.stringify(examplePlan), 'plan');
-      const parsedEvidence = parseWorkbenchArtifact(JSON.stringify(exampleEvidence), 'evidence');
-      if (parsedStack.kind !== 'stack' || parsedPlan.kind !== 'plan' || !await verifyPlanDigest(parsedPlan.value)) throw new WorkbenchImportError('The recorded example failed verification.');
-      if (parsedEvidence.kind !== 'evidence') throw new WorkbenchImportError('The recorded evidence failed verification.');
-      await verifySelectionEvidence(parsedEvidence.value);
+      const parsedStack = parseExpectedArtifact(JSON.stringify(exampleStack), 'stack');
+      const parsedPlan = parseExpectedArtifact(JSON.stringify(examplePlan), 'plan');
+      const parsedEvidence = parseExpectedArtifact(JSON.stringify(exampleEvidence), 'evidence');
+      await Promise.all([verifyArtifact(parsedPlan), verifyArtifact(parsedEvidence)]);
       if (attempt !== exampleAttempt.current) return;
-      setStack({ value: parsedStack.value, error: null, source: 'example' });
-      setPlan({ value: parsedPlan.value, error: null, source: 'example' });
-      setEvidence({ value: parsedEvidence.value, error: null, source: 'example' });
+      setStack({ status: 'ready', artifact: parsedStack, source: 'example' });
+      setPlan({ status: 'ready', artifact: parsedPlan, source: 'example' });
+      setEvidence({ status: 'ready', artifact: parsedEvidence, source: 'example' });
     } catch (error) {
       if (attempt === exampleAttempt.current) setExampleError(displayError(error));
     } finally {
@@ -450,6 +523,12 @@ export function Workbench({ embedded = false, hostArtifacts }: { embedded?: bool
     description: 'Review an AAS Core stack, immutable preview plan and selection evidence locally in your browser. Imports stay in memory.',
     canonicalPath: '/workbench',
   }), []));
+
+  const stackValue = stack.status === 'ready' ? stack.artifact.value : null;
+  const planValue = plan.status === 'ready' ? plan.artifact.value : null;
+  const evidenceValue = evidence.status === 'ready' ? evidence.artifact.value : null;
+  const importsReady = [stack, plan, evidence].every(({ status }) => status === 'empty' || status === 'ready');
+  const allowInstallation = !embedded && importsReady;
 
   return (
     <div className="workbench-page">
@@ -473,14 +552,14 @@ export function Workbench({ embedded = false, hostArtifacts }: { embedded?: bool
       <section className="workbench-boundary" aria-labelledby="workbench-start-title">
         <h2 id="workbench-start-title">Need a stack to review?</h2>
         <ol>
-          <li><Link to="/core">Compare skills in the catalog</Link> and copy an agent brief with your goal and target.</li>
+          <li><Link to="/core/">Compare skills in the catalog</Link> and copy an agent brief with your goal and target.</li>
           <li>Give the brief to your coding agent with AAS MCP configured. Let it inspect your project and select exact IDs; review its choices before saving <code>aas-stack.json</code>.</li>
           <li>Validate the manifest and generate a preview plan with the CLI, then import both files and optional <code>aas-selection-evidence.json</code> below.</li>
         </ol>
-        <a href={`${import.meta.env.BASE_URL}docs/aas-core/`}>Configuration and preview commands</a>
+        <a href={`${import.meta.env.BASE_URL}docs/aas-core/#validate-and-preview-the-plan`}>Validation and preview commands</a>
       </section>
 
-      <section className="workbench-boundary workbench-example" aria-labelledby="workbench-example-title">
+      <section id="recorded-review" className="workbench-boundary workbench-example" aria-labelledby="workbench-example-title">
         <h2 id="workbench-example-title">Explore a recorded review</h2>
         <p>A seven-skill MCP contract review, composed through Codex and planned with the published AAS 16.7.0 CLI. Loading it replaces the current review in page memory.</p>
         <div><button type="button" disabled={exampleLoading} onClick={() => void loadExample()}>{exampleLoading ? 'Checking example…' : 'Load recorded example'}</button><a href={releaseFileUrl('docs/examples/workflows/mcp-contract/README.md')}>Inputs, commands and limits</a></div>
@@ -514,12 +593,12 @@ export function Workbench({ embedded = false, hostArtifacts }: { embedded?: bool
       </div>}
 
       <section className="workbench-review-area" aria-label="Imported artifact review">
-        {stack.value && (plan.value || evidence.value) ? <PairReview allowInstallation={!embedded && !plan.error && !evidence.error} stack={stack.value} plan={plan.value} evidence={evidence.value} /> : null}
-        {!embedded && stack.value && !plan.value && !plan.error && !evidence.value && !evidence.error ? <InstallationHandoff key={JSON.stringify(stack.value)} ids={stack.value.skills.map((skill) => skill.id)} version={stack.value.catalog.version} packageName={stack.value.catalog.package} /> : null}
-        {stack.value ? <StackReview stack={stack.value} /> : null}
-        {plan.value ? <PlanReviewView plan={plan.value} /> : null}
-        {evidence.value ? <EvidenceReview evidence={evidence.value} /> : null}
-        {!stack.value && !plan.value && !evidence.value ? (
+        {importsReady && stackValue && (planValue || evidenceValue) ? <PairReview allowInstallation={allowInstallation} stack={stackValue} plan={planValue} evidence={evidenceValue} /> : null}
+        {allowInstallation && stackValue && !planValue && !evidenceValue ? <InstallationHandoff key={JSON.stringify(stackValue)} ids={stackValue.skills.map((skill) => skill.id)} version={stackValue.catalog.version} packageName={stackValue.catalog.package} /> : null}
+        {stackValue ? <StackReview stack={stackValue} /> : null}
+        {planValue ? <PlanReviewView plan={planValue} /> : null}
+        {evidenceValue ? <EvidenceReview evidence={evidenceValue} /> : null}
+        {!stackValue && !planValue && !evidenceValue ? (
           <div className="workbench-review-empty">
             <p>No artifact loaded</p>
             <h2>Your review appears here.</h2>

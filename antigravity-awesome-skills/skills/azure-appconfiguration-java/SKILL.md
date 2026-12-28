@@ -4,6 +4,9 @@ description: Azure App Configuration SDK for Java. Centralized application confi
 risk: critical
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE"
+license_attribution: "Adapted for AAS from microsoft/skills (.github/skills/azure-appconfiguration-java/SKILL.md)."
 ---
 
 # Azure App Configuration SDK for Java
@@ -134,7 +137,7 @@ ConfigurationSetting setting = configClient.getConfigurationSetting(
     "app/database/connection", 
     "Production"
 );
-System.out.println("Value: " + setting.getValue());
+System.out.println("Setting retrieved; value omitted from logs");
 System.out.println("Content-Type: " + setting.getContentType());
 System.out.println("Last Modified: " + setting.getLastModified());
 ```
@@ -212,7 +215,7 @@ SettingSelector selector = new SettingSelector()
 
 PagedIterable<ConfigurationSetting> settings = configClient.listConfigurationSettings(selector);
 for (ConfigurationSetting s : settings) {
-    System.out.println(s.getKey() + " = " + s.getValue());
+    System.out.println(s.getKey());
 }
 ```
 
@@ -243,7 +246,7 @@ SettingSelector selector = new SettingSelector()
 
 PagedIterable<ConfigurationSetting> revisions = configClient.listRevisions(selector);
 for (ConfigurationSetting revision : revisions) {
-    System.out.println("Value: " + revision.getValue() + ", Modified: " + revision.getLastModified());
+    System.out.println("Modified: " + revision.getLastModified());
 }
 ```
 
@@ -373,7 +376,7 @@ PagedIterable<ConfigurationSetting> settings =
     configClient.listConfigurationSettingsForSnapshot("release-v1.0");
 
 for (ConfigurationSetting setting : settings) {
-    System.out.println(setting.getKey() + " = " + setting.getValue());
+    System.out.println(setting.getKey());
 }
 ```
 
@@ -425,7 +428,7 @@ ConfigurationAsyncClient asyncClient = new ConfigurationClientBuilder()
 // Async list with reactive streams
 asyncClient.listConfigurationSettings(new SettingSelector().setLabelFilter("Production"))
     .subscribe(
-        setting -> System.out.println(setting.getKey() + " = " + setting.getValue()),
+        setting -> System.out.println(setting.getKey()),
         error -> System.err.println("Error: " + error.getMessage()),
         () -> System.out.println("Completed")
     );
@@ -470,9 +473,11 @@ try {
 | Troubleshooting | https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/appconfiguration/azure-data-appconfiguration/TROUBLESHOOTING.md |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Java guide to read application settings or feature flags from an App Configuration store.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.
 - Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
 - Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+The dependency version and fragments are historical examples, not compiled or current-version claims. Include Azure Identity and required Java imports, verify method signatures against the selected BOM, and bound reactive work/lifetimes. Labels are organizational dimensions, not security boundaries. Feature flags are not authorization controls; setting storage does not evaluate client filters. Key Vault references require separate authorized resolution and do not contain the secret value. Read-only settings can be unlocked by permitted principals; snapshots are not indefinite disaster-recovery guarantees. Scope production writes and do not print configuration values or connection strings.

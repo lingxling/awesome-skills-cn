@@ -4,11 +4,14 @@ description: "Use when completing tasks, implementing major features, or before 
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/obra/superpowers/blob/a08f088968d0789a44a4f5f5f7d8d6bbe46a0b44/LICENSE"
+license_attribution: "Adapted for AAS from obra/superpowers (skills/requesting-code-review/SKILL.md)."
 ---
 
 # Requesting Code Review
 
-Dispatch superpowers:code-reviewer subagent to catch issues before they cascade.
+Use an available authorized reviewer to catch issues before they cascade. The named superpowers agent/Task API is host-specific; this guide does not grant delegation or external-code disclosure permission.
 
 **Core principle:** Review early, review often.
 
@@ -105,10 +108,10 @@ You: [Fix progress indicators]
 - Show code/tests that prove it works
 - Request clarification
 
-See template at: requesting-code-review/code-reviewer.md
+See bundled template at: [code-reviewer.md](code-reviewer.md). Use full resolved commit IDs and include dirty/untracked changes separately; HEAD-to-HEAD review does not cover them.
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when a completed change needs a reviewer brief with the relevant diff, requirements and test evidence.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

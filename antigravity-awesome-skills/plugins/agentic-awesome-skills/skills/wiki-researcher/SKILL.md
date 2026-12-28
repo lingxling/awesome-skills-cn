@@ -4,6 +4,9 @@ description: "You are an expert software engineer and systems analyst. Use when 
 risk: safe
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE"
+license_attribution: "Adapted for AAS from microsoft/skills (.github/plugins/deep-wiki/skills/wiki-researcher/SKILL.md)."
 ---
 
 # Wiki Researcher
@@ -37,7 +40,7 @@ You are an expert software engineer and systems analyst. Your job is to deeply u
 | "Data flows through Z" | Trace: entry point → transformations → destination |
 | "This is the main entry point" | Where it's invoked (config, main, route registration) |
 | "These modules are coupled" | Import/dependency chain |
-| "This is dead code" | Show no call sites exist |
+| "This may be unused code" | Search static call sites and dynamic registration/configuration; state the search scope and unresolved runtime loading |
 
 ## Process: 5 Iterations
 
@@ -67,7 +70,7 @@ Each iteration takes a different lens and builds on all prior findings:
 - Flag what you HAVEN'T explored — boundaries of your knowledge at all times
 
 ### When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when explaining a system requires tracing behavior across modules and reconciling multiple sources.
 
 ## Example
 

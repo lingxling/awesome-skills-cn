@@ -26,13 +26,20 @@ assert.throws(() => resolve(identity, entry.tree_oid, {schema_version:1,entries:
 
 const record = { status:'A', old_path:null, new_path:root+'/scripts/check.py', old_mode:'000000',
   new_mode:'100644', old_oid:'0'.repeat(40), new_oid:'5'.repeat(40), new_size:100 };
-const classify = (r=record, opts={}) => classifyChangeRecords([r], {reviewedSkillRoots:[root],...opts});
+const classify = (r=record, opts={}) => classifyChangeRecords([r], {reviewedSkillRoots:[root],licenseContents:new Map([['5'.repeat(40),Buffer.from('MIT License\n')]]),...opts});
 const { resolveReviewedSupportPaths } = require('../../lib/reviewed-fork-skills');
 const supportEntry = {...entry, reviewed_support_paths:[root+'/README.md', root+'/.gitignore', root+'/scripts/report.py']};
 const supportLedger = {schema_version:1, entries:[supportEntry]};
 const resolveSupport = (custom=supportLedger, tree=entry.tree_oid) =>
   resolveReviewedSupportPaths('.', identity, {ledger:custom, resolveTree:()=>tree});
 assert.deepEqual(resolveSupport(), [root+'/README.md', root+'/.gitignore', root+'/scripts/report.py']);
+const resourceSupportEntry = {...entry, reviewed_support_paths:[root+'/resources/scripts/report.py']};
+assert.deepEqual(resolveSupport({schema_version:1, entries:[resourceSupportEntry]}),
+  [root+'/resources/scripts/report.py'], 'reviewed resources/scripts Python helpers are explicit');
+assert.throws(()=>resolveSupport({schema_version:1, entries:[{...entry,
+  reviewed_support_paths:[root+'/resources/scripts/report.sh']}]}), /Invalid/);
+assert.throws(()=>resolveSupport({schema_version:1, entries:[{...entry,
+  reviewed_support_paths:[root+'/resources/other/report.py']}]}), /Invalid/);
 assert.deepEqual(resolveReviewedSkillRoots('.', identity, {ledger:supportLedger, resolveTree:()=>entry.tree_oid}), [root]);
 for (const bad of [
   [root+'/../outside.md'], [root+'/assets/tool.sh'], [root+'/scripts/tool.sh'],
@@ -49,6 +56,11 @@ assert.equal(checkSupport(root+'/scripts/other.py', [root], [root+'/README.md'])
 assert.equal(checkSupport(root+'/scripts/other.sh', [root], [root+'/README.md']), false);
 assert.equal(classifyChangeRecords([{...record, new_path:root+'/README.md'}],
   {reviewedSkillRoots:[root], reviewedSupportPaths:[root+'/README.md']}).approvalSafe, true);
+assert.equal(classifyChangeRecords([{...record, new_path:root+'/resources/scripts/report.py'}],
+  {reviewedSkillRoots:[root], reviewedSupportPaths:[root+'/resources/scripts/report.py']}).approvalSafe, true);
+assert.equal(classifyChangeRecords([{...record, new_path:root+'/resources/scripts/report.py', new_mode:'100755'}],
+  {reviewedSkillRoots:[root], reviewedSupportPaths:[root+'/resources/scripts/report.py']}).approvalSafe, false,
+  'reviewed resources/scripts helper cannot be executable');
 assert.equal(classifyChangeRecords([{...record, new_path:root+'/README.md'}], {reviewedSkillRoots:[root]}).approvalSafe, false);
 assert.equal(classifyChangeRecords([{...record, new_path:root+'/scripts/check.py', new_mode:'100755'}],
   {reviewedSkillRoots:[root], reviewedSupportPaths:[root+'/README.md']}).approvalSafe, false, 'mode gate still applies');
@@ -93,3 +105,11 @@ for (const e of realLedger.entries) {
   assert.equal(tree,e.tree_oid,'ledger must bind the actual reviewed complete skill tree');
 }
 console.log('Reviewed fork skill boundary checks passed.');
+
+for (const extra of ['agents/openai.yaml','walkthrough.md']) {
+ const allowed={...entry,reviewed_support_paths:[`${root}/${extra}`]};
+ assert.deepEqual(resolveSupport({schema_version:1,entries:[allowed]}),[`${root}/${extra}`]);
+ assert.deepEqual(resolveSupport({schema_version:1,entries:[allowed]},'9'.repeat(40)),[]);
+ assert.equal(classify({...record,new_path:`${root}/${extra}`},{reviewedSkillRoots:[]}).approvalSafe,false);
+}
+assert.throws(()=>resolveSupport({schema_version:1,entries:[{...entry,reviewed_support_paths:[`${root}/agents/arbitrary.yaml`]}]}),/Invalid/);

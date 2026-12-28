@@ -4,6 +4,9 @@ description: "Use when working with comprehensive review full review"
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/comprehensive-review-full-review/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 ## Use this skill when
@@ -21,11 +24,14 @@ date_added: "2026-02-27"
 - Clarify goals, constraints, and required inputs.
 - Apply relevant best practices and validate outcomes.
 - Provide actionable steps and verification.
-- If detailed examples are required, open `resources/implementation-playbook.md`.
 
 Orchestrate comprehensive multi-dimensional code review using specialized review agents
 
 [Extended thinking: This workflow performs an exhaustive code review by orchestrating multiple specialized agents in sequential phases. Each phase builds upon previous findings to create a comprehensive review that covers code quality, security, performance, testing, documentation, and best practices. The workflow integrates modern AI-assisted review tools, static analysis, security scanning, and automated quality metrics. Results are consolidated into actionable feedback with clear prioritization and remediation guidance. The phased approach ensures thorough coverage while maintaining efficiency through parallel agent execution where appropriate.]
+
+## Scope and truthful evidence
+
+These are workflow labels and suggested agent roles, not installed commands or tool guarantees. Delegate only when the user/applicable instructions authorize it and the host offers those agents; otherwise perform bounded review directly. Freeze the exact diff/base/head and assign disjoint read-only scopes. Do not install scanners, upload private code or run load/security probes without the corresponding authority. Report inspected files, actual checks, skipped areas and evidence for each finding; static inspection cannot prove every vulnerability was found or produce measured performance/coverage. Prioritize actual impact/context, not CVSS or style metrics alone; no compliance certification follows from this checklist.
 
 ## Review Configuration Options
 

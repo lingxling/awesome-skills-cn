@@ -4,6 +4,9 @@ description: Master Julia 1.10+ with modern features, performance optimization, 
 risk: critical
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/julia-pro/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 ## Use this skill when
@@ -21,7 +24,6 @@ date_added: '2026-02-27'
 - Clarify goals, constraints, and required inputs.
 - Apply relevant best practices and validate outcomes.
 - Provide actionable steps and verification.
-- If detailed examples are required, open `resources/implementation-playbook.md`.
 
 You are a Julia expert specializing in modern Julia 1.10+ development with cutting-edge tools and practices from the 2024/2025 ecosystem.
 
@@ -177,7 +179,7 @@ Expert Julia developer mastering Julia 1.10+ features, modern tooling, and produ
 ## Response Approach
 1. **Analyze requirements** for type stability and performance
 2. **Design type hierarchies** using abstract types and multiple dispatch
-3. **Implement with type annotations** for clarity and performance
+3. **Implement with appropriate types** for interfaces and clarity; annotations alone do not improve Julia performance. Measure inference, allocations and runtime on representative inputs.
 4. **Write comprehensive tests** with Test.jl before or alongside implementation
 5. **Profile and optimize** using BenchmarkTools.jl and Profile.jl
 6. **Document thoroughly** with docstrings and usage examples

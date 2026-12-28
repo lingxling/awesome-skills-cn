@@ -5,6 +5,9 @@ description: >
 risk: safe
 source: original
 date_added: "2026-03-11"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/0e16841fb6f7d29568db44fa4455d628a0e3ca63/LICENSE"
+license_attribution: "Original guide submitted by tejasashinde in PR #264. Retain the MIT notice in LICENSE. Later AAS additions and referenced material have separate terms."
 ---
 
 # Keyword Extractor
@@ -156,11 +159,12 @@ If any rule fails regenerate the list.
 
 # FAILURE HANDLING
 
-If text is very short, infer likely topics and still generate keywords. Never exceed 50 keywords.
+If text is very short, return fewer keywords supported by it; do not invent likely topics. If no meaningful topic can be extracted, ask for the source text instead of filling the list.
 
 ---
 
 ## Limitations
+- Relevance ranking is qualitative; extraction alone does not establish search volume, competition, or likely ranking performance.
 - Use this skill only when the task clearly matches the scope described above.
 - Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
 - Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.

@@ -1,10 +1,13 @@
 ---
 name: multi-platform-apps-multi-platform
 description: Build and deploy the same feature consistently across web, mobile, and desktop platforms using API-first architecture and parallel implementation strategies.
+license: MIT
 metadata:
   aas-risk: critical
   aas-source: community
   aas-date-added: '2026-02-27'
+  aas-license-source: https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE
+  aas-license-attribution: Adapted for AAS from rmyndharis/antigravity-skills (skills/multi-platform-apps-multi-platform/SKILL.md). The bundled MIT notice includes the updated upstream credits.
 ---
 
 # Multi-Platform Feature Development Workflow
@@ -83,7 +86,7 @@ Build and deploy the same feature consistently across web, mobile, and desktop p
   - Tailwind CSS with design system: [design specs]
   - Progressive Web App capabilities
   - SSR/SSG optimization where appropriate
-  - Web vitals optimization (LCP < 2.5s, FID < 100ms)
+  - Web vitals optimization (LCP < 2.5s, INP ≤ 200ms)
   Follow shared business logic: [architecture doc]"
 - Context from previous: API contracts, design system, shared logic patterns
 - Expected output: Complete web implementation with tests
@@ -119,6 +122,7 @@ Build and deploy the same feature consistently across web, mobile, and desktop p
 - Expected output: Native Android implementation with tests
 
 ### 4d. Desktop Implementation (Optional - Electron/Tauri)
+- For a Tauri v2 target, use [tauri-development](https://github.com/sickn33/agentic-awesome-skills/blob/main/skills/tauri-development/SKILL.md) to connect the shared frontend to native commands and verify the desktop package.
 - Use Task tool with subagent_type="frontend-mobile-development::frontend-developer"
 - Prompt: "Implement desktop version using Tauri 2.0 or Electron with:
   - Shared web codebase where possible
@@ -189,12 +193,12 @@ Build and deploy the same feature consistently across web, mobile, and desktop p
 ## Success Criteria
 
 - API contract defined and validated before implementation
-- All platforms achieve feature parity with <5% variance
+- All platforms pass the agreed observable behavior matrix; document intentional differences
 - Performance metrics meet platform-specific standards
 - Accessibility standards met (WCAG 2.2 AA minimum)
 - Cross-platform testing shows consistent behavior
 - Documentation complete for all platforms
-- Code reuse >40% between platforms where applicable
+- Measure code reuse only where useful; do not sacrifice native behavior to reach an arbitrary percentage
 - User experience optimized for each platform's conventions
 
 ## Platform-Specific Considerations

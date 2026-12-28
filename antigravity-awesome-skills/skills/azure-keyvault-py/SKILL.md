@@ -4,6 +4,9 @@ description: Azure Key Vault SDK for Python. Use for secrets, keys, and certific
 risk: critical
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE"
+license_attribution: "Adapted for AAS from microsoft/skills (.github/skills/azure-keyvault-py/SKILL.md)."
 ---
 
 # Azure Key Vault SDK for Python
@@ -32,6 +35,10 @@ pip install azure-keyvault-secrets azure-keyvault-keys azure-keyvault-certificat
 AZURE_KEYVAULT_URL=https://<vault-name>.vault.azure.net/
 ```
 
+## Mutation and recovery boundary
+
+Confirm exact vault/object/version and approved effects before writes, deletes or purge. Independent snippets reuse client names; recovery and purge are alternatives, not sequential cleanup steps. Purge can be irreversible and subject to purge protection; certificate secret export can disclose a private key. Use least privilege, protected outputs and a verified dependency/recovery plan.
+
 ## Secrets
 
 ### SecretClient Setup
@@ -55,7 +62,7 @@ print(f"Created: {secret.name}, version: {secret.properties.version}")
 
 # Get secret
 secret = client.get_secret("database-password")
-print(f"Value: {secret.value}")
+print(f"Retrieved secret: {secret.name}")  # Never print secret values.
 
 # Get specific version
 secret = client.get_secret("database-password", version="abc123")
@@ -214,7 +221,7 @@ async def get_secret():
     
     async with client:
         secret = await client.get_secret("my-secret")
-        print(secret.value)
+        # Consume the value only in the authorized application; do not print it.
 
 import asyncio
 asyncio.run(get_secret())
@@ -247,7 +254,7 @@ except HttpResponseError as e:
 8. **Use async clients** for high-throughput scenarios
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Python guide to work with secrets, keys and certificates through the Key Vault clients.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

@@ -4,6 +4,9 @@ description: "Guidelines for modern Avalonia UI layout using Zafiro.Avalonia, em
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/c6df6cee4c65632533e33316552e8425d9d7af6a/LICENSE"
+license_attribution: "Guide submitted by SuperJMN in PR #20. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # Avalonia Layout with Zafiro.Avalonia
@@ -16,6 +19,8 @@ date_added: "2026-02-27"
 **Read ONLY files relevant to the layout challenge!**
 
 ---
+
+The five guides below are bundled; the author-local Angor solution is not. Examples are partial and need the actual Avalonia/Zafiro/package versions and XML namespace declarations; UntouchedClassBehavior and icon resources must exist in that installation. Do not assume MultiBinding supplies logical And/Or without a suitable converter, or merge style files as ResourceDictionary resources when they contain Styles. Use StyleInclude for style collections and ResourceInclude for resource dictionaries as appropriate to the file root. Keep icons accessible, preserve focus/keyboard behavior and test light/dark themes, text scaling and localization. Avoiding converters/code-behind is a design preference, not a universal correctness or performance rule.
 
 ## 📑 Content Map
 
@@ -61,7 +66,7 @@ For a real-world example, refer to the **Angor** project:
 - Leverage `Zafiro.Avalonia` specific panels like `EdgePanel` for common UI patterns.
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use for spacing, layout and reusable view composition in an Avalonia interface using Zafiro.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

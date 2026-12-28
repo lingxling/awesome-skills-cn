@@ -28,15 +28,17 @@ in the shipped package; its load-bearing practices: re-verify cache health after
 every change, not just at setup; know what a healthy cache loop looks like in the
 usage fields; and when reads drop, hunt down the specific invalidator) - but
 re-run this health check after EVERY model or effort decision below. Two scoping facts matter for every
-step below: the cache is per-model, and effort participates in the prompt-cache key on
-the Messages API - a mid-conversation effort switch costs one full prefix rewrite
-(probe-measured on a current top-tier model against the raw API: 3/3 effort switches
-re-billed the full prefix; 0/9 same-effort continuations did). Reports from first-party
-product surfaces that effort can be switched without losing the cache do not transfer
-to API customers - the serving path differs; trust an API-side probe. The upshot: a
-lever change silently converts a healthy cache into a cost regression that looks like
-model behavior, so re-verify cache health after every step of the model×effort walk
-(Step 2), not only at setup.
+step below: the cache is per-model, and on the Messages API the top-level effort shapes
+the rendered prompt. A mid-conversation change of the top-level effort can invalidate
+all or part of the cache (the **Effort Parameter** URL in `shared/live-sources.md`; a
+raw-API probe on a current top-tier model re-billed the full prefix on 3 of 3 effort
+switches and on none of 9 same-effort continuations). The per-message form keeps the
+cache on the models and `thinking` settings that accept it (the **Per-message Effort**
+URL). Reports from first-party product surfaces about keeping the cache do not transfer
+to API customers, because the serving path differs: check any such claim with an
+API-side probe. The upshot: a lever change silently converts a healthy cache into
+a cost regression that looks like model behavior, so re-verify cache health after every
+step of the model×effort walk (Step 2), not only at setup.
 
 **Step 1 - Audit the existing prompt and request config.**
 Dated prompt content and legacy request parameters corrupt every later comparison: in
@@ -202,8 +204,9 @@ There the walk stops, pruning without running it the mid tier's high cell, which
 actual program paid real money to learn was priced above the incumbent. (That program's winner read -46% vs the same model's high setting and -43% vs the
 old-model baseline on fresh-run means, where the single cheapest selection pass read
 -50%/-48% on the same comparisons: report the fresh-run means, never the favorable
-end of a spread. Both arms billed on an internal page-counted route; on public
-breakpoint billing the reductions run a few points smaller - ~-40% on the baseline
+end of a spread. Both arms were costed from the eval harness's own token ledger; with
+both arms re-priced the way the API bills cached tokens (exact token counts from the
+cache breakpoints), the reductions run a few points smaller - ~-40% on the baseline
 comparison - and the arms compare like-for-like either way.) The frontier-hard case is also the cautionary half: the winner's
 pre-registered confirm FAILED its stability clause - the identical configuration drew
 11 of 20 on the selection pass and then 11, 6, and 11 across the three fresh confirm
@@ -228,17 +231,17 @@ you, in one bounded probe.
   sampling cannot see. If a step right does not change realized thinking tokens, the
   dial is dead for that family - further rightward cells are the same cell at a
   higher price, so treat the row as exhausted.
-- **Walk cost readings are cache-cold.** Cells never share cache - the cache is
-  per-model and effort participates in the cache key (Step 0) - so production cost
+- **Walk cost readings are cache-cold.** Don't count on cells sharing cache - the cache is
+  per-model and top-level effort shapes the rendered prompt (Step 0) - so production cost
   will be cheaper than walk cost by the cache rate; either warm each cell or
   annotate the readings. Keep effort fixed within any session whose cost is being
   measured, or cache invalidation noise lands in the effort arm's numbers.
-- **State the billing basis per cell.** Eval-harness billing routes can differ from
-  what an API customer pays - some internal routes count cache in fixed-size pages
-  where the public API bills exact tokens from breakpoints - and the same run can
-  differ materially in reported cost across routes. Check which route the ledger
-  rides before quoting absolute costs; ratios between cells on the same route are
-  more robust than absolutes.
+- **State the billing basis per cell.** An eval harness's cost ledger can differ from
+  what an API customer pays - a harness may count cache reads and writes differently
+  from how the API bills them (exact token counts from the cache breakpoints) - and
+  the same run can differ materially in reported cost across accountings. Check how
+  the ledger prices cache reads and writes before quoting absolute costs; ratios
+  between cells on the same basis are more robust than absolutes.
 
 *Declare a quality probe, or the ceiling goes unmeasured.* By construction the walk
 never fires the expensive corner, so a migration that passes early never learns what

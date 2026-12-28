@@ -4,6 +4,9 @@ description: "Build table storage applications using the Azure Tables SDK for Ja
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE"
+license_attribution: "Adapted for AAS from microsoft/skills (.github/skills/azure-data-tables-java/SKILL.md)."
 ---
 
 # Azure Tables SDK for Java
@@ -78,6 +81,8 @@ TableServiceClient serviceClient = new TableServiceClientBuilder()
 - **Entity**: A row with up to 252 properties (1MB Storage, 2MB Cosmos)
 
 ## Core Patterns
+
+Examples use placeholder credentials. Select a compatible released SDK version; the beta above is historical. Keep connection strings/SAS in a secret store. Confirm the account/table and deletion scope before writes. Merge/replace/upsert examples do not demonstrate ETag concurrency checks; use conditional updates where concurrent writers matter.
 
 ### Create Table
 
@@ -175,7 +180,7 @@ for (TableEntity entity : tableClient.listEntities()) {
 // With filtering and selection
 ListEntitiesOptions options = new ListEntitiesOptions()
     .setFilter("PartitionKey eq 'sales'")
-    .setSelect("Name", "Price");
+    .setSelect(java.util.Arrays.asList("Name", "Price"));
 
 for (TableEntity entity : tableClient.listEntities(options, null, null)) {
     System.out.printf("%s: %.2f%n",
@@ -197,7 +202,7 @@ options.setFilter("PartitionKey eq 'electronics' and Price gt 100");
 // Filter with comparison operators
 options.setFilter("Quantity ge 10 and Quantity le 100");
 
-// Top N results
+// Request page size; stop iteration explicitly if only ten total results are wanted
 options.setTop(10);
 
 for (TableEntity entity : tableClient.listEntities(options, null, null)) {
@@ -256,39 +261,12 @@ serviceClient.deleteTable("mytable");
 
 ## Typed Entities
 
+`TableEntity` is a concrete SDK class, not an interface for a POJO to implement. Map domain values explicitly:
+
 ```java
-public class Product implements TableEntity {
-    private String partitionKey;
-    private String rowKey;
-    private OffsetDateTime timestamp;
-    private String eTag;
-    private String name;
-    private double price;
-    
-    // Getters and setters for all fields
-    @Override
-    public String getPartitionKey() { return partitionKey; }
-    @Override
-    public void setPartitionKey(String partitionKey) { this.partitionKey = partitionKey; }
-    @Override
-    public String getRowKey() { return rowKey; }
-    @Override
-    public void setRowKey(String rowKey) { this.rowKey = rowKey; }
-    // ... other getters/setters
-    
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
-    public double getPrice() { return price; }
-    public void setPrice(double price) { this.price = price; }
-}
-
-// Usage
-Product product = new Product();
-product.setPartitionKey("electronics");
-product.setRowKey("laptop-001");
-product.setName("Laptop");
-product.setPrice(999.99);
-
+TableEntity product = new TableEntity("electronics", "laptop-001")
+    .addProperty("Name", "Laptop")
+    .addProperty("Price", 999.99);
 tableClient.createEntity(product);
 ```
 
@@ -336,7 +314,7 @@ COSMOS_TABLE_ENDPOINT=https://<account>.table.cosmosdb.azure.com
 - "table entity CRUD"
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Java guide to query or update entities by partition and row keys in Table Storage.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

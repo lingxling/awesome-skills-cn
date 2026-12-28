@@ -3,7 +3,10 @@ name: apify-lead-generation
 description: "使用 Apify Actor 从多个平台抓取潜在客户。"
 risk: critical
 source: community
-date_added: "2026-09-04"
+date_added: "2026-03-01"
+license: Apache-2.0
+license_source: "https://github.com/apify/agent-skills/blob/64aa987a6c6d1609a09aa6ed717c5ba8687e1392/README.md"
+license_attribution: "Adapted from apify/agent-skills (skills/apify-lead-generation/SKILL.md). See LICENSE for terms."
 ---
 
 # 潜在客户生成

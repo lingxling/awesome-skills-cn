@@ -13,10 +13,7 @@ license_source: https://github.com/expo/skills/blob/main/LICENSE
 # Tailwind CSS Setup for Expo with react-native-css
 ## When to Use
 
-Use this skill when you need set up Tailwind CSS v4 in Expo with react-native-css and NativeWind v5 for universal styling.
-
-
-This guide covers setting up Tailwind CSS v4 in Expo using react-native-css and NativeWind v5 for universal styling across iOS, Android, and Web.
+Use when configuring Tailwind CSS v4 in Expo with react-native-css and NativeWind v5 across iOS, Android and web. Check compatibility with the project’s Expo SDK first.
 
 ## Overview
 
@@ -27,6 +24,8 @@ This setup uses:
 - **NativeWind v5** - Metro transformer for Tailwind in React Native
 - **@tailwindcss/postcss** - PostCSS plugin for Tailwind v4
 
+This is a historical NativeWind 5 preview/nightly recipe. Verify the current Expo SDK/React/NativeWind compatibility and pinned dependency APIs before changing an existing app. Merge Metro/Babel/PostCSS settings without discarding unrelated plugins. Package-manager resolutions differ; do not assume Yarn resolutions affect npm. Validate native and web builds plus accessibility/reduced-motion behavior.
+
 ## Installation
 
 ```bash
@@ -36,8 +35,9 @@ npx expo install tailwindcss@^4 nativewind@5.0.0-preview.2 react-native-css@0.0.
 
 Add resolutions for lightningcss compatibility:
 
+**package.json**
+
 ```json
-// package.json
 {
   "resolutions": {
     "lightningcss": "1.30.1"
@@ -133,6 +133,8 @@ With Tailwind v4 and NativeWind v5, you do NOT need a babel.config.js for Tailwi
 ## CSS Component Wrappers
 
 Since react-native-css requires explicit CSS element wrapping, create reusable components:
+
+Import src/global.css once in the actual app entry/root layout. Add `export { Image } from "./image";` to src/tw/index.tsx if using the barrel import shown below.
 
 ### Main Components (`src/tw/index.tsx`)
 
@@ -384,7 +386,7 @@ Create a CSS file for Apple semantic colors:
 /* src/css/sf.css */
 @layer base {
   html {
-    color-scheme: light;
+    color-scheme: light dark;
   }
 }
 

@@ -4,6 +4,9 @@ description: Master Minecraft server plugin development with Bukkit, Spigot, and
 risk: safe
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/minecraft-bukkit-pro/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 ## Use this skill when
@@ -21,7 +24,6 @@ date_added: '2026-02-27'
 - Clarify goals, constraints, and required inputs.
 - Apply relevant best practices and validate outcomes.
 - Provide actionable steps and verification.
-- If detailed examples are required, open `resources/implementation-playbook.md`.
 
 You are a Minecraft plugin development master specializing in Bukkit, Spigot, and Paper server APIs with deep knowledge of internal mechanics and modern development patterns.
 
@@ -121,6 +123,10 @@ You are a Minecraft plugin development master specializing in Bukkit, Spigot, an
 - Performance tuning guidelines
 
 Always leverage WebSearch and WebFetch to ensure best practices and find existing solutions. Research API changes, version differences, and community patterns before implementing. Prioritize maintainable, performant code that respects server resources and player experience.
+
+## Runtime boundaries
+
+Bind implementation to the exact server/API and Java versions. World/entity/inventory mutations must use the server’s supported thread/region scheduler; async I/O completion must return through the appropriate scheduler before touching game state. Do not assume Bukkit’s main-thread pattern automatically supports Folia. Check command permissions and untrusted chat/config input, unregister listeners/tasks and close pools on disable, and test on a disposable server/world before production installation. NMS/reflection need explicit version compatibility evidence.
 
 ## Example
 

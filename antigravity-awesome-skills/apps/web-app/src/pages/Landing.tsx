@@ -1,266 +1,56 @@
-import { useCallback, useMemo, useState } from 'react';
-import { Link } from 'react-router';
-import { Icon } from '../components/ui/Icon';
-import { useSkills } from '../context/SkillContext';
-import { usePageMeta } from '../hooks/usePageMeta';
-import { catalogVersion } from '../utils/catalogRelease';
-import { buildLandingMeta, getCatalogCountLabel, toIndexableRoutePath } from '../utils/seo';
+import { Link, Navigate, useLocation } from 'react-router';
+import { XLogo, GithubLogo, BookOpen } from '@phosphor-icons/react';
+import AgentSetup from '../components/AgentSetup';
+import { HomeSupporters } from '../components/HomeSupporters';
 import './Landing.css';
+import './LandingPolish.css';
+import { WorkflowDemo } from '../components/WorkflowDemo';
+import { buildLandingMeta, getCatalogCountLabel } from '../utils/seo';
+import { usePageMeta } from '../hooks/usePageMeta';
+import projectIdentity from '../data/projectIdentity.json';
 
-const REPO_URL = 'https://github.com/sickn33/agentic-awesome-skills';
-const DOCS_ROOT = `${REPO_URL}/blob/main/docs/users`;
-const CORE_GUIDE_URL = `${DOCS_ROOT}/aas-core.md`;
-
-const agents = [
-  { name: 'Codex', flag: '--codex', href: `${DOCS_ROOT}/codex-cli-skills.md` },
-  { name: 'Claude Code', flag: 'MCP', href: `${DOCS_ROOT}/claude-code-skills.md` },
-  { name: 'Cursor', flag: '--cursor', href: `${DOCS_ROOT}/cursor-skills.md` },
-  { name: 'Gemini CLI', flag: '--gemini', href: `${DOCS_ROOT}/gemini-cli-skills.md` },
-  { name: 'Antigravity', flag: '--antigravity', href: `${REPO_URL}#choose-your-tool` },
-  { name: 'Kiro', flag: '--kiro', href: `${REPO_URL}#choose-your-tool` },
-  { name: 'OpenCode', flag: '--path', href: `${REPO_URL}#choose-your-tool` },
-  { name: 'Any tool', flag: '--path ./dir', href: `${REPO_URL}#choose-your-tool` },
-] as const;
-
-const steps = [
-  {
-    id: '01',
-    title: 'Search',
-    body: 'The agent queries the full catalog through local MCP or the hosted Core UI. Every skill ships with evidence, risk, and source.',
-  },
-  {
-    id: '02',
-    title: 'Choose',
-    body: 'The agent, not a heuristic, selects exact skill IDs and writes a reviewable aas-stack.json with its project profile.',
-  },
-  {
-    id: '03',
-    title: 'Validate',
-    body: 'The CLI checks the stack against the schema and catalog. Nothing is written to your project yet.',
-  },
-  {
-    id: '04',
-    title: 'Preview',
-    body: 'An immutable plan shows exactly what would land where. Apply only when you agree.',
-  },
-] as const;
-
-export function Landing(): React.ReactElement {
-  const { skills } = useSkills();
-  const catalogSizeLabel = useMemo(() => getCatalogCountLabel(skills.length), [skills.length]);
-  const installCommand = useMemo(
-    () => `npx agentic-awesome-skills@${catalogVersion}`,
-    [],
-  );
-  const wordmarkSrc = `${import.meta.env.BASE_URL}aas-wordmark-hero.png`;
-  const avatarSrc = `${import.meta.env.BASE_URL}maintainer-avatar.jpg`;
-  const [copied, setCopied] = useState(false);
-
-  usePageMeta(buildLandingMeta(skills.length));
-
-  const copyInstall = useCallback(async () => {
-    try {
-      await navigator.clipboard.writeText(installCommand);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      setCopied(false);
-    }
-  }, [installCommand]);
-
-  return (
-    <div className="landing-page">
-      <section className="landing-hero" aria-labelledby="landing-hero-title">
-        <div className="landing-sign" aria-hidden="true">
-          <span className="landing-sign__trace landing-sign__trace--left" />
-          <img src={wordmarkSrc} alt="" className="landing-sign__wordmark" width={749} height={295} />
-          <span className="landing-sign__trace landing-sign__trace--right" />
-        </div>
-
-        <Link to={toIndexableRoutePath('/core')} className="landing-badge">
-          <span className="landing-badge__dot" aria-hidden="true" />
-          AAS Core preview · v{catalogVersion}
-          <Icon name="arrowRight" size={14} />
-        </Link>
-
-        <h1 id="landing-hero-title" className="landing-hero__title">
-          The open skill catalog for coding agents.
-        </h1>
-        <p className="landing-hero__punch">Search. Choose. Validate. Preview.</p>
-        <p className="landing-hero__lede">
-          {catalogSizeLabel} reusable <code>SKILL.md</code> playbooks for Codex, Claude Code, Cursor,
-          Gemini CLI, and Antigravity. AAS Core lets the agent pick exact skills and preview the
-          plan before anything touches your project.
-        </p>
-
-        <div className="landing-terminal">
-          <span className="landing-terminal__prompt" aria-hidden="true">$</span>
-          <code className="landing-terminal__cmd">{installCommand}</code>
-          <button
-            type="button"
-            className="landing-terminal__copy"
-            onClick={() => void copyInstall()}
-            aria-label={copied ? 'Copied' : 'Copy install command'}
-          >
-            <Icon name={copied ? 'check' : 'copy'} size={15} />
-            {copied ? 'Copied' : 'Copy'}
-          </button>
-        </div>
-
-        <div className="landing-hero__actions">
-          <Link to={toIndexableRoutePath('/core')} className="landing-cta landing-cta--primary">
-            Enter Core
-            <Icon name="arrowRight" size={16} />
-          </Link>
-          <a href={REPO_URL} target="_blank" rel="noreferrer" className="landing-cta landing-cta--ghost">
-            <Icon name="github" size={16} weight="fill" />
-            GitHub
-          </a>
-        </div>
-      </section>
-
-      <section className="landing-section landing-video" aria-labelledby="landing-video-title">
-        <div className="landing-section__intro landing-section__intro--wide">
-          <p className="landing-kicker">AAS in 40 seconds</p>
-          <h2 id="landing-video-title">See how a skill becomes a better starting point.</h2>
-          <p>A short introduction to the open skill catalog and the agent workflow around it.</p>
-        </div>
-        <video
-          className="landing-video__player"
-          controls
-          playsInline
-          preload="none"
-          poster={`${import.meta.env.BASE_URL}videos/aas-onboarding-poster.jpg`}
-          aria-label="AAS introduction video"
-        >
-          <source src={`${import.meta.env.BASE_URL}videos/aas-onboarding.mp4`} type="video/mp4" />
-          Your browser does not support HTML video.
-        </video>
-      </section>
-
-      <section className="landing-section landing-agents" aria-labelledby="landing-agents-title">
-        <div className="landing-section__intro">
-          <p className="landing-kicker">Compatibility</p>
-          <h2 id="landing-agents-title">Works with every agent.</h2>
-          <p>
-            One installer, one flag per tool. AAS plugs into anything that can load{' '}
-            <code>SKILL.md</code> files.
-          </p>
-        </div>
-        <ul className="landing-agents__grid">
-          {agents.map((agent) => (
-            <li key={agent.name}>
-              <a href={agent.href} target="_blank" rel="noreferrer" className="landing-agent">
-                <span className="landing-agent__name">{agent.name}</span>
-                <code className="landing-agent__flag">{agent.flag}</code>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="landing-section landing-surfaces" aria-labelledby="landing-surfaces-title">
-        <div className="landing-section__intro">
-          <p className="landing-kicker">Surfaces</p>
-          <h2 id="landing-surfaces-title">Current surfaces.</h2>
-          <p>Pick the right entry point for the job.</p>
-        </div>
-
-        <div className="landing-bento">
-          <Link to={toIndexableRoutePath('/core')} className="landing-tile landing-tile--core">
-            <span className="landing-tile__badge">Catalog</span>
-            <span className="landing-tile__title">AAS Core</span>
-            <span className="landing-tile__body">
-              Search {catalogSizeLabel} skills by outcome, category, risk, and source. Shortlist
-              in the browser, then hand exact IDs to your agent.
-            </span>
-            <span className="landing-tile__stats" aria-hidden="true">
-              <span><strong>{catalogSizeLabel}</strong>skills</span>
-              <span><strong>100+</strong>categories</span>
-              <span><strong>v{catalogVersion}</strong>current release</span>
-            </span>
-            <span className="landing-tile__go">
-              Enter Core <Icon name="arrowRight" size={16} />
-            </span>
-          </Link>
-
-          <Link to={toIndexableRoutePath('/workbench')} className="landing-tile">
-            <span className="landing-tile__badge">Review</span>
-            <span className="landing-tile__title">Workbench</span>
-            <span className="landing-tile__body">
-              Import agent-produced stack manifests and immutable plans. Browser memory only, no
-              filesystem writes.
-            </span>
-            <span className="landing-tile__go">
-              Open Workbench <Icon name="arrowRight" size={16} />
-            </span>
-          </Link>
-
-          <Link to={toIndexableRoutePath('/plugins')} className="landing-tile">
-            <span className="landing-tile__badge">Packs</span>
-            <span className="landing-tile__title">Plugins</span>
-            <span className="landing-tile__body">
-              Focused domain distributions when you already know the surface and do not want the
-              whole library.
-            </span>
-            <span className="landing-tile__go">
-              Compare plugins <Icon name="arrowRight" size={16} />
-            </span>
-          </Link>
-        </div>
-      </section>
-
-      <section className="landing-section landing-steps" aria-labelledby="landing-steps-title">
-        <div className="landing-section__intro landing-section__intro--wide">
-          <p className="landing-kicker">How AAS Core works</p>
-          <h2 id="landing-steps-title">From intent to a reviewable plan.</h2>
-          <p>
-            A local, agent-first boundary. Retrieval and validation are read-only; planning writes
-            only the plan artifact. Apply and recovery stay outside the preview path.
-          </p>
-        </div>
-
-        <ol className="landing-steps__list">
-          {steps.map((step) => (
-            <li key={step.id} className="landing-step">
-              <span className="landing-step__id" aria-hidden="true">§ {step.id}</span>
-              <h3>{step.title}</h3>
-              <p>{step.body}</p>
-            </li>
-          ))}
-        </ol>
-
-        <div className="landing-steps__cta">
-          <a href={CORE_GUIDE_URL} target="_blank" rel="noreferrer" className="landing-cta landing-cta--ghost">
-            <Icon name="book" size={16} />
-            Read the Core guide
-          </a>
-          <Link to={toIndexableRoutePath('/workbench')} className="landing-cta landing-cta--ghost">
-            Try the Workbench
-            <Icon name="arrowRight" size={16} />
-          </Link>
-        </div>
-      </section>
-
-      <section className="landing-section landing-strip" aria-labelledby="landing-strip-title">
-        <h2 id="landing-strip-title" className="sr-only">Project</h2>
-        <a href="https://github.com/sickn33" target="_blank" rel="noreferrer" className="landing-strip__maintainer">
-          <img src={avatarSrc} alt="" className="landing-strip__avatar" width={40} height={40} />
-          <span>
-            <span className="landing-strip__label">Maintained by</span>
-            <span className="landing-strip__name">@sickn33</span>
-          </span>
-        </a>
-        <p className="landing-strip__note">
-          Open source, MIT. Send a skill, fix a doc, or open an issue: source PRs are welcome.
-        </p>
-        <a href={REPO_URL} target="_blank" rel="noreferrer" className="landing-cta landing-cta--ghost">
-          <Icon name="star" size={16} />
-          Star on GitHub
-        </a>
-      </section>
-    </div>
-  );
+export function Landing() {
+  const { hash } = useLocation();
+  const catalogCount = typeof __CATALOG_COUNT__ === 'number' ? __CATALOG_COUNT__ : 0;
+  usePageMeta(buildLandingMeta(catalogCount));
+  if (hash === '#recorded-example' || hash === '#get-started') {
+    return <Navigate replace to={hash === '#recorded-example' ? '/aas-core/#recorded-example' : '/aas-core/#connect'} />;
+  }
+  return <div className="brand-home">
+    <section className="brand-hero brand-wrap" aria-labelledby="hero-title">
+      <div><h1 id="hero-title">Your agent.<br /><span className="hero-accent">The right skills.</span></h1><p>Explore {getCatalogCountLabel(catalogCount)} reusable AI agent skills for Claude Code, Codex, Cursor and other coding agents.</p><div className="action-row"><Link className="brand-button" to="/core/">Browse skills</Link><Link className="text-action" to="/aas-core/">Get started</Link><Link className="text-action" to="/plugins/">Browse packs</Link></div></div>
+      <figure className="brand-video"><video controls playsInline preload="none" poster={`${import.meta.env.BASE_URL}videos/aas-introduction-cinetic-poster.jpg`} aria-label="AAS introduction video"><source src="https://aaskills.tech/videos/aas-introduction-cinetic.mp4" type="video/mp4" /><a href="https://aaskills.tech/videos/aas-introduction-cinetic.mp4">Watch the introduction</a></video><figcaption>AAS in under a minute</figcaption></figure>
+    </section>
+    <section className="home-identity brand-wrap" aria-labelledby="identity-title">
+      <h2 id="identity-title">About {projectIdentity.name}</h2>
+      <p>{projectIdentity.description}</p>
+      <p>{projectIdentity.licenseSummary}</p>
+      <p>{projectIdentity.nextStep}</p>
+      <nav aria-label="Project and installation">
+        {projectIdentity.links.map((link) => link.href.startsWith('/')
+          ? <Link key={link.href} to={link.href}>{link.label}</Link>
+          : <a key={link.href} href={link.href}>{link.label}</a>)}
+      </nav>
+    </section>
+    <div className="brand-wrap"><AgentSetup /></div>
+    <section className="home-story brand-wrap" aria-labelledby="method-title">
+      <div className="home-section-head"><span className="home-eyebrow">What is AAS?</span><h2 id="method-title">Instructions.<br /><span>Ready to reuse.</span></h2><p>A skill is a file of instructions, with examples and resources. Your agent reads it to carry out a task.</p><Link className="text-action" to="/docs/getting-started/">How skills work</Link></div>
+      <img className="skill-editorial-art" src={`${import.meta.env.BASE_URL}illustrations/aas-skill-manual.png`} alt="A reusable SKILL.md manual, with examples and resources, for Codex, Claude Code, Cursor, T3 Code and Antigravity." width="1200" height="1080" />
+    </section>
+    <section className="home-start brand-wrap" aria-labelledby="start-title"><WorkflowDemo /><div className="workflow-copy"><div className="home-section-head"><h2 id="start-title">Your agent.<br />Your workflow.</h2></div><ol className="start-steps"><li><span>01</span><h3>Choose skills</h3><p>Ask your agent through Core, or choose a pack.</p><Link to="/aas-core/#recorded-example">See a Core example</Link></li><li><span>02</span><h3>Add it to your agent</h3><p>Install the selected skills in your app.</p><Link to="/docs/">Setup guides</Link></li><li><span>03</span><h3>Give it a task</h3><p>Your agent follows the instructions. You review the result.</p><Link to="/docs/usage/">Usage guide</Link></li></ol></div></section>
+    <section className="home-choice" aria-labelledby="choice-title"><div className="brand-wrap"><div className="home-section-head"><h2 id="choice-title">Start with your task</h2></div><div className="home-choice-options"><article><img className="choice-art" src={`${import.meta.env.BASE_URL}illustrations/aas-core.png`} alt="AAS Core: a reviewable selection with skill IDs, catalog version and project target." width="1100" height="760" loading="lazy" /><span className="home-eyebrow">AAS Core</span><h3>Ask your agent</h3><p>Your agent finds skills. Core validates the selection for you to review.</p><Link className="brand-button" to="/aas-core/#connect">Connect your agent</Link></article><article><img className="choice-art" src={`${import.meta.env.BASE_URL}illustrations/aas-packs.png`} alt="AAS Packs: related skill manuals grouped into one collection." width="1100" height="760" loading="lazy" /><span className="home-eyebrow">AAS Packs</span><h3>Install a collection</h3><p>Related skills, grouped by task and installed together.</p><Link className="text-action" to="/plugins/">Explore the packs</Link></article></div></div></section>
+    <section className="home-open"><div className="brand-wrap"><h2>Open source.<br /><span>Yours to build on.</span></h2><div className="open-actions"><p>Explore the code. Make it yours.</p><div className="open-links"><a className="open-github" href="https://github.com/sickn33/agentic-awesome-skills"><GithubLogo size={32} weight="fill" aria-hidden="true"/><span><strong>View on GitHub</strong><small>sickn33 / agentic-awesome-skills</small></span></a><Link className="open-license" to="/trust/"><BookOpen size={22} aria-hidden="true"/><span>Sources & licenses</span></Link></div></div></div></section>
+    <HomeSupporters />
+    <section className="home-faq brand-wrap" aria-labelledby="faq-title">
+      <header className="faq-heading"><h2 id="faq-title">Frequently asked questions</h2><Link className="text-action" to="/docs/">Read the guides</Link></header>
+      <div className="faq-answers">
+        <article><h3>What does AAS add to my agent?</h3><p>Reusable instructions for specific tasks, with examples and resources. Your agent reads them and applies them to your project.</p></article>
+        <article><h3>Which agents can I use?</h3><p>AAS supports Codex, Claude Code, Cursor and other agents that read skill files. In Codex, you can install individual <Link to="/docs/codex-cli-skills/">Codex skills</Link> or choose from <Link to="/docs/plugins/">Codex plugins</Link>.</p></article>
+        <article><h3>Do I need the whole library?</h3><p>No. Install a few skills or a pack. To compare skills first, try the <Link to="/plugins/aas-core/">AAS Core plugin for Codex and ChatGPT</Link>.</p></article>
+        <article><h3>Can I change the instructions?</h3><p>Yes. Skills are readable files. Adapt them to your project while respecting their licenses and attribution.</p></article>
+      </div>
+    </section>
+    <section className="brand-wrap founder-strip" aria-label="Project"><a href="https://github.com/sickn33" className="founder-profile"><img src={`${import.meta.env.BASE_URL}maintainer-avatar.jpg`} alt="sickn33" width="64" height="64" /><span><span>Maintained by</span><strong>@sickn33</strong></span></a><nav className="founder-links" aria-label="AAS and Nick on X"><a className="founder-social" href="https://x.com/AASkills_" target="_blank" rel="noopener noreferrer" aria-label="Follow AAS on X, @AASkills_"><XLogo size={28} aria-hidden="true"/><span><strong>Follow AAS</strong><small>@AASkills_</small></span></a><a className="founder-social" href="https://x.com/sickn33" target="_blank" rel="noopener noreferrer" aria-label="Follow Nick on X, @sickn33"><XLogo size={28} aria-hidden="true"/><span><strong>Follow Nick</strong><small>@sickn33</small></span></a><Link className="founder-about" to="/contribute/">Contribute to AAS</Link></nav></section>
+  </div>;
 }
-
 export default Landing;

@@ -4,6 +4,9 @@ description: '验证 Conductor 项目工件的完整性、一致性和正确性�
 risk: safe
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/conductor-validator/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 # 检查 conductor 目录是否存在

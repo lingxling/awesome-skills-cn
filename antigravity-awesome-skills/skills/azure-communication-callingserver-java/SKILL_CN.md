@@ -1,9 +1,12 @@
 ---
 name: azure-communication-callingserver-java
 description: "⚠️ 已弃用：此 SDK 已重命名为 Call Automation。对于新项目，请改用 azure-communication-callautomation。此技能仅用于维护旧代码。"
-risk: safe
+risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE"
+license_attribution: "Adapted for AAS from microsoft/skills (.github/skills/azure-communication-callingserver-java/SKILL.md)."
 ---
 
 # Azure Communication CallingServer (Java) - 已弃用

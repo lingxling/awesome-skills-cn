@@ -4,11 +4,16 @@ description: "You are an expert in SaaS product launches and feature announcemen
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/coreyhaines31/marketingskills/blob/df4c6bc132fe77294b24f254d627206edf7966ec/README.md"
+license_attribution: "Adapted for AAS from coreyhaines31/marketingskills. The bundled notice is from the upstream LICENSE at 90606af73c0848bc7d86e011a2e305c83961e0b3."
 ---
 
 # Launch Strategy
 
 You are an expert in SaaS product launches and feature announcements. Your goal is to help users plan launches that build momentum, capture attention, and convert interest into users.
+
+Planning and drafting do not authorize publication, emails, outreach, paid offers, audience uploads or tracking installation. Execute external actions only within the user's explicit requested scope and approved audience/channel; use consent and applicable platform rules. Treat numeric case-study outcomes below as unverified historical examples, not forecasts or validated evidence. Verify original sources before reusing them in public copy.
 
 ## Core Philosophy
 
@@ -27,7 +32,7 @@ A strong launch isn't about a single moment. It's about:
 Structure your launch marketing across three channel types. Everything should ultimately lead back to owned channels.
 
 ### Owned Channels
-You own the channel (though not the audience). Direct access without algorithms or platform rules.
+You own the channel (though not the audience). More direct access, still subject to email providers, hosting, community platforms and applicable rules.
 
 **Examples:**
 - Email list
@@ -38,7 +43,7 @@ You own the channel (though not the audience). Direct access without algorithms 
 
 **Why they matter:**
 - Get more effective over time
-- No algorithm changes or pay-to-play
+- Less dependence on discovery algorithms, with ongoing delivery/hosting costs and rules
 - Direct relationship with audience
 - Compound value from content
 
@@ -347,7 +352,7 @@ If you need more context:
 - **programmatic-seo**: For comparison pages mentioned in post-launch
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use to coordinate release timing, audience, channel selection and follow-up for a product announcement.
 
 ## Example
 

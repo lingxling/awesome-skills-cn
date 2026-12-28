@@ -2,7 +2,7 @@
 name: 2slides-ppt-generator
 description: "通过2slides API进行AI驱动的演示文稿生成 — 从文本创建幻灯片、匹配参考图像样式、将文档汇总为演示文稿、添加AI语音旁白和导出页面/音频。用于任何"制作幻灯片"、"创建演示文稿"或"从该文档生成幻灯片"的请求。"
 category: api-integration
-risk: safe
+risk: critical
 source: community
 source_repo: 2slides/slides-generation-2slides-skills
 source_type: community
@@ -15,6 +15,9 @@ plugin:
     type: manual
     summary: "在运行生成脚本之前安装Python依赖项并配置2slides API密钥。"
     docs: SKILL.md
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/50b1de6e6959b342a954bf8193f82b4fce81ba8b/LICENSE-CONTENT"
+license_attribution: "Guide submitted by 2slides in PR #656. This scope excludes the separate project or service. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # 2slides演示文稿生成

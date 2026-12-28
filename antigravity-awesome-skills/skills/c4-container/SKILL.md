@@ -4,9 +4,12 @@ description: Expert C4 Container-level documentation specialist.
 risk: none
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/c4-container/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
-# C4 Container Level: System Deployment
+# C4 Container Level: Applications and Data Stores
 
 ## Use this skill when
 
@@ -23,7 +26,8 @@ date_added: '2026-02-27'
 - Clarify goals, constraints, and required inputs.
 - Apply relevant best practices and validate outcomes.
 - Provide actionable steps and verification.
-- If detailed examples are required, open `resources/implementation-playbook.md`.
+
+C4 containers are applications or data stores, not necessarily Docker containers or runtime nodes. Model physical instances/regions separately in a deployment diagram. Base each boundary/relationship on observed code/configuration and mark unknowns; templates below are placeholders, not discovered architecture.
 
 ## Containers
 
@@ -59,7 +63,9 @@ This container deploys the following components:
 
 ## Dependencies
 
-### Containers Used
+#C4 containers are applications or data stores, not necessarily Docker containers or runtime nodes. Model physical instances/regions separately in a deployment diagram. Base each boundary/relationship on observed code/configuration and mark unknowns; templates below are placeholders, not discovered architecture.
+
+## Containers Used
 
 - [Container Name]: [How it's used, communication protocol]
 
@@ -86,7 +92,7 @@ C4Container
         Container(webApp, "Web Application", "Spring Boot, Java", "Provides web interface")
         Container(api, "API Application", "Node.js, Express", "Provides REST API")
         ContainerDb(database, "Database", "PostgreSQL", "Stores data")
-        Container_Queue(messageQueue, "Message Queue", "RabbitMQ", "Handles async messaging")
+        ContainerQueue(messageQueue, "Message Queue", "RabbitMQ", "Handles async messaging")
     }
     System_Ext(external, "External System", "Third-party service")
 
@@ -96,7 +102,6 @@ C4Container
     Rel(api, messageQueue, "Publishes messages to")
     Rel(api, external, "Uses", "API")
 ```
-````
 
 **Key Principles** (from [c4model.com](https://c4model.com/diagrams/container)):
 
@@ -106,7 +111,6 @@ C4Container
 - Show **communication protocols** between containers
 - Include **external systems** that containers interact with
 
-````
 
 ## API Specification Template
 
@@ -115,8 +119,8 @@ For each container API, create an OpenAPI/Swagger specification:
 ```yaml
 openapi: 3.1.0
 info:
-  title: [Container Name] API
-  description: [API description]
+  title: "[Container Name] API"
+  description: "[API description]"
   version: 1.0.0
 servers:
   - url: https://api.example.com
@@ -124,8 +128,8 @@ servers:
 paths:
   /api/resource:
     get:
-      summary: [Operation summary]
-      description: [Operation description]
+      summary: "[Operation summary]"
+      description: "[Operation description]"
       parameters:
         - name: param1
           in: query
@@ -133,12 +137,12 @@ paths:
             type: string
       responses:
         '200':
-          description: [Response description]
+          description: "[Response description]"
           content:
             application/json:
               schema:
                 type: object
-````
+```
 
 ## Example Interactions
 

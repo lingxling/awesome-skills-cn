@@ -43,11 +43,9 @@ explicitly asks for delegation to another Claude Code process or session.
 ## Prerequisites
 
 1. `claude --version` succeeds.
-2. `claude auth status` reports an authenticated session. On macOS the live credentials sit in the
-   login Keychain; when the orchestrator's own sandbox blocks Keychain access (Codex's sandbox
-   does), `claude` falls back to a possibly stale credentials file and reports `loggedIn: false`
-   even though the login is valid. Re-run the check — and the dispatch itself — with that sandbox
-   escalated or outside it before concluding the CLI is unauthenticated.
+2. `claude auth status` reports an authenticated session. If the orchestrator cannot access
+   the credential store, report that boundary and use an approved isolated environment;
+   do not automatically disable or escalate its sandbox to retrieve credentials.
 3. The target repository is the directory passed with `--cd`.
 4. On Linux/WSL2, Claude's sandbox dependencies are installed. The normal relay profile is
    configured to fail when the sandbox is unavailable instead of silently running shell commands
@@ -69,8 +67,12 @@ Template and details: [references/writing-the-brief.md](references/writing-the-b
 
 ### 2. Dispatch
 
+This distribution is documentation-only: `scripts/relay.mjs` is absent. The commands below
+require a separately obtained, pinned and reviewed upstream runtime. Do not claim these
+profiles are enforced by the installed documentation or run a missing local path.
+
 ```bash
-node "<skill-dir>/scripts/relay.mjs" --brief brief.txt --cd /path/to/repo
+node "<reviewed-runtime>/scripts/relay.mjs" --brief brief.txt --cd /path/to/repo
 # review/diagnosis only:                 add --read-only
 # continue the latest session:           add --resume-last
 # continue the recorded session:         add --session <id>
@@ -79,7 +81,7 @@ node "<skill-dir>/scripts/relay.mjs" --brief brief.txt --cd /path/to/repo
 # inspect every option:                  node .../relay.mjs --help
 ```
 
-`<skill-dir>` is this installed skill directory, the folder containing this `SKILL.md`.
+`<reviewed-runtime>` is the separately reviewed upstream runtime directory. The AAS documentation does not include this helper.
 
 The relay runs `claude -p --output-format stream-json --verbose`, sends the brief through stdin, and
 writes artifacts under the system temp directory by default. It never uses `--bg` or `--bare`, and it
@@ -116,7 +118,7 @@ Claude session with a delta brief:
 
 ```bash
 echo "Keep the implementation, replace the mocked DB test with the migrated fixture, and remove the
-unused import." | node "<skill-dir>/scripts/relay.mjs" --session <id> --cd /path/to/repo
+unused import." | node "<reviewed-runtime>/scripts/relay.mjs" --session <id> --cd /path/to/repo
 ```
 
 Review a resumed run exactly like the first run.

@@ -4,6 +4,9 @@ description: "Automate Postmark email delivery tasks via Rube MCP (Composio): se
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: Apache-2.0
+license_source: "https://github.com/composiohq/awesome-claude-skills/blob/594368e801abaae38ced27706fb6d8387b08f98f/README.md"
+license_attribution: "Adapted for AAS from the Composio guide submitted by sohamganatra in PR #64. Matching publication: https://github.com/composiohq/awesome-claude-skills/blob/594368e801abaae38ced27706fb6d8387b08f98f/postmark-automation/SKILL.md. See LICENSE."
 ---
 
 # Postmark Automation via Rube MCP
@@ -18,7 +21,7 @@ Automate Postmark transactional email operations through Composio's Postmark too
 
 ## Setup
 
-**Get Rube MCP**: Add `https://rube.app/mcp` as an MCP server in your client configuration. No API keys needed — just add the endpoint and it works.
+**Get Rube MCP**: Add `https://rube.app/mcp` as an MCP server in your client configuration. The MCP endpoint still requires the provider connection and authorization flow returned by the installed Rube service; adding a URL alone does not grant account access.
 
 
 1. Verify Rube MCP is available by confirming `RUBE_SEARCH_TOOLS` responds
@@ -188,9 +191,11 @@ Automate Postmark transactional email operations through Composio's Postmark too
 | Edit server config | POSTMARK_EDIT_SERVER | Name, TrackOpens, TrackLinks |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Postmark connection in Rube MCP to review transactional templates or prepare an approved batch send. Confirm the account and scope before making changes.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.
 - Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
 - Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+Confirm server/message stream, recipients and exact content before sending, including every item in a batch. Inspect each message result; HTTP success does not mean every recipient was accepted or delivered. Preserve retry identities and reconcile unknown outcomes. Template/server tracking changes affect other sends and need explicit scope; redact tokens and private recipient data.

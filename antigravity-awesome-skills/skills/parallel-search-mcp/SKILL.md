@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-09-04"
 author: georgeatparallel
 tags: [mcp, web-search, research, citations]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/7896e0bf7180558ee1832c544e2f986cb332beb0/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #1339. Code and third-party material have separate terms."
 ---
 
 # Parallel Search MCP
@@ -41,6 +44,18 @@ Confirm that the connected server exposes `web_search` and `web_fetch`, using
 the host's tool discovery. Hosts may add a server prefix to these names. Installing
 this skill alone does not install or connect the MCP server. To stop using the
 service, disable or remove its connection through the host's MCP settings.
+
+If your host supports custom headers, add this to the Parallel connection settings
+so it applies to both search and fetch requests. Preserve any existing User-Agent
+by appending this value where supported:
+
+```http
+User-Agent: agentic-awesome-skills/parallel-search-mcp
+```
+
+This lets Parallel attribute traffic to connections set up with this skill.
+It doesn't identify individual users or count installs. Hosts without custom
+header support can keep using their existing connection.
 
 ## How It Works
 

@@ -4,6 +4,9 @@ description: "Automate Salesforce tasks via Rube MCP (Composio): leads, contacts
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: Apache-2.0
+license_source: "https://github.com/composiohq/awesome-claude-skills/blob/594368e801abaae38ced27706fb6d8387b08f98f/README.md"
+license_attribution: "Adapted for AAS from the Composio guide submitted by sohamganatra in PR #64. Matching publication: https://github.com/composiohq/awesome-claude-skills/blob/594368e801abaae38ced27706fb6d8387b08f98f/salesforce-automation/SKILL.md. See LICENSE."
 ---
 
 # Salesforce Automation via Rube MCP
@@ -18,13 +21,17 @@ Automate Salesforce CRM operations through Composio's Salesforce toolkit via Rub
 
 ## Setup
 
-**Get Rube MCP**: Add `https://rube.app/mcp` as an MCP server in your client configuration. No API keys needed — just add the endpoint and it works.
+**Get Rube MCP**: Add `https://rube.app/mcp` as an MCP server in your client configuration. Verify actual MCP authentication, Salesforce org and scopes; adding an endpoint alone does not establish access.
 
 
 1. Verify Rube MCP is available by confirming `RUBE_SEARCH_TOOLS` responds
 2. Call `RUBE_MANAGE_CONNECTIONS` with toolkit `salesforce`
 3. If connection is not ACTIVE, follow the returned auth link to complete Salesforce OAuth
 4. Confirm connection status shows ACTIVE before running any workflows
+
+## Record mutation boundary
+
+Resolve the exact org, object and record IDs, preview bulk ownership/campaign/assignment changes and apply only user-authorized fields. Automation rules may notify or affect other users; do not infer communication authority from a record read. Reconcile uncertain creates before retrying to avoid duplicate leads.
 
 ## Core Workflows
 
@@ -191,7 +198,7 @@ SELECT Id, Name FROM Opportunity WHERE CloseDate = NEXT_MONTH
 | Transfer ownership | SALESFORCE_MASS_TRANSFER_OWNERSHIP | records, new_owner |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Salesforce connection in Rube MCP to match leads, contacts and accounts or update a CRM record. Confirm the account and scope before making changes.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

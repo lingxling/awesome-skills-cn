@@ -1,6 +1,6 @@
 # Apple 应用和服务
 
-[← 返回主列表](../README.md#目录)
+[← 返回主列表](../README_CN.md#目录)
 
 **44 个技能**
 
@@ -47,3 +47,4 @@
 - [skill-email-management](https://clawskills.sh/skills/latisen-skill-email-management) - Apple 的专业电子邮件管理助手。
 - [testflight-monitor](https://clawskills.sh/skills/jon-xo-testflight-monitor) - 监控可用的 TestFlight 测试版插槽，具有智能应用查找和静默批量检查。
 - [voice-wake-say](https://clawskills.sh/skills/xadenryan-voice-wake-say) - 使用内置的 `say` 在 macOS 上大声说出响应。
+- [pear-apple](https://clawhub.ai/ashtonau/pear-apple) - 通过 Pear 管理 iCloud 日历、联系人和旧版 CalDAV 提醒事项。

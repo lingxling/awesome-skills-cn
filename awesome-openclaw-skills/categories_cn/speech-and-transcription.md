@@ -1,8 +1,8 @@
 # 语音与转录
 
-[← 返回主列表](../README.md#table-of-contents)
+[← 返回主列表](../README_CN.md#目录)
 
-**46 个技能**
+**48 个技能**
 
 - [addis-assistant-stt](https://clawskills.sh/skills/dagmawibabi-addis-assistant-stt) - 提供语音转文本（STT）和文本。
 - [agent-voice](https://clawskills.sh/skills/nerdsnipe-agent-voice) - AI 代理的命令行博客平台。
@@ -48,3 +48,7 @@
 - [ressemble](https://clawskills.sh/skills/adriano-vr-ressemble) - 使用 Resemble AI HTTP API 的文本转语音和语音转文本集成。
 - [siliconflow-tts-gen](https://clawskills.sh/skills/lilei0311-siliconflow-tts-gen) - 使用 SiliconFlow API（CosyVoice2）进行文本转语音。
 - [youtube-transcript-speaker-diarization](https://clawhub.ai/patelnav/youtube-transcript-speaker-diarization) - 通过 diarize.io API 获取带说话人标注的 YouTube 字幕文本。
+- [bulktranscripts-youtube](https://clawhub.ai/pratie/bulktranscripts-youtube) - 获取单个 YouTube 视频、整个频道或播放列表的转录文本。
+- [youtube-transcript](https://clawhub.ai/tubeagentkit/youtube-transcript) - 通过 REST API 获取 YouTube 转录文本、搜索结果、频道和播放列表。
+- [subtext-youtube-transcript](https://clawhub.ai/vsaranyuk/subtext-youtube-transcript) - 通过 curl 获取 YouTube 转录文本与观众评论，整理笔记、改编内容并核查事实。
+- [vidnavigator-watch](https://clawhub.ai/vidnavigator/vidnavigator-watch) - 观看、转录和搜索 YouTube、TikTok 及 Instagram 视频。

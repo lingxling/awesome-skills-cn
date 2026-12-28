@@ -4,6 +4,9 @@ description: "Automate BambooHR tasks via Rube MCP (Composio): employees, time-o
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: Apache-2.0
+license_source: "https://github.com/composiohq/awesome-claude-skills/blob/594368e801abaae38ced27706fb6d8387b08f98f/README.md"
+license_attribution: "Adapted for AAS from the Composio guide submitted by sohamganatra in PR #64. Matching publication: https://github.com/composiohq/awesome-claude-skills/blob/594368e801abaae38ced27706fb6d8387b08f98f/bamboohr-automation/SKILL.md. See LICENSE."
 ---
 
 # BambooHR Automation via Rube MCP
@@ -25,6 +28,10 @@ Automate BambooHR human resources operations through Composio's BambooHR toolkit
 2. Call `RUBE_MANAGE_CONNECTIONS` with toolkit `bamboohr`
 3. If connection is not ACTIVE, follow the returned auth link to complete BambooHR authentication
 4. Confirm connection status shows ACTIVE before running any workflows
+
+## HR data boundaries
+
+Verify the exact company and employee IDs using more than an ambiguous name match. Request only fields needed for the task; do not export SSNs, dependent/benefits details or whole directories unnecessarily. Requesting leave does not authorize approving it: stop after creation unless approval/denial was explicitly requested by an authorized decision-maker. Preview field changes and reconcile existing request IDs before retrying uncertain writes. External sync requires an approved destination and retention boundary; advance its watermark only after all changes/deletions are durably reconciled.
 
 ## Core Workflows
 
@@ -168,7 +175,7 @@ For keeping external systems in sync with BambooHR:
 1. GET_META_TIME_OFF_TYPES -> find type ID
 2. GET_TIME_OFF_BALANCES -> verify available balance
 3. CREATE_TIME_OFF_REQUEST -> submit request
-4. UPDATE_TIME_OFF_REQUEST -> approve/deny (manager action)
+4. Only if separately authorized: UPDATE_TIME_OFF_REQUEST -> approve/deny (manager action)
 ```
 
 ## Known Pitfalls
@@ -221,7 +228,7 @@ For keeping external systems in sync with BambooHR:
 | Benefit coverages | BAMBOOHR_BENEFIT_GET_COVERAGES | (check schema) |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the BambooHR connection in Rube MCP to look up authorized employee records or review changes. Confirm the account and scope before making changes.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

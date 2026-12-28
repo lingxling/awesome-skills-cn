@@ -4,6 +4,9 @@ description: "High-level SDK for Azure AI Foundry projects with agents, connecti
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE"
+license_attribution: "Adapted for AAS from microsoft/skills (.github/skills/azure-ai-projects-ts/SKILL.md)."
 ---
 
 # Azure AI Projects SDK for TypeScript
@@ -39,6 +42,10 @@ const client = new AIProjectClient(
   new DefaultAzureCredential()
 );
 ```
+
+## SDK generation and effects
+
+These independent fragments span version-sensitive project/agent APIs. Pin the actual package/API generation and verify available operation groups before use. Confirm tenant/project and budget before agent runs, dataset uploads or tools; code interpreter/MCP can execute code or disclose private data. `getWithCredentials` returns secrets and is not a default discovery operation. Cleanup must target only resources created and owned by this task.
 
 ## Operation Groups
 
@@ -291,7 +298,7 @@ import {
 5. **Filter deployments** - Use `modelPublisher` filter to find specific models
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the TypeScript guide to access agents, connections and other resources through an Azure AI project client.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

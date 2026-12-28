@@ -5,6 +5,9 @@ date_added: "2026-06-17"
 risk: safe
 source: self
 source_type: self
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/eb15c8ee2b7786bbe18c030d172242227c2fa043/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #717. Code and third-party material have separate terms."
 ---
 
 # Flat Design 2.0 (Semi-Flat)
@@ -196,7 +199,7 @@ const SemiFlatCard = () => (
 );
 ```
 - On iOS use `shadowOpacity: 0.05...0.10` with `shadowRadius: 16...24` for a diffuse spread.
-- On Android, `elevation: 2...4` is equivalent. Avoid going above `elevation: 6`.
+- Android elevation and iOS shadow radius use different rendering models; these values are starting points, not visual equivalents.
 - Use `Pressable` with `({ pressed })` style callback for animated press states.
 
 ### Jetpack Compose

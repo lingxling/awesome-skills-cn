@@ -4,11 +4,18 @@ description: Azure Machine Learning SDK v2 for Python. Use for ML workspaces, jo
 risk: critical
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE"
+license_attribution: "Adapted for AAS from microsoft/skills (.github/skills/azure-ai-ml-py/SKILL.md)."
 ---
 
 # Azure Machine Learning SDK v2 for Python
 
 Client library for managing Azure ML resources: workspaces, jobs, models, data, and compute.
+
+## Scope and execution
+
+Confirm subscription, tenant, workspace, region and budget before create/update or compute/job submission. Examples are fragments: training components, source files and environment definitions are not bundled. Select currently supported reviewed SDK/environment versions; historical image and `@latest` examples do not establish reproducibility. Use least-privilege identity and do not print private job data.
 
 ## Installation
 
@@ -27,6 +34,7 @@ AZURE_ML_WORKSPACE_NAME=<your-workspace-name>
 ## Authentication
 
 ```python
+import os
 from azure.ai.ml import MLClient
 from azure.identity import DefaultAzureCredential
 
@@ -41,6 +49,7 @@ ml_client = MLClient(
 ### From Config File
 
 ```python
+import os
 from azure.ai.ml import MLClient
 from azure.identity import DefaultAzureCredential
 
@@ -193,7 +202,6 @@ ml_client.jobs.stream(returned_job.name)
 
 ```python
 from azure.ai.ml import dsl, Input, Output
-from azure.ai.ml.entities import Pipeline
 
 @dsl.pipeline(
     compute="cpu-cluster",
@@ -271,7 +279,7 @@ print(f"Default: {default_ds.name}")
 7. **Tag resources** for organization and cost tracking
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Python guide to manage machine learning workspaces, compute, jobs and model assets.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

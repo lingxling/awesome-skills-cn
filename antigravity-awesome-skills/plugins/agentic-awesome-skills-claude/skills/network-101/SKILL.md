@@ -5,6 +5,9 @@ risk: offensive
 source: community
 author: zebbern
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/zebbern/claude-code-guide/blob/2e18e72e9c159c8df2ae3846e271618d5e7db9c8/LICENSE"
+license_attribution: "Adapted for AAS from zebbern/claude-code-guide (skills/network-101/SKILL.md)."
 ---
 
 > **⚠️ AUTHORIZED USE ONLY**
@@ -42,6 +45,10 @@ Configure and test common network services (HTTP, HTTPS, SNMP, SMB) for penetrat
 - SMB file shares with various permission levels
 - Captured logs for analysis
 - Documented enumeration results
+
+## Lab boundaries
+
+The public/private SNMP communities, anonymous writable shares, broad firewall rules and `curl -k` below are intentionally insecure lab examples. Bind to an isolated lab interface and restrict source addresses; never reuse these settings on production or an Internet-facing host. `-k` skips certificate verification and does not prove TLS identity. The login form has no bundled `login.php` handler, and ordinary access logs do not contain POST bodies/passwords. Remove lab services/rules afterwards and verify access is closed.
 
 ## Core Workflow
 
@@ -237,7 +244,7 @@ sudo tail -f /var/log/apache2/error.log
 # Location: C:\inetpub\logs\LogFiles\W3SVC1\
 ```
 
-**Parse Log for Credentials:**
+**Inspect Request Metadata:**
 
 ```bash
 # Search for POST requests

@@ -4,6 +4,9 @@ description: "Create MCP (Model Context Protocol) servers that enable LLMs to in
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: Apache-2.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/0073bb0b8bba49157c2a20bf6461aea3c4ca16b9/skills/mcp-builder/LICENSE.txt"
+license_attribution: "Adapted for AAS. See LICENSE.txt for the original terms."
 ---
 
 # MCP Server Development Guide
@@ -276,3 +279,5 @@ It does not infer safety from tool annotations. See the evaluation guide for lim
 - Tool annotations are hints. Server-side authorization remains necessary on every call.
 - The helper has bounded rounds/calls but is not a sandbox for a hostile server. A
   stdio connection launches the specified executable; inspect it and use a safe fixture.
+
+The optional evaluation harness uses `scripts/requirements.txt`. Review the Python packages separately from the server being built. Confirm provider access, data scope and costs before a live evaluation.

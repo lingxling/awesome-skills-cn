@@ -4,6 +4,9 @@ description: "Skill for discovering and researching autonomous AI agents, tools,
 risk: safe
 source: agentfolio.io
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/9d741b6b2fcf0b00de79f682b93559978b84d0ae/skills/agentfolio/SKILL.md"
+license_attribution: "Source lead: agentfolio.io. Recover the original files and a matching license or author grant before reuse."
 ---
 
 # AgentFolio
@@ -63,7 +66,7 @@ This skill helps you:
 - For each relevant agent:
   - Note supported platforms (GitHub, GitLab, Jenkins, etc.).
   - Capture how they explain autonomy and safety boundaries.
-  - Record pricing/licensing constraints if you plan to adopt instead of build.
+  - Verify current pricing/licensing and advertised benchmarks against the vendor's primary documentation before recommending adoption.
 
 ### 2) Competitive and inspiration research for a new skill
 
@@ -75,7 +78,7 @@ This skill helps you:
 ### 3) Vendor shortlisting
 
 - When choosing between multiple agent vendors:
-  - Use AgentFolio entries as a neutral directory.
+  - Use AgentFolio entries as discovery leads; do not assume neutrality or independent verification.
   - Build a comparison table (columns: capabilities, integrations, pricing, trust & security).
   - Use that table to drive a more formal evaluation or proof-of-concept.
 
@@ -95,6 +98,7 @@ This skill is applicable when you need to **discover or compare autonomous AI ag
 - When you want inspiration or best practices from existing agent products.
 
 ## Limitations
+- Directory entries can be stale or promotional. Record access dates, distinguish vendor claims from independent evidence, and mark missing information rather than inventing capabilities.
 - Use this skill only when the task clearly matches the scope described above.
 - Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
 - Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.

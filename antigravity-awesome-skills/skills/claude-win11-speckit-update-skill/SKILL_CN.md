@@ -1,9 +1,12 @@
 ---
 name: claude-win11-speckit-update-skill
 description: "Windows 11 系统管理"
-risk: safe
+risk: critical
 source: "https://github.com/NotMyself/claude-win11-speckit-update-skill"
 date_added: "2026-02-27"
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/e0bcf882d89316b924ed2416dd42eb4b1099ea53/LICENSE-CONTENT"
+license_attribution: "Original AAS prose in the revised guide, PR #1926. The original directory entry pointed to notmyself/claude-win11-speckit-update-skill. Earlier material, software and supporting files are outside this declaration."
 ---
 
 # Claude Win11 Speckit 更新技能

@@ -4,6 +4,9 @@ description: Core principles of SEO including E-E-A-T, Core Web Vitals, technica
 risk: safe
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/vudovn/ag-kit/blob/d64d2fcf56908aaf76ed86e124c7616397ea72f5/LICENSE"
+license_attribution: "Adapted for AAS from vudovn/ag-kit (.agent/skills/seo-fundamentals/SKILL.md)."
 ---
 
 # SEO Fundamentals
@@ -110,7 +113,7 @@ Structured data helps search engines **understand meaning**, not boost rankings 
 | Review         | Ratings context        |
 | BreadcrumbList | Site structure         |
 
-> Schema enables eligibility for rich results but does not guarantee them.
+> Only currently supported Google structured-data features create rich-result eligibility; FAQ rich results were retired in May 2026. Generic schema vocabulary alone does not create eligibility.
 
 ---
 
@@ -170,13 +173,15 @@ SEO fundamentals should be validated using **multiple signals**, not single metr
 > There are no permanent shortcuts.
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use to assess whether a page can be discovered, indexed and understood for its intended search query.
 
 ## Example
 
 **User request:**
 
 > Review this campaign asset with @seo-fundamentals, identify the main conversion problem, and produce an improved version grounded in the available evidence.
+
+The bundled seo_checker.py is an advisory source-text heuristic, limited to 50 candidate files. It cannot resolve rendered/framework metadata or certify indexability, ranking or accessibility. Empty alt text can correctly mark decorative images. A no-file result is not a passed audit. Validate findings against rendered pages and current primary search documentation.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

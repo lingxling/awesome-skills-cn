@@ -20,7 +20,7 @@ license_source: "https://github.com/gooseworks-ai/goose-skills/blob/main/LICENSE
 
 Take raw campaign performance data and turn it into testable decisions. Normalize the inputs, distinguish descriptive results from causal evidence, quantify uncertainty when the data supports it, and propose bounded budget experiments.
 
-**Core principle:** Most startup founders check their ad dashboard, see a ROAS number, and either panic or celebrate. This skill gives you the nuanced analysis a paid media specialist would: what's actually significant, what's noise, and where your next dollar should go. It also solves the allocation problem — most startups either spread budget too thin across channels (no channel gets enough to learn) or dump everything into one channel (missing cheaper opportunities elsewhere).
+**Core principle:** Use verified measurements and explicit uncertainty to prioritize tests. This guide supports analysis, not a guarantee of optimal allocation or specialist performance.
 
 ## When to Use This Skill
 
@@ -86,7 +86,7 @@ When data is comparable, produce a channel-level rollup:
 | Meta (FB/IG) | ... | | | | | | | | | |
 | LinkedIn | ... | | | | | | | | | |
 | [Other] | ... | | | | | | | | | |
-| **Total** | $[X] | | | | | [N] | | $[X] avg | [X] avg | $[X] avg |
+| **Total** | $[X] | | | | | [N] | | Total spend / total conversions | Total value / total spend | Total spend / verified acquired customers |
 
 *CAC = estimated customer acquisition cost only when CPA means cost per lead at the same funnel entry point and channel-specific downstream rates are available.
 
@@ -152,7 +152,7 @@ Method: [two-proportion test / bootstrap or model for unit-level cost data]
 Effect and 95% CI: [estimate, lower, upper]
 P-value and alpha: [p, alpha]
 Verdict: [Statistically significant / Not enough data / Too close to call]
-Recommended action: [Pick winner / Continue test / Increase budget to reach significance]
+Recommended action: [Pick winner / Continue test / Continue within the approved budget and stopping rule; do not spend merely to chase significance]
 ```
 
 Use impressions as the CTR denominator and clicks/sessions as the conversion-rate denominator. Compute sample size from baseline rate, minimum detectable effect, alpha, and desired power; fixed sample-count rules do not establish significance. For CPA, require unit-level cost/outcome data and use a justified bootstrap or model. With aggregate spend and conversion totals only, report CPA descriptively and mark significance as unavailable. Do not repeatedly peek and stop early unless using a sequential method.
@@ -191,7 +191,7 @@ When data spans multiple channels, perform cross-channel budget optimization.
 
 The index equals blended CPA divided by channel CPA. It summarizes historical attributed efficiency only; it does not show under-investment, incrementality, or marginal return. Use it to prioritize experiments, not to justify an immediate reallocation.
 
-### 4B: Marginal Return Analysis
+### 4B: Marginal Return Analysis (table entries below are hypotheses, not default findings)
 
 For each channel, look for spend-response curves, randomized holdouts, geo tests, lift studies, or repeated budget-step evidence. Without such evidence, label marginal-return estimates as low-confidence hypotheses.
 
@@ -234,7 +234,7 @@ For each channel, look for spend-response curves, randomized holdouts, geo tests
 
 **Scenario 3: Budget increase to $[Y]/mo**
 - Recommended allocation: [table]
-- Expected conversions: [N]
+- Conditional conversion range and assumptions: [lower, upper, evidence]
 - New channels to test: [list]
 
 ## Phase 5: Output Format
@@ -251,7 +251,7 @@ Primary goal: [Conversions / Revenue / Leads]
 
 ## Executive Summary
 
-[3-5 sentences: Overall performance verdict, biggest win, biggest problem, top recommendation including any reallocation moves]
+[Summarize measured results, evidence gaps and next checks. Omit interventions and projections when data are insufficient or attribution is incompatible.]
 
 ---
 
@@ -259,7 +259,7 @@ Primary goal: [Conversions / Revenue / Leads]
 
 | Campaign | Spend | Impressions | Clicks | CTR | CPC | Conversions | CPA | ROAS | Verdict |
 |----------|-------|------------|--------|-----|-----|-------------|-----|------|---------|
-| [Name] | $[X] | [N] | [N] | [X%] | $[X] | [N] | $[X] | [X] | [Scale/Optimize/Pause] |
+| [Name] | $[X] | [N] | [N] | [X%] | $[X] | [N] | $[X] | [X] | [Scale/Optimize/Pause/Insufficient evidence/Not comparable] |
 
 ---
 
@@ -267,14 +267,14 @@ Primary goal: [Conversions / Revenue / Leads]
 
 **Spend requiring review: $[X] ([X%] of total spend; not necessarily incremental waste)**
 
-### Wasted on zero-conversion items: $[X]
+### Spend on zero-observed-conversion items: $[X]
 [List of keywords/ads/audiences with spend but no conversions]
 
-### Wasted on high-CPA items: $[X]
+### Spend on high-observed-CPA items: $[X]
 [List of items with CPA > 3x target]
 
-### Recommended saves: $[X]/month
-[Specific items to pause]
+### Proposed bounded tests
+[Items to investigate, evidence, spend cap and rollback criteria; no guaranteed savings]
 
 ---
 
@@ -295,12 +295,14 @@ Primary goal: [Conversions / Revenue / Leads]
 ### [Test Name]
 - Variant A: [Metric] (n=[N])
 - Variant B: [Metric] (n=[N])
-- Confidence: [X%]
+- Method, effect interval, p-value/alpha and stopping rule: [actual justified calculations]
 - **Verdict:** [Winner / Continue / Inconclusive]
 
 ---
 
 ## Budget Reallocation
+
+Skip this section and related action items when evidence is insufficient.
 
 ### Current vs Recommended Allocation
 
@@ -344,7 +346,7 @@ Primary goal: [Conversions / Revenue / Leads]
 - [ ] **Re-evaluate:** [Run this analysis again with new data, adjust allocations based on actual results]
 ```
 
-Present the report inline by default. Before writing `campaign-analysis-[YYYY-MM-DD].md`, ask for confirmation, use the user-specified directory, and never overwrite an existing file without approval.
+Present the report inline by default. When a file is requested, create `campaign-analysis-[YYYY-MM-DD].md` in the authorized directory; preserve existing files with a new name unless replacement is authorized.
 
 ## Limitations
 
@@ -365,10 +367,14 @@ Present the report inline by default. Before writing `campaign-analysis-[YYYY-MM
 
 ## Tools Required
 
-- No external tools needed — pure reasoning skill
+- No mandatory external service; use reproducible local calculation tools for arithmetic, intervals and statistical tests
 - User provides campaign data as CSV, paste, or screenshot
 
 ## Examples
+
+Two comparable rows spend $90 and $10 for 3 and 0 orders. Combined CPA is $100 / 3 = $33.33.
+The second CPA is undefined. With only two clicks in that row, report insufficient evidence
+for a pause. Keep view-through orders separate from click-only results.
 
 - "Analyze my ad campaign performance"
 - "Which ads should I pause?"
@@ -380,3 +386,7 @@ Present the report inline by default. Before writing `campaign-analysis-[YYYY-MM
 - "Reallocate my ad spend"
 - "Where am I getting the best ROAS?"
 - "Optimize my multi-channel ad budget"
+
+Platform budget, bid, targeting and audience changes are proposals unless separately authorized. Report undefined ratios as unavailable when their denominator is zero; do not average channel CPA or ROAS without the corresponding weights.
+
+Calculate pooled ratios from compatible numerators/denominators and distinguish relative lift from percentage-point differences. Keep fractional attributed conversions descriptive; they are not independent Bernoulli trials for a two-proportion test. Reach is not additive across overlapping campaigns and attributed conversions can duplicate across channels; show an undeduplicated sum only with that label. Negative-keyword, exclusion and schedule actions in tables are proposed tests subject to business constraints, not automatic fixes. Missing funnel rates make modeled CAC unavailable; rate products require coherent cohorts and nonzero denominators.

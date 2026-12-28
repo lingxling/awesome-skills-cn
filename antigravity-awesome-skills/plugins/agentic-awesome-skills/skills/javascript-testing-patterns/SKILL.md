@@ -4,6 +4,9 @@ description: "Comprehensive guide for implementing robust testing strategies in 
 risk: safe
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/javascript-testing-patterns/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 # JavaScript Testing Patterns
@@ -34,6 +37,8 @@ Comprehensive guide for implementing robust testing strategies in JavaScript/Typ
 - If detailed examples are required, open `resources/implementation-playbook.md`.
 
 ## Resources
+
+The bundled playbook contains illustrative fragments, not a tested project. Verify the selected framework’s version/configuration and isolate databases/network effects before executing tests; repository tests can run arbitrary code.
 
 - `resources/implementation-playbook.md` for detailed patterns and examples.
 

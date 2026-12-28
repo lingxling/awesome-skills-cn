@@ -4,6 +4,9 @@ description: "Automate Freshservice ITSM tasks via Rube MCP (Composio): create/u
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: Apache-2.0
+license_source: "https://github.com/composiohq/awesome-claude-skills/blob/594368e801abaae38ced27706fb6d8387b08f98f/README.md"
+license_attribution: "Adapted for AAS from the Composio guide submitted by sohamganatra in PR #64. Matching publication: https://github.com/composiohq/awesome-claude-skills/blob/594368e801abaae38ced27706fb6d8387b08f98f/freshservice-automation/SKILL.md. See LICENSE."
 ---
 
 # Freshservice Automation via Rube MCP
@@ -18,13 +21,17 @@ Automate Freshservice IT Service Management operations through Composio's Freshs
 
 ## Setup
 
-**Get Rube MCP**: Add `https://rube.app/mcp` as an MCP server in your client configuration. No API keys needed — just add the endpoint and it works.
+**Get Rube MCP**: Add `https://rube.app/mcp` as an MCP server in your client configuration. Complete the host’s trust/authentication setup; adding an endpoint alone does not establish a working Freshservice connection.
 
 
 1. Verify Rube MCP is available by confirming `RUBE_SEARCH_TOOLS` responds
 2. Call `RUBE_MANAGE_CONNECTIONS` with toolkit `freshservice`
 3. If connection is not ACTIVE, follow the returned auth link to complete Freshservice authentication
 4. Confirm connection status shows ACTIVE before running any workflows
+
+## Record and notification boundaries
+
+Verify tenant/workspace, exact ticket IDs and requested fields before writes. A ticket/service request can notify people, trigger approvals or provisioning, and create contacts; a read request does not authorize those effects. Outbound email requires explicit recipient/content authorization. Redact ticket PII/secrets from reports and use discovered schemas for current IDs/status codes. For bulk changes, preview the ID list and reconcile per-ticket results before retrying uncertain/partial outcomes.
 
 ## Core Workflows
 
@@ -214,7 +221,7 @@ Automate Freshservice IT Service Management operations through Composio's Freshs
 | Service request | FRESHSERVICE_CREATE_SERVICE_REQUEST | item_display_id, email, quantity |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Freshservice connection in Rube MCP to review service desk tickets or prepare an IT request. Confirm the account and scope before making changes.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

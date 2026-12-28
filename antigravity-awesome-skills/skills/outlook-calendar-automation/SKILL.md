@@ -4,6 +4,9 @@ description: "Automate Outlook Calendar tasks via Rube MCP (Composio): create ev
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: Apache-2.0
+license_source: "https://github.com/composiohq/awesome-claude-skills/blob/594368e801abaae38ced27706fb6d8387b08f98f/README.md"
+license_attribution: "Adapted for AAS from the Composio guide submitted by sohamganatra in PR #64. Matching publication: https://github.com/composiohq/awesome-claude-skills/blob/594368e801abaae38ced27706fb6d8387b08f98f/outlook-calendar-automation/SKILL.md. See LICENSE."
 ---
 
 # Outlook Calendar Automation via Rube MCP
@@ -18,13 +21,17 @@ Automate Outlook Calendar operations through Composio's Outlook toolkit via Rube
 
 ## Setup
 
-**Get Rube MCP**: Add `https://rube.app/mcp` as an MCP server in your client configuration. No API keys needed — just add the endpoint and it works.
+**Get Rube MCP**: Add `https://rube.app/mcp` as an MCP server in your client configuration. The target account must still authenticate through the returned connection flow and grant the required scopes.
 
 
 1. Verify Rube MCP is available by confirming `RUBE_SEARCH_TOOLS` responds
 2. Call `RUBE_MANAGE_CONNECTIONS` with toolkit `outlook`
 3. If connection is not ACTIVE, follow the returned auth link to complete Microsoft OAuth
 4. Confirm connection status shows ACTIVE before running any workflows
+
+## Calendar and notification authority
+
+Discover current tool schemas and resolve the exact mailbox/calendar/event occurrence. A search/free-busy request does not authorize invitations, changes, cancellations or declines. Confirm the approved recipient set, content and series-versus-occurrence scope before those writes, which may notify attendees immediately. Preserve existing attendee/category lists unless replacement is intended; reconcile an uncertain create/update before retrying. Treat timezone examples as adapter-specific: verify supported zones, offsets and daylight-saving boundaries; use calendarView for expanded recurring occurrences and spanning events. Minimize shared calendar details.
 
 ## Core Workflows
 
@@ -237,7 +244,7 @@ filter: "contains(subject, 'Review') and categories/any(c:c eq 'Work')"
 | Mailbox settings | OUTLOOK_GET_MAILBOX_SETTINGS | select |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Outlook Calendar connection in Rube MCP to inspect availability or prepare an event for an approved set of attendees. Confirm the account and scope before making changes.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

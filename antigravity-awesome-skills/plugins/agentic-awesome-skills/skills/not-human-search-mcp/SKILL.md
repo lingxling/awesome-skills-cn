@@ -9,6 +9,9 @@ date_added: "2026-04-16"
 author: unitedideas
 tags: [mcp, search, ai-discovery, api-discovery, mcp-verification, agent-tools]
 tools: [claude, cursor, gemini]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/6767edf7cfb12fb705fd4164d10167ae2ee26ba1/LICENSE-CONTENT"
+license_attribution: "Guide submitted by unitedideas in PR #524. This scope excludes the separate project or service. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # Not Human Search MCP
@@ -23,6 +26,10 @@ Not Human Search is a remote MCP server that lets AI agents search a curated ind
 - Use when you want to check whether a website exposes machine-readable endpoints (llms.txt, OpenAPI, MCP)
 - Use when verifying that an MCP endpoint is actually responding to JSON-RPC
 - Use when building agent workflows that need to find and connect to external services dynamically
+
+## Discovery and transmission boundaries
+
+Inspect an already available connector before adding a new host entry. Provider tool schemas, authentication and index counts may change; discover them rather than assuming this guide installs anything. `submit_site` triggers third-party crawling and `register_monitor` sends an email address; use only within the user-authorized purpose. Do not send private/internal URLs, tokens or credentials to lookup/probe tools. A responding MCP endpoint proves reachability/protocol behavior only, not security, legitimacy or permission to execute its tools.
 
 ## MCP Configuration
 

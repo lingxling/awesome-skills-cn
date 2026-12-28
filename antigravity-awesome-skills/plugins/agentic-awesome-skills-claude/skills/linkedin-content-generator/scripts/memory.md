@@ -1,8 +1,8 @@
 # LinkedIn Content Memory
 
-This file is the reinforcement learning database for the LinkedIn Content Skill.
-It is automatically read by every generator script to personalise your content.
-Use `/feedback` to update it. Use `/show-memory` to review it.
+Example only. The generators ignore this bundled file.
+Generators only use a project file selected with LINKEDIN_CONTENT_MEMORY.
+Use memory_manager.py add or read with that same path.
 
 ---
 
@@ -44,6 +44,3 @@ Use `/feedback` to update it. Use `/show-memory` to review it.
 
 ## 📝 Positive Feedback Log
 
-### [2026-06-01 21:58] — test-01
-- **What worked:** Great hook!
-- **Tags:** `hook`

@@ -20,8 +20,9 @@ date_added: '2026-09-21'
 risk: unknown
 ---
 ## When to Use
-- Use when this upstream workflow matches the user's stated goal.
-- Use when the task requires the procedures documented in this skill.
+
+<!-- AAS modified the selection guidance and example on 2026-12-12. -->
+- Use when an Ontoly graph needs to explain why one package depends on another, directly or through intermediate modules.
 
 # Dependency Analysis
 
@@ -29,7 +30,7 @@ Use this skill when the user asks for dependency analysis using Ontoly evidence.
 
 ## Required Workflow
 
-Follow [the shared Ontoly workflow. Also read [graph evidence rules, [MCP usage, [best practices, and [fallback rules when the task requires detail.
+Follow [the shared Ontoly workflow](reference/workflow.md). Also read [graph evidence rules](reference/graph.md), [MCP usage](reference/mcp.md), [best practices](reference/best-practices.md), and [fallback rules](reference/fallbacks.md) when the task requires detail. Version requirements in this SKILL.md frontmatter take precedence over older 1.0.0 labels in companion notes; verify the installed CLI capabilities before use.
 
 ## Ontoly Capabilities
 
@@ -51,9 +52,9 @@ Do not implement compiler, query, MCP, SDK, or business logic in the skill. Do n
 
 ## Resources
 
-- [Examples
-- [Prompt template
-- [Capability notes
+- [Examples](examples.md)
+- [Prompt template](templates/dependency-review.md)
+- [Capability notes](reference/capabilities.md)
 
 ## Learn more
 
@@ -65,10 +66,9 @@ Do not implement compiler, query, MCP, SDK, or business logic in the skill. Do n
 
 ## Examples
 
-```text
-User: Apply this skill to my current task.
-Assistant: Follow the workflow in this skill, cite limitations, and ask before risky steps.
-```
+> Why does our command-line tool depend on the web renderer?
+
+Use Ontoly to trace the dependency chain. Verify the imports and package declarations, then distinguish a runtime dependency from a test-only edge.
 
 ## Limitations
 

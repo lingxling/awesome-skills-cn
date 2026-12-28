@@ -3,7 +3,10 @@ name: code-simplifier
 description: 简化和改进代码，增强清晰度、一致性和可维护性，同时保留所有功能。在要求"简化代码"、"清理代码"、"为清晰度重构"、"提高可读性"或审查最近修改的代码时使用。专注于项目特定的最佳实践。
 risk: critical
 source: community
-date_added: "2026-09-04"
+date_added: "2026-03-06"
+license: Apache-2.0
+license_source: "https://github.com/getsentry/skills/blob/360070a6ed7a7530ff1df26adb285807f4483ffa/LICENSE"
+license_attribution: "Adapted for AAS from getsentry/skills (plugins/sentry-skills/skills/code-simplifier/SKILL.md)."
 ---
 
 <!--

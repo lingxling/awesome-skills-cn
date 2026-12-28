@@ -5,6 +5,9 @@ date_added: "2026-06-17"
 risk: safe
 source: self
 source_type: self
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/eb15c8ee2b7786bbe18c030d172242227c2fa043/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #717. Code and third-party material have separate terms."
 ---
 
 # Cyberpunk UI
@@ -254,7 +257,7 @@ fun CyberButton() {
 - You can elegantly apply a border stroke directly to the custom shape using `Modifier.border()`.
 
 ## Do's and Don'ts
-- **DO**: Include tiny, meaningless technical details (crosshairs, serial numbers, "SYS.OVERRIDE" text).
+- **DO**: Keep decorative technical details out of accessibility labels; controls need clear action names and visible keyboard focus that is not clipped.
 - **DON'T**: Use soft, organic curves or gradients. It must be sharp and aggressive.
 
 ## Limitations

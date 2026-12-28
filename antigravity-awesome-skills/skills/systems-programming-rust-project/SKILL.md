@@ -4,6 +4,9 @@ description: "You are a Rust project architecture expert specializing in scaffol
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/systems-programming-rust-project/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 # Rust Project Scaffolding
@@ -30,6 +33,8 @@ $ARGUMENTS
 
 ## Instructions
 
+Choose one scaffold in an empty/approved directory; these fragments omit command modules, CoreType, error implementations and tests, so they are not a complete compiling project. Implement those files and run cargo fmt/check/clippy/test before claiming completion. Pin a supported toolchain/dependency set and verify the declared MSRV; semver ranges can resolve newer dependencies. Select the actual author/license instead of copying placeholder rights. Add authentication/authorization to protected API routes and expose network listeners only intentionally.
+
 ### 1. Analyze Project Type
 
 Determine the project type from user requirements:
@@ -52,7 +57,8 @@ cargo new --lib library-name
 # Initialize git (cargo does this automatically)
 # Add to .gitignore if needed
 echo "/target" >> .gitignore
-echo "Cargo.lock" >> .gitignore  # For libraries only
+# Decide Cargo.lock policy explicitly; libraries may commit it for reproducible CI.
+# Downstream library consumers resolve their own lockfiles.
 ```
 
 ### 3. Generate Binary Project Structure
@@ -380,9 +386,9 @@ async fn main() {
     let app = Router::new()
         .route("/health", get(routes::health::health_check))
         .nest("/api/users", routes::users::router())
-        .layer(CorsLayer::permissive());
+        .layer(CorsLayer::new()); // add only approved origins/methods if cross-origin access is needed
 
-    let addr = SocketAddr::from(([0, 0, 0, 0], 3000));
+    let addr = SocketAddr::from(([127, 0, 0, 1], 3000));
     tracing::info!("Listening on {}", addr);
 
     let listener = tokio::net::TcpListener::bind(addr).await.unwrap();
@@ -440,7 +446,7 @@ cognitive-complexity-threshold = 30
 5. **Documentation**: README and code documentation
 6. **Development Tools**: Makefile, clippy/rustfmt configs
 
-Focus on creating idiomatic Rust projects with strong type safety, proper error handling, and comprehensive testing setup.
+Focus on creating idiomatic Rust projects with strong type safety, proper error handling, and comprehensive testing setup. For Axum HTTP routing, extractor ordering, and Tower middleware testing, see [Axum Development](https://github.com/sickn33/agentic-awesome-skills/blob/main/skills/axum-development/SKILL.md).
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

@@ -2,7 +2,7 @@
 name: access-review
 description: 开展定期访问权限评审与认证。实施访问治理与重新认证工作流。适用于管理访问合规。
 category: security
-risk: safe
+risk: critical
 source: https://github.com/BagelHole/DevOps-Security-Agent-Skills
 source_repo: BagelHole/DevOps-Security-Agent-Skills
 source_type: community

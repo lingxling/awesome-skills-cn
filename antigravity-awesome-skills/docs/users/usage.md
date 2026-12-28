@@ -2,6 +2,8 @@
 
 > **Recommended path:** let Codex or Claude inspect the project, search and read the complete AAS catalog, and choose the exact skills. AAS Core records and validates that agent-owned selection.
 
+> Follow the [GitHub installation guide](getting-started.md#install-and-update-without-npm). For the installer commands below, first [prepare a source checkout](getting-started.md#use-the-installer-from-a-github-checkout).
+
 ## Primary workflow: agent-first composition
 
 After configuring the local AAS MCP, ask your agent to inspect the repository and choose a stack for the outcome you want:
@@ -37,9 +39,9 @@ If you came in through a **Claude Code** or **Codex** plugin instead of AAS Core
 
 ### What direct distribution provides
 
-When you ran `npx agentic-awesome-skills` or cloned the repository, you:
+When you installed skills from GitHub or cloned the repository, you:
 
-✅ **Downloaded 2,652+ skill files** to your computer (default: `~/.agents/skills/`; or a custom path like `~/.agent/skills/` if you used `--path`)
+✅ **Downloaded 4,009+ skill files** to your computer (default: `~/.agents/skills/`; or a custom path like `~/.agent/skills/` if you used `--path`)
 ✅ **Made them available** to your AI assistant
 ❌ **Did NOT enable them all automatically** (they're just sitting there, waiting)
 
@@ -55,7 +57,7 @@ Direct distribution makes skill files available to the host. It does not select 
 
 ### What Bundles Are
 
-Bundles are **curated groups** of skills organized by role. They help you decide which skills to start using, and they can also be exposed as focused marketplace plugins for Claude Code and Codex.
+Bundles are **curated groups** of skills organized by role. They help you decide which skills to start using, and they can also be exposed as [focused marketplace plugins](https://aaskills.tech/plugins/) for Claude Code and Codex.
 
 Bundles provide editorial shortlists. You can either select individual skills from a bundle or install its focused marketplace plugin where supported.
 
@@ -66,9 +68,9 @@ Bundles provide editorial shortlists. You can either select individual skills fr
 ❌ Something most users need to activate during normal install
 ❌ A replacement for invoking the individual skills inside the bundle
 
-### Example: The "Web Wizard" Bundle
+### Example: The "AAS Web App Builder" Plugin
 
-When you see the [Web Wizard bundle](bundles.md#-the-web-wizard-pack), it lists:
+When you see the [AAS Web App Builder pack](bundles.md#-the-aas-web-app-builder-plugin), it lists:
 
 - `frontend-design`
 - `react-best-practices`
@@ -85,11 +87,14 @@ The key distinction is:
 
 See [plugins.md](plugins.md) for the canonical explanation.
 
-If you want only one bundle active at a time in Antigravity, use the activation scripts instead of trying to invoke the bundle name directly:
+To keep one bundle active in Antigravity, use a checkout with the
+[activation helper](agent-overload-recovery.md) that supports `--dry-run`.
+Preview one of these alternatives. Applying `--clear` archives the entire
+active directory, including skills shared with other clients.
 
 ```bash
-./scripts/activate-skills.sh --clear Essentials
-./scripts/activate-skills.sh --clear "Web Wizard"
+./scripts/activate-skills.sh --dry-run --clear Essentials
+./scripts/activate-skills.sh --dry-run --clear "Web Wizard"
 ```
 
 ---
@@ -231,9 +236,18 @@ Let's actually use a skill right now. Follow these steps:
 
 ## Direct-install Step 5: Pick Skills Manually
 
-Don't try to use all 2,652+ skills at once. Here's a sensible approach:
+Don't try to use all 4,009+ skills at once. Here's a sensible approach:
 
-If you want a tool-specific starting point before choosing skills, use:
+In the [catalog](https://aaskills.tech/core/), choose a category for the
+outcome. Use **Find technology** for a required program, language or framework.
+Each additional technology must be present in the same skill. For a workflow
+with separate steps, search for each step on its own. For example, a video
+editor and an audio mastering tool can be separate skills.
+
+See the [Core examples](aas-core.md#search-examples-for-ambiguous-requests)
+to try the same searches with your agent.
+
+For host-specific setup, use the relevant guide below.
 
 - [Claude Code skills](claude-code-skills.md)
 - [Cursor skills](cursor-skills.md)
@@ -346,7 +360,7 @@ AI: [Creates tests, sets up CI/CD, deploys to Vercel]
 
 ### "Can I see all available skills?"
 
-Yes. With AAS Core, ask the agent to call `search_skills` and inspect candidates with `get_skill`. On a direct install, you can also:
+Yes. With [AAS Core](https://aaskills.tech/core/), ask the agent to call `search_skills` and inspect candidates with `get_skill`. On a direct install, you can also:
 
 1. Browse [CATALOG.md](../../CATALOG.md) (searchable list)
 2. Run `ls ~/.agents/skills/` (or your actual install path)
@@ -358,11 +372,11 @@ Usually no, but if your AI doesn't recognize a skill:
 
 1. Try restarting your IDE/CLI
 2. Check the installation path matches your tool
-3. Try the explicit path: `npx agentic-awesome-skills --claude` (or `--cursor`, `--gemini`, etc.)
+3. Try the explicit path: `node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --claude --skills brainstorming --dry-run` (or `--cursor`, `--gemini`, etc.)
 
 ### "Can I load all skills into the model at once?"
 
-No. Even though you have 2,652+ skills installed locally, you should **not** concatenate every `SKILL.md` into a single system prompt or context block.
+No. Even though you have 4,009+ skills installed locally, you should **not** concatenate every `SKILL.md` into a single system prompt or context block.
 
 The intended pattern is:
 
@@ -413,9 +427,9 @@ Use @skill-creator to help me build a custom skill for [your task]
 
 ## Next Steps
 
-For the Core-first path:
+For the full-catalog workflow:
 
-1. Configure the local MCP with the [AAS Core guide](aas-core.md).
+1. Set up the local MCP from a [GitHub release checkout](getting-started.md#prepare-the-github-release-checkout), then verify the connection in [Codex](codex-cli-skills.md) or [Claude Code](claude-code-skills.md).
 2. Ask the agent to search the complete catalog, choose exact IDs, and explain its selection.
 3. Review `aas-stack.json`, validate it, and preview the plan.
 

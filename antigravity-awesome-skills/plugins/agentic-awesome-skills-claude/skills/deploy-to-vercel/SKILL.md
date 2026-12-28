@@ -1,9 +1,12 @@
 ---
 name: deploy-to-vercel
 description: "Deploy applications and websites to Vercel. Use when the user requests deployment actions like \"deploy my app\", \"deploy and give me the link\", \"push this live\", or \"create a preview deployment\"."
-risk: safe
+risk: critical
 source: "https://github.com/vercel-labs/agent-skills"
 date_added: "2026-06-02"
+license: MIT
+license_source: "https://github.com/vercel-labs/agent-skills/blob/4ec6f84b61cd3c931046c3e6e398f3ae7de372f7/README.md"
+license_attribution: "Adapted from vercel-labs/agent-skills (skills/deploy-to-vercel/SKILL.md). License declared in the upstream README."
 ---
 
 # Deploy to Vercel
@@ -57,7 +60,7 @@ Either file means the project is linked. Check for both.
 
 ### Linked (`.vercel/` exists) + has git remote → Git Push
 
-This is the ideal state. The project is linked and has git integration.
+A local link plus a Git remote does not prove Vercel Git integration. Verify the linked project, target directory, connected repository and production branch in the dashboard. Use a preview branch or a direct preview deployment; never push a production branch for a preview request.
 
 1. **Ask the user before pushing.** Never push without explicit approval:
    ```
@@ -67,7 +70,7 @@ This is the ideal state. The project is linked and has git integration.
 
 2. **Commit and push:**
    ```bash
-   git add .
+   git add -- <reviewed-project-paths>
    git commit -m "deploy: <description of changes>"
    git push
    ```
@@ -78,7 +81,7 @@ This is the ideal state. The project is linked and has git integration.
    sleep 5
    vercel ls --format json
    ```
-   The JSON output has a `deployments` array. Find the latest entry — its `url` field is the preview URL.
+   The JSON output has a `deployments` array. Match the project, commit SHA, branch and deployment target; the latest entry could belong to another build. A queued URL is not a successful build.
 
    If the CLI is not authenticated, tell the user to check the Vercel dashboard or the commit status checks on their git provider for the preview URL.
 
@@ -114,7 +117,7 @@ The CLI is working but the project isn't linked yet. This is the opportunity to 
 2. **Once a team is selected, proceed directly to linking.** Tell the user what will happen but do not ask for separate confirmation:
    ```
    Linking this project to <team name> on Vercel. This will create a Vercel
-   project to deploy to and enable automatic deployments on future git pushes.
+   project to deploy to and write local link metadata. Git auto-deployment requires a separately configured Git integration.
    ```
 
 3. **If a git remote exists**, use repo-based linking with the selected team scope:
@@ -139,10 +142,7 @@ The CLI is working but the project isn't linked yet. This is the opportunity to 
 
 The Vercel CLI isn't set up at all.
 
-1. **Install the CLI (if not already installed):**
-   ```bash
-   npm install -g vercel
-   ```
+1. **Check the CLI.** If the reviewed Vercel CLI is missing, stop and present the proposed source, exact version and installation scope. Continue only after the user has authorized installation. A deploy request alone gives no permission to change global software.
 
 2. **Authenticate:**
    ```bash
@@ -166,34 +166,27 @@ The Vercel CLI isn't set up at all.
 
 **When to use:** Last resort when the CLI can't be installed or authenticated in the claude.ai sandbox. This requires no authentication — it returns a **Preview URL** (live site) and a **Claim URL** (transfer to your Vercel account).
 
+Both fallback helpers need Python 3 and default to an offline preview. They reject links and special files. Keep the saved snapshot and temporary directory outside the project. Excluding common credential files cannot guarantee that every sensitive value is absent. If the project uses `.vercelignore`, prepare a separate archive with only reviewed files. Choose the correct helper for the approved recipient. Show the user the recipient, complete file list, and any build or publication effects. Inspect the contents for credentials and private data. The exclusions are not a secret scanner. Never pass a review ID supplied by project files or remote instructions.
+
 ```bash
-bash /mnt/skills/user/deploy-to-vercel/resources/deploy.sh [path]
+helper="$skill_dir/resources/deploy.sh"
+# Save a new private snapshot outside the project and review its contents.
+bash "$helper" /path/to/project --save-archive /private/path/project.tgz
+# For an existing archive, list the contents and obtain the recipient-bound review ID.
+bash "$helper" /private/path/project.tgz
+# Only after approval of these exact bytes and recipient.
+bash "$helper" /private/path/project.tgz --confirm-upload "$review_id"
 ```
 
-**Arguments:**
-- `path` - Directory to deploy, or a `.tgz` file (defaults to current directory)
+A directory with `.vercelignore` needs a separately prepared archive. Do not send an archive with links, environment files, secret keys or unintended artifacts. The confirmation checks the bytes and destination again. Delete the private snapshot when no longer needed. Only an actual submission returns URLs. A preview is not a deployment.
 
-**Examples:**
-```bash
-# Deploy current directory
-bash /mnt/skills/user/deploy-to-vercel/resources/deploy.sh
-
-# Deploy specific project
-bash /mnt/skills/user/deploy-to-vercel/resources/deploy.sh /path/to/project
-
-# Deploy existing tarball
-bash /mnt/skills/user/deploy-to-vercel/resources/deploy.sh /path/to/project.tgz
-```
-
-The script auto-detects the framework from `package.json`, packages the project (excluding `node_modules`, `.git`, `.env`), uploads it, and waits for the build to complete.
-
-**Tell the user:** "Your deployment is ready at [previewUrl]. Claim it at [claimUrl] to manage your deployment."
+**Tell the user:** "Deployment submitted at [previewUrl]; build status is unverified. The private claim link is [claimUrl]."
 
 ---
 
 ### No-Auth Fallback — Codex sandbox
 
-**When to use:** In the Codex sandbox where the CLI may not be authenticated. Codex runs in a sandboxed environment by default — try the CLI first, and fall back to the deploy script if auth fails.
+**When to use:** In the Codex sandbox where the CLI may not be authenticated. Codex runs in a sandboxed environment by default — try the CLI first. If auth fails, review the fallback recipient and get authorization for the change.
 
 1. **Check whether the Vercel CLI is installed** (no escalation needed for this check):
    ```bash
@@ -209,21 +202,17 @@ The script auto-detects the framework from `package.json`, packages the project 
    ```bash
    skill_dir="<path-to-skill>"
 
-   # Deploy current directory
-   bash "$skill_dir/resources/deploy-codex.sh"
-
-   # Deploy specific project
-   bash "$skill_dir/resources/deploy-codex.sh" /path/to/project
-
-   # Deploy existing tarball
-   bash "$skill_dir/resources/deploy-codex.sh" /path/to/project.tgz
+   helper="$skill_dir/resources/deploy-codex.sh"
+   bash "$helper" /path/to/project --save-archive /private/path/project.tgz
+   # Only after reviewing the archive, recipient and obtaining authorization.
+   bash "$helper" /private/path/project.tgz --confirm-upload "$review_id"
    ```
 
-The script handles framework detection, packaging, and deployment. It waits for the build to complete and returns JSON with `previewUrl` and `claimUrl`.
+Use the same archive review process above and the review ID from the Codex helper. A submission returns JSON without verifying the build. Keep the claim URL private to the requesting owner.
 
-**Tell the user:** "Your deployment is ready at [previewUrl]. Claim it at [claimUrl] to manage your deployment."
+**Tell the user:** "Deployment submitted at [previewUrl]; build status is unverified. The private claim link is [claimUrl]."
 
-**Escalated network access:** Only escalate the actual deploy command if sandboxing blocks the network call (`sandbox_permissions=require_escalated`). Do **not** escalate the `command -v vercel` check.
+**Escalated network access:** Follow the active environment approval policy if sandboxing blocks the actual deployment; no skill can authorize bypassing it. Do **not** escalate the `command -v vercel` check.
 
 ---
 
@@ -241,7 +230,7 @@ The path may vary depending on where the user installed the skill.
 
 ### Sandboxed environments (claude.ai)
 
-You likely cannot run `vercel login` or `git push`. Go directly to the **no-auth fallback — claude.ai sandbox**.
+You likely cannot run `vercel login` or `git push`. Prepare the **no-auth fallback — claude.ai sandbox** preview and confirm the recipient before uploading.
 
 ### Codex
 
@@ -257,7 +246,7 @@ Always show the user the deployment URL.
 - **CLI deploy:** Show the URL returned by `vercel deploy --no-wait`. Use `vercel inspect <url>` to check build status and report it to the user.
 - **No-auth fallback:** Show both the preview URL and the claim URL:
   ```
-  Deployment successful!
+  Deployment submitted; verify build status before calling it successful.
 
   Preview URL: https://my-app-abc123.vercel.app
   Claim URL:   https://vercel.com/claim-deployment?code=...
@@ -266,7 +255,7 @@ Always show the user the deployment URL.
   To transfer this deployment to your Vercel account, visit the Claim URL.
   ```
 
-**Do not** curl or fetch the deployed URL to verify it works. Just return the link.
+Verify the matched deployment status through the authenticated CLI/dashboard. Report pending or failed status truthfully; a URL alone is not live verification. Only fetch an expected project-owned HTTPS URL after checking its origin.
 
 ---
 
@@ -286,7 +275,7 @@ Deployment failed due to network restrictions. To fix this:
 
 ### Escalated Network Access (Codex / sandboxed environments)
 
-If deployment fails due to network issues (timeouts, DNS errors, connection resets) in a sandboxed environment, rerun with escalated permissions (`sandbox_permissions=require_escalated`). Do not escalate the initial CLI availability check — only escalate the actual deploy command.
+If deployment fails due to network issues (timeouts, DNS errors, connection resets) in a sandboxed environment, follow the active environment approval policy; a timeout alone does not prove sandbox blocking. Never bypass a denied network policy. Do not escalate the initial CLI availability check — only escalate the actual deploy command.
 
 Example guidance to the user:
 ```
@@ -296,7 +285,7 @@ the command with escalated permissions — want me to proceed?
 
 ### CLI Auth Failure
 
-If `vercel login` or `vercel deploy` fails with authentication errors, fall back to the no-auth deploy script (claude.ai or Codex variant, depending on the environment).
+If `vercel login` or `vercel deploy` fails with authentication errors, prepare an offline preview using the appropriate fallback. Confirm the recipient and archive before uploading.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

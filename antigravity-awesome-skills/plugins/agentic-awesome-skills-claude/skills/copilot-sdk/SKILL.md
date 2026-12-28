@@ -4,6 +4,9 @@ description: "Build applications that programmatically interact with GitHub Copi
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE"
+license_attribution: "Adapted for AAS from microsoft/skills (.github/skills/copilot-sdk/SKILL.md)."
 ---
 
 # GitHub Copilot SDK
@@ -21,7 +24,7 @@ Read [the detailed guide](references/detailed-guide.md) before executing this sk
 - **Runtime:** Node.js 18+ / Python 3.8+ / Go 1.21+ / .NET 8.0+
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when an application needs to manage a GitHub Copilot SDK session programmatically.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

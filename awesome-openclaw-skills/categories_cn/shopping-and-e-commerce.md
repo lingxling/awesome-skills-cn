@@ -1,13 +1,14 @@
 # 购物与电子商务
 
-[← 返回主列表](../README.md#table-of-contents)
+[← 返回主列表](../README_CN.md#目录)
 
-**51 个技能**
+**48 个技能**
 
 - [add-wish](https://clawskills.sh/skills/leebellon-add-wish) - 将任何产品保存到通用愿望清单。
 - [allstock-data](https://clawskills.sh/skills/hacksing-allstock-data) - 通过腾讯财经 API 查询 A 股和美股数据。
 - [amadeus-hotels](https://clawskills.sh/skills/kesslerio-amadeus-hotels) - 通过 Amadeus API 搜索酒店价格和可用性。
 - [amazon-competitor-analyzer](https://clawskills.sh/skills/phheng-amazon-competitor-analyzer) - 从 ASIN 抓取亚马逊产品数据。
+- [amazon-keyword-research](https://clawhub.ai/phheng/amazon-keyword-research) - 研究亚马逊长尾关键词，评估竞争程度和市场机会。
 - [amazon-orders](https://clawskills.sh/skills/pfernandez98-amazon-orders) - 通过非官方 Python API 和 CLI 下载和查询您的亚马逊订单历史。
 - [anylist](https://clawskills.sh/skills/mjrussell-anylist) - 通过 AnyList 管理杂货和购物清单。
 - [atoship](https://clawskills.sh/skills/atoship-dev-atoship) - 使用 AI 发货 —— 比较 USPS、FedEx 和 UPS 的费率，购买折扣标签，跟踪 shipments。
@@ -50,3 +51,4 @@
 - [turnip-prophet](https://clawskills.sh/skills/nicholasjackson-turnip-prophet) - 使用游戏的确切算法预测《动物森友会：新 horizons》的大头菜价格。
 - [whop-cli](https://clawskills.sh/skills/g9pedro-whop-cli) - 管理 Whop 数字产品商店 —— 创建产品、计划，跟踪付款，管理会员资格。
 - [vistoya](https://clawhub.ai/vistoya/vistoya-fashion) - 基于语义或结构化筛选的时尚/服装发现引擎。
+- [takeout-coupon](https://clawhub.ai/moooai/takeout-coupon) - 查找美团、饿了么和京东的外卖优惠码。
