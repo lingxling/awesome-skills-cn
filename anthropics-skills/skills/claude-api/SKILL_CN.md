@@ -185,25 +185,23 @@ Claude API 的若干常见形状在 2025-2026 年间发生了变化。如果你�
 
 | 模型              | 模型 ID             | 上下文         | 输入 $/1M  | 输出 $/1M   |
 | ----------------- | ------------------- | -------------- | ---------- | ----------- |
-| Claude Fable 5.2 | `claude-fable-5-2` | 1M | $8.00 | $40.00 |
-| Claude Mythos 5.2（仅限经验证的组织） | `claude-mythos-5-2` | 1M | $8.00 | $40.00 |
-| Claude Fable 5.1    | `claude-fable-5-1`      | 1M             | $10.00     | $50.00      |
-| Claude Mythos 5.1（仅限经验证的组织） | `claude-mythos-5-1` | 1M | $10.00     | $50.00      |
-| Claude Fable 5 | `claude-fable-5` | 1M             | $10.00     | $50.00      |
-| Claude Opus 5.6 | `{type: "adaptive"}`；`disabled`、`between_tools` 和 `budget_tokens` 均返回 400 | 思考开启 | 已移除 —— 400 | 已移除 —— 400 | `low`/`medium`/`high`/`xhigh`/`max` —— 默认 `medium` |
-| Claude Opus 5.5 | `claude-opus-5-5` | 1M | $4.00 | $20.00 |
-| Claude Opus 5.6 | `claude-opus-5-6` | 1M | $4.00 | $20.00 |
-| Claude Opus 5     | `claude-opus-5`       | 1M             | $5.00      | $25.00      |
-| Claude Opus 4.8 | `claude-opus-4-8`  | 1M             | $5.00      | $25.00      |
-| Claude Opus 4.7   | `claude-opus-4-7`   | 1M             | $5.00      | $25.00      |
-| Claude Opus 4.6   | `claude-opus-4-6`   | 1M             | $5.00      | $25.00      |
-| Claude Sonnet 5.6 | `{type: "adaptive"}`；`disabled`、`between_tools` 和 `budget_tokens` 均返回 400 | 思考开启 | 已移除 —— 400 | 已移除 —— 400 | `low`/`medium`/`high`/`xhigh`/`max` —— 默认 `medium` |
-| Claude Sonnet 5.5 | `claude-sonnet-5-5` | 1M | $2.00 | $10.00 |
-| Claude Sonnet 5.6 | `claude-sonnet-5-6` | 1M | $2.00 | $10.00 |
-| Claude Sonnet 5   | `claude-sonnet-5`   | 1M             | $2.00      | $10.00      |
-| Claude Sonnet 4.6 | `claude-sonnet-4-6` | 1M             | $3.00      | $15.00      |
-| Claude Haiku 4.5  | `claude-haiku-4-5`  | 200K           | $1.00      | $5.00       |
-| Claude Haiku 5.5 | `claude-haiku-5-5` | 1M | $0.10 | $0.50 |
+| Claude Fable 5.2 | `claude-fable-5-2` | 1M | \$8.00 | \$40.00 |
+| Claude Mythos 5.2（仅限经验证的组织） | `claude-mythos-5-2` | 1M | \$8.00 | \$40.00 |
+| Claude Fable 5.1 | `claude-fable-5-1` | 1M | \$10.00 | \$50.00 |
+| Claude Mythos 5.1（仅限经验证的组织） | `claude-mythos-5-1` | 1M | \$10.00 | \$50.00 |
+| Claude Fable 5 | `claude-fable-5` | 1M | \$10.00 | \$50.00 |
+| Claude Opus 5.6 | `claude-opus-5-6` | 1M | \$4.00 | \$20.00 |
+| Claude Opus 5.5 | `claude-opus-5-5` | 1M | \$4.00 | \$20.00 |
+| Claude Opus 5 | `claude-opus-5` | 1M | \$5.00 | \$25.00 |
+| Claude Opus 4.8 | `claude-opus-4-8` | 1M | \$5.00 | \$25.00 |
+| Claude Opus 4.7 | `claude-opus-4-7` | 1M | \$5.00 | \$25.00 |
+| Claude Opus 4.6 | `claude-opus-4-6` | 1M | \$5.00 | \$25.00 |
+| Claude Sonnet 5.6 | `claude-sonnet-5-6` | 1M | \$2.00 | \$10.00 |
+| Claude Sonnet 5.5 | `claude-sonnet-5-5` | 1M | \$2.00 | \$10.00 |
+| Claude Sonnet 5 | `claude-sonnet-5` | 1M | \$2.00 | \$10.00 |
+| Claude Sonnet 4.6 | `claude-sonnet-4-6` | 1M | \$3.00 | \$15.00 |
+| Claude Haiku 5.5 | `claude-haiku-5-5` | 1M | \$0.10 | \$0.50 |
+| Claude Haiku 4.5 | `claude-haiku-4-5` | 200K | \$1.00 | \$5.00 |
 
 **合作伙伴定价：** 上面的价格是 Anthropic 第一方 API 的费率 —— 它们同样适用于 Microsoft Foundry 上的 Claude，后者通过 Microsoft Marketplace 按标准 API 费率计费。Amazon Bedrock 和 Vertex AI 上的 Claude 由合作伙伴运营，定价独立 —— 参见 [Bedrock](https://aws.amazon.com/bedrock/pricing/) 或 [Vertex AI](https://cloud.google.com/vertex-ai/generative-ai/pricing#claude-models)。如需 WebFetch，请使用 `shared/live-sources.md` 中的 Pricing 行。
 
@@ -277,13 +275,13 @@ Sonnet 产品线中 Claude Sonnet 5 的继任者，价格相同（每 MTok $2 / 
 
 | 模型 | 思考配置 | 省略 `thinking` 时 | `budget_tokens` | 采样参数（`temperature`/`top_p`/`top_k`） | Effort 级别 |
 |---|---|---|---|---|---|
-| Fable 5 / Fable 5.1/5.2（以及对应 Mythos） | `{type: "adaptive"}` 或省略；Fable 5/5.1/5.2 与对应 Mythos 上显式 `{type: "disabled"}` 均返回 400；Fable 5.1/5.2、Mythos 5.1/5.2 的强制 `tool_choice` `any`/`tool` 也返回 400 | 始终以自适应方式思考 | 已移除 —— 400 | 已移除 —— 400 | `low`/`medium`/`high`/`xhigh`/`max`；Fable 5.2 从 `high` 起测 |
-| Claude Opus 5.6 / 5.5 | `{type: "adaptive"}` 或省略；`disabled`、`between_tools`、`enabled` 加 `budget_tokens` 在任何 effort 下均返回 400；用低 effort 控成本 | 自适应思考开启 | 已移除 —— 400 | 已移除 —— 400 | `low`/`medium`/`high`/`xhigh`/`max` —— 默认 `medium`；支持 beta 按消息设置 effort |
+| Fable 5 / 5.1 / 5.2（以及对应的 Mythos） | 使用 `{type: "adaptive"}` 或省略此参数。显式传入 `{type: "disabled"}` 会返回 400。5.1 和 5.2 在强制指定 `tool_choice` 为 `any` 或 `tool` 时也会返回 400，并会检查重放的思考块是否被修改。5.2 对所有账户执行此检查 | 始终开启自适应思考 | 已移除，传入 `{type: "enabled", budget_tokens: N}` 会返回 400 | 已移除，返回 400 | `low`/`medium`/`high`/`xhigh`/`max` |
+| Claude Opus 5.6 / Claude Sonnet 5.6 / Claude Opus 5.5 | 使用 `{type: "adaptive"}` 或省略此参数。在任何 effort 级别下，传入 `{type: "disabled"}` 或 `{type: "enabled", budget_tokens}` 都会返回 400。请省略该参数并降低 effort。强制指定 `tool_choice` 为 `any` 或 `tool` 也会返回 400。这些模型会保留思考内容，详见 `shared/model-migration.md` 中各模型的章节 | 开启**自适应思考** | 已移除，返回 400 | 已移除，返回 400（Sonnet 仅在使用非默认值时返回 400） | `low`/`medium`/`high`/`xhigh`/`max`，**默认 `medium`**。支持按消息设置 effort（Beta） |
 | Claude Opus 5 | `{type: "adaptive"}` 或省略；`{type: "disabled"}` **仅在 effort 为 `high` 或更低时**被接受 —— 在 `xhigh`/`max` 下返回 400，另见下面关于禁用思考的陷阱 | 以**自适应**方式运行（思考默认开启 —— 与 Opus 4.8/4.7 不同） | 已移除 —— 400 | 已移除 —— 400 | `low`-`max`（全部五级） |
 | Opus 4.8 / 4.7 | `{type: "adaptive"}` 是唯一的开启模式；接受 `{type: "disabled"}` | **不带**思考运行 —— 需显式设置 `{type: "adaptive"}` | 已移除 —— 400 | 已移除 —— 400 | `low`/`medium`/`high`/`xhigh`/`max` |
-| Claude Sonnet 5.6 | `{type: "adaptive"}` 或省略；`disabled`、`between_tools`、`enabled` 加 `budget_tokens` 均返回 400 | 自适应思考开启 | 已移除 —— 400 | 已移除 —— 400 | `low`/`medium`/`high`/`xhigh`/`max` —— 默认 `medium`；支持 beta 按消息设置 effort |
-| Claude Sonnet 5.5 | `{type: "adaptive"}` 或省略；`disabled` 返回 400；要关闭思考，使用不带其他字段的 `{type: "between_tools"}`，仅在 `high` 或更低 effort 下有效，期间不能改变 effort | 自适应思考开启 | 已移除 —— 400 | 非默认值返回 400 | `low`/`medium`/`high`/`xhigh`/`max` —— 默认 `high`；开启思考时支持 beta 按消息设置 effort |
+| Claude Sonnet 5.5 | 使用 `{type: "adaptive"}` 或省略此参数。`{type: "disabled"}` 会返回 400。要关闭思考，使用不带其他字段的 `{type: "between_tools"}`。在 `xhigh` 或 `max` 下会返回 400，使用此模式时无法在对话中途改变 effort。强制指定 `tool_choice` 为 `any` 或 `tool` 也会返回 400。模型会保留思考内容，详见 `shared/model-migration.md` 中的 Sonnet 5.5 迁移指南 | 开启**自适应思考** | 已移除，返回 400 | 非默认值返回 400 | `low`/`medium`/`high`/`xhigh`/`max`，默认 `high`。各档位相较 Sonnet 5 已重新调整，开启思考时支持按消息设置 effort（Beta） |
 | Sonnet 5 | `{type: "adaptive"}` 是唯一的开启模式；接受 `{type: "disabled"}` | 以自适应方式运行 | 已移除 —— 400 | 已移除 —— 400 | `low`/`medium`/`high`/`xhigh`/`max` |
+| Claude Haiku 5.5 | 使用 `{type: "adaptive"}` 或省略此参数。仅当 effort 为 `high` 或更低时可使用 `disabled` | 默认开启自适应思考 | 已移除，返回 400 | 非默认值返回 400 | `low` 至 `max`，**默认 `medium`** |
 | Opus 4.6 / Sonnet 4.6 | `{type: "adaptive"}`（推荐；自动启用交错思考，无需 beta 头） | 需显式设置 `{type: "adaptive"}` | 已弃用 —— 新代码中不要使用；仅作为过渡性的应急手段（见下文） | 允许 | `low`/`medium`/`high`/`max`（`xhigh` 随 Opus 4.7 推出） |
 | Haiku 4.5；更旧的模型（Sonnet 4.5 等）仅在被明确要求时使用 | `{type: "enabled", budget_tokens: N}` | 不思考 | 思考时必需；必须小于 `max_tokens`，最小值 1024 —— 否则报错 | 允许 | `effort` 在 Opus 4.5 上有效（仅 `low`/`medium`/`high` —— 没有 `xhigh`/`max`）；在 Sonnet 4.5 / Haiku 4.5 上报错 |
 

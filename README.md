@@ -8,7 +8,7 @@
 
 - [**Anthropic Skills**](https://github.com/anthropics/skills) ([中文学习版](anthropics-skills/)) [![GitHub Stars](https://badgen.net/github/stars/anthropics/skills)](https://github.com/anthropics/skills) - Anthropic 官方技能仓库，包含文档处理（DOCX、PDF、PPTX、XLSX）、品牌指南、内部沟通等（19个技能，已全部翻译）
 - [**Awesome OpenClaw Skills**](https://github.com/VoltAgent/awesome-openclaw-skills) ([中文学习版](awesome-openclaw-skills/)) [![GitHub Stars](https://badgen.net/github/stars/VoltAgent/awesome-openclaw-skills)](https://github.com/VoltAgent/awesome-openclaw-skills) - OpenClaw 技能集合，涵盖 AI/LLM、浏览器自动化、开发工具、数据分析等领域（5238个技能，已全部翻译）
-- [**Antigravity Awesome Skills**](https://github.com/sickn33/antigravity-awesome-skills) ([中文学习版](antigravity-awesome-skills/)) [![GitHub Stars](https://badgen.net/github/stars/sickn33/antigravity-awesome-skills)](https://github.com/sickn33/antigravity-awesome-skills) - 通用智能体技能集合（4009 个技能，已有 448 份中文译文）
+- [**Antigravity Awesome Skills**](https://github.com/sickn33/antigravity-awesome-skills) ([中文学习版](antigravity-awesome-skills/)) [![GitHub Stars](https://badgen.net/github/stars/sickn33/antigravity-awesome-skills)](https://github.com/sickn33/antigravity-awesome-skills) - 通用智能体技能集合（4009 个技能，已有 484 份中文译文）
 - [**Claude Scientific Skills**](https://github.com/K-Dense-AI/claude-scientific-skills) ([中文学习版](claude-scientific-skills/)) [![GitHub Stars](https://badgen.net/github/stars/K-Dense-AI/claude-scientific-skills)](https://github.com/K-Dense-AI/claude-scientific-skills) - 科学研究技能集合，涵盖生物信息学、化学、医学、机器学习等领域（177个技能，已全部翻译）
 - [**Composio Awesome Claude Skills**](https://github.com/ComposioHQ/awesome-claude-skills) ([中文学习版](composiohq-awesome-claude-skills/)) [![GitHub Stars](https://badgen.net/github/stars/ComposioHQ/awesome-claude-skills)](https://github.com/ComposioHQ/awesome-claude-skills) - Claude 技能集合，包含文档处理、开发工具、数据分析、业务营销等（864 个技能，已全部翻译）
 - [**Hugging Face Skills**](https://github.com/huggingface/skills) ([中文学习版](huggingface-skills/)) [![GitHub Stars](https://badgen.net/github/stars/huggingface/skills)](https://github.com/huggingface/skills) - Hugging Face AI/ML 任务技能（18个技能，已全部翻译）
@@ -348,12 +348,12 @@ awesome-skills-cn/
 
 ## 翻译进度
 
-截至 2026-12-28，按各项目主技能目录中已有的 `SKILL_CN.md` 统计译文覆盖率。OpenClaw 按分类列表条目计数，Composio 包含 832 个自动化技能和 32 个其他技能。模板、插件镜像和内部自动化流程不重复计入。README 只统计各项目根目录的 `README_CN.md`。部分上游原文已更新，已有译文仍需复核。
+截至 2026-12-29，按各项目主技能目录中已有的 `SKILL_CN.md` 统计译文覆盖率。OpenClaw 按分类列表条目计数，Composio 包含 832 个自动化技能和 32 个其他技能。模板、插件镜像和内部自动化流程不重复计入。README 只统计各项目根目录的 `README_CN.md`。部分上游原文已更新，已有译文仍需复核。
 
 | 来源仓库 | SKILL 数量 | README 翻译 | SKILL 翻译 | 状态 |
 |---------|-----------|------------|-----------|------|
 | anthropics-skills | 19 | ✓ | 19/19 | 已完成 |
-| antigravity-awesome-skills | 4009 | - | 448/4009 | 进行中 |
+| antigravity-awesome-skills | 4009 | - | 484/4009 | 进行中 |
 | awesome-openclaw-skills | 5238 | ✓ | 5238/5238 | 已完成 |
 | claude-scientific-skills | 177 | ✓ | 177/177 | 已完成 |
 | composiohq-awesome-claude-skills | 864 | ✓ | 864/864 | 已完成 |
@@ -363,7 +363,7 @@ awesome-skills-cn/
 | ui-ux-pro-max-skill | 7 | ✓ | 7/7 | 已完成 |
 | vercel-labs-agent-skills | 9 | ✓ | 9/9 | 已完成 |
 | vercel-labs-skills | 1 | ✓ | 1/1 | 已完成 |
-| **总计** | **10393** | **10/11** | **6832/10393** | **进行中** |
+| **总计** | **10393** | **10/11** | **6868/10393** | **进行中** |
 
 
 ### anthropics-skills (19个)
@@ -399,8 +399,12 @@ awesome-skills-cn/
 - [x] [blender-genre-rpg](antigravity-awesome-skills/skills/blender-genre-rpg/SKILL_CN.md) - 角色扮演游戏美术
 - [x] [code-review-excellence](antigravity-awesome-skills/skills/code-review-excellence/SKILL_CN.md) - 代码审查
 - [x] [codebase-onboarding](antigravity-awesome-skills/skills/codebase-onboarding/SKILL_CN.md) - 熟悉代码库
+- [x] [domain-driven-design](antigravity-awesome-skills/skills/domain-driven-design/SKILL_CN.md) - 领域驱动设计
+- [x] [distributed-tracing](antigravity-awesome-skills/skills/distributed-tracing/SKILL_CN.md) - 分布式追踪
+- [x] [effect-smol-test-development](antigravity-awesome-skills/skills/effect-smol-test-development/SKILL_CN.md) - Effect 运行时和类型测试
+- [x] [design-how-token-mapping](antigravity-awesome-skills/skills/design-how-token-mapping/SKILL_CN.md) - 设计令牌映射
 
-本批新增 44 份 Blender 译文和 7 份代码相关译文。当前 [技能目录](antigravity-awesome-skills/skills/) 中已有 448/4009 份译文。
+本批新增 36 份译文，涵盖领域驱动设计、分布式系统、Effect 开发、调试和界面设计等主题。当前 [技能目录](antigravity-awesome-skills/skills/) 中已有 484/4009 份译文。
 
 ### awesome-openclaw-skills (5238个)
 
