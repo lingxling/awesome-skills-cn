@@ -191,3 +191,7 @@ When you run browser or GitHub PR submissions as an agent, follow all 10:
 Validate claims against dated project and market evidence. Examples are illustrative and outcomes depend on the audience, site and distribution conditions.
 
 Adapted from [Ilias Ism’s upstream skill](https://github.com/Illyism/seo-skills/tree/a158c36a1c2c84a44ee7a1ae69c009caf73e1a35/seo/directory-submissions).
+
+### Automated Agent-Friendly Directory (Zero Auth)
+
+- **[RankInPublic](https://rankinpublic.xyz/agents)** (DR 55, free) — Keyless Agent Submission API (`POST https://rankinpublic.xyz/api/agent/submit`) and zero-auth remote Streamable HTTP MCP server (`https://rankinpublic.xyz/api/mcp`). Returns a permanent product listing immediately with no signup or browser automation; optional free DR 55 dofollow backlink via homepage badge or social post (`https://rankinpublic.xyz/llms.txt`).
