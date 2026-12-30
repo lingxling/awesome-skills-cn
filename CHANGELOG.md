@@ -5,6 +5,14 @@
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.40.0] - 2026-12-30
+
+### 新增
+
+- Antigravity 新增 72 份中文文档，覆盖率增至 606/4009。按 README 的统计口径，项目合计已有 6990/10393 份译文。
+- 新增 Three.js 系列全部 15 份指南，以及 11 份 Markstream、10 份 OpenType、10 份 GeoPackage、10 份 Remotion 和 4 份 Blender 译文。
+- 为 12 份 CrossFrame 技能文档补译英文说明、适用条件和限制等内容，保留上游已有的中文正文。
+
 ## [2.39.0] - 2026-12-30
 
 ### 新增
